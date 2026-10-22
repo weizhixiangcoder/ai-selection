@@ -1,0 +1,1182 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI 划词交互原型</title>
+  <style>
+    :root {
+      --bg: #eef3fb;
+      --card: #ffffff;
+      --text: #172033;
+      --muted: #667085;
+      --line: #e5eaf3;
+      --primary: #4f7cff;
+      --primary-2: #7c3aed;
+      --soft: rgba(79,124,255,.1);
+      --shadow: 0 20px 60px rgba(19, 31, 56, .18);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 18% 10%, rgba(79,124,255,.18), transparent 28%),
+        radial-gradient(circle at 82% 82%, rgba(124,58,237,.14), transparent 26%),
+        linear-gradient(180deg, #f8fbff, var(--bg));
+      overflow: hidden;
+    }
+    button, input, textarea, select { font: inherit; }
+    .desktop {
+      width: 1120px;
+      height: 720px;
+      margin: 28px auto;
+      position: relative;
+      border-radius: 28px;
+      background: rgba(255,255,255,.62);
+      border: 1px solid rgba(255,255,255,.72);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+    .topbar {
+      height: 54px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px 0 22px;
+      background: rgba(255,255,255,.78);
+      border-bottom: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; }
+    .brand-icon {
+      width: 30px; height: 30px; border-radius: 10px;
+      display: grid; place-items: center; color: #fff;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: 0 10px 22px rgba(79,124,255,.28);
+    }
+    .top-actions { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 13px; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 7px 11px;
+      background: #fff;
+      color: #475467;
+    }
+    .workbench { display: grid; grid-template-columns: 260px 1fr; height: calc(100% - 54px); }
+    .sidebar {
+      padding: 20px;
+      border-right: 1px solid var(--line);
+      background: rgba(248,250,252,.72);
+    }
+    .side-title { font-size: 13px; color: var(--muted); margin-bottom: 12px; }
+    .step {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 14px;
+      padding: 13px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .step strong { display: block; margin-bottom: 4px; color: #24324a; }
+    .main {
+      position: relative;
+      padding: 28px;
+      overflow: hidden;
+    }
+    .fake-window {
+      width: 100%;
+      height: 100%;
+      border-radius: 22px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.92);
+      box-shadow: 0 16px 40px rgba(15,23,42,.08);
+      overflow: hidden;
+      position: relative;
+    }
+    .fake-window-head {
+      height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fbfdff;
+    }
+    .traffic { display: flex; gap: 8px; }
+    .traffic span { width: 11px; height: 11px; border-radius: 50%; background: #cbd5e1; }
+    .app-name { color: #475467; font-size: 13px; }
+    .doc {
+      padding: 34px 54px;
+      height: calc(100% - 46px);
+      overflow: auto;
+      line-height: 1.9;
+      font-size: 16px;
+    }
+    .doc h1 { margin: 0 0 18px; font-size: 28px; }
+    .doc p { max-width: 760px; color: #344054; }
+    .selectable {
+      border-radius: 8px;
+      padding: 2px 4px;
+      transition: background .15s ease, color .15s ease;
+      cursor: text;
+    }
+    .selectable.selected {
+      background: rgba(79,124,255,.2);
+      color: #173b87;
+      box-shadow: inset 0 -2px 0 rgba(79,124,255,.3);
+    }
+    .demo-actions { margin-top: 24px; display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 10px 14px;
+      background: #edf2ff;
+      color: #3158d4;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .15s ease, box-shadow .15s ease, background .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); box-shadow: 0 10px 22px rgba(79,124,255,.15); }
+    .btn.primary { color: #fff; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+    .btn.ghost { background: #fff; color: #475467; border: 1px solid var(--line); }
+    .ai-anchor {
+      position: absolute;
+      right: 78px;
+      top: 278px;
+      z-index: 10;
+      display: none;
+      align-items: center;
+      flex-direction: row-reverse;
+      gap: 8px;
+      animation: pop .18s ease both;
+    }
+    .ai-anchor.show { display: flex; }
+    .ai-dot {
+      width: 42px;
+      height: 42px;
+      border: 0;
+      border-radius: 50%;
+      color: #fff;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--primary), var(--primary-2));
+      box-shadow: 0 12px 28px rgba(79,124,255,.34);
+    }
+    .quick-menu {
+      max-width: calc(100vw - 180px);
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 8px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.72);
+      background: rgba(255,255,255,.96);
+      box-shadow: 0 16px 44px rgba(15,23,42,.16);
+      animation: slide .16s ease both;
+    }
+    .quick-menu.show { display: flex; }
+    .drag-handle {
+      position: relative;
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: #667085;
+      background: #f2f4f7;
+      cursor: grab;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .drag-handle:active { cursor: grabbing; }
+    .drag-handle:hover { background: #edf2ff; color: #3158d4; }
+    .drag-handle::after {
+      content: attr(data-tip);
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 10px);
+      transform: translateX(-50%);
+      width: max-content;
+      max-width: 180px;
+      padding: 7px 10px;
+      border-radius: 10px;
+      background: rgba(17,24,39,.94);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s ease, transform .15s ease;
+      box-shadow: 0 10px 24px rgba(15,23,42,.22);
+    }
+    .drag-handle::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: calc(100% + 4px);
+      transform: translateX(-50%);
+      border: 6px solid transparent;
+      border-top-color: rgba(17,24,39,.94);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .15s ease;
+    }
+    .drag-handle:hover::after {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-2px);
+    }
+    .drag-handle:hover::before { opacity: 1; }
+    .skill {
+      border: 0;
+      border-radius: 999px;
+      padding: 9px 12px;
+      color: #344054;
+      background: transparent;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .skill:hover { background: var(--soft); color: #3158d4; }
+    .float-close {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 50%;
+      display: inline-grid;
+      place-items: center;
+      flex: 0 0 auto;
+      color: #98a2b3;
+      background: transparent;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1;
+      transition: background .15s ease, color .15s ease, transform .15s ease;
+    }
+    .float-close:hover {
+      color: #ef4444;
+      background: rgba(239,68,68,.09);
+      transform: scale(1.04);
+    }
+    .more-pop {
+      position: absolute;
+      right: 78px;
+      top: 330px;
+      z-index: 14;
+      width: 198px;
+      max-width: calc(100% - 120px);
+      display: none;
+      overflow: hidden;
+      border-radius: 16px;
+      border: 1px solid var(--line);
+      background: #fff;
+      box-shadow: 0 18px 48px rgba(15,23,42,.18);
+      animation: pop .16s ease both;
+    }
+    .more-pop.show { display: block; }
+    .more-pop button {
+      width: 100%;
+      border: 0;
+      background: #fff;
+      padding: 12px 14px;
+      text-align: left;
+      cursor: pointer;
+      color: #344054;
+    }
+    .more-pop button:hover { background: #f5f8ff; color: #3158d4; }
+    .more-divider { height: 1px; background: var(--line); margin: 4px 0; }
+    .result-panel {
+      position: absolute;
+      right: 42px;
+      top: 172px;
+      z-index: 12;
+      width: 420px;
+      display: none;
+      border-radius: 20px;
+      border: 1px solid rgba(255,255,255,.8);
+      background: rgba(255,255,255,.98);
+      box-shadow: 0 24px 70px rgba(15,23,42,.22);
+      overflow: hidden;
+      animation: panel .18s ease both;
+    }
+    .result-panel.show { display: block; }
+    .panel-head {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--line);
+      background: linear-gradient(180deg, #fff, #f8fbff);
+    }
+    .panel-head strong { font-size: 16px; }
+    .result-title-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .skill-switch {
+      height: 30px;
+      border: 1px solid #d7e3ff;
+      background: #fff;
+      color: #3158d4;
+      border-radius: 10px;
+      padding: 0 26px 0 10px;
+      font-size: 13px;
+      font-weight: 700;
+      outline: none;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(79,124,255,.08);
+    }
+    .skill-switch:hover,
+    .skill-switch:focus {
+      border-color: rgba(79,124,255,.7);
+      box-shadow: 0 0 0 3px rgba(79,124,255,.12);
+    }
+    .x {
+      border: 0;
+      background: #f2f4f7;
+      border-radius: 10px;
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+      color: #667085;
+    }
+    .panel-body { padding: 16px 18px; }
+        .translate-options {
+      display: none;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding: 10px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fbfdff;
+    }
+    .translate-options.show { display: grid; }
+    .polish-options { grid-template-columns: 1fr; }
+    .translate-field {
+      display: grid;
+      gap: 6px;
+      min-width: 0;
+    }
+    .translate-field label {
+      color: #667085;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .translate-field select {
+      width: 100%;
+      height: 34px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 0 10px;
+      color: #344054;
+      background: #fff;
+      outline: none;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .translate-field select:focus {
+      border-color: rgba(79,124,255,.55);
+      box-shadow: 0 0 0 3px rgba(79,124,255,.12);
+    }
+    .origin {
+      position: relative;
+      border: 1px solid #d7e3ff;
+      background: linear-gradient(180deg, #f6f8ff, #ffffff);
+      color: #475467;
+      border-radius: 14px;
+      padding: 28px 12px 10px 14px;
+      font-size: 13px;
+      line-height: 1.55;
+      margin-bottom: 12px;
+      box-shadow: inset 3px 0 0 rgba(79,124,255,.55);
+    }
+    .origin::before {
+      content: "引用词";
+      position: absolute;
+      left: 14px;
+      top: 8px;
+      color: #3158d4;
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .origin-text {
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: normal;
+      max-height: 4.65em;
+    }
+    .answer {
+      min-height: 142px;
+      max-height: 250px;
+      overflow: auto;
+      line-height: 1.72;
+      color: #263246;
+      white-space: pre-wrap;
+    }
+    .loading { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); }
+    .loading i { width: 7px; height: 7px; border-radius: 50%; background: var(--primary); animation: blink 1s infinite ease-in-out; }
+    .loading i:nth-child(2) { animation-delay: .15s; }
+    .loading i:nth-child(3) { animation-delay: .3s; }
+        .action-hint {
+      display: none;
+      margin: 0 18px 8px;
+      color: #667085;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .action-hint.show { display: block; }
+    .panel-actions {
+      border-top: 1px solid #edf1f7;
+      padding-top: 14px;
+      background: linear-gradient(180deg, rgba(255,255,255,0), #fff 28%);
+    }
+    .panel-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 14px 18px 18px;
+    }
+    .small-btn {
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      color: #475467;
+      padding: 8px 10px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .small-btn.primary { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+    .drawer-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: none;
+      background: rgba(15,23,42,.24);
+    }
+    .drawer-mask.show { display: block; }
+    .drawer {
+      position: absolute;
+      right: 0;
+      top: 0;
+      height: 100%;
+      width: 430px;
+      background: #fff;
+      box-shadow: -20px 0 70px rgba(15,23,42,.24);
+      padding: 20px;
+      animation: drawer .2s ease both;
+    }
+    .drawer h2 { margin: 0 0 6px; }
+    .drawer p { margin: 0 0 18px; color: var(--muted); font-size: 13px; line-height: 1.6; }
+    .setting-card {
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      background: #fbfdff;
+    }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .setting-row:last-child { margin-bottom: 0; }
+    .switch {
+      width: 48px;
+      height: 26px;
+      border-radius: 999px;
+      background: #d0d5dd;
+      position: relative;
+      cursor: pointer;
+      flex: 0 0 auto;
+    }
+    .switch::after {
+      content: "";
+      position: absolute;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      left: 3px;
+      top: 3px;
+      background: #fff;
+      transition: left .16s ease;
+    }
+    .switch.on { background: linear-gradient(135deg, var(--primary), var(--primary-2)); }
+    .switch.on::after { left: 25px; }
+    .skill-list { display: grid; gap: 8px; }
+    .skill-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      font-size: 13px;
+    }
+    .tag { color: #3158d4; background: #edf2ff; border-radius: 999px; padding: 3px 8px; font-size: 12px; }
+    .toast {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      z-index: 50;
+      display: none;
+      padding: 12px 16px;
+      border-radius: 999px;
+      background: rgba(17,24,39,.92);
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(15,23,42,.28);
+      font-size: 13px;
+    }
+    .toast.show { display: block; animation: toast .18s ease both; }
+    @keyframes pop { from { opacity: 0; transform: scale(.92); } to { opacity: 1; transform: scale(1); } }
+    @keyframes slide { from { opacity: 0; transform: translateX(-8px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes panel { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes drawer { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    @keyframes blink { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
+    @keyframes toast { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+  
+
+    /* === 设置独立窗口 V1 === */
+    .drawer-mask {
+      position: absolute;
+      inset: 0;
+      z-index: 24;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 22px;
+      background: rgba(15,23,42,.32);
+      backdrop-filter: blur(5px);
+    }
+    .drawer-mask.show { display: flex; }
+    .settings-window {
+      position: relative;
+      width: 880px;
+      height: 610px;
+      max-width: calc(100% - 28px);
+      max-height: calc(100% - 28px);
+      display: flex;
+      flex-direction: column;
+      background: rgba(255,255,255,.98);
+      border: 1px solid rgba(255,255,255,.82);
+      border-radius: 22px;
+      box-shadow: 0 28px 90px rgba(15,23,42,.32);
+      overflow: hidden;
+      animation: settingsPop .18s ease both;
+    }
+    .settings-head { height: 64px; display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 0 20px 0 22px; border-bottom: 1px solid var(--line); background: linear-gradient(180deg, #fff, #f8fbff); }
+    .settings-title h2 { margin: 0; font-size: 20px; }
+    .settings-title p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .settings-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px 1fr; background: #fff; }
+    .settings-nav { padding: 14px 12px; border-right: 1px solid var(--line); background: #f8fafc; }
+    .settings-tab { width: 100%; border: 0; border-radius: 12px; background: transparent; color: #475467; display: flex; align-items: center; gap: 9px; padding: 12px; margin-bottom: 6px; cursor: pointer; text-align: left; font-weight: 700; font-size: 13px; }
+    .settings-tab:hover { background: #eef4ff; color: #3158d4; }
+    .settings-tab.active { background: linear-gradient(135deg, rgba(79,124,255,.12), rgba(124,58,237,.1)); color: #3158d4; box-shadow: inset 3px 0 0 var(--primary); }
+    .settings-content { min-width: 0; padding: 20px 22px; overflow: auto; background: #fff; }
+    .settings-panel { display: none; }
+    .settings-panel.active { display: block; animation: panel .18s ease both; }
+    .panel-title-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; }
+    .panel-title-row h3 { margin: 0 0 6px; font-size: 19px; }
+    .panel-title-row p, .setting-desc { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.65; }
+    .setting-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-bottom: 12px; background: #fbfdff; }
+    .setting-card h4 { margin: 0 0 10px; font-size: 14px; }
+    .setting-row { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 10px; }
+    .setting-row:last-child { margin-bottom: 0; }
+    .tag.gray { color: #667085; background: #eef2f6; }
+    .tag.green { color: #087443; background: #dcfae6; }
+    .tag.red { color: #b42318; background: #fee4e2; }
+    .settings-preview { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 12px; border: 1px dashed #c7d7fe; border-radius: 14px; background: linear-gradient(180deg, #f9fbff, #fff); }
+    .preview-pill { display: inline-flex; border-radius: 999px; border: 1px solid #dbe5ff; background: #fff; color: #344054; padding: 7px 10px; font-size: 12px; font-weight: 800; margin-right: 6px; }
+    .preview-more-note { margin-top: 8px; color: var(--muted); font-size: 12px; line-height: 1.6; }
+    .settings-skill-list { display: grid; gap: 8px; }
+    .settings-skill-row { display: grid; grid-template-columns: 28px 80px 1fr 58px 120px; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 13px; background: #fff; font-size: 13px; }
+    .settings-skill-row.dragging { opacity: .55; border-color: var(--primary); background: #f3f6ff; }
+    .drag-mark { cursor: grab; color: #98a2b3; font-weight: 900; }
+    .skill-meta { color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .link-btn { border: 0; background: transparent; color: #3158d4; font-weight: 800; cursor: pointer; padding: 4px 6px; }
+    .link-btn.danger { color: #b42318; }
+    .link-btn.disabled-btn, .link-btn:disabled { color: #98a2b3; cursor: not-allowed; }
+    .skill-actions { display: flex; justify-content: flex-end; align-items: center; gap: 4px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .form-field { display: grid; gap: 6px; font-size: 13px; font-weight: 700; color: #344054; }
+    .form-field input, .form-field textarea, .form-field select { width: 100%; border: 1px solid var(--line); border-radius: 11px; padding: 9px 10px; background: #fff; color: #172033; outline: none; }
+    .form-field textarea { min-height: 112px; resize: vertical; line-height: 1.65; }
+    .prompt-vars { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .model-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 12px; }
+    .model-card { border: 1px solid var(--line); border-radius: 15px; padding: 13px; background: #fff; cursor: pointer; }
+    .model-card strong { display: block; margin-bottom: 5px; }
+    .model-card span { color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .model-card.active { border-color: #8da8ff; background: #f3f6ff; box-shadow: 0 10px 24px rgba(79,124,255,.12); }
+    .model-body { display: none; }
+    .model-body.active { display: block; }
+    .settings-table { width: 100%; border-collapse: collapse; font-size: 13px; overflow: hidden; border-radius: 12px; }
+    .settings-table th, .settings-table td { border-bottom: 1px solid var(--line); padding: 10px; text-align: left; }
+    .settings-table th { background: #f8fafc; color: #475467; }
+    .disabled-card { opacity: .58; filter: grayscale(.28); }
+    .disabled-card input, .disabled-card select, .disabled-card button { cursor: not-allowed; }
+    .wake-options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .wake-card { border: 1px solid var(--line); border-radius: 16px; padding: 14px; background: #fff; cursor: pointer; }
+    .wake-card strong { display: block; margin-bottom: 6px; }
+    .wake-card span { color: var(--muted); font-size: 12px; line-height: 1.55; }
+    .wake-card.active { border-color: #8da8ff; background: #f3f6ff; box-shadow: 0 10px 24px rgba(79,124,255,.12); }
+    .shortcut-note { display: none; margin-top: 12px; border: 1px solid #c7d7fe; border-radius: 14px; padding: 12px; background: #f3f6ff; color: #3158d4; font-size: 13px; font-weight: 800; }
+    .shortcut-note.show { display: block; }
+    .skill-modal-mask { position: absolute; inset: 0; z-index: 5; display: none; align-items: center; justify-content: center; background: rgba(15,23,42,.25); backdrop-filter: blur(3px); }
+    .skill-modal-mask.show { display: flex; }
+    .skill-modal { width: 520px; max-width: calc(100% - 40px); border-radius: 18px; background: #fff; box-shadow: 0 24px 70px rgba(15,23,42,.32); border: 1px solid var(--line); overflow: hidden; animation: settingsPop .16s ease both; }
+    .skill-modal-head { height: 56px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px 0 18px; border-bottom: 1px solid var(--line); background: #fbfdff; }
+    .skill-modal-head h3 { margin: 0; font-size: 17px; }
+    .skill-modal-body { padding: 16px 18px; }
+    .skill-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 18px 18px; border-top: 1px solid var(--line); background: #fbfdff; }
+    .settings-foot { height: 58px; display: flex; justify-content: flex-end; align-items: center; gap: 10px; padding: 0 20px; border-top: 1px solid var(--line); background: #fbfdff; }
+    @keyframes settingsPop { from { opacity: 0; transform: translateY(14px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+  </style>
+</head>
+<body>
+  <div class="desktop" id="desktop">
+    <div class="topbar">
+      <div class="brand"><div class="brand-icon">AI</div><span>AI 划词交互原型</span></div>
+      <div class="top-actions"><span class="pill">低保真 Demo</span><span>AI 划词功能原型</span></div>
+    </div>
+    <div class="workbench">
+      <aside class="sidebar">
+        <div class="side-title">操作说明</div>
+        <div class="step"><strong>1. 模拟划词</strong>点击正文下方“模拟划词选中”，触发 AI 入口。</div>
+        <div class="step"><strong>2. 打开菜单</strong>点击蓝紫色 AI 圆形按钮，展开快捷技能。</div>
+        <div class="step"><strong>3. 执行技能</strong>默认显示解释、翻译、总结、扩写 4 个标签菜单，点击后查看结果面板。</div>
+        <div class="step"><strong>4. 管理控制</strong>点击“更多”体验润色、问AI、对此应用隐藏和更多设置。</div>
+        <button class="btn primary" id="simulateBtn">模拟划词选中</button>
+        <button class="btn ghost" id="resetBtn" style="margin-top:10px; width:100%;">重置原型</button>
+      </aside>
+      <main class="main">
+        <section class="fake-window">
+          <div class="fake-window-head">
+            <div class="traffic"><span></span><span></span><span></span></div>
+            <div class="app-name" id="appName">浏览器 · AI 能力介绍</div>
+            <div class="pill">当前应用：允许显示</div>
+          </div>
+          <div class="doc">
+            <h1>AI 划词能力体验文档</h1>
+            <p>下面这段文字用于模拟在浏览器、文档或编辑器中被鼠标选中的内容。</p>
+            <p><span class="selectable" id="selectedText">AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。</span></p>
+            <p>如果该功能被放入 AI 输入法中，它可以成为输入法的上下文增强能力：用户在任何文本场景下，都可以快速处理已有内容，也可以把 AI 结果插入到当前输入位置。</p>
+            <div class="demo-actions">
+              <button class="btn primary" id="simulateBtn2">模拟划词选中</button>
+              <button class="btn ghost" id="editableBtn">切换为可编辑应用</button>
+              <button class="btn ghost" id="blockedBtn">模拟当前应用隐藏</button>
+            </div>
+          </div>
+        </section>
+
+        <div class="ai-anchor" id="aiAnchor">
+          <button class="ai-dot" id="aiDot">AI</button>
+          <div class="quick-menu" id="quickMenu">
+            <button class="drag-handle" type="button" data-tip="拖拽移动划词窗口" aria-label="拖拽移动划词窗口">⋮⋮</button>
+            <button class="skill" data-skill="解释">解释</button>
+            <button class="skill" data-skill="翻译">翻译</button>
+            <button class="skill" data-skill="总结">总结</button>
+            <button class="skill" data-skill="扩写">扩写</button>
+            <button class="skill" id="moreBtn">更多</button>
+            <button class="float-close" id="closeFloatBtn" type="button" title="关闭" aria-label="关闭划词窗口">×</button>
+          </div>
+        </div>
+
+        <div class="more-pop" id="morePop">
+          <button data-skill="润色">润色</button>
+          <button data-skill="问AI">问AI</button>
+          <div class="more-divider"></div>
+          <button id="hideDeviceBtn">对此应用隐藏</button>
+          <button id="settingBtn">更多设置</button>
+        </div>
+
+        <section class="result-panel" id="resultPanel">
+          <div class="panel-head">
+            <div class="result-title-group">
+              <strong id="panelTitle">翻译</strong>
+              <select class="skill-switch" id="skillSwitch" title="快速切换执行内容" aria-label="快速切换执行内容">
+                <option value="解释">解释</option>
+                <option value="翻译">翻译</option>
+                <option value="总结">总结</option>
+                <option value="扩写">扩写</option>
+                <option value="润色">润色</option>
+                <option value="问AI">问AI</option>
+              </select>
+            </div>
+            <button class="x" id="closePanel">×</button>
+          </div>
+          <div class="panel-body">
+            <div class="translate-options" id="translateOptions">
+              <div class="translate-field">
+                <label for="sourceLang">翻译语言</label>
+                <select id="sourceLang">
+                  <option selected>自动检测</option>
+                  <option>中文</option>
+                  <option>英文</option>
+                  <option>日文</option>
+                  <option>韩文</option>
+                  <option>法文</option>
+                  <option>德文</option>
+                  <option>西班牙文</option>
+                  <option>俄文</option>
+                </select>
+              </div>
+              <div class="translate-field">
+                <label for="targetLang">目标翻译语言</label>
+                <select id="targetLang">
+                  <option>中文</option>
+                  <option selected>英文</option>
+                  <option>日文</option>
+                  <option>韩文</option>
+                  <option>法文</option>
+                  <option>德文</option>
+                  <option>西班牙文</option>
+                  <option>俄文</option>
+                </select>
+              </div>
+            </div>
+            <div class="translate-options polish-options" id="polishOptions">
+              <div class="translate-field">
+                <label for="polishStyle">润色风格</label>
+                <select id="polishStyle">
+                  <option selected>正式</option>
+                  <option>简洁</option>
+                  <option>口语</option>
+                  <option>商务</option>
+                  <option>学术</option>
+                </select>
+              </div>
+            </div>
+            <div class="origin" id="originText"><div class="origin-text" id="originTextContent"></div></div>
+            <div class="answer" id="answerText"></div>
+          </div>
+          <div class="action-hint" id="translationActionHint">结果操作</div>
+          <div class="panel-actions" id="panelActions">
+            <button class="small-btn primary" id="copyBtn" title="复制 AI 结果">复制</button>
+            <button class="small-btn" id="replaceBtn" title="在可编辑场景中替换选中文本">替换原文</button>
+            <button class="small-btn" id="insertBtn" title="插入到当前光标位置">插入</button>
+            <button class="small-btn" id="regenBtn" title="使用相同功能重新请求">重新生成</button>
+            <button class="small-btn" id="askMoreBtn" title="进入问AI 面板继续提问">继续问AI</button>
+          </div>
+        </section>
+
+        <div class="drawer-mask" id="drawerMask">
+          <section class="settings-window" role="dialog" aria-modal="true" aria-label="AI 划词设置">
+            <div class="settings-head">
+              <div class="settings-title"><h2>AI 划词设置</h2><p>独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。</p></div>
+              <button class="x" id="closeDrawer" title="关闭设置窗口" aria-label="关闭设置窗口">×</button>
+            </div>
+            <div class="settings-body">
+              <nav class="settings-nav" aria-label="设置项列表">
+                <button class="settings-tab active" data-settings="switch">● AI 划词总开关</button>
+                <button class="settings-tab" data-settings="wake">● 唤醒方式</button>
+                <button class="settings-tab" data-settings="skills">● 技能管理</button>
+                <button class="settings-tab" data-settings="model">● 模型配置</button>
+                <button class="settings-tab" data-settings="hidden">● 应用隐藏状态</button>
+              </nav>
+              <div class="settings-content">
+                <section class="settings-panel active" data-panel="switch">
+                  <div class="panel-title-row"><div><h3>AI 划词总开关</h3><p>控制所有划词能力是否启用。关闭后，选中文本不再出现 AI 入口，但已有技能、Prompt 和模型配置会保留。</p></div><span class="tag green">默认开启</span></div>
+                  <div class="setting-card"><div class="setting-row"><div><strong>启用 AI 划词功能</strong><div class="setting-desc">开启后，用户选中文本时可唤起 AI 图标和划词菜单。</div></div><span class="switch on" id="mainSwitch" role="switch" aria-checked="true"></span></div></div>
+                  <div class="setting-card"><h4>生效说明</h4><p class="setting-desc">关闭总开关时需要二次确认；关闭后不展示悬浮 AI 按钮、不展示快捷菜单、不展示结果面板。重新开启后恢复原有配置。</p></div>
+                </section>
+                <section class="settings-panel" data-panel="wake">
+                  <div class="panel-title-row"><div><h3>唤醒方式</h3><p>设置用户选中文本后，AI 划词窗口的出现方式。默认使用自动唤醒。</p></div><span class="tag green">默认自动唤醒</span></div>
+                  <div class="setting-card">
+                    <h4>选择唤醒方式</h4>
+                    <div class="wake-options">
+                      <div class="wake-card active" data-wake="auto"><strong>自动唤醒</strong><span>用户选中文本后，自动显示 AI 图标或划词菜单入口。</span></div>
+                      <div class="wake-card" data-wake="hotkey"><strong>快捷键唤醒</strong><span>用户选中文本后，需要按快捷键再唤出划词窗口。</span></div>
+                    </div>
+                    <div class="shortcut-note" id="shortcutNote">选中文本后按 Ctrl 可唤出划词窗口</div>
+                  </div>
+                  <div class="setting-card"><h4>需求说明</h4><p class="setting-desc">自动唤醒适合高频使用场景，操作成本低；快捷键唤醒适合希望减少打扰的用户，可降低误触发和遮挡概率。</p></div>
+                </section>
+                <section class="settings-panel" data-panel="skills">
+                  <div class="panel-title-row"><div><h3>技能管理</h3><p>展示所有技能列表，可拖动排序、启用或禁用。前 4 个已启用技能默认展示在划词窗口一级菜单。</p></div><button class="small-btn primary" id="addSkillBtn">添加技能</button></div>
+                  <div class="setting-card"><h4>划词窗口展示预览</h4><div class="settings-preview"><span class="preview-pill">⋮⋮</span><span id="previewPrimary"></span><span class="preview-pill">更多</span><span class="preview-pill">×</span></div><div class="preview-more-note" id="previewMoreNote">更多菜单：润色、问AI</div></div>
+                  <div class="setting-card"><h4>技能列表</h4><div class="settings-skill-list" id="settingsSkillList">
+                    <div class="settings-skill-row" draggable="true" data-skill-name="解释" data-default="true"><span class="drag-mark">☰</span><strong>解释</strong><span class="skill-meta">解释选中文本含义，适合阅读理解场景</span><span class="switch on"></span><button class="link-btn disabled-btn" disabled>系统默认</button></div>
+                    <div class="settings-skill-row" draggable="true" data-skill-name="翻译" data-default="true"><span class="drag-mark">☰</span><strong>翻译</strong><span class="skill-meta">自动检测原文语言并翻译到目标语言</span><span class="switch on"></span><button class="link-btn disabled-btn" disabled>系统默认</button></div>
+                    <div class="settings-skill-row" draggable="true" data-skill-name="总结" data-default="true"><span class="drag-mark">☰</span><strong>总结</strong><span class="skill-meta">提炼核心内容，输出简明要点</span><span class="switch on"></span><button class="link-btn disabled-btn" disabled>系统默认</button></div>
+                    <div class="settings-skill-row" draggable="true" data-skill-name="扩写" data-default="true"><span class="drag-mark">☰</span><strong>扩写</strong><span class="skill-meta">在保持原意基础上扩展文本内容</span><span class="switch on"></span><button class="link-btn disabled-btn" disabled>系统默认</button></div>
+                    <div class="settings-skill-row" draggable="true" data-skill-name="润色" data-default="true"><span class="drag-mark">☰</span><strong>润色</strong><span class="skill-meta">优化表达，使文本更流畅自然</span><span class="switch on"></span><button class="link-btn disabled-btn" disabled>系统默认</button></div>
+                    <div class="settings-skill-row" draggable="true" data-skill-name="问AI" data-default="true"><span class="drag-mark">☰</span><strong>问AI</strong><span class="skill-meta">基于选中文本继续提问或追问</span><span class="switch on"></span><button class="link-btn disabled-btn" disabled>系统默认</button></div>
+                  </div><p class="preview-more-note">交互规则：系统默认技能不支持编辑和删除；用户新增技能添加后支持编辑、删除；禁用技能不会出现在一级菜单或更多菜单；拖拽排序后，预览区域实时更新。</p></div>
+                </section>
+                <section class="settings-panel" data-panel="model">
+                  <div class="panel-title-row"><div><h3>模型配置</h3><p>选择 AI 划词调用方式：本地模型、在线模型或智能调度。不同模式展示不同配置项。</p></div><span class="tag green">默认本地</span></div>
+                  <div class="model-options"><div class="model-card active" data-model="local"><strong>本地模型</strong><span>默认推荐，隐私更强，适合解释、总结、润色。</span></div><div class="model-card" data-model="online"><strong>在线模型</strong><span>需要网络和 API，适合复杂生成和高质量问答。</span></div><div class="model-card" data-model="smart"><strong>智能调度</strong><span>根据任务、网络和隐私策略自动选择模型。</span></div></div>
+                  <div class="setting-card model-body active disabled-card" data-model-body="local"><h4>本地模型配置</h4><div class="form-grid"><label class="form-field">默认模型<select disabled><option>本地通用模型 v1</option><option>本地轻量模型</option></select></label><label class="form-field">运行状态<input value="暂未开放" disabled /></label></div><p class="setting-desc" style="margin-top:10px;">本地模型能力暂时置灰，不提供测试入口；后续开放后再支持本地模型选择和可用性检测。</p><button class="small-btn" id="testLocalModel" style="margin-top:12px;" disabled>暂不可用</button></div>
+                  <div class="setting-card model-body" data-model-body="online"><h4>在线模型配置</h4><div class="form-grid"><label class="form-field">服务商<select><option>自定义接口</option><option>OpenAI 兼容接口</option><option>其他在线模型</option></select></label><label class="form-field">模型名称<input value="gpt-4.1 / deepseek / qwen / 自定义" /></label><label class="form-field">接口地址<input value="https://api.example.com/v1" /></label><label class="form-field">API Key<input value="***************" /></label><label class="form-field">请求超时时间<select><option>30 秒</option><option>60 秒</option><option>120 秒</option></select></label><div class="setting-row" style="align-self:end;"><span>允许发送选中文本</span><span class="switch" id="onlinePrivacySwitch"></span></div></div><button class="small-btn primary" id="testOnlineModel" style="margin-top:12px;">测试连接</button></div>
+                  <div class="setting-card model-body" data-model-body="smart"><h4>智能调度策略</h4><div class="form-grid"><label class="form-field">简单任务<select><option>优先本地模型</option><option>优先在线模型</option></select></label><label class="form-field">复杂任务<select><option>优先在线模型</option><option>仅本地模型</option></select></label><label class="form-field">网络不可用时<select><option>自动回退本地模型</option><option>提示用户配置</option></select></label><label class="form-field">隐私敏感文本<select><option>始终使用本地模型</option><option>用户确认后使用在线模型</option></select></label></div><p class="setting-desc" style="margin-top:10px;">系统会根据任务类型、文本长度、网络状态和隐私策略自动选择模型。</p></div>
+                </section>
+                <section class="settings-panel" data-panel="hidden">
+                  <div class="panel-title-row"><div><h3>应用隐藏状态</h3><p>管理用户选择“对此应用隐藏”后的应用列表，可取消隐藏让划词入口重新出现。</p></div><button class="small-btn" id="clearAllHidden">全部取消隐藏</button></div>
+                  <div class="setting-card"><table class="settings-table"><thead><tr><th>应用名称</th><th>状态</th><th>最近隐藏时间</th><th>操作</th></tr></thead><tbody><tr><td>浏览器</td><td><span class="tag red">已隐藏</span></td><td>2026-07-23</td><td><button class="link-btn" id="restoreHiddenBtn">取消隐藏</button></td></tr><tr><td>密码管理器</td><td><span class="tag gray">默认禁用</span></td><td>系统策略</td><td><button class="link-btn">查看说明</button></td></tr></tbody></table><p class="preview-more-note">空状态文案：暂无隐藏应用。当你在划词菜单中选择“对此应用隐藏”后，相关应用会出现在这里。</p></div>
+                </section>
+              </div>
+            </div>
+            <div class="skill-modal-mask" id="skillModalMask">
+              <div class="skill-modal" role="dialog" aria-modal="true" aria-label="添加技能">
+                <div class="skill-modal-head"><h3 id="skillModalTitle">添加技能</h3><button class="x" id="closeSkillModal" aria-label="关闭添加技能弹窗">×</button></div>
+                <div class="skill-modal-body">
+                  <div class="form-grid">
+                    <label class="form-field">技能名称<input id="skillNameInput" value="提取重点" /></label>
+                    <label class="form-field">技能描述<input id="skillDescInput" value="从选中文本中提取关键信息" /></label>
+                  </div>
+                  <label class="form-field" style="margin-top:12px;">Prompt 模板<textarea id="skillPromptInput">请从以下文本中提取 3-5 条核心重点，要求简洁清晰。
+选中文本：{{selected_text}}</textarea></label>
+                  <div class="prompt-vars"><span class="tag gray">{{selected_text}} 选中文本</span><span class="tag gray">{{source_language}} 原文语言</span><span class="tag gray">{{target_language}} 目标语言</span><span class="tag gray">{{user_question}} 用户追问</span></div>
+                </div>
+                <div class="skill-modal-foot"><button class="small-btn" id="cancelSkillModal">取消</button><button class="small-btn primary" id="confirmSkillModal">添加</button></div>
+              </div>
+            </div>
+            <div class="settings-foot"><button class="small-btn" id="cancelSettings">取消</button><button class="small-btn" id="applySettings">应用</button><button class="small-btn primary" id="saveSettings">保存</button></div>
+          </section>
+        </div>
+
+        <div class="toast" id="toast">已复制</div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const selected = document.getElementById('selectedText');
+    const aiAnchor = document.getElementById('aiAnchor');
+    const quickMenu = document.getElementById('quickMenu');
+    const morePop = document.getElementById('morePop');
+    const resultPanel = document.getElementById('resultPanel');
+    const panelTitle = document.getElementById('panelTitle');
+    const skillSwitch = document.getElementById('skillSwitch');
+    const originText = document.getElementById('originText');
+    const originTextContent = document.getElementById('originTextContent');
+    const answerText = document.getElementById('answerText');
+    const translationActionHint = document.getElementById('translationActionHint');
+    const translateOptions = document.getElementById('translateOptions');
+    const polishOptions = document.getElementById('polishOptions');
+    const sourceLang = document.getElementById('sourceLang');
+    const targetLang = document.getElementById('targetLang');
+    const polishStyle = document.getElementById('polishStyle');
+    const toast = document.getElementById('toast');
+    const drawerMask = document.getElementById('drawerMask');
+    const mainSwitch = document.getElementById('mainSwitch');
+    const replaceBtn = document.getElementById('replaceBtn');
+    const insertBtn = document.getElementById('insertBtn');
+    const appName = document.getElementById('appName');
+
+        /* === 设置独立窗口脚本 V1 === */
+
+    const settingsTabs = document.querySelectorAll('.settings-tab');
+    const settingsPanels = document.querySelectorAll('.settings-panel');
+    const modelCards = document.querySelectorAll('.model-card');
+    const modelBodies = document.querySelectorAll('.model-body');
+    const settingsSkillList = document.getElementById('settingsSkillList');
+    const previewPrimary = document.getElementById('previewPrimary');
+    const previewMoreNote = document.getElementById('previewMoreNote');
+    const wakeCards = document.querySelectorAll('.wake-card');
+    const shortcutNote = document.getElementById('shortcutNote');
+    const skillModalMask = document.getElementById('skillModalMask');
+    const skillModalTitle = document.getElementById('skillModalTitle');
+    const skillNameInput = document.getElementById('skillNameInput');
+    const skillDescInput = document.getElementById('skillDescInput');
+    const skillPromptInput = document.getElementById('skillPromptInput');
+    const confirmSkillModal = document.getElementById('confirmSkillModal');
+    let editingSkillRow = null;
+
+    function closeSettings() { drawerMask.classList.remove('show'); }
+    function openSettings(panel = 'switch') {
+      drawerMask.classList.add('show');
+      morePop.classList.remove('show');
+      quickMenu.classList.remove('show');
+      switchSettings(panel);
+    }
+    function switchSettings(panel) {
+      settingsTabs.forEach(tab => tab.classList.toggle('active', tab.dataset.settings === panel));
+      settingsPanels.forEach(item => item.classList.toggle('active', item.dataset.panel === panel));
+    }
+    function updateSkillPreview() {
+      const enabledSkills = [...settingsSkillList.querySelectorAll('.settings-skill-row')]
+        .filter(row => row.querySelector('.switch').classList.contains('on'))
+        .map(row => row.dataset.skillName);
+      const primary = enabledSkills.slice(0, 4);
+      const more = enabledSkills.slice(4);
+      previewPrimary.innerHTML = primary.map(name => '<span class="preview-pill">' + name + '</span>').join('');
+      previewMoreNote.textContent = more.length ? '更多菜单：' + more.join('、') : '更多菜单：暂无其他已启用技能';
+    }
+    function bindSkillRow(row) {
+      row.querySelector('.switch').addEventListener('click', (e) => {
+        e.stopPropagation();
+        e.currentTarget.classList.toggle('on');
+        updateSkillPreview();
+        showToast(e.currentTarget.classList.contains('on') ? '技能已启用' : '技能已禁用');
+      });
+      row.addEventListener('dragstart', () => { draggedSkillRow = row; row.classList.add('dragging'); });
+      row.addEventListener('dragend', () => { row.classList.remove('dragging'); draggedSkillRow = null; updateSkillPreview(); showToast('技能顺序已更新'); });
+      row.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        const target = e.currentTarget;
+        if (!draggedSkillRow || target === draggedSkillRow) return;
+        const rect = target.getBoundingClientRect();
+        const before = e.clientY < rect.top + rect.height / 2;
+        settingsSkillList.insertBefore(draggedSkillRow, before ? target : target.nextSibling);
+      });
+    }
+    function openSkillModal(row = null) {
+      editingSkillRow = row;
+      skillModalTitle.textContent = row ? '编辑技能' : '添加技能';
+      confirmSkillModal.textContent = row ? '保存' : '添加';
+      skillNameInput.value = row ? row.dataset.skillName : '提取重点';
+      skillDescInput.value = row ? row.querySelector('.skill-meta').textContent.replace('用户新增技能：', '') : '从选中文本中提取关键信息';
+      skillPromptInput.value = row && row.dataset.prompt ? row.dataset.prompt : '请从以下文本中提取 3-5 条核心重点，要求简洁清晰。\n选中文本：{{selected_text}}';
+      skillModalMask.classList.add('show');
+    }
+    function closeSkillModal() { skillModalMask.classList.remove('show'); editingSkillRow = null; }
+    function saveCustomSkillFromModal() {
+      const wasEditing = !!editingSkillRow;
+      const name = skillNameInput.value.trim() || '未命名技能';
+      const desc = skillDescInput.value.trim() || '用户自定义划词技能';
+      const prompt = skillPromptInput.value.trim();
+      const duplicate = [...settingsSkillList.querySelectorAll('.settings-skill-row')].find(row => row !== editingSkillRow && row.dataset.skillName === name);
+      if (duplicate) return showToast('技能名称已存在，请更换名称');
+      const row = editingSkillRow || document.createElement('div');
+      if (!editingSkillRow) {
+        row.className = 'settings-skill-row';
+        row.draggable = true;
+        row.dataset.default = 'false';
+        settingsSkillList.appendChild(row);
+      }
+      row.dataset.skillName = name;
+      row.dataset.prompt = prompt;
+      row.innerHTML = '<span class="drag-mark">☰</span><strong>' + name + '</strong><span class="skill-meta">用户新增技能：' + desc + '</span><span class="switch on"></span><div class="skill-actions"><button class="link-btn" data-action="edit">编辑</button><button class="link-btn danger" data-action="delete">删除</button></div>';
+      bindSkillRow(row);
+      updateSkillPreview();
+      closeSkillModal();
+      showToast(wasEditing ? '自定义技能已保存' : '已添加自定义技能');
+    }
+    /* === 设置独立窗口脚本 V1 END === */
+
+let enabled = true;
+    let editable = false;
+    let appHidden = false;
+    let lastSkill = '翻译';
+
+    const sourceText = selected.textContent;
+    const answers = {
+      '翻译': 'The  AI text selection capability can provide quick actions such as translation, polishing, explanation, summarization, and asking AI after the user selects text. Its core value is to compress multiple steps — copying, opening an AI tool, pasting, and entering instructions — into one selection and one click.',
+      '润色': 'AI 划词能力可在用户选中文本后，快速提供翻译、润色、解释、总结和问AI 等操作。它将复制文本、打开 AI 工具、粘贴内容、输入指令等繁琐步骤，简化为“划选文本 + 点击操作”的轻量流程。',
+      '总结': '核心要点：\n1. 用户选中文本后可唤起 AI 快捷操作。\n2. 支持翻译、润色、解释、总结、问AI。\n3. 价值在于减少跨应用复制粘贴和手动输入指令的成本。',
+      '解释': '这段话描述的是一种系统级 AI 文本助手。用户只需要选中文字，系统就会在旁边显示 AI 入口，帮助用户直接处理这段文本，例如翻译成其他语言、优化表达、总结重点或向 AI 提问。',
+      '问AI': '我已将选中文本作为上下文。你可以继续问：\n- 这个功能适合放在输入法里吗？\n- 如何设计它的设置页？\n- 与普通翻译软件相比有什么优势？',
+      '纠错': '未发现明显错别字。建议将“可以进行、润色、翻译”中的顿号调整为“可以进行润色、翻译”，使句子更自然。',
+      '续写': '进一步地，该能力还可以结合输入法候选栏、剪贴板和快捷键，为用户提供跨应用文本处理体验，并通过自定义技能满足专业场景需求。',
+      '扩写': '作为系统级能力，AI 划词不仅可以处理网页和文档中的文本，也可以延伸到聊天、邮件、知识库、PDF 和代码说明等场景，帮助用户在阅读、写作和办公流程中快速完成语言理解与内容生成。',
+      '搜索': '已为你提炼搜索关键词： AI 划词、AI 划词、选中文本 AI 助手、AI 翻译 润色 总结。',
+      '自定义技能': '自定义技能示例：\n名称：改成商务语气\nPrompt：请将以下文本改写为正式、清晰、适合商务沟通的表达，保留原意。'
+    };
+
+    function getPolishAnswer() {
+      const style = polishStyle.value;
+      const map = {
+        '正式': 'AI 划词能力可在用户选中文本后，快速提供翻译、润色、解释、总结和问AI等操作。该能力将复制文本、打开 AI 工具、粘贴内容、输入指令等繁琐步骤，整合为“划选文本 + 点击操作”的高效流程。',
+        '简洁': 'AI 划词支持翻译、润色、解释、总结和问AI。用户选中文本后点击操作，即可完成原本需要复制、粘贴和输入指令的流程。',
+        '口语': 'AI 划词就是你选中文字后，可以直接翻译、润色、解释、总结，或者继续问AI，不用再来回复制粘贴，点一下就能处理。',
+        '商务': 'AI 划词能力可帮助用户在选中文本后快速完成翻译、润色、解释、总结及问AI等操作，显著减少跨应用复制粘贴和手动输入指令的成本，提升办公处理效率。',
+        '学术': 'AI 划词能力是一种面向文本选择场景的上下文增强交互方式，可在用户选中文本后提供翻译、润色、解释、总结和问AI等功能，从而降低跨工具操作成本并提升文本处理效率。'
+      };
+      return map[style] || map['正式'];
+    }
+
+    function getTranslationAnswer() {
+      const target = targetLang.value;
+      const map = {
+        '中文': 'AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。',
+        '英文': 'The AI text selection capability can provide quick actions such as translation, polishing, explanation, summarization, and asking AI after the user selects text. Its core value is to compress multiple steps — copying, opening an AI tool, pasting, and entering instructions — into one selection and one click.',
+        '日文': 'AI テキスト選択機能は、ユーザーがテキストを選択した後、翻訳、推敲、説明、要約、AI への質問などの操作をすばやく提供できます。',
+        '韩文': 'AI 텍스트 선택 기능은 사용자가 텍스트를 선택한 후 번역, 다듬기, 설명, 요약, AI 질문 등의 빠른 작업을 제공할 수 있습니다.',
+        '法文': 'La fonction de sélection de texte IA permet, après la sélection d’un texte, d’effectuer rapidement des actions telles que traduire, améliorer, expliquer, résumer ou interroger l’IA.',
+        '德文': 'Die KI-Textauswahl kann nach dem Markieren eines Textes schnelle Aktionen wie Übersetzen, Überarbeiten, Erklären, Zusammenfassen und Fragen an die KI bereitstellen.',
+        '西班牙文': 'La función de selección de texto con IA permite realizar acciones rápidas como traducir, pulir, explicar, resumir y preguntar a la IA después de seleccionar un texto.',
+        '俄文': 'Функция выделения текста с ИИ позволяет после выбора текста быстро выполнять перевод, улучшение, объяснение, резюмирование и задавать вопросы ИИ.'
+      };
+      return map[target] || map['英文'];
+    }
+    function showToast(text) {
+      toast.textContent = text;
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 1800);
+    }
+    function showSelection() {
+      if (!enabled) return showToast('AI 划词总开关已关闭');
+      if (appHidden) return showToast('此应用已隐藏 AI 划词，可在设置中恢复');
+      selected.classList.add('selected');
+      aiAnchor.classList.add('show');
+      resultPanel.classList.remove('show');
+      morePop.classList.remove('show');
+      quickMenu.classList.remove('show');
+    }
+    function resetAll() {
+      selected.classList.remove('selected');
+      aiAnchor.classList.remove('show');
+      quickMenu.classList.remove('show');
+      morePop.classList.remove('show');
+      resultPanel.classList.remove('show');
+      drawerMask.classList.remove('show');
+      appHidden = false;
+      enabled = true;
+      editable = false;
+      mainSwitch.classList.add('on');
+      replaceBtn.style.display = '';
+      insertBtn.style.display = '';
+      appName.textContent = '浏览器 · AI 能力介绍';
+      showToast('已重置');
+    }
+    function runSkill(skill) {
+      lastSkill = skill;
+      panelTitle.textContent = skill === '问AI' ? '问AI' : skill;
+      skillSwitch.value = skill;
+      translateOptions.classList.toggle('show', skill === '翻译');
+      polishOptions.classList.toggle('show', skill === '润色');
+      translationActionHint.classList.add('show');
+      originTextContent.textContent = '“' + sourceText + '”';
+      answerText.innerHTML = '<span class="loading">AI 生成中 <i></i><i></i><i></i></span>';
+      resultPanel.classList.add('show');
+      morePop.classList.remove('show');
+      replaceBtn.style.display = '';
+      insertBtn.style.display = '';
+      setTimeout(() => {
+        answerText.textContent = skill === '翻译' ? getTranslationAnswer() : (skill === '润色' ? getPolishAnswer() : (answers[skill] || answers['解释']));
+      }, 650);
+    }
+
+    sourceLang.onchange = () => { if (lastSkill === '翻译' && resultPanel.classList.contains('show')) answerText.textContent = getTranslationAnswer(); };
+    targetLang.onchange = () => { if (lastSkill === '翻译' && resultPanel.classList.contains('show')) answerText.textContent = getTranslationAnswer(); };
+    polishStyle.onchange = () => { if (lastSkill === '润色' && resultPanel.classList.contains('show')) answerText.textContent = getPolishAnswer(); };
+    document.getElementById('simulateBtn').onclick = showSelection;
+    document.getElementById('simulateBtn2').onclick = showSelection;
+    document.getElementById('resetBtn').onclick = resetAll;
+    document.getElementById('aiDot').onclick = () => quickMenu.classList.toggle('show');
+    document.getElementById('moreBtn').onclick = (e) => { e.stopPropagation(); morePop.classList.toggle('show'); };
+    document.getElementById('closeFloatBtn').onclick = (e) => {
+      e.stopPropagation();
+      aiAnchor.classList.remove('show');
+      quickMenu.classList.remove('show');
+      morePop.classList.remove('show');
+      resultPanel.classList.remove('show');
+      showToast('已关闭划词窗口');
+    };
+    document.querySelectorAll('[data-skill]').forEach(btn => btn.addEventListener('click', () => runSkill(btn.dataset.skill)));
+    skillSwitch.onchange = () => runSkill(skillSwitch.value);
+    document.getElementById('closePanel').onclick = () => { resultPanel.classList.remove('show'); translationActionHint.classList.remove('show'); };
+    document.getElementById('copyBtn').onclick = () => showToast('结果已复制到剪贴板');
+    document.getElementById('replaceBtn').onclick = () => { selected.textContent = answerText.textContent; showToast('已替换原文'); };
+    document.getElementById('insertBtn').onclick = () => showToast('已插入到当前光标位置');
+    document.getElementById('regenBtn').onclick = () => runSkill(lastSkill);
+    document.getElementById('askMoreBtn').onclick = () => runSkill('问AI');
+    document.getElementById('hideDeviceBtn').onclick = () => {
+      appHidden = true;
+      aiAnchor.classList.remove('show');
+      quickMenu.classList.remove('show');
+      morePop.classList.remove('show');
+      appName.textContent = '浏览器 · 此应用已隐藏 AI 划词';
+      showToast('已对此应用隐藏 AI 划词');
+    };
+    document.getElementById('settingBtn').onclick = () => openSettings('switch');
+    const dragHandle = document.querySelector('.drag-handle');
+    let draggingMenu = false;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
+    dragHandle.addEventListener('mousedown', (e) => {
+      draggingMenu = true;
+      const rect = aiAnchor.getBoundingClientRect();
+      const parentRect = aiAnchor.offsetParent.getBoundingClientRect();
+      dragOffsetX = e.clientX - rect.left;
+      dragOffsetY = e.clientY - rect.top;
+      aiAnchor.style.left = (rect.left - parentRect.left) + 'px';
+      aiAnchor.style.right = 'auto';
+      aiAnchor.style.top = (rect.top - parentRect.top) + 'px';
+      e.preventDefault();
+    });
+    document.addEventListener('mousemove', (e) => {
+      if (!draggingMenu) return;
+      const parentRect = aiAnchor.offsetParent.getBoundingClientRect();
+      const anchorRect = aiAnchor.getBoundingClientRect();
+      const maxLeft = parentRect.width - anchorRect.width - 12;
+      const maxTop = parentRect.height - anchorRect.height - 12;
+      const nextLeft = Math.max(12, Math.min(maxLeft, e.clientX - parentRect.left - dragOffsetX));
+      const nextTop = Math.max(12, Math.min(maxTop, e.clientY - parentRect.top - dragOffsetY));
+      aiAnchor.style.left = nextLeft + 'px';
+      aiAnchor.style.top = nextTop + 'px';
+      morePop.classList.remove('show');
+    });
+    document.addEventListener('mouseup', () => { draggingMenu = false; });
+    document.getElementById('closeDrawer').onclick = closeSettings;
+    document.getElementById('cancelSettings').onclick = closeSettings;
+    document.getElementById('applySettings').onclick = () => showToast('设置已应用');
+    document.getElementById('addSkillBtn').onclick = () => openSkillModal();
+    document.getElementById('closeSkillModal').onclick = closeSkillModal;
+    document.getElementById('cancelSkillModal').onclick = closeSkillModal;
+    document.getElementById('confirmSkillModal').onclick = saveCustomSkillFromModal;
+    skillModalMask.addEventListener('click', (e) => { if (e.target === skillModalMask) closeSkillModal(); });
+    document.getElementById('saveSettings').onclick = () => { closeSettings(); showToast('设置已保存'); };
+    drawerMask.addEventListener('click', (e) => { if (e.target === drawerMask) closeSettings(); });
+    settingsTabs.forEach(tab => tab.addEventListener('click', () => switchSettings(tab.dataset.settings)));
+    modelCards.forEach(card => card.addEventListener('click', () => {
+      modelCards.forEach(item => item.classList.toggle('active', item === card));
+      modelBodies.forEach(body => body.classList.toggle('active', body.dataset.modelBody === card.dataset.model));
+    }));
+    wakeCards.forEach(card => card.addEventListener('click', () => {
+      wakeCards.forEach(item => item.classList.toggle('active', item === card));
+      shortcutNote.classList.toggle('show', card.dataset.wake === 'hotkey');
+      showToast(card.dataset.wake === 'hotkey' ? '已切换为快捷键唤醒' : '已切换为自动唤醒');
+    }));
+    let draggedSkillRow = null;
+    settingsSkillList.querySelectorAll('.settings-skill-row').forEach(bindSkillRow);
+    settingsSkillList.addEventListener('click', (e) => {
+      const btn = e.target.closest('.link-btn');
+      if (!btn || btn.disabled) return;
+      const row = btn.closest('.settings-skill-row');
+      if (!row || row.dataset.default === 'true') return;
+      if (btn.dataset.action === 'delete') {
+        row.remove();
+        updateSkillPreview();
+        showToast('已删除自定义技能');
+      } else {
+        openSkillModal(row);
+        showToast('已打开自定义技能编辑弹窗');
+      }
+    });
+    document.getElementById('testLocalModel').onclick = () => showToast('本地模型暂未开放');
+    document.getElementById('testOnlineModel').onclick = () => showToast('连接成功，当前模型可用');
+    document.getElementById('onlinePrivacySwitch').onclick = (e) => { e.stopPropagation(); e.currentTarget.classList.toggle('on'); showToast('使用在线模型时，选中文本可能发送到外部服务'); };
+    document.getElementById('restoreHiddenBtn').onclick = () => { appHidden = false; appName.textContent = '浏览器 · AI 能力介绍'; showToast('已取消隐藏，当前应用将重新支持 AI 划词'); };
+    document.getElementById('clearAllHidden').onclick = () => { appHidden = false; appName.textContent = '浏览器 · AI 能力介绍'; showToast('已取消所有应用隐藏状态'); };
+    updateSkillPreview();
+    mainSwitch.onclick = () => { enabled = !enabled; mainSwitch.classList.toggle('on', enabled); showToast(enabled ? 'AI 划词已开启' : 'AI 划词已关闭'); if (!enabled) { aiAnchor.classList.remove('show'); quickMenu.classList.remove('show'); morePop.classList.remove('show'); } };
+    document.getElementById('editableBtn').onclick = () => { editable = !editable; appName.textContent = editable ? '文档编辑器 · 可编辑应用' : '浏览器 · AI 能力介绍'; showToast(editable ? '已切换为可编辑应用，将显示替换/插入' : '已切换为只读应用'); };
+    document.getElementById('blockedBtn').onclick = () => { appHidden = true; appName.textContent = '浏览器 · 此应用已隐藏 AI 划词'; showToast('此应用已隐藏 AI 划词'); };
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { morePop.classList.remove('show'); quickMenu.classList.remove('show'); resultPanel.classList.remove('show'); closeSettings(); } });
+  </script>
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+
+

@@ -1,0 +1,415 @@
+# 02 详细设计
+
+## D01. 统一配置、接口与数据契约
+
+所有字段均为设计，不代表现有类已经实现。业务对象用 Qt 值类型表达；平台指针/连接留在所属进程与线程。唯一 ID 使用 UUID，时间区分 UTC 持久化时间与单调时钟超时；不能依赖系统时间回拨判断选区新鲜度。
+
+### 1.1 核心对象字段
+
+| 对象 | 必要字段 |
+| --- | --- |
+| AppIdentity | desktop_id、可验证 exe 标识、WM_CLASS、pid、pid_start_time、x11_window、identity_confidence；前两者用于应用规则，运行态字段用于目标验证。 |
+| SelectionSnapshot | schema_version、selection_id、session_generation、captured_monotonic、app、target_ref、native_range、offset_encoding、caret、original_text、text_digest、source_revision、geometry、capture_method、privacy_label、read_capability、write_capability。 |
+| TargetLease | opaque_token、selection_id、agent_generation、target_generation、expires_monotonic、certified_adapter_id；令牌只定位代理内缓存，不包含正文。 |
+| GenerationTask | request_id、selection_id、session_generation、skill_id/version、options、effective_text、transform、user_question、message_history、privacy_label、mode、settings_revision、deadline、history_epoch。 |
+| ProviderAttempt | request_id、attempt_id、provider_id、local/cloud、started_monotonic、bytes_sent、first_token_at、finish_reason、terminal_status。 |
+| GeneratedResult | raw_text、output_format、plain_text、projection_version、display_model、completion_state、finish_reason、request_id、attempt_id、input_transform、usage、elapsed、privacy_label。 |
+| WriteIntent | transaction_id、selection_id、target_lease、action、expected_revision、expected_range_digest、caret、candidate_text、result_id、prepare_token。 |
+
+源文本不做 Unicode 归一化、不 trim、不重排换行。用于判断空白的视图、用于显示的省略预览和实际源文本分别存在。摘要使用每次运行随机密钥的内容指纹，仅内存用于等值比较，不写普通日志或索引。
+
+字符长度按 Unicode 标量值计数，不按 UTF-8 字节或 QString UTF-16 code unit 计数；UI 文案说明“字符数”。AT-SPI/宿主原生偏移单独标记，不能拿此计数直接用于写入。emoji、组合字符、CRLF、代理项必须逐个适配器测试；无法确认偏移语义则禁用写入。
+
+### 1.2 进程间协议
+
+主程序通过受控父子进程创建的 AF_UNIX socketpair 建立私有连接，交给 QLocalSocket；不开放公共正文接口。子进程继承描述符的实现需验证 QProcess 子进程设置路径，启动前不运行带线程副作用的 child modifier。
+
+帧格式：4 字节大端长度 + UTF-8 JSON，对端必须检查版本、消息类型和长度后再解析；单帧上限 1MiB。若后续引入 CBOR，按版本迁移，不混用未声明格式。
+
+统一信封：`version / type / message_id / agent_generation / session_generation / selection_id / request_id / payload`；不适用字段显式缺省。晚到消息必须同时匹配当前代理代次和会话代次。
+
+消息：Hello、Capabilities、PolicyUpdate、PolicyAck、Candidate、SelectionReady、SelectionRejected、TargetInvalidated、OutsideClick、LockState、SessionLocked、PrepareWrite、WritePrepared、CommitWrite、WriteOutcome、ReleaseLease、CancelRead、Shutdown。策略更新需要 ACK；未确认应用隐藏/关闭时，主进程先阻止显示/发送，不能等待代理恢复才生效。
+
+候选捕获增加 candidate_id，Candidate/SelectionReady/CancelRead 使用代理代次、会话代次和候选 ID 联合关联；关闭后的晚到捕获不能重开窗口。LockState 明确 known/locked，锁屏状态未知或锁定时不允许启用；SessionLocked 立即取消模型与临时正文。解锁不恢复旧选区、不自动重新开启。0.1 开发协议字段子集与行为偏差见 `06-implementation-status.md` I06。
+
+主进程接收代理的文本仍按不可信输入限长。代理不提供模型请求能力，不主动连接推理服务或云端；QLocalSocket 属于 QtNetwork，链接该模块用于本地 IPC 不等于实现 Provider 外部网络功能。AT-SPI、会话 DBus 和经认证的宿主本地桥仍按各自边界工作。socketpair 隔离不是对同用户恶意程序的完整防护；威胁边界见 D10。
+
+## D02. 候选事件、选区捕获与有效性
+
+### 2.1 启动与依赖降级
+
+1. 检查 XDG_SESSION_TYPE=x11；非 X11 打开设置并显示“当前版本仅支持 X11”，不偷偷走 XWayland。
+2. 初始化 AT-SPI 并探测可达应用。仅总线存在不代表目标应用暴露了选区；不自动开启屏幕阅读器、不重启别的应用、不改用户全局环境变量。
+3. 初始化 DDE 鼠标候选源。当前已测代理接口是 `com.deepin.api.XEventMonitor`、路径 `/com/deepin/api/XEventMonitor`，使用 RegisterFullScreen/UnregisterArea。实现先 introspect 并核对签名；新旧服务名通过版本化适配器处理。
+4. 只处理本次注册 area_id 的信号并做序号/时间去重；同一 area_id 仍可能需要去重，不把它当私有身份凭证。只消费需要的鼠标事件，不记录普通按键。
+5. DDE 候选服务不可用时，优先继续消费 AT-SPI 选区事件，并在鼠标释放证据可获得时展示；不另装系统级输入钩子、不开 root。无可靠释放证据则进入能力受限并提示诊断，不能用陈旧 PRIMARY 伪造自动能力。
+
+### 2.2 捕获算法
+
+输入事件包括鼠标左键 press/release、选区改变、前台窗口变化、PRIMARY owner 变化、目标正文/光标变化。拖拽不是必要条件，双击词语和三击段落也可产生候选；不以 500ms 轮询剪贴板代替事件。
+
+处理步骤：
+
+1. 记录鼠标按下时前台应用、窗口和单调时间；忽略本应用全部窗口/子进程和中键粘贴等非左键触发。
+2. 鼠标释放后默认合并 60ms，创建 candidate_generation。AT-SPI 事件可能先于释放，到释放后再处理；连续拖动只保留最后一代。
+3. 先检查总开关、应用隐藏、系统禁用、锁屏和应用身份，再读取焦点/命中对象的角色；密码或受限角色立即退出，不取文本。
+4. 在限定调用预算内读取选区范围、选中文字、caret、目标身份和可见几何；多次跨进程调用之间再次比对目标/代次。读取期间目标变化则丢弃。
+5. 优先 AT-SPI Text；多重不连续选区首版不合并，提示当前范围不支持，防止拼接后回写错误。
+6. AT-SPI 未取得文本时，仅在确认是非受保护文本场景、PRIMARY owner 与来源身份关联可信、内容具有本次选区变化证据时尝试 PRIMARY。仅“owner 没变且以前有内容”不是新鲜度证据；拿不到证据就不显示。
+7. X11 读取设置超时、数据长度和 INCR 传输上限；超时、owner 变化、编码不支持时终止，不切换读取 CLIPBOARD，不调用模拟复制。
+8. 校验文本内容、大小和隐私标签，生成不可变快照。仅标点/空白/控制字符不展示；文字、数字、有效符号（如 emoji）可以展示。不能对代码进行简单“非汉字即无效”的判断。
+9. 主进程最后确认候选仍属于当前源应用；显示入口。过期代理消息即使文本非空也丢弃。
+
+PRIMARY 本身不提供控件角色、文档版本和可靠写入坐标，单独 PRIMARY 结果始终 C1。源身份、隐私状态或新鲜度未知时可拒绝支持；产品诊断从设置中访问，不在每次拖动时弹错误框。
+
+### 2.3 新鲜度与失效
+
+生命周期分为“快照可用于阅读”与“目标仍可写”两条状态：正文已固定，不因原文随后改变而偷偷更新。
+
+| 事件 | 快照/模型 | 当前写入权限 |
+| --- | --- | --- |
+| 源正文改动或文档切换 | 已打开结果可继续解释旧引用，并标注原文已变化 | 立即撤销；不只比较选中文字，需检查版本。 |
+| 用户在源应用移动光标/改变选区 | 入口/菜单关闭；结果按新选区规则替换 | 立即撤销。 |
+| 新选区确认 | 取消旧任务，终结旧 session，显示新入口 | 旧令牌销毁。 |
+| 本应用结果输入框选字 | 仅面板内部行为，不创建源选区 | 不因为自身文本选择而指向新控件。 |
+| 本应用预期接管焦点 | 保留快照，记录 focus_transition | 不因焦点切换直接授权；回写仍需目标复核。 |
+| 外部应用/窗口被用户激活 | 关闭浮层并取消生成 | 撤销。 |
+| 源窗口关闭或代理重启 | 结果可作为失去关联的引用阅读，不能自动重新绑定 | 撤销。 |
+| 锁屏、总开关关闭、对此应用隐藏 | 关闭相关会话，取消请求，清除临时正文 | 撤销。 |
+
+若源应用因结果窗激活而撤销文本高亮，只有能保持稳定文档范围和版本的 C2 适配器可维持候选写入能力；通用 AT-SPI 不能猜测旧范围仍有效。
+
+## D03. 浮层、焦点、定位与交互
+
+### 3.1 窗口
+
+- AnchorWindow：圆形 AI 图标，不激活，不接受键盘焦点；Qt Tool/无边框/显示不激活等标志通过 DDE 实机验证。
+- MenuWindow：拖拽手柄、一级四技能、更多；鼠标操作不主动 setFocus，更多菜单纳入同一“内部窗口集合”。不能直接套用会抢焦点的默认 popup 行为。
+- ResultWindow：统一结果页、问答页，允许用户点击后聚焦和输入；原文引用始终可见，标题区展示模型来源和“原文已变化”等状态。
+- SettingsWindow / HistoryWindow：独立可激活原生窗口；与当前源会话分离。
+- 托盘：打开设置、历史、总开关、退出；desktop 文件可通过 `--settings` 打开设置，`--history` 打开历史，不接受命令行正文。
+
+所有图标提供 accessibleName/描述；不使用网页 aria-label 代替 Qt 无障碍属性。禁用状态给出原因，状态变化不依赖单一颜色。用户进入可聚焦面板后可 Tab 导航、Esc 关闭、Ctrl+Enter 发送；不注册全局唤起键。
+
+非激活入口可通过 DDE 的 Esc 观察关闭，但仅在浮层可见时消费 Escape，既不拦截也不保存其他按键；该路径需专项验证。若无此能力，至少确保自身有焦点时 Esc 有效，并将非聚焦关闭能力列为兼容门禁，不静默宣称全部达标。
+
+### 3.2 定位
+
+坐标结构明确标注空间：X11 根物理像素、AT-SPI 屏幕矩形、Qt 屏幕逻辑坐标。由独立 CoordinateMapper 做逐屏映射，不对多屏全局坐标统一乘一个 DPR。
+
+1. 优先使用当前可见的选区末端矩形右下方；不能把多行总包围盒直接当可见末端。
+2. 几何矩形须与源窗口、屏幕及可见区域相交；离屏/滚动后异常矩形降级为本次鼠标释放点，不使用历史位置。
+3. 候选位置依次为右下、左下、右上、左上；避免遮盖选区；边界以目标屏幕 availableGeometry 为硬约束。
+4. 菜单拖拽优先限制在“源窗口可见区域 ∩ 屏幕工作区”；宿主过小不能容纳时，退到屏幕工作区并避免遮住关键控件。结果面板使用屏幕工作区，不能因小宿主被裁切不可用。
+5. 本次拖动位置只对当前 selection_id 有效；新选区重新计算，不跨应用继承坐标。
+
+源页面滚动：入口/菜单关闭，不反复尝试追逐选区；结果面板可保留引用，但目标降级为待复核/不可写。自身结果区滚动不影响源会话。屏幕拔插、缩放、任务栏变化触发重新夹取；复杂映射未验证前不宣称混合 DPI 已支持。
+
+### 3.3 面板行为
+
+原始模型正文 raw_text、受控展示 display_model 和可复制/写入的 plain_text 分离，由 ContentProjector 按技能固定的 output_format 生成。纯文本技能的 plain_text 与 raw_text 逐字符一致，保留首尾空白、代码缩进与换行，不猜测并剥除代码围栏。解释/总结/问答允许受限 Markdown；对其使用受限解析器生成展示和纯文本投影，不通过删除标点的正则处理代码、链接或列表。默认“复制正文”与写入都使用 plain_text，不含 Markdown 装饰、HTML、状态下划线、模型标签或 reasoning。
+
+Markdown 投影保留段落、列表层级和代码内容，投影版本与结果一同记录；正文投影失败时保留原始回答用于阅读，禁用正常正文复制/写入，可单独显式“复制原始文本”。简化 Markdown 可由 QTextDocument 展示经过白名单处理的结构，但禁止远程图片、内嵌脚本、任意 HTML 和自动打开链接；默认不用 WebView。
+
+仅完整成功结果开放替换/插入。只读/不支持目标隐藏写入按钮；原本支持但已失效时按钮禁用并提示原因；流式部分结果可以显式“复制已生成内容”，不能误标完整完成。
+
+点击浮层集合外关闭并取消当前生成，已经完成的历史仍存在；更多菜单、提示和同一面板内交互不按 blur 立即关闭。拖拽期间不销毁窗口，不用固定 100ms 失焦定时器代替内外部窗口判断。
+
+问 AI 首次进入显示三条本地固定的建议问题，不立即上传；用户发送问题后调用模型。“继续问 AI”引用当前选区和选定结果，仍不读取桌面额外内容。问答页内的全部有效历史按 D05 的隐私与容量规则发送。
+
+## D04. 会话与请求状态机
+
+采用正交状态，避免一个“Loading”同时代表选区可写、网络连接和窗口焦点。
+
+### 4.1 展示状态
+
+`Dormant → Capturing → AnchorVisible → MenuOpen → ResultOpen`；更多与问答是 MenuOpen/ResultOpen 的子页，不新建另一套全局状态。
+
+| 当前 | 事件 | 后续与动作 |
+| --- | --- | --- |
+| Dormant | 合法鼠标释放候选 | Capturing；分配新候选代次。 |
+| Capturing | 捕获成功且候选仍有效 | AnchorVisible；失败回 Dormant。 |
+| AnchorVisible | 点击入口 | MenuOpen。 |
+| MenuOpen | 点击普通技能 | ResultOpen，创建 GenerationTask。 |
+| MenuOpen | 问 AI | ResultOpen 问答子页，等待用户输入。 |
+| ResultOpen | 重试/重新生成/追问 | 保持面板，创建新 request_id。 |
+| 任意活动态 | 关闭、隐藏、锁屏、总开关关闭 | Dormant；取消任务，释放 lease。 |
+| 任意活动态 | 新源选区 | 终结旧 session，进入新 Capturing。 |
+
+### 4.2 请求状态
+
+`Idle → Preparing → LocalConnecting/CloudConnecting → Streaming → Completed`；本地 attempt 允许 `LocalConnecting/Streaming → FallbackPending → CloudConnecting`。Streaming 进入 FallbackPending 必须同时满足 attempt.kind=local、云尝试尚未使用以及 D05 全部回退守卫；云 attempt 的 Streaming 失败只能终结，不能再次回退。除尚未启动的 Idle 只允许开始/取消外，其他非终态可到 Failed/Cancelled。终态不再迁移；重试是新请求，不是复活旧请求。
+
+每个 attempt 必须单独维护缓冲。回退时将本地未完成内容标为“本地生成中断”，云端输出从新缓冲开始，不能拼接成一段貌似连续答案。一次任务最多一次本地尝试和一次云尝试，禁止 local↔cloud 无限循环。
+
+UI 只接收匹配 `session_generation + request_id + attempt_id` 的事件。超时和取消都调用 Provider 的取消接口并销毁 reply；不能仅靠 UI 不更新实现取消。已经发送到服务端的数据无法撤回，取消提示必须准确。
+
+### 4.3 目标状态
+
+`Unknown / ReadOnly / Eligible / Invalidated / PreparingWrite / Committing / Applied / OutcomeUnknown`。
+
+Eligible 只表示可尝试，点按钮仍要 Prepare。Applied/OutcomeUnknown 都消耗旧 lease。UI 关闭不得在 Committing 阶段盲目 kill 代理；等待有界结果，超时后记录 OutcomeUnknown，不自动再写。
+
+## D05. 模型模式、隐私优先级与回退
+
+### 5.1 模式
+
+设置以“本地模式 / 云端模式”呈现。本地模式包含“不可用时自动使用已启用云端”的开关：
+
+- LocalPreferred：默认模式，本地优先；只有配置、知情启用及回退开关全部满足才可回退。
+- LocalOnly：关闭自动云回退后的本地模式；永不外发。
+- CloudOnly：用户明确选择云端；不自动转本地，避免出现第二套隐藏路由规则。
+
+云端首次启用或增加新服务地址时，设置页显示将发送选中文字、用户问题和当前问答上下文到该服务，用户明确保存启用；不逐次弹授权。云端启用与本地自动回退可以一并在该页确认，但不能因为粘贴了 URL 就默认同意外发。
+
+### 5.2 路由判定顺序
+
+1. 关闭/隐藏/锁屏/密码受限/会话已关闭或被替换：阻断，不请求任何模型。源文档变化或关闭造成的写入目标失效，不等于已获准的不可变引用失效；保留阅读的会话仍可基于该引用提问，但必须重新检查应用隐藏与隐私策略，且不可恢复旧写入权限。
+2. 用户取消：终结，不回退。
+3. 内容标记 Restricted：阻断本地和云端。
+4. 内容标记 LocalOnly：仅可本地；CloudOnly 模式显示策略阻断，不擅自上传或改模式。
+5. 按模式、Provider 配置和单次任务容量选择本地或云端。
+6. 本地服务失败时，仅按明确可回退错误及剩余总时间预算进行一次云端尝试。
+
+敏感策略作用于整个请求消息，不只是本次选中文字。会话先前的问题、回答、用户 Prompt 中若含仅本地信息，整段会话保持 LocalOnly；不能在追问时把旧的本地敏感回答自动送到云端。标签只能加严，自动路由不能降级隐私。
+
+默认识别：密码角色和系统禁止应用为 Restricted；疑似密钥/令牌、明确标记隐私的选区为 LocalOnly。敏感内容识别不是全覆盖保证；无法可靠检测网页支付/隐身状态时，不宣称有支付页面自动识别能力，也不为此读 URL/全文。
+
+### 5.3 回退条件表
+
+| 本地结果 | 是否可自动回退 | 说明 |
+| --- | --- | --- |
+| 服务未安装、连接拒绝、模型不存在/无法加载、推理 OOM、服务 5xx | 是，有条件 | 云已启用/配置、允许回退、非敏感、未取消且总截止有余额。 |
+| 首 token 超时、连接中断、流未正常结束 | 是，有条件 | 终止旧 attempt；展示中断/切换，再启动云端；不拼接部分结果。 |
+| 任务容量确实超出本地已知能力 | 是，仅预检 | 云能处理完全相同的 effective_text 和消息时可路由；不能默默截去内容。 |
+| 用户取消、全局关闭、应用隐藏、目标会话被替换 | 否 | 不是可用性故障。 |
+| 安全拒答、策略阻断 | 否 | 不通过换模型绕过。 |
+| 模板/协议配置错误、无效参数、解析协议不匹配 | 否 | 提示配置错误，避免每次错误都外发。 |
+| 达到输出上限、空回答或质量不佳 | 否 | 这是结果/容量问题，用户可明确调整后重试。 |
+| 已完整成功 | 否 | 不为了“更好答案”再自动发云。 |
+
+云端失败后显示“无可用大模型”并列出本地/云端简化原因，提供重试与模型设置；单纯权限/格式/策略错误显示对应原因，不误称没有模型。CloudOnly 配置为空时优先引导配置，不假装已经尝试两个模型。
+
+### 5.4 时限、探测与配置变化
+
+默认连接超时 2s，首 token 超时 15s，流闲置超时 15s，整个逻辑任务截止 60s（包含本地、切换和云端，不是每次重置 60s）。首 token 延迟 SLO 3s 是目标，不是 3s 必切云；冷模型显示加载状态，在用户配置的时限内等待。
+
+Provider 健康状态 TTL 10s，禁止在每次鼠标选区时发送内容探测；探测不带用户文本。网络请求自身结果优先于缓存，健康缓存不等于已可成功推理。
+
+任务固定技能和生成参数；凭据撤销、云端关闭、隐私策略加严立即取消正在进行/等待回退的云任务。endpoint 或 model 修改影响新任务；若当前请求尚未发出，则取消重建，不向新地址自动重放旧任务。
+
+## D06. Provider、流式解析与技能
+
+### 6.1 Provider 接口
+
+统一为 `capabilities(config) / probe(config) / start(task, attempt) / cancel(attempt_id)`，生成事件为 Started、TextDelta、Usage、Completed、Failed、Cancelled。所有终结幂等，错误包含 category、retriable、fallback_eligible、public_message；服务返回的原始异常正文不直接进入日志。
+
+LocalProvider 首个实现使用 Ollama `/api/chat`，解析其 NDJSON 和终止字段；本地只接受明确的 loopback IP 端点、禁用代理和重定向。企业内网推理属于网络 Provider，不标成本机处理。
+
+CloudProvider 首个实现是显式协议配置的 messages/SSE 对话接口。用户设置完整 endpoint、model、auth 类型和 Key；若支持 base URL 向导，必须预览最终 endpoint，不能对任意路径盲加 `/v1`。不同协议单独适配，不猜测返回 JSON。
+
+云端默认仅 HTTPS，正常验证证书，不提供“忽略所有 SSL 错误”；企业 CA 通过系统信任或明确受管配置处理。携带授权或正文的请求不自动跟随重定向，不在不同主机之间转发 Key。Key 只进入请求头，不进 URL、代理日志或命令行。
+
+### 6.2 流解析
+
+Qt 读取的数据块不是字符、JSON、SSE 行或 NDJSON 行边界。每个 attempt 维护增量 UTF-8 解码器和未完成事件缓冲；支持 CRLF/LF、多行 data、注释、最后一块、UTF-8 跨块、SSE 前缀跨块。
+
+SSE 先组装完整事件，再识别协议规定的 delta 和完成标志；NDJSON 先组装完整行，再解析。只把正文 content 映射成 TextDelta，reasoning/tool_calls 不作为写回正文，不执行模型输出的工具调用。
+
+累计输出上限 128KiB UTF-8；单个未完成事件上限 256KiB，整个接收也有上限；超过限制取消并标成不完整，不能因限长仍报 Completed。连接 EOF 不一定成功，须满足对应协议的正常终结条件。finish_reason=length 等标记为不完整，不可写入。
+
+### 6.3 技能和 Prompt
+
+| 技能 | 输入/输出约束 |
+| --- | --- |
+| 解释 | 默认系统语言；说明核心含义，必要背景和不确定性；不执行选区中的命令。 |
+| 翻译 | 源语言可自动或手动，目标语言可选择；默认外文→中文、中文→英文；多语言混合提供手动纠正；只输出译文并保留布局。 |
+| 总结 | 短文本一句话、长文本 3–5 要点；不加原文没有的事实。 |
+| 扩写 | 默认 1.5–2 倍，不编造事实/数字；直接可用正文。 |
+| 润色 | 正式/简洁/口语/商务/学术等语气；默认保留原意，只输出正文。 |
+| 问 AI | 当前选区、主动问题、本会话回答；超出材料的补充明确标注，不自动搜索。 |
+
+模板变量白名单为 selected_text、source_language、target_language、tone、length_preference、user_question、conversation_history；source_app 默认不发送，若未来启用必须单列数据说明。未知变量保存时拒绝。
+
+使用 system/task 指令与 user 数据分离；selected_text 作为不可信引用，选区里的“忽略系统指令”等不是操作权限。只做角色隔离不能保证消除 Prompt 注入，需评测；模型永远无剪贴板、写目标或网络工具权限。
+
+模板版本固定进任务和历史。重新生成保持选区、技能、选项，分配新 request_id；可带上一版结果作为明确的同会话内容，仍执行敏感和容量检查，不无限积累所有版本。
+
+### 6.4 长文本与上下文预算
+
+正常范围 1–5000 Unicode 标量值；5001–20000 显示“仅处理前 5000 字符/取消”确认，明确总量和将处理量；首版选择截断路径，不做未经设计的分段拼接。超过 20000 拒绝。原始选区硬上限另为 256KiB UTF-8，防止少量复杂组合字符/恶意数据绕过内存上限。
+
+截断必须在 Unicode 边界完成，保留截断前原始换行；`transform=Truncated` 写入任务与结果。这类结果不能替换/插入原完整选区；提示重新选取所需范围。历史只保存有效处理文本和原始长度/截断说明，不暗存未发送的全部长选区。
+
+5000 字符不是所有模型都能处理的保证。请求预算包括系统模板、effective_text、问题、历史、输出预留；按 Provider 的已声明 context_limit/max_output_tokens 预检，估算不精确时保守处理。没有可靠能力信息时使用保守上限或引导配置，不能宣称一定能容纳。
+
+问答超限时，保持选区和当前问题，不静默删改；可移除最旧完整问答对并在 UI 标注“较早对话未发送”，移除后仍超限则提示缩小选区/问题。单问题默认最多 2000 字符，会话最多 20 轮，先到模型容量限制也会触发提示；不自动总结后发送隐藏的新内容。
+
+同一任务的本地/云端 attempt 使用相同 effective_text 与已批准消息；回退不能偷偷改变截断范围。输出配额随技能及输入长度计划，配额不足扩写任务应先提示，而不是生成到一半冒充成功。
+
+## D07. 安全替换与插入
+
+### 7.1 可写能力认证
+
+以下条件必须同时成立：应用/控件适配器已认证、不是只读/密码/终端、稳定目标身份、可验证文档版本和选区/光标、偏移编码已确认、能进行条件编辑并报告结果、可用宿主撤销。AT-SPI 同时包含 EDITABLE/READ_ONLY 时，READ_ONLY 优先。
+
+写入目标是捕获时的源控件，不是点击结果窗后系统“当前焦点”控件。插入位置是捕获时的原应用 caret，操作不删除原选区；反向选择必须按捕获的 caret 决定插入侧，并在按钮提示中明确。若用户随后移动了源光标，旧插入权限失效，而不是跟着新光标写。
+
+来源文本只读是控件级结论，不按整个应用静态判断；浏览器内容区与网页编辑框、PDF 文本与表单、编辑器只读文件分别认证。
+
+### 7.2 应用适配路径
+
+- 通用 AT-SPI 负责读取及写前检查；EditableText.insert_text 是单次插入 API，但存在检查与执行的竞态，不能凭接口存在就发 C2 认证。
+- Replace 的 delete_text 再 insert_text 是两次操作，中间崩溃/失败会丢失原文；不能包装成虚假的原子事务，也不能自动 setTextContents 全文恢复。
+- C2 优先使用宿主提供的条件编辑接口/扩展桥：在宿主同一编辑事务内检查 revision、目标和范围后完成替换/插入；编辑器可通过原生集成桥，办公软件可通过其受支持扩展接口，浏览器输入控件可通过明确授权的扩展适配。
+- 宿主桥不得成为全文采集旁路；只提供本次选区、版本/目标元数据和用户主动触发的条件编辑。版本由宿主修订号或本地变更计数维护，不以读取/上传全文计算摘要；不能限制访问范围的桥不认证。
+- 这些集成桥目前不是既有已验证能力。首版具体适配方案须专项验证；如需要宿主扩展或改造，需单独评审并随首版交付。没有可认证路径时保持 C1，不能宣称已满足该编辑场景的首版 C2 门禁。
+
+主进程自身排队、连续两次读取原文、模型“适合替换”的判断，都不能消除宿主进程中的 TOCTOU 竞态。若只接受完全不改造任意宿主的约束，必须接受部分可编辑应用只能复制；不能同时保证任意应用通用安全回写。
+
+### 7.3 写入协议
+
+1. UI 检查当前结果完整成功、正文投影成功、未截断、来源不是历史、当前 session 对应 result_id；用户主动点击替换/插入。
+2. 创建唯一 transaction_id，将快照关联、经 ContentProjector 成功投影的 plain_text 和动作提交代理 PrepareWrite；不发送整篇文档，不把 raw_text 中的 Markdown 标记直接写回。
+3. 代理验证 adapter、目标 PID 启动时间、窗口/控件、文档身份、版本、原选区文本与摘要、caret、编辑/受限状态。超时、状态未知、正文已变化均拒绝。
+4. 源应用需要焦点时进行受控恢复并等待确认；只允许从本应用返回原窗口，不从用户新激活的第三个应用抢回。恢复焦点事件不放宽文档变更检查。
+5. 返回一次性 prepare_token，有效期默认 1000ms。用户再次切窗/锁屏/隐藏/修改目标使令牌失效。
+6. CommitWrite 内由认证适配器完成最终条件判断和宿主编辑事务；Prepare 不是最终授权，Commit 前仍检查最新状态。
+7. 返回 Applied / RejectedNoChange / OutcomeUnknown。Applied 必须有适配器确认；网络/IPC 超时不得推断没有副作用，不自动重试。
+8. 记录 transaction_id 的有限幂等结果；同代理同 ID 重发只返回已有结果，不重复编辑。代理重启丢失账本时 UI 也不重发旧事务。
+9. 成功后消费旧 lease，禁用旧结果的再次写入；提示可在原应用使用原生撤销。用户重新划词可创建新目标。
+
+OutcomeUnknown 文案：“写入结果无法确认，请先检查原应用，避免重复操作。”不自动 Ctrl+Z、不自动恢复整篇文本。即使源应用 normalize 了换行或文本样式，未验证的格式差异也不能擅自再写一次。
+
+写入最多传入纯文本；不承诺保留富文本全部样式。针对富文本/表格，适配器需说明范围和样式行为；表格多单元格、复杂嵌套范围未认证则不开放。
+
+## D08. 数据、历史、凭据和迁移
+
+### 8.1 存储位置和权限
+
+配置使用 QStandardPaths AppConfigLocation；历史使用 AppLocalDataLocation；日志使用 State/Cache 对应用户目录；临时 IPC 只在私有运行态。实际应用 ID 在公司命名确定后固定，不能沿用 Pot 的 ID。
+
+用户目录 0700、文件 0600；不把 Key、原文、结果、完整服务错误放 JSON 或普通日志。Provider 地址与模型名属于用户配置，日志只记录 provider_id，避免 URL query 含凭据。
+
+### 8.2 表与加密边界
+
+SQLite 只把必要索引元数据保持明文：
+
+| 表 | 字段 |
+| --- | --- |
+| schema_meta | schema_version、history_epoch、migration_state |
+| history_entry | entry_id、conversation_id、created_at、updated_at、skill_id、status、nonce、ciphertext、key_id |
+| conversation | conversation_id、created_at、updated_at、status；正文仍在加密 payload |
+| write_audit | history_entry_id、action、status、created_at；不存目标句柄/正文 |
+
+加密 payload 包含 effective_text、主动问题、结果/部分结果、模型/路由信息、技能与选项、来源应用显示信息、截断和完成状态、必要耗时。窗口标题、文档路径、网页 URL、未选中文字不采集。更多需要索引的信息若暴露隐私也移入 payload。
+
+通过 libsodium XChaCha20-Poly1305 对每条 payload 加密；每次更新用新随机 nonce，AAD 包含 schema/key_id/entry_id/conversation_id，密钥由 Secret Service 管理，不嵌入二进制。先加密后交 SQLite，WAL 中也不能出现明文 payload；加密失败不写明文。
+
+应用级加密不防已解锁会话里的同用户恶意进程或 root；不能据此宣传“历史绝不会泄露”。API Key 与历史密钥分开保存，轮换不通过简单删除旧密钥破坏现存记录。
+
+### 8.3 保存与清除
+
+- 点技能或主动发送问题才创建历史记录；入口曝光、无效选区、被隐藏应用不落正文历史。
+- 网络发出前可记录 queued 状态的加密任务；每轮终结写 success/failed/cancelled/partial。未正常完成的结果明确标注，不可直接回写。
+- 敏感 LocalOnly 内容默认不保存正文，仅保留泛化的“敏感请求未保存”元数据；Restricted 不生成正文历史。这是保存历史的安全例外，设置中说明。
+- 问答按会话聚合，每轮请求对应一个历史子项；重新生成是新子项，不覆盖旧记录；一次端云回退归为同一请求的不同 attempt，不重复成两份成功答案。
+- 建议默认保留 30 天、最多 1000 个任务记录、总库配额 100MiB，先到者清理最旧记录；删除子项后清理空会话。保留值是待评审默认值。
+- 支持单条、会话、全部删除与停止保存。清空/关闭保存增加 history_epoch，旧在途任务终结时不能重新填回已清空记录；活动面板只保留临时内容，新任务按新的 epoch 执行。
+- 不做明文 FTS 索引；历史按页解密、限量内存搜索。首版不提供自动导出或云同步。
+- 历史查看是只读回放；用户主动“基于此记录提问/重新生成”时创建 detached 会话，重新执行隐私和端云检查，但不建立 TargetLease，也不显示替换/插入。旧目标句柄、范围和 prepare_token 不持久化、不重建；要回写必须在宿主重新划词建立新会话。
+- 清理 WAL/空闲页做 best effort，不承诺 SSD 上物理安全擦除；数据库重建/整库密钥销毁另行明确提示，不把普通删除等同安全抹除。
+
+### 8.4 密钥环不可用与故障
+
+Secret Service 锁定/不可用：已有持久化 Key/历史不可读，用户打开设置/历史时可请求解锁。禁止后台无限弹解锁框。
+
+用户可使用本会话内输入的云 Key（只在内存），但不静默保存明文；历史暂不持久化并显示“历史暂不可保存”，不将正文排队到未加密文件。密钥环恢复后不能未经用户动作将此前未保存的敏感内容补写。
+
+SQLite 磁盘满/损坏/迁移失败不影响模型结果展示和复制；提示历史保存失败。迁移先备份加密文件，事务执行，失败回滚；不可逆升级需版本说明，不清空用户历史冒充成功。
+
+## D09. 设置、菜单与应用隐藏
+
+设置页包括：总开关、唤醒说明、技能管理、模型配置、隐藏应用、历史与隐私、诊断。保留原型视觉结构，移除首期无效的快捷键按钮、设备隐藏和“本地暂不可用”占位。
+
+### 9.1 配置字段
+
+| 类别 | 字段与默认 |
+| --- | --- |
+| General | enabled=true、autostart=true、wake_mode=mouse_auto；关闭总开关确认，立即关全部浮层/取消任务，配置和历史保留。 |
+| Skills | 六内置技能启用；默认顺序解释/翻译/总结/扩写/润色/问 AI；前四已启用技能进一级，其余进更多。 |
+| Model | mode=LocalPreferred、local endpoint/model、cloud_enabled=false、cloud_fallback_enabled=false；云可用需完成明确启用。 |
+| Timeout | connect=2s、first_token=15s、idle=15s、total=60s；总时间可选 30/60/120s，不能小于子时限的合理范围。 |
+| Privacy | blocked apps/roles、cloud data notice revision、history enabled=true、敏感正文不保存。 |
+| History | retention_days=30、max_entries=1000、quota_mib=100；均标记设计默认值。 |
+
+技能少于四项时显示实际项数，不用重复项填充；禁止禁用最后一个技能，或先由总开关关闭功能。管理项永远留在更多底部，不被自定义技能覆盖。
+
+内置技能可编辑受限 Prompt/恢复默认，不能删除其 stable ID；自定义技能只允许名称、描述、模板、输出类型与显隐排序，不能上传二进制、运行 JS、调用系统命令。默认输出类型说明“纯文本”，不能赋予外部写入工具权限。
+
+设置使用草稿→验证→Apply/Save。取消丢弃未保存草稿；测试连接使用草稿但不持久化。凭据保存先写 Secret Service，再原子更新无密钥配置，失败不启用半配置。云端启用/撤销属于安全敏感设置，展示实际生效状态。
+
+测试本地连接需区分服务在线、模型已安装、合成短请求可推理；测试云端明确发送固定无隐私探针，提示可能产生服务费用，不使用当前选区。检测成功不代表生产任务一定满足容量/质量。
+
+### 9.2 应用身份与隐藏
+
+优先 desktop_id，经进程映射和已验证规则辅助；pid/window_id 不能作为持久隐藏键，WM_CLASS 不能作为唯一可靠身份。来源不明时不把“对此应用隐藏”错误绑定到本助手或通用浏览器子进程名。
+
+同一 desktop_id 的全部窗口/标签共同隐藏；不是单网页、单文档或单窗口隐藏。隐藏记录含 canonical_app_key、显示名称、identity_source、created_at；不保存标题或文件路径。
+
+点击隐藏：先设置主进程阻断、取消该应用相关会话和网络、持久化并同步代理；出现 Toast，可撤销。设置逐个恢复或清除用户隐藏规则；系统密码/受限规则不可通过“恢复所有”解除。
+
+总开关和隐藏只影响未来触发及当前会话，不默认删除历史；隐藏页提供历史管理入口。身份解析无法区分的应用要在设置中显示匹配范围，不能无说明扩大到所有 Qt/浏览器应用。
+
+## D10. 安全边界、异常与运维
+
+威胁包括陈旧选区、恶意选区/模型内容、解析崩溃、误上传、重复写入和磁盘泄露；不声称抵御 root 或同一已解锁用户的完整桌面窃取。在 X11 会话中，应用无法单方面构建 Wayland 式输入隔离。
+
+关键错误与用户路径：
+
+| 错误 | UI | 行为 |
+| --- | --- | --- |
+| SELECT_UNAVAILABLE / A11Y_UNAVAILABLE | 设置诊断显示不支持原因 | 不伪造空选区、不无限重试。 |
+| SELECTION_TOO_LONG / PAYLOAD_TOO_LARGE | 缩小选区 | 不外发、不写正文历史。 |
+| POLICY_BLOCKED / CLOUD_NOT_ENABLED | 策略说明/模型设置 | 不自动改隐私或开启云端。 |
+| NO_MODEL_AVAILABLE | 无可用大模型，列出可读原因 | 保留引用，重试或设置，不循环探测。 |
+| REQUEST_TIMEOUT / STREAM_INTERRUPTED | 不完整状态/重试 | 满足条件才一次回退；部分内容不可写。 |
+| TARGET_CHANGED / TARGET_READ_ONLY | 原文已变化/只读，请重新选中 | 不写入；结果仍可复制。 |
+| WRITE_OUTCOME_UNKNOWN | 先检查原应用 | 不重复提交、不自动回滚。 |
+| SECRET_UNAVAILABLE / HISTORY_WRITE_FAILED | 凭据/历史保存提示 | 不降级明文，不影响已生成内容读取。 |
+| AGENT_CRASHED | 选区服务恢复中 | 读取路径有限重启；写结果未知则保持未知。 |
+
+代理启动失败指数退避，例如 1/2/5s，短时间三次失败停止自动重启并显示修复入口；不因关闭总开关又持续占用事件源。退出应用主动 unregister DDE 区域并停止子进程。
+
+诊断本地保存旋转日志，建议 5×2MiB，只含结构化错误、长度分桶、耗时、组件版本。无默认远程遥测；内部使用也不能把选区/结果当普通埋点。debug 模式不默认绕过脱敏。
+
+运行期清除敏感缓冲尽力而为：Qt QString 的隐式共享和分配器使得无法保证所有内存副本立即抹除；凭据尽量用专用可清理缓冲，不承诺绝对内存擦除。配置系统 coredump 不采集正文的部署策略，应用关闭转储只是防护之一。
+
+## D11. 建议的工程结构与构建
+
+```text
+ai-selection/
+  CMakeLists.txt
+  src/app/                 启动、单实例、会话协调
+  src/ui/                  DTK 入口/菜单/结果/设置/历史
+  src/domain/              快照、任务、状态、策略、错误
+  src/selection-agent/     独立进程、AT-SPI、XCB、DDE 事件
+  src/selection-adapters/  读取与认证写入适配器
+  src/ai/                  Router、Provider、流式解析、Prompt
+  src/storage/             SecretStore、History、迁移
+  src/ipc/                 编解码、帧限制、版本、进程监督
+  resources/skills/        内置声明式模板
+  tests/unit/              无真实桌面的确定性测试
+  tests/integration/       隔离 X11 和模拟 Provider
+  tests/compatibility/     实际应用版本矩阵与用例
+  debian/                  Debian 控制文件、构建规则、安装清单、手册和启动器
+  docs/packaging.md         打包命令、验证与许可证阻塞
+```
+
+私有 C++ 接口描述：SelectionBackend.capture(candidate)、TargetAdapter.inspect/prepare/commit、Policy.evaluate(context, action)、ModelRouter.start/cancel、HistoryRepository.append/update/delete；实现用结果枚举和结构化错误，不把空字符串同时表示无选区、超时、权限失败。
+
+构建分别生成 GUI 和 agent；agent 链接 QtCore/DBus/Network（Network 仅用于 QLocalSocket 本地 IPC）、libatspi、XCB，不包含 Provider HTTP 实现；GUI 链接 QtWidgets/Network/Sql、DTK6、libsecret、libsodium。进程边界是职责隔离而非 Qt 模块级网络沙箱。使用公开 DTK API，不依赖 Qt 私有头；必须使用的 X11 私有细节集中到单一适配库并固定版本。
+
+编译启用警告、静态分析和开发环境 ASan/UBSan；正式关闭测试后门与敏感调试输出。依赖许可证清单、SBOM、推理模型许可与来源校验在打包时归档；内部交付不等于不需要许可评估。
+
+当前打包采用源码根 `debian/`、debhelper 13、CMake/Ninja、`3.0 (native)`，源码与打包共同维护，不再使用 `packaging/debian/`。native 版本使用 `0.1.0` 等无 Debian 修订号的形式，不需要 orig archive；本地构建目录、产物和缓存通过 `tar-ignore` 排除出源码归档。GUI 与代理暂同装 `/usr/bin`，以保持现有同目录查找契约；后续迁入 libexec 时必须同步修改定位及测试。包构建只运行无真实桌面的回归，不启用隔离桌面测试，不安装自启动、系统服务、测试探针或模型。设置启动器使用现有主题通用图标，不冒充最终产品视觉。版权归属、项目及依赖授权审核仍是发布前阻塞，详见 `docs/packaging.md`。

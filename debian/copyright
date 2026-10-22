@@ -1,0 +1,15 @@
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: ai-selection
+Source: Internal project; no public upstream source URL has been supplied.
+Comment: The source tree does not currently contain an upstream copyright or
+ license declaration. The copyright holder(s) and actual license terms must
+ be confirmed with the project owner and recorded here before redistribution.
+ This packaging metadata does not grant any rights to use or redistribute the
+ program.
+
+Files: *
+Copyright: Copyright holder and years not yet confirmed
+License: UNKNOWN
+ The upstream license has not been declared or verified. Do not redistribute
+ this package until the project owner supplies and approves the applicable
+ copyright and license information.

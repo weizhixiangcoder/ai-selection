@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "baseline_version": "1.0-draft",
+  "scope": {
+    "platform": "DDE/X11",
+    "user_session_only": true,
+    "input_method_integration": false,
+    "global_activation_shortcut": false,
+    "wayland": false,
+    "executable_plugins": false,
+    "ocr": false,
+    "writeback_in_first_release": true
+  },
+  "content_contract": {
+    "raw_response_immutable": true,
+    "default_copy_field": "plain_text",
+    "write_field": "plain_text",
+    "projection_required": true,
+    "history_followup_session": "detached",
+    "history_restores_target_lease": false,
+    "host_bridge_reads_full_document": false
+  },
+  "limits": {
+    "normal_characters": 5000,
+    "maximum_characters": 20000,
+    "selection_utf8_bytes": 262144,
+    "output_utf8_bytes": 131072,
+    "incomplete_event_bytes": 262144,
+    "ipc_frame_bytes": 1048576,
+    "question_characters": 2000,
+    "conversation_turns": 20,
+    "history_days": 30,
+    "history_entries": 1000,
+    "history_quota_mib": 100
+  },
+  "timing_ms": {
+    "candidate_debounce": 60,
+    "anchor_p95_target": 300,
+    "menu_p95_target": 150,
+    "warm_first_token_p95_target": 3000,
+    "connect_timeout": 2000,
+    "first_token_timeout": 15000,
+    "stream_idle_timeout": 15000,
+    "task_deadline_default": 60000,
+    "write_prepare_token_ttl": 1000,
+    "health_cache_ttl": 10000
+  },
+  "modes": ["LocalPreferred", "LocalOnly", "CloudOnly"],
+  "privacy_labels": ["Normal", "LocalOnly", "Restricted"],
+  "fallback_eligible_errors": [
+    "LOCAL_NOT_INSTALLED", "CONNECTION_REFUSED", "MODEL_NOT_FOUND",
+    "MODEL_LOAD_FAILED", "OUT_OF_MEMORY", "SERVICE_5XX",
+    "FIRST_TOKEN_TIMEOUT", "STREAM_INTERRUPTED", "TASK_CAPACITY_UNAVAILABLE"
+  ],
+  "fallback_forbidden_errors": [
+    "CANCELLED", "POLICY_BLOCKED", "SAFETY_REFUSAL", "CONFIG_INVALID",
+    "PROTOCOL_INVALID", "INVALID_ARGUMENT", "OUTPUT_LIMIT", "EMPTY_OUTPUT",
+    "QUALITY_UNSATISFACTORY", "COMPLETED"
+  ],
+  "fallback_required_gates": [
+    "mode_is_local_preferred", "privacy_is_normal", "cloud_enabled",
+    "cloud_configured", "cloud_fallback_enabled", "not_cancelled",
+    "session_active", "deadline_remaining", "eligible_failure",
+    "attempt_is_local", "cloud_attempt_unused"
+  ],
+  "maximum_attempts": {"local": 1, "cloud": 1},
+  "ui_states": ["Dormant", "Capturing", "AnchorVisible", "MenuOpen", "ResultOpen"],
+  "ui_transitions": {
+    "Dormant": ["Capturing"],
+    "Capturing": ["AnchorVisible", "Dormant", "Capturing"],
+    "AnchorVisible": ["MenuOpen", "Dormant", "Capturing"],
+    "MenuOpen": ["ResultOpen", "Dormant", "Capturing"],
+    "ResultOpen": ["Dormant", "Capturing"]
+  },
+  "request_states": [
+    "Idle", "Preparing", "LocalConnecting", "CloudConnecting", "Streaming",
+    "FallbackPending", "Completed", "Failed", "Cancelled"
+  ],
+  "request_terminal_states": ["Completed", "Failed", "Cancelled"],
+  "request_transitions": {
+    "Idle": ["Preparing", "Cancelled"],
+    "Preparing": ["LocalConnecting", "CloudConnecting", "Failed", "Cancelled"],
+    "LocalConnecting": ["Streaming", "FallbackPending", "Failed", "Cancelled"],
+    "CloudConnecting": ["Streaming", "Failed", "Cancelled"],
+    "Streaming": ["Completed", "FallbackPending", "Failed", "Cancelled"],
+    "FallbackPending": ["CloudConnecting", "Failed", "Cancelled"],
+    "Completed": [],
+    "Failed": [],
+    "Cancelled": []
+  },
+  "request_transition_guards": {
+    "LocalConnecting->FallbackPending": ["all_fallback_gates"],
+    "Streaming->FallbackPending": ["all_fallback_gates"]
+  },
+  "write_required_gates": [
+    "explicit_user_action", "certified_adapter", "complete_success",
+    "input_not_transformed", "same_active_selection", "live_target_lease",
+    "not_history_replay", "editable_and_not_readonly", "not_protected",
+    "not_terminal", "identity_matches", "revision_matches", "range_matches",
+    "caret_matches", "conditional_host_transaction", "policy_allows",
+    "plain_text_projection_success", "host_undo_supported"
+  ],
+  "write_terminal_outcomes": ["Applied", "RejectedNoChange", "OutcomeUnknown"],
+  "required_requirement_ids": [
+    "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
+    "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
+    "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34"
+  ]
+}

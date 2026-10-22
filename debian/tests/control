@@ -1,0 +1,3 @@
+Test-Command: test -x /usr/bin/ai-selection && test -x /usr/bin/ai-selection-agent && test -r /usr/share/applications/ai-selection.desktop && test -r /usr/share/man/man1/ai-selection.1.gz && test -r /usr/share/man/man1/ai-selection-agent.1.gz && /usr/bin/ai-selection-agent --help >/dev/null
+Depends: @
+Restrictions: superficial

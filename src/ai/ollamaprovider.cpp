@@ -1,0 +1,116 @@
+#include "ollamaprovider.h"
+#include "domain/contracts.h"
+#include <QJsonDocument>
+#include <QJsonObject>
+#include <QNetworkProxy>
+#include <QStringDecoder>
+
+namespace Selection {
+bool NdjsonDecoder::feed(const QByteArray &bytes)
+{
+    wireBytes_ += bytes.size();
+    if (!error_.isEmpty()) return false;
+    if (wireBytes_ > 2 * 1024 * 1024) { error_ = "RESPONSE_LIMIT"; return false; }
+    buffer_ += bytes;
+    while (buffer_.contains('\n')) {
+        const auto newline = buffer_.indexOf('\n');
+        QByteArray line = buffer_.first(newline);
+        buffer_.remove(0, newline + 1);
+        if (line.size() > 256 * 1024) { error_ = "EVENT_LIMIT"; return false; }
+        if (line.endsWith('\r')) line.chop(1);
+        if (line.isEmpty()) continue;
+        if (done_) { error_ = "PROTOCOL_INVALID"; return false; }
+        QStringDecoder utf8(QStringDecoder::Utf8);
+        const QString validated = utf8.decode(line);
+        Q_UNUSED(validated);
+        QJsonParseError parsing;
+        auto document = QJsonDocument::fromJson(line, &parsing);
+        if (utf8.hasError() || parsing.error != QJsonParseError::NoError || !document.isObject()) {
+            error_ = "PROTOCOL_INVALID"; return false;
+        }
+        const auto object = document.object();
+        if (object.contains("error")) { error_ = "SERVICE_ERROR"; return false; }
+        if (!object.value("done").isBool() || (object.contains("message") && !object.value("message").isObject())) {
+            error_ = "PROTOCOL_INVALID"; return false;
+        }
+        const auto message = object.value("message").toObject();
+        if ((!object.value("done").toBool() && !message.value("content").isString())
+            || (message.contains("role") && message.value("role").toString() != "assistant")
+            || (message.contains("tool_calls") && (!message.value("tool_calls").isArray() || !message.value("tool_calls").toArray().isEmpty()))) {
+            error_ = "PROTOCOL_INVALID"; return false;
+        }
+        if (message.contains("content") && !message.value("content").isString()) { error_ = "PROTOCOL_INVALID"; return false; }
+        text_ += message.value("content").toString();
+        if (text_.toUtf8().size() > MaximumOutputBytes) { error_ = "OUTPUT_LIMIT"; return false; }
+        if (object.value("done").toBool()) {
+            if (object.value("done_reason").toString() != "stop") { error_ = "INCOMPLETE_OUTPUT"; return false; }
+            done_ = true;
+        }
+    }
+    if (buffer_.size() > 256 * 1024) { error_ = "EVENT_LIMIT"; return false; }
+    return true;
+}
+bool NdjsonDecoder::finish()
+{
+    if (!buffer_.isEmpty() && !feed("\n")) return false;
+    if (!done_ && error_.isEmpty()) error_ = "STREAM_INTERRUPTED";
+    if (text_.trimmed().isEmpty() && error_.isEmpty()) error_ = "EMPTY_OUTPUT";
+    return error_.isEmpty();
+}
+OllamaProvider::OllamaProvider(QObject *parent) : QObject(parent)
+{
+    network_.setProxy(QNetworkProxy::NoProxy);
+    idle_.setSingleShot(true);
+    deadline_.setSingleShot(true);
+    connect(&idle_, &QTimer::timeout, this, [this] { fail("STREAM_TIMEOUT"); });
+    connect(&deadline_, &QTimer::timeout, this, [this] { fail("TASK_TIMEOUT"); });
+}
+void OllamaProvider::start(const QUrl &endpoint, const QString &model, const QJsonArray &messages)
+{
+    cancel();
+    decoder_ = {};
+    if (!validLoopbackEndpoint(endpoint) || model.trimmed().isEmpty()) { emit failed("CONFIG_INVALID"); return; }
+    QNetworkRequest request(endpoint);
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+    request.setTransferTimeout(15000);
+    reply_ = network_.post(request, QJsonDocument(QJsonObject{{"model", model}, {"messages", messages}, {"stream", true},
+        {"options", QJsonObject{{"num_predict", 1024}}}}).toJson(QJsonDocument::Compact));
+    auto *current = reply_;
+    connect(current, &QNetworkReply::readyRead, this, [this, current] {
+        if (reply_ != current) return;
+        if (current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) { fail("HTTP_ERROR"); return; }
+        if (!decoder_.feed(current->readAll())) { fail(decoder_.error()); return; }
+        idle_.start(15000);
+        emit textChanged(decoder_.text());
+    });
+    connect(current, &QNetworkReply::finished, this, [this, current] {
+        if (reply_ != current) return;
+        const auto status = current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+        if (status && status != 200) { fail("HTTP_ERROR"); return; }
+        if (current->error() != QNetworkReply::NoError) { fail("LOCAL_UNAVAILABLE"); return; }
+        if (!decoder_.feed(current->readAll()) || !decoder_.finish()) { fail(decoder_.error()); return; }
+        const auto text = decoder_.text();
+        cancel();
+        emit completed(text);
+    });
+    idle_.start(15000);
+    deadline_.start(60000);
+}
+void OllamaProvider::cancel()
+{
+    idle_.stop();
+    deadline_.stop();
+    if (!reply_) return;
+    auto *previous = reply_;
+    reply_ = nullptr;
+    previous->disconnect(this);
+    previous->abort();
+    previous->deleteLater();
+}
+void OllamaProvider::fail(const QString &code)
+{
+    cancel();
+    emit failed(code);
+}
+}

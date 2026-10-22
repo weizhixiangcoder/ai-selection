@@ -1,0 +1,60 @@
+.TH AI-SELECTION 1 "2026-10-22" "AI Selection 0.1.0" "User Commands"
+.SH NAME
+ai-selection \- AI text-selection assistant for a DDE/X11 user session
+.SH SYNOPSIS
+.B ai-selection
+.RI [ options ]
+.SH DESCRIPTION
+.B ai-selection
+opens the development settings for a system-wide AI text-selection assistant.
+It runs as the current user and is not an input method.
+Normal operation requires a DDE/X11 session.
+Automatic text capture is disabled at startup and must be enabled explicitly.
+.PP
+The current baseline can send explicitly selected text to a separately
+configured local Ollama service.
+It does not yet implement cloud routing, encrypted history, or certified
+text replacement and insertion.
+The package does not install a model, enable autostart, or change system-wide
+accessibility settings.
+.SH OPTIONS
+.TP
+.B \-h, \-\-help
+Display command-line help.
+.TP
+.B \-\-help-all
+Display help including Qt-specific options.
+.TP
+.B \-v, \-\-version
+Display the application version.
+.TP
+.B \-\-settings
+Open the settings window. Startup currently opens this window by default.
+.TP
+.B \-\-diagnostic-only
+Disable global desktop monitoring and model requests for diagnostic startup.
+.TP
+.BI \-\-quit-after-ms " milliseconds"
+Exit after a positive number of milliseconds in diagnostic-only mode.
+This option has no effect during normal operation.
+.SH FILES
+Settings use Qt's per-user configuration locations under the organization
+.B internal.ai-selection
+and application
+.BR ai-selection-dev .
+The current baseline does not store selection history or credentials.
+.SH EXIT STATUS
+.TP
+.B 0
+Normal termination.
+.TP
+.B 65
+A non-diagnostic launch was attempted outside an X11 session.
+.TP
+.B 66
+No per-user runtime directory is available.
+.TP
+.B 73
+The single-instance lock could not be acquired.
+.SH SEE ALSO
+.BR ai-selection-agent (1)

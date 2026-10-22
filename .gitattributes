@@ -1,0 +1,2 @@
+docs/reference/*.html -text -whitespace
+docs/reference/*.docx binary

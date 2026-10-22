@@ -1,0 +1,10 @@
+ai-selection (0.1.0) UNRELEASED; urgency=medium
+
+  * Add initial Debian packaging for the DDE/X11 application and selection agent.
+  * Install a settings launcher, manual pages and development-baseline notes.
+  * Run non-desktop regression tests and project documentation checks.
+  * Record unresolved upstream licensing as a distribution blocker.
+  * Use a revision-free native version and exclude local build artifacts from
+    the native source archive.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Thu, 22 Oct 2026 13:53:59 +0800

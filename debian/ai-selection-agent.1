@@ -1,0 +1,41 @@
+.TH AI-SELECTION-AGENT 1 "2026-10-22" "AI Selection 0.1.0" "User Commands"
+.SH NAME
+ai-selection-agent \- private text-selection worker for AI Selection
+.SH SYNOPSIS
+.B ai-selection-agent
+.BI \-\-ipc-fd " descriptor"
+.RB [ \-\-diagnostic-only ]
+.SH DESCRIPTION
+.B ai-selection-agent
+is started and supervised by
+.BR ai-selection (1).
+It is not intended to be started manually or as a system service.
+It shares the current user's session permissions and does not provide a
+security sandbox.
+.PP
+The worker validates an inherited Unix stream socket and the parent's
+credentials before accepting private IPC messages.
+It does not perform model requests or provide unrestricted text writeback.
+.SH OPTIONS
+.TP
+.B \-h, \-\-help
+Display command-line help.
+.TP
+.B \-\-help-all
+Display help including Qt-specific options.
+.TP
+.BI \-\-ipc-fd " descriptor"
+Use the already-open private Unix stream socket supplied by the parent.
+The descriptor must be at least 3 and must pass the parent and UID checks.
+.TP
+.B \-\-diagnostic-only
+Do not register desktop monitoring or read selected text.
+.SH EXIT STATUS
+.TP
+.B 0
+Normal termination.
+.TP
+.B 64
+The supplied IPC descriptor or peer credentials are invalid.
+.SH SEE ALSO
+.BR ai-selection (1)

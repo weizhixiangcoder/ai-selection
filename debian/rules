@@ -1,0 +1,28 @@
+#!/usr/bin/make -f
+
+export DEB_BUILD_MAINT_OPTIONS = hardening=+all
+
+include /usr/share/dpkg/architecture.mk
+
+BUILD_TESTING = ON
+ifneq (,$(filter nocheck,$(DEB_BUILD_OPTIONS) $(DEB_BUILD_PROFILES)))
+BUILD_TESTING = OFF
+endif
+
+%:
+	dh $@ --buildsystem=cmake+ninja --builddirectory=obj-$(DEB_HOST_GNU_TYPE)
+
+override_dh_auto_configure:
+	dh_auto_configure -- -DBUILD_TESTING=$(BUILD_TESTING) -DSELECTION_ENABLE_DESKTOP_TESTS=OFF
+
+override_dh_auto_test:
+ifeq ($(BUILD_TESTING),ON)
+	python3 docs/design/validate_design.py
+	desktop-file-validate debian/ai-selection.desktop
+	env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u AT_SPI_BUS_ADDRESS dh_auto_test --no-parallel
+else
+	@:
+endif
+
+override_dh_auto_install:
+	dh_auto_install --destdir=debian/tmp

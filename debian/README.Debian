@@ -1,0 +1,26 @@
+AI Selection development baseline
+=================================
+
+This package targets a logged-in DDE/X11 user session. Wayland is not supported.
+Start AI Selection from the application launcher or run ai-selection --settings.
+The package neither enables autostart nor registers a system service.
+
+Automatic text capture is initially disabled. Enabling it requires a known,
+unlocked DDE session. Unknown lock state is treated as unavailable. No global
+shortcut, simulated copy/paste, OCR or clipboard monitoring is installed.
+
+Local inference requires a separately installed and configured Ollama service
+and model. No model is downloaded or started by this package. Cloud routing,
+encrypted history, certified replacement/insertion and the final prototype UI
+are not implemented in this baseline. It is not the complete first release.
+
+The selection agent is a private child process, not an independently managed
+service. It currently lives next to the GUI in /usr/bin because the GUI locates
+it relative to its own executable. The agent cannot be usefully started alone.
+
+Use diagnostic-only mode for a startup smoke test; it does not enable text
+capture or model calls. Do not exercise real desktop selections automatically
+as part of package validation. Synthetic desktop tests are a separate opt-in.
+
+Upstream licensing is unresolved. The copyright file records this explicitly;
+package generation is not permission to redistribute the software.

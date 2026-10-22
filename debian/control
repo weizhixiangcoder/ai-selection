@@ -1,0 +1,38 @@
+Source: ai-selection
+Section: utils
+Priority: optional
+Maintainer: weizhixiang <weizhixiang@hygon.com>
+Rules-Requires-Root: no
+Build-Depends:
+ debhelper-compat (= 13),
+ cmake (>= 3.25),
+ desktop-file-utils <!nocheck>,
+ libatspi2.0-dev,
+ libdtk6widget-dev,
+ libglib2.0-dev,
+ libxcb1-dev,
+ ninja-build,
+ pkgconf,
+ python3 <!nocheck>,
+ qt6-base-dev (>= 6.8)
+Standards-Version: 4.7.4
+
+Package: ai-selection
+Architecture: linux-any
+Depends:
+ ${shlibs:Depends},
+ ${misc:Depends},
+ at-spi2-core,
+ dbus-user-session,
+ qt6-qpa-plugins
+Description: system-wide AI text-selection assistant for DDE/X11
+ AI Selection is a desktop application that offers AI actions for explicitly
+ selected text in a DDE/X11 user session. It is independent of input methods.
+ .
+ This development baseline supports local Ollama requests. Cloud routing,
+ encrypted history and certified text replacement/insertion are not yet
+ implemented. Automatic selection capture is disabled at startup.
+ .
+ This package includes the graphical application and its private selection
+ agent. It does not include or install a local inference engine or model,
+ enable autostart, or change desktop accessibility settings.

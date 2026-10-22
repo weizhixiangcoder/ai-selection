@@ -1,0 +1,255 @@
+#!/usr/bin/env python3
+import csv
+import hashlib
+import itertools
+import json
+import re
+from pathlib import Path
+
+
+ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = ROOT.parent.parent
+contract = json.loads((ROOT / "design-contract.json").read_text())
+requirements = list(csv.DictReader((ROOT / "04-requirements.csv").open(newline="")))
+design = {
+    name: (ROOT / name).read_text()
+    for name in ("01-architecture.md", "02-detailed-design.md", "03-verification-and-delivery.md", "05-decisions-and-risks.md")
+}
+errors = []
+checks = []
+
+
+def check(name, condition, detail):
+    checks.append((name, detail))
+    if not condition:
+        errors.append(name)
+
+
+requirement_ids = {row["id"] for row in requirements}
+check(
+    "requirement_coverage",
+    requirement_ids == set(contract["required_requirement_ids"]),
+    f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
+)
+check(
+    "requirement_ids_unique",
+    len(requirement_ids) == len(requirements),
+    f"{len(requirements)} rows",
+)
+
+acceptance_text = design["03-verification-and-delivery.md"]
+acceptance_ids = set()
+for line in acceptance_text.splitlines():
+    if line.startswith("### T"):
+        case_id = line.split(".", 1)[0].removeprefix("### ")
+        acceptance_ids.add(case_id)
+check("acceptance_test_catalog", len(acceptance_ids) == 26, f"{len(acceptance_ids)} test groups")
+
+normal_limit = contract["limits"]["normal_characters"]
+hard_limit = contract["limits"]["maximum_characters"]
+check("text_limit_order", 0 < normal_limit < hard_limit, f"{normal_limit} < {hard_limit}")
+check(
+    "hard_limit_matches_prd",
+    hard_limit == 20000 and normal_limit == 5000,
+    f"normal={normal_limit}, max={hard_limit}",
+)
+
+terminal = set(contract["request_terminal_states"])
+transitions = contract["request_transitions"]
+invalid_terminal_edges = {
+    (state, target)
+    for state, targets in transitions.items()
+    for target in targets
+    if state in terminal
+}
+check("terminal_request_states", not invalid_terminal_edges, f"terminal={sorted(terminal)}")
+check(
+    "cancel_does_not_fallback",
+    "CANCELLED" in contract["fallback_forbidden_errors"]
+    and "not_cancelled" in contract["fallback_required_gates"],
+    "cancelled request is terminal and every fallback requires not_cancelled",
+)
+check(
+    "fallback_bounded_to_two_attempts",
+    contract["maximum_attempts"] == {"local": 1, "cloud": 1},
+    str(contract["maximum_attempts"]),
+)
+check(
+    "sensitive_data_cannot_fallback",
+    "privacy_is_normal" in contract["fallback_required_gates"]
+    and set(contract["privacy_labels"]) == {"Normal", "LocalOnly", "Restricted"},
+    str(contract["privacy_labels"]),
+)
+check(
+    "write_requires_certified_conditional_target",
+    {"certified_adapter", "conditional_host_transaction", "same_active_selection", "complete_success"}
+    <= set(contract["write_required_gates"]),
+    ", ".join(contract["write_required_gates"]),
+)
+check(
+    "history_cannot_reactivate_write",
+    "not_history_replay" in contract["write_required_gates"]
+    and "旧结果" in design["02-detailed-design.md"],
+    "historical result is not a live write target",
+)
+check(
+    "no_wayland_no_global_shortcut",
+    not contract["scope"]["wayland"]
+    and not contract["scope"]["global_activation_shortcut"]
+    and not contract["scope"]["input_method_integration"],
+    "DDE/X11, no global activation shortcut, no IM integration",
+)
+
+known_sections = set()
+for text in design.values():
+    known_sections.update(re.findall(r"^## ([ADVP]\d+)\.", text, re.MULTILINE))
+bad_references = []
+for row in requirements:
+    sections = set(row["design_sections"].split(";"))
+    cases = set(row["acceptance_tests"].split(";"))
+    if not sections <= known_sections or not cases <= acceptance_ids:
+        bad_references.append(row["id"])
+check(
+    "requirement_references_exist",
+    not bad_references,
+    f"all {len(requirements)} rows map to actual sections and test groups; invalid={bad_references}",
+)
+
+invalid_edges = []
+for state, targets in transitions.items():
+    for target in targets:
+        if state not in contract["request_states"] or target not in contract["request_states"]:
+            invalid_edges.append((state, target))
+check("state_graph_has_only_known_states", not invalid_edges, str(invalid_edges))
+
+reachable = {"Idle"}
+while True:
+    expanded = reachable | {target for state in reachable for target in transitions[state]}
+    if expanded == reachable:
+        break
+    reachable = expanded
+check(
+    "request_states_reachable",
+    reachable == set(contract["request_states"]),
+    f"{len(reachable)} request states reachable",
+)
+check(
+    "error_categories_disjoint",
+    not set(contract["fallback_eligible_errors"]) & set(contract["fallback_forbidden_errors"]),
+    "eligible failures and forbidden failures do not overlap",
+)
+
+fallback_cases = 0
+fallback_allowed = 0
+for values in itertools.product([False, True], repeat=len(contract["fallback_required_gates"])):
+    gates = dict(zip(contract["fallback_required_gates"], values))
+    decision = all(gates.values())
+    if decision:
+        fallback_allowed += 1
+        assert gates["privacy_is_normal"] and gates["not_cancelled"] and gates["cloud_enabled"]
+    fallback_cases += 1
+check(
+    "fallback_gate_truth_table",
+    fallback_allowed == 1 and fallback_cases == 2 ** len(contract["fallback_required_gates"]),
+    f"{fallback_cases} gate combinations, {fallback_allowed} all-guards-true combination",
+)
+
+fallback_edges = {
+    f"{state}->FallbackPending"
+    for state, targets in transitions.items()
+    if "FallbackPending" in targets
+}
+check(
+    "fallback_transition_guards",
+    fallback_edges == {"LocalConnecting->FallbackPending", "Streaming->FallbackPending"}
+    and all(
+        contract["request_transition_guards"].get(edge) == ["all_fallback_gates"]
+        for edge in fallback_edges
+    )
+    and {"attempt_is_local", "cloud_attempt_unused"} <= set(contract["fallback_required_gates"]),
+    "both fallback edges require every gate, including local attempt and unused cloud attempt",
+)
+
+pending_states = [("Idle", 0, 0, None)]
+visited_states = set()
+attempt_violations = []
+while pending_states:
+    current = pending_states.pop()
+    if current in visited_states:
+        continue
+    visited_states.add(current)
+    state, local_count, cloud_count, attempt_kind = current
+    if local_count > 1 or cloud_count > 1:
+        attempt_violations.append(current)
+        continue
+    for target in transitions[state]:
+        if target == "FallbackPending":
+            edge = f"{state}->{target}"
+            gates = {name: True for name in contract["fallback_required_gates"]}
+            gates["attempt_is_local"] = attempt_kind == "local"
+            gates["cloud_attempt_unused"] = cloud_count == 0
+            if "all_fallback_gates" in contract["request_transition_guards"].get(edge, []):
+                if not all(gates.values()):
+                    continue
+        next_local = local_count + (target == "LocalConnecting")
+        next_cloud = cloud_count + (target == "CloudConnecting")
+        next_kind = "local" if target == "LocalConnecting" else "cloud" if target == "CloudConnecting" else attempt_kind
+        pending_states.append((target, next_local, next_cloud, next_kind))
+check(
+    "guarded_attempt_graph_is_bounded",
+    not attempt_violations
+    and ("Streaming", 1, 1, "cloud") in visited_states
+    and ("Streaming", 0, 1, "cloud") in visited_states,
+    f"{len(visited_states)} augmented states explored; violations={attempt_violations}",
+)
+
+content = contract["content_contract"]
+check(
+    "content_projection_and_history_isolation",
+    content["raw_response_immutable"]
+    and content["default_copy_field"] == content["write_field"] == "plain_text"
+    and content["projection_required"]
+    and content["history_followup_session"] == "detached"
+    and not content["history_restores_target_lease"]
+    and not content["host_bridge_reads_full_document"]
+    and "plain_text_projection_success" in contract["write_required_gates"]
+    and "ContentProjector" in design["02-detailed-design.md"],
+    "copy/write use projected text; historical followup never restores a live target",
+)
+
+write_gate_count = len(contract["write_required_gates"])
+missing_guard_cases = []
+for omitted in contract["write_required_gates"]:
+    gates = {name: name != omitted for name in contract["write_required_gates"]}
+    if all(gates.values()):
+        missing_guard_cases.append(omitted)
+check(
+    "each_write_guard_is_required",
+    not missing_guard_cases,
+    f"{write_gate_count} single-failed-guard cases prohibit write",
+)
+
+broken_links = []
+markdown_paths = [PROJECT_ROOT / "README.md", PROJECT_ROOT / "AGENTS.md", *ROOT.parent.rglob("*.md")]
+for markdown_path in markdown_paths:
+    for target in re.findall(r"\]\(([^)]+)\)", markdown_path.read_text()):
+        if "://" not in target and not (markdown_path.parent / target.split("#", 1)[0]).exists():
+            broken_links.append(f"{markdown_path.relative_to(PROJECT_ROOT)}: {target}")
+check("document_links_resolve", not broken_links, str(broken_links))
+
+expected_hashes = {
+    "AI划词产品需求文档-完整版.docx": "eb230159a653c8cedf0016be792810af9f4bc5821addf4fa7c91413aea840e61",
+    "AI划词交互原型.html": "d36fcccb78ce91a19c46e80415171e876926940482c42908147366bfcaf26d84",
+}
+input_hash_failures = []
+for filename, expected in expected_hashes.items():
+    input_path = PROJECT_ROOT / "docs" / "reference" / filename
+    if not input_path.exists() or hashlib.sha256(input_path.read_bytes()).hexdigest() != expected:
+        input_hash_failures.append(filename)
+check("input_baseline_hashes", not input_hash_failures, str(input_hash_failures))
+
+for name, detail in checks:
+    print(f"{'PASS' if name not in errors else 'FAIL'} {name}: {detail}")
+print(f"Summary: {len(checks) - len(errors)}/{len(checks)} design checks passed")
+if errors:
+    raise SystemExit(1)

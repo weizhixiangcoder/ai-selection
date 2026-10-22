@@ -1,0 +1,6 @@
+compression = xz
+compression-level = 6
+tar-ignore = build*
+tar-ignore = obj-*
+tar-ignore = artifacts
+tar-ignore = __pycache__

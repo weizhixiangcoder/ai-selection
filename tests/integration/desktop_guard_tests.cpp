@@ -1,0 +1,185 @@
+#include "ipc/channel.h"
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDir>
+#include <QFileInfo>
+#include <QProcess>
+#include <QtTest>
+#include <fcntl.h>
+#include <cstring>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <xcb/xcb.h>
+
+using namespace Selection;
+static QString agentExecutable;
+class SyntheticSession : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "com.deepin.SessionManager")
+    Q_PROPERTY(bool Locked READ locked)
+public:
+    bool locked() const { return locked_; }
+    void change(bool value) { locked_ = value; emit LockedChanged(value); }
+signals:
+    void LockedChanged(bool locked);
+private:
+    bool locked_ = true;
+};
+class SyntheticMonitor : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "com.deepin.api.XEventMonitor")
+public slots:
+    QString RegisterFullScreen() { return "synthetic-area"; }
+    void UnregisterArea(const QString &) { }
+signals:
+    void ButtonPress(int button, int horizontal, int vertical, const QString &area);
+    void ButtonRelease(int button, int horizontal, int vertical, const QString &area);
+};
+class DesktopGuardTests : public QObject {
+    Q_OBJECT
+private slots:
+    void lockDisablesAndUnlockDoesNotEnable()
+    {
+        QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
+        auto bus = QDBusConnection::sessionBus();
+        SyntheticSession session;
+        SyntheticMonitor monitor;
+        QVERIFY(bus.registerService("com.deepin.SessionManager"));
+        QVERIFY(bus.registerObject("/com/deepin/SessionManager", &session, QDBusConnection::ExportAllProperties | QDBusConnection::ExportAllSignals));
+        QVERIFY(bus.registerService("com.deepin.api.XEventMonitor"));
+        QVERIFY(bus.registerObject("/com/deepin/api/XEventMonitor", &monitor, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals));
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) == 0);
+        QProcess process;
+        const int parent = descriptors[0];
+        const int child = descriptors[1];
+        process.setChildProcessModifier([parent, child] { close(parent); if (fcntl(child, F_SETFD, 0) != 0) _exit(127); });
+        process.start(agentExecutable, {"--ipc-fd", QString::number(child)});
+        QVERIFY(process.waitForStarted());
+        close(child);
+        Channel channel(parent);
+        QSignalSpy messages(&channel, &Channel::messageReceived);
+        auto find = [&](const QString &type) {
+            QJsonObject result;
+            for (const auto &arguments : messages) {
+                const auto message = arguments.first().toJsonObject();
+                if (message.value("type").toString() == type) result = message;
+            }
+            return result;
+        };
+        QVERIFY(channel.send(envelope("Hello", {})));
+        QTRY_VERIFY_WITH_TIMEOUT(!find("Hello").isEmpty(), 5000);
+        const auto generation = find("Hello").value("agent_generation").toString();
+        QTRY_VERIFY_WITH_TIMEOUT(find("LockState").value("payload").toObject().value("known").toBool(), 5000);
+        QVERIFY(find("LockState").value("payload").toObject().value("locked").toBool());
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "locked"}})));
+        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "locked");
+        QVERIFY(!find("PolicyAck").value("payload").toObject().value("enabled").toBool());
+        session.change(false);
+        QTRY_VERIFY(!find("LockState").value("payload").toObject().value("locked").toBool(true));
+        QVERIFY(!find("PolicyAck").value("payload").toObject().value("enabled").toBool());
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "unlocked"}})));
+        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "unlocked");
+        QVERIFY(find("PolicyAck").value("payload").toObject().value("enabled").toBool());
+        QTRY_VERIFY_WITH_TIMEOUT(find("Capabilities").value("payload").toObject().value("dde_mouse").toBool(), 5000);
+        QProcess fixture;
+        fixture.start(QFileInfo(agentExecutable).dir().filePath("selection-fixture"));
+        QVERIFY(fixture.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(bus.interface()->isServiceRegistered("internal.SelectionFixture").value(), 5000);
+        QTest::qWait(900);
+        auto *connection = xcb_connect(nullptr, nullptr);
+        QVERIFY(!xcb_connection_has_error(connection));
+        const auto root = xcb_setup_roots_iterator(xcb_get_setup(connection)).data->root;
+        auto atom = [connection](const char *name) {
+            auto *reply = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, false, strlen(name), name), nullptr);
+            const auto result = reply ? reply->atom : quint32(XCB_ATOM_NONE);
+            free(reply);
+            return result;
+        };
+        const auto pidAtom = atom("_NET_WM_PID");
+        auto *tree = xcb_query_tree_reply(connection, xcb_query_tree(connection, root), nullptr);
+        QVERIFY(tree);
+        xcb_window_t source = XCB_WINDOW_NONE;
+        for (int index = 0; index < xcb_query_tree_children_length(tree); ++index) {
+            const auto window = xcb_query_tree_children(tree)[index];
+            auto *reply = xcb_get_property_reply(connection, xcb_get_property(connection, false, window, pidAtom, XCB_ATOM_CARDINAL, 0, 1), nullptr);
+            if (reply && reply->format == 32 && xcb_get_property_value_length(reply) == 4
+                && *static_cast<quint32 *>(xcb_get_property_value(reply)) == quint32(fixture.processId())) source = window;
+            free(reply);
+        }
+        free(tree);
+        QVERIFY(source);
+        const auto activeAtom = atom("_NET_ACTIVE_WINDOW");
+        xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &source);
+        xcb_flush(connection);
+        QTest::qWait(100);
+        auto select = [&] {
+            monitor.ButtonPress(1, 500, 500, "synthetic-area");
+            QTest::qWait(50);
+            auto message = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "Select");
+            bus.asyncCall(message);
+            QTest::qWait(250);
+            monitor.ButtonRelease(1, 500, 500, "synthetic-area");
+        };
+        messages.clear();
+        select();
+        QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty(), 5000);
+        const auto selected = find("SelectionReady").value("payload").toObject();
+        QCOMPARE(selected.value("text").toString(), QStringLiteral("  SAFE 中文🙂 tail  "));
+        QCOMPARE(selected.value("write_capability").toString(), "unsupported");
+        QCOMPARE(selected.value("candidate_id").toString(), find("Candidate").value("payload").toObject().value("candidate_id").toString());
+        xcb_window_t other = root;
+        xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &other);
+        xcb_flush(connection);
+        QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
+        xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &source);
+        xcb_flush(connection);
+        QTest::qWait(50);
+        messages.clear();
+        monitor.ButtonPress(1, 500, 500, "synthetic-area");
+        QTRY_VERIFY(!find("Candidate").isEmpty());
+        QVERIFY(channel.send(envelope("CancelRead", generation, {{"session_generation", "unlocked"},
+            {"candidate_id", find("Candidate").value("payload").toObject().value("candidate_id")}})));
+        QTest::qWait(100);
+        auto message = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "Select");
+        bus.asyncCall(message);
+        QTest::qWait(250);
+        monitor.ButtonRelease(1, 500, 500, "synthetic-area");
+        QTest::qWait(250);
+        QVERIFY(find("SelectionReady").isEmpty());
+        messages.clear();
+        select();
+        QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty(), 5000);
+        fixture.terminate();
+        QVERIFY(fixture.waitForFinished(2000));
+        QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
+        xcb_disconnect(connection);
+        messages.clear();
+        session.change(true);
+        QTRY_VERIFY(!find("SessionLocked").isEmpty());
+        QTRY_VERIFY(find("LockState").value("payload").toObject().value("locked").toBool());
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "relocked"}})));
+        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "relocked");
+        QVERIFY(!find("PolicyAck").value("payload").toObject().value("enabled").toBool());
+        QVERIFY(bus.unregisterService("com.deepin.SessionManager"));
+        QTRY_VERIFY(!find("LockState").value("payload").toObject().value("known").toBool(true));
+        QVERIFY(channel.send(envelope("Shutdown", generation)));
+        QTRY_COMPARE(process.state(), QProcess::NotRunning);
+        QCOMPARE(process.exitCode(), 0);
+        bus.unregisterObject("/com/deepin/SessionManager");
+        bus.unregisterObject("/com/deepin/api/XEventMonitor");
+        bus.unregisterService("com.deepin.api.XEventMonitor");
+    }
+};
+int main(int argc, char **argv)
+{
+    QCoreApplication application(argc, argv);
+    if (argc != 2) return 64;
+    agentExecutable = QString::fromLocal8Bit(argv[1]);
+    DesktopGuardTests tests;
+    int testArgc = 1;
+    return QTest::qExec(&tests, testArgc, argv);
+}
+#include "desktop_guard_tests.moc"

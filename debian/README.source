@@ -1,0 +1,37 @@
+This is a native Debian source package using format 3.0 (native).
+Source and Debian packaging are maintained together. The package version is
+0.1.0 and must not contain a Debian revision such as -1.
+
+The package builds the CMake project with debhelper compatibility level 13.
+Tests use the normal non-desktop CTest suite; synthetic desktop tests remain an
+explicit developer opt-in and are not run during package builds.
+
+The project has not yet declared its upstream copyright holder or license.
+debian/copyright records this unresolved status rather than guessing. This
+source package is a packaging scaffold and must not be redistributed until
+the project owner confirms the applicable rights and updates debian/copyright.
+
+DTK6 development packages may only be available from the target DDE
+distribution, not from standard Debian repositories.
+
+The Maintainer and changelog identity were initialized from the current
+workspace's Git configuration. Confirm the responsible maintainer before
+publishing. The changelog deliberately uses UNRELEASED.
+
+Full source and binary build from the project root:
+
+    dpkg-checkbuilddeps
+    dpkg-buildpackage -us -uc -j8
+
+Add -b for a binary-only build, or use -S for a source-only build. No orig
+archive is required: the native source archive ai-selection_0.1.0.tar.xz includes
+debian/ alongside the source and project documentation. Git metadata is excluded
+by dpkg-source; debian/source/options also excludes local build directories,
+artifacts and Python caches with tar-ignore. Raw DOCX and HTML design inputs
+must remain intact in the source archive. See docs/packaging.md for additional
+validation steps.
+
+There is no debian/watch because no public upstream release feed exists.
+There are no maintainer scripts, services, autostart entries or privilege
+changes. The application and its private agent remain in the same /usr/bin
+directory because the current controller resolves the agent as a sibling.
