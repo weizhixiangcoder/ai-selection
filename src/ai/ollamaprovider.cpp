@@ -1,4 +1,5 @@
 #include "ollamaprovider.h"
+#include "diagnostics/logging.h"
 #include "domain/contracts.h"
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -69,7 +70,12 @@ void OllamaProvider::start(const QUrl &endpoint, const QString &model, const QJs
 {
     cancel();
     decoder_ = {};
-    if (!validLoopbackEndpoint(endpoint) || model.trimmed().isEmpty()) { emit failed("CONFIG_INVALID"); return; }
+    requestId_ = Log::nextRequestId();
+    elapsed_.start();
+    firstOutput_ = false;
+    terminal_ = false;
+    Log::write(Log::Level::Info, "model.request.start", {{"request_id", requestId_}, {"mode", "local"}});
+    if (!validLoopbackEndpoint(endpoint) || model.trimmed().isEmpty()) { fail("CONFIG_INVALID"); return; }
     QNetworkRequest request(endpoint);
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
@@ -81,6 +87,10 @@ void OllamaProvider::start(const QUrl &endpoint, const QString &model, const QJs
         if (reply_ != current) return;
         if (current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() != 200) { fail("HTTP_ERROR"); return; }
         if (!decoder_.feed(current->readAll())) { fail(decoder_.error()); return; }
+        if (!firstOutput_ && !decoder_.text().isEmpty()) {
+            firstOutput_ = true;
+            Log::write(Log::Level::Debug, "model.request.first_output", {{"request_id", requestId_}, {"mode", "local"}, {"elapsed_ms", elapsed_.elapsed()}});
+        }
         idle_.start(15000);
         emit textChanged(decoder_.text());
     });
@@ -91,6 +101,9 @@ void OllamaProvider::start(const QUrl &endpoint, const QString &model, const QJs
         if (current->error() != QNetworkReply::NoError) { fail("LOCAL_UNAVAILABLE"); return; }
         if (!decoder_.feed(current->readAll()) || !decoder_.finish()) { fail(decoder_.error()); return; }
         const auto text = decoder_.text();
+        terminal_ = true;
+        Log::write(Log::Level::Info, "model.request.completed", {{"request_id", requestId_}, {"mode", "local"},
+            {"elapsed_ms", elapsed_.elapsed()}, {"http_status", status}});
         cancel();
         emit completed(text);
     });
@@ -99,6 +112,10 @@ void OllamaProvider::start(const QUrl &endpoint, const QString &model, const QJs
 }
 void OllamaProvider::cancel()
 {
+    if (!terminal_) {
+        Log::write(Log::Level::Info, "model.request.cancelled", {{"request_id", requestId_}, {"mode", "local"}, {"elapsed_ms", elapsed_.elapsed()}});
+        terminal_ = true;
+    }
     idle_.stop();
     deadline_.stop();
     if (!reply_) return;
@@ -110,6 +127,11 @@ void OllamaProvider::cancel()
 }
 void OllamaProvider::fail(const QString &code)
 {
+    terminal_ = true;
+    Log::write(Log::Level::Error, "model.request.failed", {{"request_id", requestId_}, {"mode", "local"}, {"code", code},
+        {"elapsed_ms", elapsed_.isValid() ? elapsed_.elapsed() : 0},
+        {"http_status", reply_ ? reply_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() : 0},
+        {"network_error", reply_ ? int(reply_->error()) : 0}});
     cancel();
     emit failed(code);
 }

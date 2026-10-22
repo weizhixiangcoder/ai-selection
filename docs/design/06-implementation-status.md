@@ -1,5 +1,38 @@
 # 06 实现状态与 AI 接手指南
 
+## 当前迭代：0.2.3 可控运行诊断
+
+- 新增 `src/diagnostics/logging.*`，off/error/info/debug过滤、UTC/PID/组件JSONL、输出字段白名单与并发完整行写入。默认off，`--debug`简写；与显式 `--log-level` 互斥。级别不持久化，不改自启动项。
+- 已运行实例可通过相同命令动态更新等级；主进程确认收到后经私有 `LoggingUpdate` 向代理透传，启动参数也传递等级。代理stderr转发至主进程原stderr。二次启动不能接管原日志输出，不能把终端重定向当作原实例日志文件。
+- 覆盖启动/私有代理握手/退出/IPC、设置保存与校验、凭据配置结果、连接测试、锁屏/策略/候选和模型请求生命周期。模型日志包含模式、进程内请求序号、耗时、HTTP与Qt网络状态；无逐token或原始服务错误。替换无条件MODEL_CONFIG_REJECTED日志，UI错误提示不受off影响。
+- 不记录Key、选区、问题、回答、URL、模型名、来源路径或请求体；未接管Qt/DTK自身输出。当前不创建/旋转日志，规划的5×2MiB文件日志仍未实现。实际使用见 `docs/diagnostics.md`，后续AI不能误称为持久诊断服务。
+- 验证：2026-10-22 Debug构建、CTest **5/5 PASS**、设计 **25/25 PASS**；隔离AT-SPI/DTK/设置反馈/锁屏回归及CLI默认关闭、级别校验、后台动态启停/代理透传通过。合成transport覆盖成功、401、网络错误和取消，终态唯一且不泄漏合成输入/输出；未调用真实模型。
+- 原命令 `dpkg-buildpackage -us -uc -j8` 退出0，生成 `../ai-selection_0.2.3_amd64.deb` 及native源码包；安装包仅两个产品程序，无凭据或测试程序，源码包含新诊断模块/文档/用例，不含构建产物。证据 `artifacts/runtime-logging/`。未安装、读取真实Key或操作真实选区，未改变Git暂存区；原CMake/DTK告警保留。
+
+## 当前修复：0.2.2 Key明文输入与地址校验诊断
+
+- 用户要求Key输入框明文显示，现用QLineEdit::Normal并显示屏幕隐私提示；保持保存后清空、不自动读取显示已存Key，不输出Key日志。
+- 进程58893的用户journal中只有启动/窗口拖动记录，无配置拒绝原因或模型网络错误；无法从该日志恢复未保存的地址与模型字段。旧笼统提示来自保存前的 `validCloudEndpoint` 或空模型名检查，并不是API Key认证结果；不凭空判断具体输入错误。
+- `cloudEndpointError`提供固定原因码，设置逐项解释并聚焦字段；支持的仍是HTTPS Responses，不自动转换Chat Completions。新日志仅记录固定拒绝原因码，无URL/模型/Key。单元及隔离界面测试覆盖HTTP、缺少Responses路径、query、空模型及明文echoMode。
+- 版本0.2.2：Debug构建、CTest **4/4 PASS**、设计 **24/24 PASS**，隔离界面/AT-SPI/锁屏回归及 `dpkg-buildpackage -us -uc -j8` 完整打包通过。主包在项目父目录 `ai-selection_0.2.2_amd64.deb`，日志 `artifacts/endpoint-feedback/`。安装包无凭据或测试程序；未安装、读取用户Key、附加进程调试器或请求真实云模型。暂存区未修改，已有DTK/CMake告警保留。
+
+## 当前覆盖：0.2.1 API Key 配置保存
+
+- 用户明确取消密钥环方案。`src/app/credentials.*` 现在只读写 `~/.config/ai-selection/credentials.json`（遵循 `XDG_CONFIG_HOME`），文件0600/目录0700、原子写入、endpoint绑定；无 Secret Service 或 QtConcurrent，Key不进日志。
+- 保存/删除失败有可见状态，输入保留供重试；测试按钮显示已保存配置的开始/成功/失败反馈，未保存Key先提示保存。窗口用滚动区域容纳全部内容。移除先前未完成的密钥环超时改动，不保留第二套凭据实现。
+- 凭据是用户明确接受的明文存储，仅权限隔离，不宣称加密或抵御同UID/root；旧密钥环数据不自动迁移/清理。其余旧版描述以本节和对应 D08/D09/ADR-013 为准。API模式仍默认云端，本地可手动切换，端云自动回退/历史/安全回写尚未完成。
+- `credentials-tests` 使用临时目录与合成Key，不操作用户真实Key或密钥环。版本0.2.1，2026-10-22 Debug构建和原命令 `dpkg-buildpackage -us -uc -j8` 均成功；非桌面CTest **4/4 PASS**、设计 **24/24 PASS**，隔离AT-SPI/DTK/设置反馈/锁屏回归通过。
+- `settings-feedback-tests` 只由隔离桌面脚本运行，配置、显示、总线均隔离：验证无Key/未保存Key提示、非法地址保存反馈、保存成功、输入清空及测试失败可见，不发真实云端请求。
+- 包位于项目父目录 `ai-selection_0.2.1_amd64.deb`；依赖及动态链接确认无libsecret/QtConcurrent，安装包只有两个产品二进制，没有凭据文件或测试程序。日志见 `artifacts/credentials-config/`，为可再生成产物。未安装到用户系统或验证真实云模型；保留原DTK高DPI及CMake未使用变量告警。暂存区未修改。
+
+## 本轮修复：0.2.0 自启动项格式校验
+
+- 用户报告的构建失败位于 `debian/rules` 的 desktop 文件校验，不是 C++ 编译失败：`OnlyShowIn=Deepin;DDE;` 中的 `Deepin` 未注册。
+- 同步移除 `debian/autostart/ai-selection.desktop` 和 `src/app/startup.cpp` 生成内容的 `OnlyShowIn`。不能仅将其改为 `DDE` 或 `X-Deepin`：当前会话实际标识是 `Deepin`，修改为不同名称可能导致不自启动。
+- 系统级与同名用户级自启动项都执行 `ai-selection --background`；设置开关继续用 `Hidden` 覆盖系统项。保留程序原有 X11 启动限制、DDE 锁屏守卫与单实例机制，不声称支持其他桌面。
+- 此节仅记录该构建修复；下方 0.1 的功能与验证描述为历史基线，不代表暂存中的全部 0.2 改动已经验收。构建验证结果见 `docs/packaging.md` 第8节。
+- 2026-10-22 按原命令完整打包退出0，CTest 3/3、设计23/23及包内/生成自启动文件校验通过。主包在项目父目录 `ai-selection_0.2.0_amd64.deb`，未安装或进行真实桌面/模型验收；用户暂存内容未改动，本次修复留在工作区待审阅。
+
 状态：0.1 开发基线，首批代码已落盘；不是完整首版。产品需求与首版发布门禁不因迭代开发而降低。
 
 ## I01. 工作区与阅读顺序
@@ -81,6 +114,7 @@ python3 docs/design/validate_design.py
 - 主程序只链接 `selection-ai`，取词代理不链接 Provider；QtNetwork 仍用于 QLocalSocket。生产 `selection-accessibility` 不编入遍历测试探针，测试探针由独立编译目标及 `SELECTION_TEST_PROBE` 宏提供，均不安装。
 - 信封实际必需字段：`version/type/message_id/agent_generation/payload`。会话代次放在 payload；尚未引入完整业务请求和租约字段，不能假定 D01 全契约已落地。
 - Hello 回应代理 UUID；PolicyUpdate 携带 `enabled/hidden_executables/session_generation`，PolicyAck 返回实际 enabled，锁屏不允许时绝不 ACK 为已启用。
+- 0.2.3新增 `LoggingUpdate`，payload仅 `level=off|error|info|debug`，代理只处理当前agent_generation，忽略非法级别；不读取正文、不影响策略。主进程Hello后同步当前级别，避免启动期切换丢失。
 - Candidate 和 SelectionReady 均携带 `candidate_id/session_generation`；主进程仅接受当前代理、会话、候选全部匹配的结果。`CancelRead` 按这三项取消，不取消其他新候选。
 - 失效消息 `OutsideClick/TargetInvalidated/SessionLocked`；`LockState` 携带 known/locked。开发版外部失效清会话；锁屏还清启用开关。
 - XCB 保留单连接，监听 active-window 与来源销毁；补充100ms事件队列排空，避免同步 property reply 已将事件读入用户态但不再触发 fd 通知。当前属性读取仍为代理内同步调用，不承诺全部 IPC 已有独立截止。

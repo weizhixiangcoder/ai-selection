@@ -21,6 +21,7 @@ private:
     void unregisterMonitor();
     void send(const QString &type, const QJsonObject &payload = {});
     void initializeDesktopGuards();
+    void queryLockState();
     void invalidate(const QString &reason);
     void drainXEvents();
     quint32 property(quint32 window, quint32 atom) const;
@@ -43,7 +44,8 @@ private:
     bool registering_ = false;
     bool lockKnown_ = false;
     bool locked_ = true;
-    bool lockSignalReceived_ = false;
+    quint64 lockEpoch_ = 0;
+    bool lockQuery_ = false;
     xcb_connection_t *x11_ = nullptr;
     xcb_window_t root_ = XCB_WINDOW_NONE;
     xcb_window_t sourceWindow_ = XCB_WINDOW_NONE;

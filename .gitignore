@@ -1,5 +1,6 @@
 /build*/
 /artifacts/
+credentials.json
 __pycache__/
 /obj-*/
 /*.deb

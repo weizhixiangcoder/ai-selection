@@ -1,7 +1,15 @@
-# AI 划词 · 0.1 开发基线
+# AI 划词 · 0.2.3 开发基线
 
 C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11，与输入法无关。
-这不是完整首版：**云端路由、加密历史、认证替换/插入、原型最终交互和五类真实应用认证仍未完成**。
+默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。**自动端云回退、加密历史、认证替换/插入、原型最终交互和五类真实应用认证仍未完成**，不是完整首版。
+
+## 快速使用与 API Key
+
+安装后从托盘退出旧进程，再执行 `ai-selection --settings`。在云端模式填写你自己的 API Key，点击“保存模型配置”；成功后点击“测试已保存的云端配置”，再用鼠标重新选择文本，点击 AI 入口和技能。
+
+API Key输入框按用户要求明文显示，注意屏幕隐私；成功保存后清空输入框，不自动回显已存Key。云端地址填写完整Responses接口（默认 `https://api.openai.com/v1/responses`），模型名不能为空。仅填首页、`/v1`或`/chat/completions`不能用于当前Responses适配器；失败提示会指出具体字段与原因码，校验失败时尚未请求模型，不能据此判断Key有效性。
+
+API Key 按用户要求保存为 `~/.config/ai-selection/credentials.json`（遵循 `XDG_CONFIG_HOME`），明文文件权限0600、目录0700，不再使用密钥环。界面输入框留空保留原Key，可在设置中删除。不要分享、提交或把该配置写入日志；同UID进程、root与备份仍可读取。不自动迁移旧密钥环数据，升级后须重新填写。
 
 ## 文档入口
 
@@ -12,7 +20,7 @@ C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11
 
 ## 构建与验证
 
-当前环境已有 CMake、Ninja、GCC、Qt6 6.8、DTK6、AT-SPI2/GIO 与 XCB 开发包。
+当前环境已有 CMake、Ninja、GCC、Qt6 6.8、DTK6、AT-SPI2/GIO 与 XCB 开发包，无libsecret依赖。
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -21,7 +29,7 @@ ctest --test-dir build --output-on-failure
 python3 docs/design/validate_design.py
 ```
 
-前面三组 CTest 不读取真实桌面。隔离桌面测试额外需要 Xephyr、dbus-run-session、Python3 和可连接的父 X 显示：
+默认五组 CTest 不读取真实桌面，凭据测试仅操作临时目录合成数据，日志测试验证级别过滤、脱敏和请求生命周期。隔离桌面测试额外需要 Xephyr、dbus-run-session、Python3 和可连接的父 X 显示：
 
 ```sh
 cmake -S . -B build -DSELECTION_ENABLE_DESKTOP_TESTS=ON
@@ -35,9 +43,9 @@ ctest --test-dir build --output-on-failure
 
 ## Debian 打包
 
-打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.1.0`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
+打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.2.3`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
 
-安装包包含 GUI、配套代理、设置启动器和手册页，不启用自启动或系统服务。DTK6 依赖需要目标 DDE 软件源。版权归属和许可证尚待确认，当前 `UNRELEASED` 包只用于打包验证，不能据此直接对外分发。文件说明、源码包命令和验证边界见[Debian 打包说明](docs/packaging.md)。
+安装包包含 GUI、配套代理、登录自启动项、设置启动器和手册页。设置可关闭自启动，不注册系统服务。DTK6 依赖需要目标 DDE 软件源。版权归属和许可证尚待确认，当前 `UNRELEASED` 包不能据此直接对外分发。验证边界见[Debian 打包说明](docs/packaging.md)。
 
 ## 手动运行
 
@@ -45,12 +53,30 @@ ctest --test-dir build --output-on-failure
 ./build/ai-selection
 ```
 
-- 启动只显示开发设置，自动取词默认关闭，不安装自启动；锁定或锁屏状态未知时拒绝开启。
+## 问题定位日志
+
+应用诊断日志默认关闭，使用 `--log-level off|error|info|debug` 或 `--debug`（等价于debug）开启。参数只在当前进程有效，不保存到配置、自启动项；两种写法不能同时使用。日志逐行JSON写入stderr，包含时间/PID/组件/事件和安全错误码，不含Key、选区、问题、回答、URL或模型名。
+
+```sh
+# 已有后台实例：直接调高或关闭原进程和代理的日志
+ai-selection --log-level debug
+ai-selection --log-level off
+
+# 需要文件时：先从托盘退出旧实例，再启动新实例并复现
+umask 077
+ai-selection --debug --settings 2> ai-selection-debug.log
+```
+
+**第二次运行的重定向不能收集原后台进程日志**；它们仍写入原进程的stderr（若桌面启动器接入journal，可按PID查询）。文件由调用者管理，不自动旋转，定位后关闭日志。Qt/DTK自身消息不受本应用日志开关控制。错误码、事件及安全收集方法见[诊断说明](docs/diagnostics.md)。
+
+## 运行行为
+
+- 默认后台取词开启并持久化开关，`--background` 用于登录自启动，`--settings` 唤出现有实例；锁定或锁屏状态未知时暂停，安全解锁后恢复，不重放旧请求。
 - 手动配置已经安装的 Ollama 模型名及本机 `http://127.0.0.1:11434/api/chat`；也支持 `[::1]`。不自动安装/下载模型，不把内网地址当成本机模型。
-- 解锁后手动启用，重新鼠标选择文本；点击 AI 入口和技能才向本机推理服务发送引用。仅信任新鲜 AT-SPI 选区，无法读取时不模拟复制、不读当前剪贴板。
+- 重新鼠标选择文本；点击 AI 入口和技能才向当前模式的模型发送引用。云端仅接受HTTPS Responses接口，默认 `https://api.openai.com/v1/responses`、`gpt-5-mini`，可能产生API费用。仅信任新鲜 AT-SPI 选区，无法读取时不模拟复制、不读当前剪贴板。
 - 结果只允许完整成功后复制；密码目标拒绝读取，未认证目标始终无替换/插入。只读与可编辑选区都不因此获得写入能力。
-- 单应用隐藏按可执行文件路径保存，并可逐项恢复。设置文件不含正文或凭据；当前不保存历史。
-- 关闭设置窗口不退出应用；使用托盘或设置里的“退出应用”。若环境无托盘，可重新启动的设置激活尚未实现，建议不要隐藏设置窗口。
+- 单应用隐藏按可执行文件路径保存，可逐项恢复；普通设置不含正文，独立凭据JSON包含API Key；当前不保存历史。
+- 关闭设置窗口不退出应用；再次运行 `ai-selection --settings` 或用托盘打开，使用托盘或设置里的“退出应用”退出。
 
 `--diagnostic-only --quit-after-ms 800` 仅用于启动冒烟验证：不注册全局候选、不读取选区、不请求模型。
 测试探针/夹具只在 `BUILD_TESTING=ON` 时构建，安装仅包含两个产品可执行文件。
@@ -59,7 +85,7 @@ ctest --test-dir build --output-on-failure
 
 - `src/app`：DTK 窗口、临时选区会话、设置与进程管理。
 - `src/selection-agent`：DDE/X11 候选、锁屏守卫、AT-SPI 工作线程，只读取词。
-- `src/ai`：本机 Ollama NDJSON、限长、取消；完整模型 Router 尚未接入。
+- `src/ai`：本机 Ollama NDJSON、云端 Responses SSE、限长、取消；完整自动回退 Router 尚未接入。
 - `src/domain`、`src/ipc`：领域约束、回退守卫和私有长度前缀消息。
 - `tests`：契约、IPC、本机 HTTP、隔离桌面回归，不调用真实模型。
 

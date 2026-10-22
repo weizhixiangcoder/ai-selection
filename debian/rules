@@ -19,6 +19,7 @@ override_dh_auto_test:
 ifeq ($(BUILD_TESTING),ON)
 	python3 docs/design/validate_design.py
 	desktop-file-validate debian/ai-selection.desktop
+	desktop-file-validate debian/autostart/ai-selection.desktop
 	env -u DISPLAY -u WAYLAND_DISPLAY -u DBUS_SESSION_BUS_ADDRESS -u AT_SPI_BUS_ADDRESS dh_auto_test --no-parallel
 else
 	@:

@@ -10,6 +10,7 @@
 4. [整体架构](design/01-architecture.md)、[详细设计](design/02-detailed-design.md)及[验收计划](design/03-verification-and-delivery.md)：按待改模块深入。
 5. [需求与原型归档](reference/README.md)：查阅原文；原文不能覆盖已确认的产品决策。
 6. [Debian 打包说明](packaging.md)：打包文件、依赖、源码包与验证边界。
+7. [运行诊断](diagnostics.md)：日志开关、后台实例激活、事件和安全收集。
 
 ## 维护规则
 

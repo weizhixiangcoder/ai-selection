@@ -1,0 +1,62 @@
+# 运行诊断（0.2.3）
+
+## 参数与等级
+
+主程序接受 `--log-level off|error|info|debug`，默认 `off`；`--debug` 是debug的简写。同时指定两种写法或使用未知级别退出64。日志等级包括更严重的等级：error仅失败，info增加操作生命周期，debug增加选区候选、策略、首段输出耗时等。off不输出本应用结构化诊断，原有UI错误提示不变。
+
+级别不写QSettings、不改登录自启动、不跨重启保留。私有代理由主程序带入 `--log-level`；运行期主进程经已认证私有IPC发送 `LoggingUpdate` 更新代理级别。手工启动代理仍需父进程的私有socket，不能把代理当命令行取词工具。
+
+## 收集方式
+
+```sh
+# 已在后台运行，只修改当前实例；不弹设置
+ai-selection --debug
+# 同时唤出设置，复现配置保存和连接测试问题
+ai-selection --debug --settings
+# 复现后关闭；无需重启
+ai-selection --log-level off
+```
+
+第二次启动只发送激活命令；成功提示说明原实例继续写到原来的stderr，**不会将原实例日志转发到本次终端或文件**。旧安装版本不支持日志激活协议时提示失败，须安装新版本并从托盘退出旧进程，再运行。
+
+需要明确的日志文件时先从托盘或设置中退出旧实例：
+
+```sh
+umask 077
+ai-selection --debug --settings 2> ai-selection-debug.log
+```
+
+应用自身不创建日志目录或文件、不做旋转。shell重定向可能截断已有文件；按需另取文件名，并避免长期开启debug。文件权限由shell/umask决定，程序启动后设置umask不能保护shell提前创建的文件。日志不含正文也属于诊断元数据，提交工单前检查，问题定位后关闭并删除不再需要的副本。
+
+如果原后台实例stderr被桌面会话送入用户journal，可用 `journalctl --user _PID=<主进程PID> -f`；代理日志具有自己的PID，需同时按代理PID过滤，不能只查父PID就认为覆盖全部。并非每个启动方式都接入journal；不确定时采用退出重启加重定向方式。`--log-level off` 只控制应用新增的结构化日志，不拦截Qt/DTK/XCB/GLib自身输出，也不改变系统journal策略。
+
+## 事件和字段
+
+每条日志是独立JSON对象，固定元数据为UTC毫秒时间 `timestamp`、进程 `pid`、`component=app|agent`、`level`、`event`。只有字段白名单可进入诊断；debug不降低隐私标准。`request_id` 为当前进程递增序号，与PID组合关联请求；不是用户、选区或远端服务标识。
+
+| 范围 | 事件示例 | 定位意义 |
+| --- | --- | --- |
+| 启动/退出 | app.start、app.stop、agent.launch、agent.start、agent.exited | 诊断模式标记、启动/退出/崩溃状态 |
+| 单实例/IPC | activation.failed、agent.handshake.ready/failed、ipc.failed | 连接、握手、超时及协议错误码 |
+| 设置 | settings.save.start/rejected/result、settings.test.start/rejected/completed/failed | 点击是否进入处理、哪条校验失败、写入/测试结果 |
+| 凭据配置 | credentials.load/save.start/result | 读取/保存/删除成功与固定失败码；仅记录是否有Key |
+| 选区 | selection.candidate/ready/rejected、capture.rejected、capture.policy/monitor/atspi相关事件 | 是否收到候选、安全读取是否拒绝、代理能力是否可用 |
+| 锁屏 | session.lock、session.lock.changed/unavailable | 是否因锁屏或状态未知暂停 |
+| 模型 | model.request.start/first_output/completed/failed/cancelled | 模式、请求序号、耗时；失败时HTTP状态与Qt网络错误整数 |
+
+成功和失败的清理不会额外记为取消；用户取消或新请求替换旧请求才产生cancelled。无逐token日志；切换开启前的历史事件不会补记，不能以“没看到start”推断未发过请求。
+
+常见固定原因码：
+- `ENDPOINT_RESPONSES_REQUIRED`：地址不是完整 `/responses` 接口；保存校验失败，尚未验证Key。
+- `ENDPOINT_HTTPS_REQUIRED`、`ENDPOINT_QUERY_FORBIDDEN`、`MODEL_EMPTY`：相应配置字段不满足约束。
+- `KEY_MISSING`、`KEY_NOT_SAVED`：尚无已保存Key，或当前输入未保存。
+- `CONFIG_WRITE_FAILED`、`SETTINGS_WRITE_FAILED`：凭据文件或普通配置保存失败。
+- `AUTH_FAILED`：请求返回401/403；`RATE_OR_QUOTA_LIMIT`：429；其他非200为HTTP_ERROR。需结合 `http_status` 判断，不能仅凭固定码区分所有服务原因。
+- `CLOUD_UNAVAILABLE`、`LOCAL_UNAVAILABLE`：网络等不可用，结合Qt数值 `network_error`；0不代表整个任务成功。
+- `TASK_TIMEOUT`、`STREAM_INTERRUPTED`、`PROTOCOL_INVALID`：超时、响应中断或协议不符合要求。
+
+禁止添加选中文字、问题、回答、请求体、Authorization、Key、完整URL/模型名、窗口标题、来源路径、原始服务错误或Qt `errorString()`。不要通过配置开启Qt网络body/header追踪来绕过这一边界。日志白名单过滤不是任意内容的脱敏器；新增事件须使用源码固定名称/原因码，不能把正文塞入允许字段。
+
+## 验证边界
+
+`runtime-logging` CTest使用子进程验证默认关闭、等级过滤、并发JSONL、白名单及注入过滤；合成网络transport验证云端成功、401失败、网络不可用与取消终态唯一且无输入/输出泄漏，不连接外网。隔离桌面脚本验证命令参数、已运行实例的动态开关与代理透传、关闭后无应用诊断、设置失败原因和凭据操作日志。所有配置和选区均为临时合成材料，不是实际用户模型或五类真实应用兼容认证。

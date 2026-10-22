@@ -287,7 +287,7 @@ OutcomeUnknown 文案：“写入结果无法确认，请先检查原应用，�
 
 ### 8.1 存储位置和权限
 
-配置使用 QStandardPaths AppConfigLocation；历史使用 AppLocalDataLocation；日志使用 State/Cache 对应用户目录；临时 IPC 只在私有运行态。实际应用 ID 在公司命名确定后固定，不能沿用 Pot 的 ID。
+配置使用 QStandardPaths AppConfigLocation；历史使用 AppLocalDataLocation；未来持久日志使用 State/Cache 对应用户目录（0.2.3实际仅stderr，不创建日志文件）；临时 IPC 只在私有运行态。实际应用 ID 在公司命名确定后固定，不能沿用 Pot 的 ID。
 
 用户目录 0700、文件 0600；不把 Key、原文、结果、完整服务错误放 JSON 或普通日志。Provider 地址与模型名属于用户配置，日志只记录 provider_id，避免 URL query 含凭据。
 
@@ -306,7 +306,14 @@ SQLite 只把必要索引元数据保持明文：
 
 通过 libsodium XChaCha20-Poly1305 对每条 payload 加密；每次更新用新随机 nonce，AAD 包含 schema/key_id/entry_id/conversation_id，密钥由 Secret Service 管理，不嵌入二进制。先加密后交 SQLite，WAL 中也不能出现明文 payload；加密失败不写明文。
 
-应用级加密不防已解锁会话里的同用户恶意进程或 root；不能据此宣传“历史绝不会泄露”。API Key 与历史密钥分开保存，轮换不通过简单删除旧密钥破坏现存记录。
+应用级加密不防已解锁会话里的同用户恶意进程或 root；不能据此宣传“历史绝不会泄露”。API Key 与历史密钥分开保存，轮换不通过简单删除旧密钥破坏现存记录。API Key 的存储按用户最新决定改为下述私有配置，历史加密要求不变。
+
+### 8.2.1 API Key 配置（0.2.1 用户明确覆盖）
+
+- 不再读写 Secret Service。使用 `$XDG_CONFIG_HOME/ai-selection/credentials.json`，未设置 XDG 路径时为 `~/.config/ai-selection/credentials.json`，内容是 `version=1`、`endpoint` 和 `api_key` 的 JSON 对象。这是用户明确选择的明文文件，不是加密存储。
+- 凭据目录0700、文件0600；QSaveFile 原子替换，不生成明文备份。拒绝凭据文件符号链接、非普通文件和不同属主；读取限16KiB。权限不能保护同UID进程、root或复制到备份后的数据，UI显示此边界。
+- Key 与 endpoint 绑定，地址变更须重新输入 Key，输入框留空保留已保存 Key。删除按钮删除配置文件并清除内存引用；不能承诺磁盘物理擦除。不自动读取、迁移或删除旧密钥环条目。
+- 不经过工作线程或等待密钥环解锁；小型本地文件操作立即产生成功/失败状态，失败保留输入以便重试，不在普通日志输出 Key 或配置正文。
 
 ### 8.3 保存与清除
 
@@ -322,9 +329,9 @@ SQLite 只把必要索引元数据保持明文：
 
 ### 8.4 密钥环不可用与故障
 
-Secret Service 锁定/不可用：已有持久化 Key/历史不可读，用户打开设置/历史时可请求解锁。禁止后台无限弹解锁框。
+Secret Service 锁定/不可用仅影响后续规划的加密历史，不阻塞0.2.1的 API Key 文件配置；历史未实现前不引入该依赖。后续历史解锁须由用户主动操作，禁止后台无限弹框。
 
-用户可使用本会话内输入的云 Key（只在内存），但不静默保存明文；历史暂不持久化并显示“历史暂不可保存”，不将正文排队到未加密文件。密钥环恢复后不能未经用户动作将此前未保存的敏感内容补写。
+API Key 已按8.2.1由用户明确决定保存为私有明文配置，不再提供密钥环降级分支。后续加密历史在密钥环不可用时暂不持久化并显示“历史暂不可保存”，不将正文排队到未加密文件；恢复后不能未经用户动作补写此前未保存的敏感内容。
 
 SQLite 磁盘满/损坏/迁移失败不影响模型结果展示和复制；提示历史保存失败。迁移先备份加密文件，事务执行，失败回滚；不可逆升级需版本说明，不清空用户历史冒充成功。
 
@@ -347,7 +354,11 @@ SQLite 磁盘满/损坏/迁移失败不影响模型结果展示和复制；提�
 
 内置技能可编辑受限 Prompt/恢复默认，不能删除其 stable ID；自定义技能只允许名称、描述、模板、输出类型与显隐排序，不能上传二进制、运行 JS、调用系统命令。默认输出类型说明“纯文本”，不能赋予外部写入工具权限。
 
-设置使用草稿→验证→Apply/Save。取消丢弃未保存草稿；测试连接使用草稿但不持久化。凭据保存先写 Secret Service，再原子更新无密钥配置，失败不启用半配置。云端启用/撤销属于安全敏感设置，展示实际生效状态。
+设置使用草稿→验证→Apply/Save。凭据先原子写入上述私有 JSON，再更新普通模型设置；失败不启用新配置，并显示错误码。现有两个配置文件不是跨文件事务，普通设置写入失败时明确提示，不宣称原子提交全部配置。0.2.2按用户明确要求输入框以明文显示新输入Key；成功保存后清空，不自动回显已存Key，留空保留原Key，并显示屏幕隐私提示。本地隐藏字段的非法值不阻挡云端模式保存；本地模式不因未使用的云字段无效而拒绝保存（主动填写云Key除外）。
+
+云端配置按字段区分空地址、URL格式、HTTPS、域名、内嵌凭据、查询参数、fragment、端口、Responses路径和空模型名。UI示例为完整 `https://api.openai.com/v1/responses`；不自动将首页或Chat Completions接口改写为Responses，避免误称协议兼容。失败聚焦对应字段并保留Key；0.2.3通过受开关控制的 `settings.save.rejected` 事件仅记录固定原因码，不记录用户URL/模型/Key，替代0.2.2的无条件qWarning。该错误发生在保存和网络请求前，不是模型认证失败。
+
+测试按钮明确测试“已保存的云端配置”，有未保存 Key 时先提示保存；请求开始、成功或失败状态均位于按钮附近，设置窗口可滚动，不能把错误放在看不到的位置。测试只发送固定合成文本，可能产生费用，不上传选区；0.2.1仍未实现模型能力发现及完整草稿测试。云端启用/撤销展示实际生效状态。
 
 测试本地连接需区分服务在线、模型已安装、合成短请求可推理；测试云端明确发送固定无隐私探针，提示可能产生服务费用，不使用当前选区。检测成功不代表生产任务一定满足容量/质量。
 
@@ -381,7 +392,15 @@ SQLite 磁盘满/损坏/迁移失败不影响模型结果展示和复制；提�
 
 代理启动失败指数退避，例如 1/2/5s，短时间三次失败停止自动重启并显示修复入口；不因关闭总开关又持续占用事件源。退出应用主动 unregister DDE 区域并停止子进程。
 
-诊断本地保存旋转日志，建议 5×2MiB，只含结构化错误、长度分桶、耗时、组件版本。无默认远程遥测；内部使用也不能把选区/结果当普通埋点。debug 模式不默认绕过脱敏。
+### 10.1 当前运行诊断（0.2.3）
+
+`src/diagnostics/logging.*` 提供应用/代理共用JSONL日志，默认off；主程序接受 `--log-level off|error|info|debug` 和简写 `--debug`，两种写法互斥。error记录失败，info包含生命周期，debug增加候选/策略和首输出耗时；不持久化级别，不修改自启动。无远程遥测；debug不绕过隐私约束。
+
+诊断只写stderr，代理通过ForwardedErrorChannel沿用主进程stderr。既有实例收到 `logging <level> [settings]` 激活命令后修改主进程，并在完成Hello取得代理代次后用私有 `LoggingUpdate {level}` 更新代理；激活返回OK仅代表主进程接受，不是模型可用或代理完成ACK。未带显式日志参数的普通设置激活不重置已有级别；`--background`不能吞掉显式日志参数。stdout提示日志仍在原进程输出位置，二次启动的重定向不会搬移日志。
+
+日志固定UTC时间/PID/组件/等级/事件，只允许数值请求序号、耗时、HTTP/网络/退出状态、模式、布尔标记和源码固定大写错误码。拒绝任意扩展字段，不记录正文、问题、回答、凭据、URL、模型名、源路径或原始服务错误。每次模型请求正常完成/失败/取消只有一个终态；清理不记为取消。Qt/DTK/GLib自身消息不受此开关控制，不安装全局Qt日志采集器。
+
+原规划本地5×2MiB旋转日志尚未实现；当前用户可短期重定向（先umask077），或在已接入journal的启动环境按两个进程PID收集。文件权限和清理由调用者负责，不宣称自动旋转或导出。命令、事件与验证见 [诊断说明](../diagnostics.md)；开启前的事件不补记。
 
 运行期清除敏感缓冲尽力而为：Qt QString 的隐式共享和分配器使得无法保证所有内存副本立即抹除；凭据尽量用专用可清理缓冲，不承诺绝对内存擦除。配置系统 coredump 不采集正文的部署策略，应用关闭转储只是防护之一。
 
@@ -408,7 +427,7 @@ ai-selection/
 
 私有 C++ 接口描述：SelectionBackend.capture(candidate)、TargetAdapter.inspect/prepare/commit、Policy.evaluate(context, action)、ModelRouter.start/cancel、HistoryRepository.append/update/delete；实现用结果枚举和结构化错误，不把空字符串同时表示无选区、超时、权限失败。
 
-构建分别生成 GUI 和 agent；agent 链接 QtCore/DBus/Network（Network 仅用于 QLocalSocket 本地 IPC）、libatspi、XCB，不包含 Provider HTTP 实现；GUI 链接 QtWidgets/Network/Sql、DTK6、libsecret、libsodium。进程边界是职责隔离而非 Qt 模块级网络沙箱。使用公开 DTK API，不依赖 Qt 私有头；必须使用的 X11 私有细节集中到单一适配库并固定版本。
+构建分别生成 GUI 和 agent；agent 链接 QtCore/DBus/Network（Network 仅用于 QLocalSocket 本地 IPC）、libatspi、XCB，不包含 Provider HTTP 实现；0.2.1 GUI 链接 QtWidgets/Network/DBus、DTK6，不再链接libsecret或QtConcurrent。QtSql、libsecret及libsodium仅为后续加密历史规划依赖，不应提前作为当前运行依赖。进程边界是职责隔离而非 Qt 模块级网络沙箱。使用公开 DTK API，不依赖 Qt 私有头；必须使用的 X11 私有细节集中到单一适配库并固定版本。
 
 编译启用警告、静态分析和开发环境 ASan/UBSan；正式关闭测试后门与敏感调试输出。依赖许可证清单、SBOM、推理模型许可与来源校验在打包时归档；内部交付不等于不需要许可评估。
 

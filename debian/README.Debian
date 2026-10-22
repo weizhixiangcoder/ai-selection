@@ -3,16 +3,27 @@ AI Selection development baseline
 
 This package targets a logged-in DDE/X11 user session. Wayland is not supported.
 Start AI Selection from the application launcher or run ai-selection --settings.
-The package neither enables autostart nor registers a system service.
+The package starts in the background on desktop login; disable this in settings.
+It does not register a system service.
 
-Automatic text capture is initially disabled. Enabling it requires a known,
+Automatic text capture is initially enabled. Capture requires a known,
 unlocked DDE session. Unknown lock state is treated as unavailable. No global
 shortcut, simulated copy/paste, OCR or clipboard monitoring is installed.
 
 Local inference requires a separately installed and configured Ollama service
-and model. No model is downloaded or started by this package. Cloud routing,
-encrypted history, certified replacement/insertion and the final prototype UI
+and model. No model is downloaded or started by this package. Cloud GPT via
+Responses is the default mode, with local Ollama selectable in settings.
+Encrypted history, certified replacement/insertion and the final prototype UI
 are not implemented in this baseline. It is not the complete first release.
+
+Enter your own API key in settings and click Save, then Test saved cloud config.
+The key input displays plaintext while typing; avoid screen sharing. Successful
+save clears the input and does not display the stored key automatically.
+Use a full HTTPS Responses endpoint, not a base URL or Chat Completions URL.
+Keys are stored as plaintext JSON in $XDG_CONFIG_HOME/ai-selection/credentials.json
+(normally ~/.config/ai-selection/credentials.json), with directory mode 0700 and
+file mode 0600. This is not encryption. Do not share or commit that file.
+The desktop keyring is no longer used; re-enter a previously configured key.
 
 The selection agent is a private child process, not an independently managed
 service. It currently lives next to the GUI in /usr/bin because the GUI locates

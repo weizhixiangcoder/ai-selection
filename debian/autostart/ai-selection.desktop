@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=AI Selection
+Name[zh_CN]=AI 划词
+Comment=Run the AI text-selection assistant in the desktop session
+StartupNotify=false
+Comment[zh_CN]=在桌面会话中后台运行 AI 划词
+Exec=ai-selection --background
+TryExec=ai-selection
+Icon=accessories-text-editor
+Terminal=false
+X-GNOME-Autostart-enabled=true

@@ -13,7 +13,7 @@
 | AI 请求 | Qt Network / JSON | 主进程统一连接、超时、取消、TLS、流解析和错误映射；网络不在选区代理内实现。 |
 | 本地推理 | 独立本机推理服务 | 首个适配器面向 Ollama HTTP API；引擎与模型权重不嵌入 GUI，不把 Python 作为产品必需运行时。 |
 | 云端推理 | 显式配置的对话接口 Provider | 首个协议适配器为常见 messages/SSE 对话协议；不是宣称任意厂商都无需适配。 |
-| 数据 | Qt SQL / SQLite + libsodium | 私密 payload AEAD 加密；Secret Service 保存 API Key 和历史数据密钥。 |
+| 数据 | API Key 为用户私有 JSON；历史规划 Qt SQL / SQLite + libsodium | 用户明确要求 API Key 不入密钥环，明文配置文件0600、目录0700；历史加密另行实现，不借此改为明文历史。 |
 | 构建测试 | CMake / CTest / Qt Test / deb | 构建产物沿用桌面部署方式；自动化测试和真实兼容矩阵同时存在。 |
 | 辅助工具 | Python/Node 可选 | 仅用于离线评测和既有验证工具，不是正式核心依赖。 |
 

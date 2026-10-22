@@ -1,5 +1,35 @@
 # Debian 打包说明
 
+## 11. 0.2.3 运行日志开关
+
+- 默认关闭应用结构化日志，新增等级参数与debug简写，支持已运行后台实例和代理动态同步；日志写stderr，不自动创建日志文件、不修改自启动。手册同步命令、等级、隐私和原实例重定向限制。
+- 版本0.2.3，Debug构建和非桌面CTest **5/5 PASS**、设计 **25/25 PASS**，隔离桌面参数/动态日志透传/设置/AT-SPI/锁屏回归通过。只使用合成材料，未安装或请求真实模型，原DTK/CMake告警保留。
+- 原命令 `dpkg-buildpackage -us -uc -j8` 退出0，生成 `../ai-selection_0.2.3_amd64.deb`、dbgsym及native源码包；安装包只有两个产品程序和手册，无凭据/测试程序。源码包含诊断模块、文档和新用例；证据目录 `artifacts/runtime-logging/` 与构建目录未纳入源码包。
+
+## 10. 0.2.2 Key输入与配置错误反馈
+
+- 按用户要求明文显示新输入的Key；分开诊断地址与模型错误，保留HTTPS/凭据/查询参数/fragment/Responses协议边界，固定拒绝码可进入诊断但输入值不能记录。版本0.2.2。
+- 进程58893的journal无配置或网络失败证据，旧提示仅表示保存前校验失败，不能归因为API Key。真实用户输入与Key未读取。
+- Debug构建、CTest **4/4 PASS**、设计 **24/24 PASS**，隔离设置/AT-SPI/锁屏回归通过。`dpkg-buildpackage -us -uc -j8` 退出0，生成 `../ai-selection_0.2.2_amd64.deb`、dbgsym及native源码包，安装包无凭据文件或测试程序。
+- 日志在 `artifacts/endpoint-feedback/`（Git忽略的可再生成产物），未安装/真实云端验收；已有DTK/CMake告警未隐藏。下方为历史记录，最后补录的文字不在已生成源码包中。
+
+## 9. 0.2.1 凭据改为私有配置
+
+- 用户明确要求取消密钥环，将Key写入配置。API Key改为用户目录JSON文件，0700/0600权限、原子写入、endpoint绑定；没有普通日志凭据，依赖移除libsecret和QtConcurrent。详细约束见 D08.2.1。
+- CTest新增 `credentials-config`，只用临时目录合成Key；模型设置窗口增加滚动区域和操作反馈。版本升级0.2.1，避免静默覆盖此前0.2.0包。旧密钥环数据不自动迁移/删除，升级后需重新输入Key。
+- 2026-10-22 Debug构建与 `dpkg-buildpackage -us -uc -j8` 完整打包成功；非桌面CTest **4/4 PASS**，设计 **24/24 PASS**，desktop校验通过，隔离桌面脚本中的AT-SPI/DTK/设置保存与测试反馈/锁屏回归均通过。
+- 生成主包 `../ai-selection_0.2.1_amd64.deb`、dbgsym及native源码包；依赖检查无libsecret/QtConcurrent，安装包无测试程序或凭据配置，源码包无真实 `credentials.json`。构建日志、隔离测试及包清单位于Git忽略的 `artifacts/credentials-config/`。
+- 尚未安装、登录升级验证或调用真实模型，不将合成连接错误反馈等同云端可用；保留已有DTK高DPI与CMake未使用变量告警。下方章节为此前版本记录，最后补录的验证文字不在已生成源码包内。
+
+## 8. 0.2.0 自启动文件校验修复
+
+- 故障：`debian/rules` 校验自启动项时，`desktop-file-validate` 拒绝 `OnlyShowIn=Deepin;DDE;` 的未注册名称 `Deepin`，导致 `dpkg-buildpackage -us -uc -j8` 退出2。
+- 修复：移除包内 `debian/autostart/ai-selection.desktop` 及设置写出的同名用户自启动项中的 `OnlyShowIn`，不关闭 desktop 校验、不跳过测试。实际会话标识为 `Deepin`，不能为了校验直接改成其他桌面名导致自启动被过滤。
+- 自启动仍执行 `ai-selection --background`，用户级 `Hidden=true` 可禁用同名系统项；应用原有 X11 检查、DDE 会话安全守卫保持不变。
+- 2026-10-22 在项目根按原命令 `dpkg-buildpackage -us -uc -j8` 完整复验成功（退出0）：主包、dbgsym、native 源码包均生成；非桌面 CTest **3/3 PASS**，设计检查 **23/23 PASS**，两个 desktop 文件校验通过。日志为 `artifacts/autostart-validator-fix/build.log`，属于 Git 忽略的可再生成产物。
+- 另在临时 `XDG_CONFIG_HOME` 中直接编译调用 `startup.cpp`：默认启用、写入禁用与再次启用均符合预期，生成文件均通过 `desktop-file-validate`，未修改真实用户自启动设置。解包检查确认主包包含两个产品二进制及 `/etc/xdg/autostart/ai-selection.desktop`，包内文件复检通过。
+- 生成安装包位于项目父目录 `ai-selection_0.2.0_amd64.deb`。没有安装到用户系统、启动真实 GUI 或调用真实模型，也未验证登录/升级/卸载；保留既有 CMake 三个未使用变量告警，不把打包成功等同正式发行。本节仅跟踪此项修复，其余章节为此前版本的历史记录；最后补录的验证文字不在已生成源码包中。
+
 ## 1. 定位与约定
 
 - 源码根 `debian/` 是唯一打包入口；设计 D11 已同步，不再使用 `packaging/debian/`。

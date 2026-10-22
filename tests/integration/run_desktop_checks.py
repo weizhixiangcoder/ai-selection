@@ -21,6 +21,74 @@ def terminate(process):
             process.wait(timeout=4)
 
 
+def records(output):
+    return [json.loads(line) for line in output.splitlines() if line.startswith(b'{"')]
+
+
+def logging_checks(build):
+    process = None
+    executable = str(build / "ai-selection")
+    with tempfile.TemporaryDirectory(prefix="logging-check-") as directory, tempfile.NamedTemporaryFile() as output:
+        environment = os.environ.copy()
+        environment["XDG_CONFIG_HOME"] = directory
+
+        def collected():
+            return records(Path(output.name).read_bytes())
+
+        def wait_for(predicate):
+            deadline = time.monotonic() + 10
+            while time.monotonic() < deadline:
+                if predicate():
+                    return
+                time.sleep(0.05)
+            raise RuntimeError("logging activation or propagation timed out")
+
+        def activate(*arguments):
+            result = subprocess.run([executable, "--diagnostic-only", *arguments], env=environment,
+                                    capture_output=True, timeout=5)
+            if result.returncode:
+                raise RuntimeError(f"synthetic activation failed: {result.returncode}, "
+                                   f"stderr={result.stderr.decode(errors='replace')}, records={collected()}")
+            return result
+
+        try:
+            for arguments in [("--log-level", "verbose"), ("--debug", "--log-level", "debug")]:
+                invalid = subprocess.run([executable, "--diagnostic-only", *arguments], env=environment,
+                                         capture_output=True, timeout=5)
+                assert invalid.returncode == 64, "invalid logging options accepted"
+            process = subprocess.Popen([executable, "--diagnostic-only", "--debug", "--quit-after-ms", "15000"],
+                                       env=environment, stdout=subprocess.DEVNULL, stderr=output)
+            activation = Path(environment["XDG_RUNTIME_DIR"]) / "ai-selection-activation"
+            wait_for(lambda: any(record["event"] == "agent.handshake.ready" for record in collected()))
+            assert activation.exists() and process.poll() is None
+            assert any(record["event"] == "app.start" for record in collected())
+            assert any(record["event"] == "agent.start" for record in collected())
+            result = activate("--debug")
+            assert b"original stderr/journal" in result.stdout, "missing existing-instance output hint"
+            wait_for(lambda: {record["component"] for record in collected()
+                             if record["event"] == "logging.enabled"} == {"app", "agent"})
+            activate("--settings")
+            wait_for(lambda: any(record["event"] == "settings.open" for record in collected()))
+            activate("--background", "--log-level", "off")
+            wait_for(lambda: any(record["event"] == "logging.disabled" and record["component"] == "agent"
+                                 for record in collected()))
+            count = len(collected())
+            activate("--settings")
+            time.sleep(0.1)
+            assert len(collected()) == count, "logs still emitted after disabling"
+            activate("--debug")
+            wait_for(lambda: len(collected()) > count and collected()[-1]["component"] == "agent")
+            activate("--log-level", "off")
+            wait_for(lambda: collected()[-1]["event"] == "logging.disabled" and collected()[-1]["component"] == "agent")
+            count = len(collected())
+            terminate(process)
+            assert len(collected()) == count, "shutdown logs still emitted while off"
+            process = None
+            print("PASS log CLI validation / default off / startup and live agent propagation / disable", flush=True)
+        finally:
+            terminate(process)
+
+
 def inside(build):
     fixture = None
     try:
@@ -38,9 +106,21 @@ def inside(build):
                 assert result.get("text") == expected, result
                 assert result.get("write_capability") == "unsupported", result
             print(f"PASS synthetic AT-SPI {name}", flush=True)
-        subprocess.run([str(build / "ai-selection"), "--diagnostic-only", "--quit-after-ms", "800"],
-                       check=True, timeout=12, stdout=subprocess.DEVNULL)
+        smoke = subprocess.run([str(build / "ai-selection"), "--diagnostic-only", "--quit-after-ms", "800"],
+                               check=True, timeout=12, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
+        assert not records(smoke.stderr), "application logs enabled by default"
         print("PASS DTK window / private agent lifecycle", flush=True)
+        logging_checks(build)
+        settings_tests = build / "settings-feedback-tests"
+        if settings_tests.exists():
+            output = subprocess.run([str(settings_tests)], check=True, timeout=15, stderr=subprocess.PIPE)
+            assert b"synthetic-ui-fixture" not in output.stderr and b"fixture.invalid" not in output.stderr
+            events = records(output.stderr)
+            codes = {record.get("code") for record in events if record["event"] == "settings.save.rejected"}
+            assert {"ENDPOINT_HTTPS_REQUIRED", "ENDPOINT_RESPONSES_REQUIRED", "ENDPOINT_QUERY_FORBIDDEN", "MODEL_EMPTY"} <= codes
+            assert any(record["event"] == "credentials.save.result" and record["success"] for record in events)
+            assert any(record["event"] == "model.request.failed" and record["code"] == "CONFIG_INVALID" for record in events)
+            print("PASS isolated settings save / test feedback / diagnostic privacy", flush=True)
         terminate(fixture)
         fixture = None
         guard_tests = build / "desktop-guard-tests"

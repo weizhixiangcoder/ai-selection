@@ -1,10 +1,21 @@
+ai-selection (0.2.3) UNRELEASED; urgency=medium
+
+  * Run as a DDE login background application, activate settings in the
+    existing instance, and retain local Ollama alongside the cloud provider.
+  * Add OpenAI Responses configuration, plaintext API-key entry, private
+    credential-file storage and actionable settings validation feedback.
+  * Add opt-in runtime log levels with live propagation to the selection
+    agent; keep credentials and user content out of application diagnostics.
+  * Update Debian packaging, design and diagnostics documentation, and add
+    provider, credential, logging and isolated desktop regression coverage.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Thu, 22 Oct 2026 20:57:09 +0800
+
 ai-selection (0.1.0) UNRELEASED; urgency=medium
 
-  * Add initial Debian packaging for the DDE/X11 application and selection agent.
-  * Install a settings launcher, manual pages and development-baseline notes.
-  * Run non-desktop regression tests and project documentation checks.
-  * Record unresolved upstream licensing as a distribution blocker.
-  * Use a revision-free native version and exclude local build artifacts from
-    the native source archive.
+  * Add the initial DDE/X11 desktop selection application, selection agent,
+    product prototype, requirements and architecture/design baseline.
+  * Add Debian packaging, settings launcher, manual pages and regression tests.
+  * Record unresolved licensing and real-application compatibility as blockers.
 
  -- weizhixiang <weizhixiang@hygon.com>  Thu, 22 Oct 2026 13:53:59 +0800

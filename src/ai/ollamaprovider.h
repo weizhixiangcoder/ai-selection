@@ -2,6 +2,7 @@
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
 #include <QTimer>
+#include <QElapsedTimer>
 #include <QJsonArray>
 
 namespace Selection {
@@ -36,5 +37,9 @@ private:
     QTimer idle_;
     QTimer deadline_;
     NdjsonDecoder decoder_;
+    QElapsedTimer elapsed_;
+    qint64 requestId_ = 0;
+    bool firstOutput_ = false;
+    bool terminal_ = true;
 };
 }

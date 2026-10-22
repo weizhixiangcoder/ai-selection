@@ -1,4 +1,5 @@
 #include "channel.h"
+#include "diagnostics/logging.h"
 #include "domain/contracts.h"
 #include <QJsonDocument>
 #include <QJsonParseError>
@@ -20,6 +21,7 @@ bool Channel::isOpen() const { return !failed_ && socket_.state() == QLocalSocke
 void Channel::fail(const QString &code)
 {
     if (failed_) return;
+    Log::write(Log::Level::Error, "ipc.failed", {{"code", code}});
     failed_ = true;
     socket_.abort();
     buffer_.clear();

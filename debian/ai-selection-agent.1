@@ -1,4 +1,4 @@
-.TH AI-SELECTION-AGENT 1 "2026-10-22" "AI Selection 0.1.0" "User Commands"
+.TH AI-SELECTION-AGENT 1 "2026-10-22" "AI Selection 0.2.3" "User Commands"
 .SH NAME
 ai-selection-agent \- private text-selection worker for AI Selection
 .SH SYNOPSIS
@@ -30,12 +30,18 @@ The descriptor must be at least 3 and must pass the parent and UID checks.
 .TP
 .B \-\-diagnostic-only
 Do not register desktop monitoring or read selected text.
+.TP
+.BI \-\-log-level " level"
+Application diagnostics: off (default), error, info, or debug.
+Normally supplied by the parent and updated via private IPC.
+Structured records go to stderr, forwarded by the parent, without selected
+text, source paths or credentials. No log files are created by the worker.
 .SH EXIT STATUS
 .TP
 .B 0
 Normal termination.
 .TP
 .B 64
-The supplied IPC descriptor or peer credentials are invalid.
+The supplied IPC descriptor, peer credentials or log level are invalid.
 .SH SEE ALSO
 .BR ai-selection (1)

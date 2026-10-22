@@ -1,4 +1,5 @@
 #include "agent.h"
+#include "diagnostics/logging.h"
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -26,7 +27,15 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         const auto type = message.value("type").toString();
         if (type == "Hello") { send("Hello", {{"protocol", 1}, {"capture", "atspi"}, {"write", false}}); return; }
         if (message.value("agent_generation").toString() != generation_) return;
-        if (type == "PolicyUpdate") policy(message);
+        if (type == "LoggingUpdate") {
+            Log::Level requested;
+            if (Log::parseLevel(message.value("payload").toObject().value("level").toString(), requested)) {
+                if (requested == Log::Level::Off) Log::write(Log::Level::Info, "logging.disabled");
+                Log::setLevel(requested);
+                Log::write(Log::Level::Info, "logging.enabled");
+            }
+        }
+        else if (type == "PolicyUpdate") policy(message);
         else if (type == "CancelRead") {
             const auto payload = message.value("payload").toObject();
             if (payload.value("candidate_id").toString() == candidate_ && payload.value("session_generation").toString() == session_) {
@@ -42,10 +51,14 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
     debounce_.setInterval(60);
     connect(&debounce_, &QTimer::timeout, this, [this] {
         const auto current = foreground();
-        if (!enabled_ || candidate_.isEmpty() || pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) return;
+        if (!enabled_ || candidate_.isEmpty() || pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) {
+            Log::write(Log::Level::Debug, "capture.read.ignored", {{"code", "CANDIDATE_STALE"}}); return;
+        }
+        Log::write(Log::Level::Debug, "capture.read.start");
         accessibility_.capture(current.pid, pressedAt_, candidate_);
     });
     connect(&accessibility_, &Accessibility::initialized, this, [this](bool available) {
+        Log::write(available ? Log::Level::Info : Log::Level::Error, "capture.atspi.ready", {{"available", available}});
         available_ = available;
         accessibility_.setEnabled(enabled_);
         send("Capabilities", {{"atspi", available}, {"write", false}});
@@ -55,6 +68,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         const auto current = foreground();
         if (pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) return;
         if (result.contains("error")) {
+            Log::write(Log::Level::Debug, "capture.rejected", {{"code", result.value("error")}});
             send("SelectionRejected", {{"error", result.value("error")}, {"candidate_id", candidate_}, {"session_generation", session_}});
             candidate_.clear();
             pressed_ = {};
@@ -68,6 +82,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         result.insert("session_generation", session_);
         result.insert("candidate_id", candidate_);
         sourceWindow_ = pressed_.window;
+        Log::write(Log::Level::Debug, "capture.ready");
         const uint32_t mask = XCB_EVENT_MASK_STRUCTURE_NOTIFY;
         xcb_change_window_attributes(x11_, sourceWindow_, XCB_CW_EVENT_MASK, &mask);
         xcb_flush(x11_);
@@ -98,6 +113,7 @@ void Agent::policy(const QJsonObject &message)
     hidden_.clear();
     for (const auto &value : payload.value("hidden_executables").toArray()) hidden_.insert(value.toString());
     enabled_ = payload.value("enabled").toBool() && !diagnosticOnly_ && lockKnown_ && !locked_ && x11_ && root_ && !xcb_connection_has_error(x11_);
+    Log::write(Log::Level::Debug, "capture.policy", {{"enabled", enabled_}, {"known", lockKnown_}, {"locked", locked_}});
     accessibility_.setEnabled(enabled_);
     if (enabled_) registerMonitor(); else unregisterMonitor();
     send("PolicyAck", {{"session_generation", session_}, {"enabled", enabled_}, {"atspi", available_}, {"lock_known", lockKnown_}, {"locked", locked_}});
@@ -112,13 +128,14 @@ void Agent::registerMonitor()
         QDBusPendingReply<QString> reply = *watcher;
         registering_ = false;
         watcher->deleteLater();
-        if (reply.isError()) { send("Capabilities", {{"dde_mouse", false}, {"error", "DDE_MONITOR_UNAVAILABLE"}}); return; }
+        if (reply.isError()) { Log::write(Log::Level::Error, "capture.monitor.failed", {{"code", "DDE_MONITOR_UNAVAILABLE"}}); send("Capabilities", {{"dde_mouse", false}, {"error", "DDE_MONITOR_UNAVAILABLE"}}); return; }
         area_ = reply.value();
         if (!enabled_) { unregisterMonitor(); return; }
         auto bus = QDBusConnection::sessionBus();
         bus.connect(Service, Path, Service, "ButtonPress", this, SLOT(buttonPress(int,int,int,QString)));
         bus.connect(Service, Path, Service, "ButtonRelease", this, SLOT(buttonRelease(int,int,int,QString)));
         send("Capabilities", {{"dde_mouse", true}});
+        Log::write(Log::Level::Info, "capture.monitor.ready");
     });
 }
 void Agent::unregisterMonitor()
@@ -189,6 +206,7 @@ void Agent::initializeDesktopGuards()
     int screenIndex = 0;
     x11_ = xcb_connect(nullptr, &screenIndex);
     if (xcb_connection_has_error(x11_)) {
+        Log::write(Log::Level::Error, "capture.x11.failed", {{"code", "X11_UNAVAILABLE"}});
         xcb_disconnect(x11_);
         x11_ = nullptr;
         send("Capabilities", {{"error", "X11_UNAVAILABLE"}});
@@ -238,20 +256,36 @@ void Agent::initializeDesktopGuards()
     const bool subscribed = bus.connect(service, path, service, "LockedChanged", this, SLOT(lockedChanged(bool)));
     auto *owner = new QDBusServiceWatcher(service, bus, QDBusServiceWatcher::WatchForOwnerChange, this);
     connect(owner, &QDBusServiceWatcher::serviceOwnerChanged, this, [this] {
-        lockSignalReceived_ = true;
         lockedChanged(true);
         lockKnown_ = false;
         send("LockState", {{"known", false}, {"locked", true}});
+        queryLockState();
     });
     if (!subscribed) { send("LockState", {{"known", false}, {"locked", true}}); return; }
+    auto *retry = new QTimer(this);
+    retry->setInterval(2000);
+    connect(retry, &QTimer::timeout, this, [this] { if (!lockKnown_) queryLockState(); });
+    retry->start();
+    queryLockState();
+}
+void Agent::queryLockState()
+{
+    if (lockQuery_) return;
+    lockQuery_ = true;
+    const auto epoch = lockEpoch_;
+    const QString service = "com.deepin.SessionManager";
+    const QString path = "/com/deepin/SessionManager";
+    auto bus = QDBusConnection::sessionBus();
     auto message = QDBusMessage::createMethodCall(service, path, "org.freedesktop.DBus.Properties", "Get");
     message << service << "Locked";
     auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(message, 1000), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
+    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, epoch] {
         QDBusPendingReply<QDBusVariant> reply = *watcher;
         watcher->deleteLater();
-        if (lockSignalReceived_) return;
+        lockQuery_ = false;
+        if (lockEpoch_ != epoch) return;
         if (reply.isError() || reply.value().variant().metaType().id() != QMetaType::Bool) {
+            Log::write(Log::Level::Debug, "session.lock.unavailable", {{"code", "LOCK_STATE_UNKNOWN"}});
             send("LockState", {{"known", false}, {"locked", true}});
             return;
         }
@@ -260,7 +294,8 @@ void Agent::initializeDesktopGuards()
 }
 void Agent::lockedChanged(bool locked)
 {
-    lockSignalReceived_ = true;
+    Log::write(Log::Level::Info, "session.lock.changed", {{"locked", locked}});
+    ++lockEpoch_;
     lockKnown_ = true;
     locked_ = locked;
     if (locked) {
@@ -300,8 +335,10 @@ void Agent::buttonPress(int button, int horizontal, int vertical, const QString 
     candidate_ = QUuid::createUuid().toString(QUuid::WithoutBraces);
     pressed_ = foreground();
     pressedAt_ = Accessibility::monotonicMs();
-    if (hidden_.contains(pressed_.executable)) pressed_ = {};
-    if (pressed_.pid <= 0) return;
+    if (hidden_.contains(pressed_.executable)) {
+        Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_HIDDEN"}}); pressed_ = {};
+    }
+    if (pressed_.pid <= 0) { Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_UNAVAILABLE"}}); return; }
     send("Candidate", {{"session_generation", session_}, {"candidate_id", candidate_}});
 }
 void Agent::buttonRelease(int button, int horizontal, int vertical, const QString &area)

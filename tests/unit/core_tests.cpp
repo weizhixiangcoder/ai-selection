@@ -1,11 +1,28 @@
 #include "domain/contracts.h"
 #include "ai/ollamaprovider.h"
+#include "ai/openaiprovider.h"
 #include <QtTest>
 
 using namespace Selection;
 class CoreTests : public QObject {
     Q_OBJECT
 private slots:
+    void cloudEndpointValidation()
+    {
+        QVERIFY(validCloudEndpoint(QUrl("https://api.openai.com/v1/responses")));
+        QVERIFY(validCloudEndpoint(QUrl("https://fixture.invalid/custom/responses")));
+        QCOMPARE(cloudEndpointError(QUrl()), "ENDPOINT_EMPTY");
+        QCOMPARE(cloudEndpointError(QUrl("http://fixture.invalid/v1/responses")), "ENDPOINT_HTTPS_REQUIRED");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid/v1")), "ENDPOINT_RESPONSES_REQUIRED");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid/v1/chat/completions")), "ENDPOINT_RESPONSES_REQUIRED");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid/v1/responses?fixture=1")), "ENDPOINT_QUERY_FORBIDDEN");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid/v1/responses?")), "ENDPOINT_QUERY_FORBIDDEN");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid/v1/responses#fixture")), "ENDPOINT_FRAGMENT_FORBIDDEN");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid/v1/responses#")), "ENDPOINT_FRAGMENT_FORBIDDEN");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture@fixture.invalid/v1/responses")), "ENDPOINT_CREDENTIALS_FORBIDDEN");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid:0/v1/responses")), "ENDPOINT_PORT_INVALID");
+        QCOMPARE(cloudEndpointError(QUrl("https://fixture.invalid/bad path/responses", QUrl::StrictMode)), "ENDPOINT_INVALID");
+    }
     void selectionLimits()
     {
         QVERIFY(!validSelection(" \n\t..."));

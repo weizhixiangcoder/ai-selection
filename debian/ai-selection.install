@@ -1,3 +1,4 @@
 usr/bin/ai-selection
 usr/bin/ai-selection-agent
 debian/ai-selection.desktop usr/share/applications
+debian/autostart/ai-selection.desktop etc/xdg/autostart

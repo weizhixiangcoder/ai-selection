@@ -26,6 +26,17 @@ def check(name, condition, detail):
 
 
 requirement_ids = {row["id"] for row in requirements}
+diagnostics = contract["runtime_diagnostics"]
+check(
+    "runtime_diagnostic_privacy",
+    diagnostics["default_level"] == "off"
+    and diagnostics["levels"] == ["off", "error", "info", "debug"]
+    and diagnostics["sink"] == "stderr_jsonl"
+    and diagnostics["live_agent_update"] == "LoggingUpdate"
+    and not any(diagnostics[field] for field in (
+        "persistent_level", "automatic_rotation", "content_logging", "secret_logging", "url_logging", "global_qt_handler")),
+    "opt-in runtime diagnostics, private agent propagation, no content/secrets or automatic files",
+)
 check(
     "requirement_coverage",
     requirement_ids == set(contract["required_requirement_ids"]),
@@ -44,6 +55,22 @@ for line in acceptance_text.splitlines():
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
 check("acceptance_test_catalog", len(acceptance_ids) == 26, f"{len(acceptance_ids)} test groups")
+
+credentials = contract["api_credentials"]
+check(
+    "api_credentials_private_config",
+    credentials["storage"] == "user_config_json"
+    and credentials["file_mode"] == "0600"
+    and credentials["directory_mode"] == "0700"
+    and not credentials["encrypted"]
+    and credentials["input_display"] == "plaintext"
+    and not credentials["automatically_display_stored_key"]
+    and not credentials["keyring_required"]
+    and not credentials["log_secrets"]
+    and credentials["endpoint_bound"] and credentials["atomic_write"]
+    and "credentials.json" in design["02-detailed-design.md"],
+    "explicit plaintext API key configuration, owner-only permissions, endpoint binding, no credential logs",
+)
 
 normal_limit = contract["limits"]["normal_characters"]
 hard_limit = contract["limits"]["maximum_characters"]
