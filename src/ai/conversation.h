@@ -2,6 +2,7 @@
 #include <QJsonArray>
 #include <QList>
 #include <QString>
+#include <functional>
 
 namespace Selection {
 class Conversation {
@@ -17,7 +18,7 @@ public:
     const QString &skill() const { return lastSkill_; }
     const QJsonArray &messages() const { return messages_; }
     bool cloudAllowed() const;
-    QString historyText() const;
+    QString historyText(const std::function<QString(const QString &)> &label = {}) const;
 private:
     struct Turn { QString skill; QString question; QString answer; };
     QString selection_;

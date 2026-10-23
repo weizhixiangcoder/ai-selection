@@ -1,5 +1,6 @@
 #include "controller.h"
 #include "diagnostics/logging.h"
+#include "ui/applicationinit.h"
 #include <DApplication>
 #include <QCommandLineParser>
 #include <QDeadlineTimer>
@@ -7,6 +8,7 @@
 #include <QDir>
 #include <QLockFile>
 #include <QStandardPaths>
+#include <QSettings>
 #include <QLocalServer>
 #include <QLocalSocket>
 #include <QSystemTrayIcon>
@@ -18,11 +20,16 @@
 int main(int argc, char **argv)
 {
     umask(0077);
+    Selection::configureHighDpi();
     Dtk::Widget::DApplication application(argc, argv);
     application.setApplicationName("ai-selection-dev");
     application.setOrganizationName("internal.ai-selection");
-    application.setApplicationVersion("0.1.2");
+    application.setApplicationVersion("0.1.3");
     application.setQuitOnLastWindowClosed(false);
+    QSettings settings("internal.ai-selection", "ai-selection-dev");
+    const auto language = Selection::interfaceLanguage(settings.value("ui/language", "system").toString());
+    application.loadTranslator({QLocale(language)});
+    if (!Selection::loadInterfaceTranslations(application, language)) return 74;
     QCommandLineParser parser;
     parser.addHelpOption();
     parser.addVersionOption();

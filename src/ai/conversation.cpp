@@ -66,11 +66,11 @@ bool Conversation::cloudAllowed() const
         if (classify(message.toObject().value("content").toString()) != Privacy::Normal) return false;
     return true;
 }
-QString Conversation::historyText() const
+QString Conversation::historyText(const std::function<QString(const QString &)> &label) const
 {
     QString history;
     for (const auto &turn : pendingBase_) {
-        history += QStringLiteral("【%1】%2\n%3\n\n").arg(turn.skill, turn.question, turn.answer);
+        history += QStringLiteral("【%1】%2\n%3\n\n").arg(label ? label(turn.skill) : turn.skill, turn.question, turn.answer);
     }
     return history;
 }

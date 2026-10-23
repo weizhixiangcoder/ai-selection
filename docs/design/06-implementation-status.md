@@ -1,6 +1,20 @@
 # 06 实现状态与 AI 接手指南
 
-## 当前迭代：0.1.2 对齐 PRD 6.1
+## 当前迭代：0.1.3 五项可用性修复
+
+- DPI：`src/ui/applicationinit.*` 在 DApplication 前应用 rounding policy 并清理已消费环境变量，避免 DTK 构造后重复设置；隔离启动回归检查原警告不再出现，不屏蔽日志。
+- 窗口：原生可任务切换结果窗；内部窗口XID/WM父框排除外部点击，手柄抓取鼠标；外部点击、失败选区和源窗口失效保留当前只读结果。托盘/设置“恢复当前结果”找回最小化、被遮挡或屏外窗口。显式关闭、新选区确认、锁屏、禁用/隐藏/策略变更、代理故障清空，不恢复旧写入权限。
+- 双语：全部产品GUI文案使用翻译，内嵌英文QM，设置支持跟随系统/简体中文/English，重启生效。内部技能ID、用户与模型正文保持原样，结构化会话标题单独本地化。
+- 隐藏列表：`src/app/appidentity.*` 读取XDG desktop名称，显示名称与可执行路径；未知应用回退文件名；恢复始终按UserRole中的路径而非名称。
+- 取词：`src/domain/processidentity.*` 识别前台子进程；`src/selection-agent/primaryselection.*` 使用XFixes/XRes验证本次新PRIMARY owner和来源，安全AT-SPI表面确认后才请求UTF8_STRING；1秒/160KiB，拒绝INCR/无效UTF-8/owner变更/陈旧与取消响应。不读取CLIPBOARD、不模拟复制粘贴。
+- Deepin Terminal 的文本角色为 TEXT，几何0×0、状态不可用于点命中。受限兼容仅安装的规范可执行路径；在对应顶层窗口中找唯一文本表面，安全祖先链、128节点预算、1秒截止与新PRIMARY同源守卫仍生效；没有将一般容器/未知对象放行，也没有读取全文或启用回写。设计变更见D02/D03/D09与ADR-018/019。
+- 验证入口：默认8组CTest，额外隔离桌面组包含PRIMARY协议、窗口恢复、双语及锁屏回归。`--real-hosts`仅在私有Xephyr/DBus中启动Firefox临时profile/本地网页和Deepin Terminal合成输出，已分别取得AT-SPI和PRIMARY的实际选中文字；不是五类应用全部认证，也没有触碰用户已有窗口/选区或调用真实模型。
+- 验证：Debug完整CTest **9/9 PASS**（45.28秒），可选真实宿主读取通过：Firefox为AT-SPI、Deepin Terminal为PRIMARY；两轮桌面回归各重复3次取词/取消/源销毁/锁屏生命周期，全部通过。英文源码/目录 **125/125**匹配，无未完成或多余译文；设计 **28/28 PASS**，`git diff --check`通过。`dpkg-buildpackage -us -uc -j8`已通过，构建内CTest **8/8 PASS**，生成0.1.3主包、dbgsym及native源码包；最新补充文档/夹具随最终重建归档。
+- 验证过程曾出现AT-SPI注册尚未完成的`SELECT_UNAVAILABLE`，测试探针仅在此错误下有界等待2秒；也曾单次未收到夹具销毁后的锁屏消息，增加失败进程/诊断输出并各重复3轮，目前未复现。不把重复通过当成真实DDE锁屏已验收；仍保留此门禁。另有既有DTK palette提示/CMake未使用变量告警，未将其屏蔽。
+- 6.1替换/插入、自动端云回退、加密历史、其他真实宿主、多屏混合DPI和模型质量门禁仍未完成；历史章节中的“无PRIMARY”“结果失焦即关闭”和旧DPI警告描述已由本节取代。
+- 源码归档额外发现既存VCS排除规则缺口：native tar包含`.git`，主deb不含；本次不修改无关打包规则，源码包禁止分发并列为后续单独修复项，详情见`docs/packaging.md`。不要把构建退出0误写成源码包分发安全已通过。
+
+## 历史迭代：0.1.2 对齐 PRD 6.1
 
 - 版本按用户确认统一为当前 `0.1.2`、上一提交对应 `0.1.1`。此前开发编号 `0.2.4`/`0.2.3` 分别对应这两次迭代；下方 `0.2.3` 及更早历史验证记录保留当时编号和产物路径，不改写既有 Git 提交或历史证据。
 - 需求逐项映射见验收文档 V08、详细设计 D12；本次不新增 6.2 的自定义技能/排序、OCR、PDF 深度适配等。历史、自动端云回退等此前明确需求仍未完成；不能用范围调整消除已有承诺。
@@ -64,9 +78,9 @@
 | CMakeLists.txt | D11 | Qt6/DTK6 双进程，CTest；Debug和Release编译通过，安装暂存目录仅两个产品二进制 |
 | src/domain/contracts.* | D01/D04/D05 | 文本限制、敏感标记、本机 endpoint 校验、请求迁移与11项回退守卫；路由守卫已测试，完整 Router 尚未接入 |
 | src/ipc/channel.* | D01 | socketpair、长度前缀 JSON、帧上限、异步消息、代理代次；实进程握手通过 |
-| src/selection-agent/accessibility.* | D02 | C++ 独立 GMainContext 工作线程、选区事件与有限 Text 读取；只读，无 PRIMARY 后备/可写目标 |
+| src/selection-agent/accessibility.*、primaryselection.* | D02 | 独立 GMainContext、有限AT-SPI选区读取与安全点命中；新鲜同源PRIMARY后备与受限终端空几何适配；全部只读 |
 | src/selection-agent/agent.* | D02/D10 | DDE 鼠标候选、来源 PID/进程起始时间/窗口校验、策略 ACK；锁屏未知/锁定阻断、自身窗口点击过滤、外部点击/滚动/活动窗口变化失效；真实 DDE 交互验证待完成 |
-| src/app/controller.* | D03/D09 | DTK 设置窗、非激活入口/开发菜单、纯文本结果、按可执行路径隐藏与恢复；不是原型最终布局 |
+| src/app/controller.*、appidentity.*、src/ui/applicationinit.* | D03/D09 | 双语设置/入口/结果与托盘，结果恢复、窗口集合、DPI预初始化；隐藏名称/路径展示且按路径恢复；不是原型最终布局 |
 | src/ai/ollamaprovider.* | D06 | 本机 Ollama NDJSON、取消、输出/事件限长；模拟 HTTP 测试通过，未验证真实模型质量 |
 | tests/unit、tests/integration | V03/V07 | 领域守卫、分块解析、真实IPC、模拟本机HTTP、私有显示的AT-SPI/DTK/锁屏回归通过；不代表五类真实应用已兼容 |
 
@@ -76,13 +90,13 @@
 2. 当前不支持云端、不保存划词历史、不开放替换/插入；界面须明确说明。它们仍为同一首版待实现功能，不能据此宣布产品完成。
 3. 全部技能暂声明纯文本输出，raw_text 与 plain_text 相同；受限 Markdown ContentProjector 尚未实现，不能默默解析/剥除标点。
 4. 问 AI 目前是显式发送单轮问题，不是完整多轮上下文管理；不能伪称追问会带上历史。
-5. 当前捕获仅信任本次按下后、距读取不超过1500ms的 AT-SPI 选区事件；没有 PRIMARY 证据时宁可不支持。偏移未认证，不形成 TargetLease；敏感标记仅启发式识别，不能当作完整 DLP。
+5. 当前捕获信任本次按下后、距读取不超过1500ms的AT-SPI选区事件，或满足D02全部守卫的新鲜同源PRIMARY。无安全表面/新鲜证据时拒绝支持。偏移未认证，不形成TargetLease；敏感标记仅启发式识别，不能当作完整DLP。
 6. 几何定位使用显示时鼠标所在屏幕的 Qt 坐标，尚未严格锁定释放点，未认证混合 DPI；选区可见末端、多屏映射与拖拽后续实现。
 7. 代理失败时停止取词、取消生成并提示重启；指数退避自动恢复尚未实现。
 8. 当前本机 Provider 的网络超时简化为15s传输/闲置与60s总截止；独立2s连接预算、容量能力发现、探测界面和统一错误路由尚未完成。
 9. 当前单实例锁防重复启动；再次启动的 DBus 激活/参数转发尚未实现。
 10. 锁屏守卫使用当前环境已确认的 `com.deepin.SessionManager.Locked` 与 `LockedChanged`。状态未知/读取超时/服务 owner 变化均关闭；解锁不自动重启划词。没有新旧锁屏服务适配，其他环境保守禁用。
-11. 当前来源切换/关闭会直接关闭整个结果会话；D02/D05 允许保留不可变引用的阅读模式尚未实现。这是更保守的开发行为，不应被当成最终交互。
+11. 0.1.3已分离候选失效和只读结果生命周期：来源失效/外部点击保留当前结果，新选区确认及显式关闭/锁屏/策略变更清除。恢复动作不会重新绑定写入目标。
 12. 当前候选用 `candidate_id` 关联本次取词；关闭时取消未完成候选，避免晚到结果重新弹窗。`SelectionSnapshot` 是 D01 字段的开发子集，不生成 TargetLease。实际 IPC 子集与消息字段见 I06。
 
 ## I04. 下一步与发布阻塞
@@ -130,8 +144,9 @@ python3 docs/design/validate_design.py
 - 信封实际必需字段：`version/type/message_id/agent_generation/payload`。会话代次放在 payload；尚未引入完整业务请求和租约字段，不能假定 D01 全契约已落地。
 - Hello 回应代理 UUID；PolicyUpdate 携带 `enabled/hidden_executables/session_generation`，PolicyAck 返回实际 enabled，锁屏不允许时绝不 ACK 为已启用。
 - 0.2.3新增 `LoggingUpdate`，payload仅 `level=off|error|info|debug`，代理只处理当前agent_generation，忽略非法级别；不读取正文、不影响策略。主进程Hello后同步当前级别，避免启动期切换丢失。
+- 0.1.3新增 `InternalWindows`，payload为最多128个可见顶层XID；仅当前agent_generation处理。代理用集合及WM父框判断自身交互；不传窗口标题、正文或凭据。
 - Candidate 和 SelectionReady 均携带 `candidate_id/session_generation`；主进程仅接受当前代理、会话、候选全部匹配的结果。`CancelRead` 按这三项取消，不取消其他新候选。
-- 失效消息 `OutsideClick/TargetInvalidated/SessionLocked`；`LockState` 携带 known/locked。开发版外部失效清会话；锁屏还清启用开关。
+- 失效消息 `OutsideClick/TargetInvalidated/SessionLocked`；`LockState` 携带known/locked。外部失效仅撤销候选；已打开只读结果保留，锁屏/策略与代理故障清会话。未知/锁定均禁止代理自行重启取词；解锁需主进程重新下发策略。
 - XCB 保留单连接，监听 active-window 与来源销毁；补充100ms事件队列排空，避免同步 property reply 已将事件读入用户态但不再触发 fd 通知。当前属性读取仍为代理内同步调用，不承诺全部 IPC 已有独立截止。
 - UI 延迟销毁浮层；长文本确认后的嵌套事件循环重新检查面板身份。Provider 仅接受200状态正文，重定向不跟随，取消旧 reply 后不会覆盖新任务。
 - 代理入口验证 AF_UNIX/SOCK_STREAM、同UID与父PID的SO_PEERCRED，接收后重新设置CLOEXEC；IPC拒绝非法UTF-8、缺失信封字段和超限帧。私有socketpair仍不是同用户恶意进程隔离沙箱。
@@ -142,7 +157,7 @@ python3 docs/design/validate_design.py
 - 已用工具链：GCC14.2、CMake3.31.6、Qt6.8.2、DTK6.7.42、AT-SPI2.56.2、XCB1.17.0。
 - 桌面测试通过 Xephyr `-displayfd` 动态分配独立显示；不向父显示注入输入。配置、缓存、数据、runtime 均为临时目录，session bus 仅启用 AT-SPI 服务，DDE 鼠标/锁屏用合成服务。
 - 早期完整桌面总线测试曾自动激活门户/FUSE，导致临时目录清理失败；现改用 `tests/integration/session-bus.conf` 限定可激活服务。没有修改用户系统总线、锁屏状态、真实文档或剪贴板。
-- 系统 Qt/DTK 插件在冒烟中输出高 DPI 初始化顺序告警；目前未验证混合 DPI，不把该告警隐藏或当成已修复。测试中的前台窗口属性仅设置在嵌套显示。
+- 早期系统Qt/DTK冒烟曾有高DPI初始化顺序告警，0.1.3已提前应用策略修复并检查该警告不再出现；这不等同混合DPI已验收。测试中的前台窗口属性仅设置在嵌套显示。
 
 ## I08. 文档归档与交接约定
 

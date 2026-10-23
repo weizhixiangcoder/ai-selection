@@ -26,6 +26,34 @@ def check(name, condition, detail):
 
 
 requirement_ids = {row["id"] for row in requirements}
+capture = contract["selection_capture"]
+check(
+    "fresh_primary_safety",
+    capture["preferred"] == "atspi" and capture["fallback"] == "fresh_primary_utf8"
+    and not capture["clipboard_read"] and not capture["simulated_copy"]
+    and capture["owner_pid"] == "same_or_descendant"
+    and capture["new_owner_revision_required"] and capture["safe_atspi_ancestry_required"]
+    and capture["unknown_and_password_rejected"]
+    and capture["terminal_surface"] == "unique_safe_in_source_window"
+    and capture["terminal_text_role_exception"] == "/usr/bin/deepin-terminal"
+    and capture["fallback_bytes"] == 163840 and capture["fallback_timeout_ms"] == 1000
+    and not capture["incr_supported"] and capture["fallback_write_capability"] == "unsupported",
+    "fresh same-source PRIMARY only, bounded safe surface, no CLIPBOARD/simulated copy/writeback",
+)
+interface = contract["interface"]
+check(
+    "localized_recoverable_interface",
+    interface["languages"] == ["system", "zh_CN", "en_US"]
+    and interface["language_change"] == "restart_required"
+    and not interface["translate_user_model_content"]
+    and interface["hidden_identity"] == "executable_path"
+    and interface["hidden_display"] == "localized_name_and_path"
+    and interface["dpi_policy_before_application"] and interface["result_native_window"]
+    and interface["internal_windows_message"] == "InternalWindows"
+    and interface["outside_click_preserves_readonly_result"]
+    and interface["result_restore"] == ["tray", "settings"] and not interface["restore_old_write_lease"],
+    "bilingual UI, stable hidden identity, recoverable read-only results without restoring write leases",
+)
 diagnostics = contract["runtime_diagnostics"]
 check(
     "runtime_diagnostic_privacy",

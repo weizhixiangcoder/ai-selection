@@ -3,6 +3,8 @@
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
+#include <QDBusArgument>
+#include <QJsonDocument>
 #include <QDir>
 #include <QFileInfo>
 #include <QProcess>
@@ -56,7 +58,7 @@ private slots:
         const int parent = descriptors[0];
         const int child = descriptors[1];
         process.setChildProcessModifier([parent, child] { close(parent); if (fcntl(child, F_SETFD, 0) != 0) _exit(127); });
-        process.start(agentExecutable, {"--ipc-fd", QString::number(child)});
+        process.start(agentExecutable, {"--ipc-fd", QString::number(child), "--log-level", "debug"});
         QVERIFY(process.waitForStarted());
         close(child);
         Channel channel(parent);
@@ -152,13 +154,34 @@ private slots:
         messages.clear();
         select();
         QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty(), 5000);
+        messages.clear();
+        auto pointCall = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "PrimaryPoint");
+        const auto pointReply = bus.call(pointCall);
+        QVERIFY(pointReply.type() == QDBusMessage::ReplyMessage);
+        const auto point = qdbus_cast<QVariantMap>(pointReply.arguments().first());
+        const int horizontal = point.value("x").toInt();
+        const int vertical = point.value("y").toInt();
+        QVERIFY(horizontal > 0 && vertical > 0);
+        monitor.ButtonPress(1, horizontal, vertical, "synthetic-area");
+        QTest::qWait(40);
+        auto primaryCall = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "SelectPrimaryControl");
+        QVERIFY(bus.call(primaryCall).type() == QDBusMessage::ReplyMessage);
+        QTest::qWait(40);
+        monitor.ButtonRelease(1, horizontal, vertical, "synthetic-area");
+        QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty() || !find("SelectionRejected").isEmpty(), 5000);
+        const auto primaryResult = find("SelectionReady").value("payload").toObject();
+        QVERIFY2(!primaryResult.isEmpty(), qPrintable(QJsonDocument(find("SelectionRejected")).toJson()));
+        QCOMPARE(primaryResult.value("text").toString(), QStringLiteral("SAFE_PRIMARY 中文 terminal/browser synthetic text"));
+        QCOMPARE(primaryResult.value("capture_method").toString(), QStringLiteral("primary"));
+        QCOMPARE(primaryResult.value("write_capability").toString(), "unsupported");
         fixture.terminate();
         QVERIFY(fixture.waitForFinished(2000));
         QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
         xcb_disconnect(connection);
         messages.clear();
         session.change(true);
-        QTRY_VERIFY(!find("SessionLocked").isEmpty());
+        QTRY_VERIFY2(!find("SessionLocked").isEmpty(), qPrintable(QString("state=%1 exit=%2 stderr=%3")
+            .arg(int(process.state())).arg(process.exitCode()).arg(QString::fromUtf8(process.readAllStandardError()))));
         QTRY_VERIFY(find("LockState").value("payload").toObject().value("locked").toBool());
         QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "relocked"}})));
         QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "relocked");

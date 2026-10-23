@@ -1,9 +1,11 @@
 #pragma once
 #include "ipc/channel.h"
 #include "accessibility.h"
+#include "primaryselection.h"
 #include <QTimer>
 #include <QSet>
 #include <xcb/xcb.h>
+#include <memory>
 
 namespace Selection {
 class Agent : public QObject {
@@ -24,12 +26,16 @@ private:
     void queryLockState();
     void invalidate(const QString &reason);
     void drainXEvents();
+    void finishSelection(const QJsonObject &result);
     quint32 property(quint32 window, quint32 atom) const;
     bool pointerIsOurs() const;
+    bool windowIsOurs(quint32 window) const;
     struct Foreground { qint64 pid = 0; quint32 window = 0; QString executable; QString startTime; };
     Foreground foreground() const;
     Channel channel_;
     Accessibility accessibility_;
+    std::unique_ptr<PrimarySelection> primarySelection_;
+    QTimer primaryTimeout_;
     QString generation_;
     QString area_;
     QString candidate_;
@@ -52,6 +58,8 @@ private:
     xcb_atom_t activeAtom_ = XCB_ATOM_NONE;
     xcb_atom_t pidAtom_ = XCB_ATOM_NONE;
     QSet<QString> hidden_;
+    QSet<quint32> internalWindows_;
+    bool internalPress_ = false;
     QTimer debounce_;
 };
 }

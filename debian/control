@@ -11,10 +11,14 @@ Build-Depends:
  libdtk6widget-dev,
  libglib2.0-dev,
  libxcb1-dev,
+ libxcb-res0-dev,
+ libxcb-xfixes0-dev,
  ninja-build,
  pkgconf,
  python3 <!nocheck>,
- qt6-base-dev (>= 6.8)
+ qt6-base-dev (>= 6.8),
+ qt6-l10n-tools,
+ qt6-tools-dev
 Standards-Version: 4.7.4
 
 Package: ai-selection
@@ -25,7 +29,8 @@ Depends:
  at-spi2-core,
  ca-certificates,
  dbus-user-session,
- qt6-qpa-plugins
+ qt6-qpa-plugins,
+ qt6-translations-l10n
 Description: system-wide AI text-selection assistant for DDE/X11
  AI Selection is a desktop application that offers AI actions for explicitly
  selected text in a DDE/X11 user session. It is independent of input methods.

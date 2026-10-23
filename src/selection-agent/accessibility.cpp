@@ -1,7 +1,9 @@
 #include <atspi/atspi.h>
 #include "accessibility.h"
 #include "domain/contracts.h"
+#include "domain/processidentity.h"
 #include <QFile>
+#include <QFileInfo>
 #include <QUuid>
 #include <chrono>
 #include <functional>
@@ -31,17 +33,18 @@ struct Accessibility::Backend {
         }
         g_boxed_free(ATSPI_TYPE_EVENT, event);
     }
-    QJsonObject read(AtspiAccessible *target, qint64 expectedPid)
+    QJsonObject read(AtspiAccessible *target, qint64 expectedPid, bool allowPrimary = false, bool primaryOnly = false)
     {
         auto reject = [](const QString &code) { return QJsonObject{{"error", code}}; };
         if (!target) return reject("SELECT_UNAVAILABLE");
         GError *error = nullptr;
         const qint64 pid = atspi_accessible_get_process_id(target, &error);
         if (error) { g_error_free(error); return reject("IDENTITY_UNAVAILABLE"); }
-        if (pid != expectedPid || pid == getpid() || pid == getppid()) return reject("IDENTITY_MISMATCH");
+        if (!relatedProcess(pid, expectedPid) || pid == getpid() || pid == getppid()) return reject("IDENTITY_MISMATCH");
         AtspiAccessible *ancestor = ATSPI_ACCESSIBLE(g_object_ref(target));
         bool safe = false;
-        for (int depth = 0; ancestor && depth < 16; ++depth) {
+        const auto deadline = Accessibility::monotonicMs() + 800;
+        for (int depth = 0; ancestor && depth < 64 && Accessibility::monotonicMs() < deadline; ++depth) {
             const auto role = atspi_accessible_get_role(ancestor, &error);
             if (error || role == ATSPI_ROLE_PASSWORD_TEXT || role == ATSPI_ROLE_UNKNOWN || role == ATSPI_ROLE_INVALID) {
                 if (error) { g_error_free(error); error = nullptr; }
@@ -62,12 +65,24 @@ struct Accessibility::Backend {
             if (error) { g_error_free(error); if (ancestor) g_object_unref(ancestor); return reject("POLICY_BLOCKED"); }
         }
         if (!safe) { if (ancestor) g_object_unref(ancestor); return reject("POLICY_BLOCKED"); }
+        const auto role = atspi_accessible_get_role(target, &error);
+        if (error) { g_error_free(error); return reject("POLICY_BLOCKED"); }
         auto *text = atspi_accessible_get_text_iface(target);
         if (!text) return reject("SELECT_UNAVAILABLE");
+        const bool primaryRole = !error && (role == ATSPI_ROLE_TEXT || role == ATSPI_ROLE_ENTRY
+            || role == ATSPI_ROLE_PARAGRAPH || role == ATSPI_ROLE_STATIC || role == ATSPI_ROLE_TERMINAL
+            || role == ATSPI_ROLE_DOCUMENT_TEXT || role == ATSPI_ROLE_DOCUMENT_WEB);
+        if (error) { g_error_free(error); g_object_unref(text); return reject("POLICY_BLOCKED"); }
+        if (primaryOnly) {
+            g_object_unref(text);
+            return primaryRole && allowPrimary ? QJsonObject{{"primary_safe", true}} : reject("POLICY_BLOCKED");
+        }
         const int count = atspi_text_get_n_selections(text, &error);
         if (error || count != 1) {
+            const bool primarySafe = !error && count == 0 && allowPrimary && primaryRole;
             if (error) g_error_free(error);
             g_object_unref(text);
+            if (primarySafe) return {{"primary_safe", true}};
             return reject("SELECTION_RANGE_UNSUPPORTED");
         }
         auto *range = atspi_text_get_selection(text, 0, &error);
@@ -100,6 +115,124 @@ struct Accessibility::Backend {
             {"pid", qint64(pid)}, {"start", start}, {"end", end}, {"capture_method", "atspi"},
             {"privacy", classify(selected) == Privacy::Normal ? "Normal" : "LocalOnly"},
             {"write_capability", "unsupported"}, {"offset_encoding", "atspi-native-unverified"}};
+    }
+    AtspiAccessible *hit(AtspiAccessible *node, int horizontal, int vertical, int &budget, qint64 deadline)
+    {
+        if (!node || --budget < 0 || Accessibility::monotonicMs() > deadline) return nullptr;
+        GError *error = nullptr;
+        auto *component = atspi_accessible_get_component_iface(node);
+        if (component) {
+            auto *child = atspi_component_get_accessible_at_point(component, horizontal, vertical, ATSPI_COORD_TYPE_SCREEN, &error);
+            g_object_unref(component);
+            if (error) { g_error_free(error); error = nullptr; }
+            if (child && child != node) {
+                auto *found = hit(child, horizontal, vertical, budget, deadline);
+                g_object_unref(child);
+                return found;
+            } else if (child) g_object_unref(child);
+        }
+        const int count = atspi_accessible_get_child_count(node, &error);
+        if (error) { g_error_free(error); return nullptr; }
+        for (int index = 0; index < count && budget > 0 && Accessibility::monotonicMs() <= deadline; ++index) {
+            auto *child = atspi_accessible_get_child_at_index(node, index, &error);
+            if (error) { g_error_free(error); error = nullptr; continue; }
+            auto *bounds = child ? atspi_accessible_get_component_iface(child) : nullptr;
+            auto *rect = bounds ? atspi_component_get_extents(bounds, ATSPI_COORD_TYPE_SCREEN, &error) : nullptr;
+            const bool contains = !error && rect && horizontal >= rect->x && vertical >= rect->y && horizontal < rect->x + rect->width && vertical < rect->y + rect->height;
+            if (error) { g_error_free(error); error = nullptr; }
+            if (rect) g_boxed_free(ATSPI_TYPE_RECT, rect);
+            if (bounds) g_object_unref(bounds);
+            auto *found = contains ? hit(child, horizontal, vertical, budget, deadline) : nullptr;
+            if (child) g_object_unref(child);
+            if (contains) return found;
+        }
+        auto *text = atspi_accessible_get_text_iface(node);
+        if (text) { g_object_unref(text); return ATSPI_ACCESSIBLE(g_object_ref(node)); }
+        return nullptr;
+    }
+    void findTerminal(AtspiAccessible *node, int horizontal, int vertical, int &budget, qint64 deadline,
+        bool enclosed, bool deepinTerminal, AtspiAccessible *&found, bool &ambiguous)
+    {
+        if (!node || --budget < 0 || ambiguous || Accessibility::monotonicMs() > deadline) return;
+        GError *error = nullptr;
+        const auto role = atspi_accessible_get_role(node, &error);
+        if (error) { g_error_free(error); ambiguous = true; return; }
+        if (role == ATSPI_ROLE_PASSWORD_TEXT || role == ATSPI_ROLE_UNKNOWN || role == ATSPI_ROLE_INVALID) {
+            ambiguous = true;
+            return;
+        }
+        auto *component = atspi_accessible_get_component_iface(node);
+        auto *rect = component ? atspi_component_get_extents(component, ATSPI_COORD_TYPE_SCREEN, &error) : nullptr;
+        if (error) { g_error_free(error); error = nullptr; ambiguous = true; }
+        if (rect && rect->width > 0 && rect->height > 0
+            && (role == ATSPI_ROLE_FRAME || role == ATSPI_ROLE_WINDOW || role == ATSPI_ROLE_DIALOG)) {
+            const bool contains = horizontal >= rect->x && vertical >= rect->y
+                && horizontal < rect->x + rect->width && vertical < rect->y + rect->height;
+            g_boxed_free(ATSPI_TYPE_RECT, rect);
+            if (component) g_object_unref(component);
+            if (!contains) return;
+            enclosed = true;
+        } else {
+            if (rect) g_boxed_free(ATSPI_TYPE_RECT, rect);
+            if (component) g_object_unref(component);
+        }
+        auto *text = role == ATSPI_ROLE_TERMINAL || (deepinTerminal && role == ATSPI_ROLE_TEXT)
+            ? atspi_accessible_get_text_iface(node) : nullptr;
+        if (enclosed && text) {
+            g_object_unref(text);
+            if (found) { g_object_unref(found); found = nullptr; ambiguous = true; }
+            else found = ATSPI_ACCESSIBLE(g_object_ref(node));
+            return;
+        }
+        if (text) g_object_unref(text);
+        const int count = atspi_accessible_get_child_count(node, &error);
+        if (error) { g_error_free(error); ambiguous = true; return; }
+        for (int index = 0; index < count && budget > 0 && !ambiguous; ++index) {
+            auto *child = atspi_accessible_get_child_at_index(node, index, &error);
+            if (error) { g_error_free(error); error = nullptr; ambiguous = true; continue; }
+            findTerminal(child, horizontal, vertical, budget, deadline, enclosed, deepinTerminal, found, ambiguous);
+            if (child) g_object_unref(child);
+        }
+    }
+    QJsonObject readAtPoint(qint64 pid, int horizontal, int vertical)
+    {
+        auto *desktop = atspi_get_desktop(0);
+        if (!desktop) return {{"error", "A11Y_UNAVAILABLE"}};
+        GError *error = nullptr;
+        const int count = atspi_accessible_get_child_count(desktop, &error);
+        if (error) { g_error_free(error); error = nullptr; }
+        QJsonObject result{{"error", "SAFE_TARGET_UNAVAILABLE"}};
+        const auto deadline = Accessibility::monotonicMs() + 1000;
+        for (int index = 0; index < count && Accessibility::monotonicMs() < deadline; ++index) {
+            auto *application = atspi_accessible_get_child_at_index(desktop, index, &error);
+            if (error) { g_error_free(error); error = nullptr; continue; }
+            const auto applicationPid = application ? atspi_accessible_get_process_id(application, &error) : 0;
+            if (!error && relatedProcess(applicationPid, pid)) {
+                int budget = 128;
+                auto *target = hit(application, horizontal, vertical, budget, deadline);
+                bool primaryOnly = false;
+                if (!target) {
+                    AtspiAccessible *terminal = nullptr;
+                    bool ambiguous = false;
+                    budget = 128;
+                    const auto executable = QFileInfo(QString("/proc/%1/exe").arg(pid)).symLinkTarget();
+                    const auto installed = QFileInfo("/usr/bin/deepin-terminal").canonicalFilePath();
+                    findTerminal(application, horizontal, vertical, budget, deadline, false,
+                        !installed.isEmpty() && executable == installed, terminal, ambiguous);
+                    if (!ambiguous && budget > 0 && Accessibility::monotonicMs() < deadline && terminal) {
+                        target = terminal;
+                        primaryOnly = true;
+                    }
+                    else if (terminal) g_object_unref(terminal);
+                }
+                if (target) { result = read(target, pid, true, primaryOnly); g_object_unref(target); }
+            }
+            if (error) { g_error_free(error); error = nullptr; }
+            if (application) g_object_unref(application);
+            if (result.contains("text") || result.contains("primary_safe") || result.value("error") == "POLICY_BLOCKED") break;
+        }
+        g_object_unref(desktop);
+        return result;
     }
 #ifdef SELECTION_TEST_PROBE
     AtspiAccessible *find(AtspiAccessible *node, const QString &control, int &budget, qint64 deadline)
@@ -179,17 +312,28 @@ void Accessibility::setEnabled(bool enabled)
         backend_->resetSource();
     });
 }
-void Accessibility::capture(qint64 pid, qint64 since, const QString &candidate)
+void Accessibility::capture(qint64 pid, qint64 since, const QString &candidate, int horizontal, int vertical, bool primaryFresh)
 {
     if (!ready_) { emit captured(candidate, {{"error", "A11Y_UNAVAILABLE"}}); return; }
-    enqueue(backend_->context, [this, pid, since, candidate] {
+    enqueue(backend_->context, [this, pid, since, candidate, horizontal, vertical, primaryFresh] {
         auto *backend = backend_;
-        const auto result = backend->enabled && backend->selectedAt > since && monotonicMs() - backend->selectedAt <= 1500
+        auto result = backend->enabled && backend->selectedAt >= since && monotonicMs() - backend->selectedAt <= 1500
             ? backend->read(backend->source, pid) : QJsonObject{{"error", "SELECTION_NOT_FRESH"}};
+        const auto code = result.value("error").toString();
+        if (backend->enabled && primaryFresh && code != "POLICY_BLOCKED" && code != "TARGET_INVALIDATED" && !result.contains("text"))
+            result = backend->readAtPoint(pid, horizontal, vertical);
         emit captured(candidate, result);
     });
 }
 #ifdef SELECTION_TEST_PROBE
+void Accessibility::probePoint(qint64 pid, int horizontal, int vertical)
+{
+    if (!ready_) { emit captured("probe", {{"error", "A11Y_UNAVAILABLE"}}); return; }
+    enqueue(backend_->context, [this, pid, horizontal, vertical] {
+        auto result = backend_->readAtPoint(pid, horizontal, vertical);
+        emit captured("probe", result);
+    });
+}
 void Accessibility::probe(qint64 pid, const QString &control)
 {
     if (!ready_) { emit captured("probe", {{"error", "A11Y_UNAVAILABLE"}}); return; }

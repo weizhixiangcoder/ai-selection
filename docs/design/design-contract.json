@@ -1,5 +1,34 @@
 {
   "schema_version": 1,
+  "selection_capture": {
+    "preferred": "atspi",
+    "fallback": "fresh_primary_utf8",
+    "clipboard_read": false,
+    "simulated_copy": false,
+    "owner_pid": "same_or_descendant",
+    "new_owner_revision_required": true,
+    "safe_atspi_ancestry_required": true,
+    "unknown_and_password_rejected": true,
+    "terminal_surface": "unique_safe_in_source_window",
+    "terminal_text_role_exception": "/usr/bin/deepin-terminal",
+    "fallback_bytes": 163840,
+    "fallback_timeout_ms": 1000,
+    "incr_supported": false,
+    "fallback_write_capability": "unsupported"
+  },
+  "interface": {
+    "languages": ["system", "zh_CN", "en_US"],
+    "language_change": "restart_required",
+    "translate_user_model_content": false,
+    "hidden_identity": "executable_path",
+    "hidden_display": "localized_name_and_path",
+    "dpi_policy_before_application": true,
+    "result_native_window": true,
+    "internal_windows_message": "InternalWindows",
+    "outside_click_preserves_readonly_result": true,
+    "result_restore": ["tray", "settings"],
+    "restore_old_write_lease": false
+  },
   "baseline_version": "1.0-draft",
   "runtime_diagnostics": {
     "default_level": "off",

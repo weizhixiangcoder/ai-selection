@@ -64,7 +64,7 @@ private slots:
             {"url", "https://synthetic-private.invalid"}, {"model", "synthetic-private-model"},
             {"pid", 0}, {"component", "override"}, {"timestamp", "override"},
             {"code", "ENDPOINT_RESPONSES_REQUIRED"}, {"http_status", 401}, {"success", false},
-            {"mode", "cloud"}, {"elapsed_ms", "synthetic-private-time"}});
+            {"mode", "cloud"}, {"method", "primary"}, {"elapsed_ms", "synthetic-private-time"}});
         QVERIFY(!bytes.contains("synthetic-private"));
         QVERIFY(bytes.endsWith('\n'));
         const auto record = QJsonDocument::fromJson(bytes).object();
@@ -73,12 +73,14 @@ private slots:
         QVERIFY(QDateTime::fromString(record.value("timestamp").toString(), Qt::ISODateWithMs).isValid());
         QCOMPARE(record.value("code").toString(), "ENDPOINT_RESPONSES_REQUIRED");
         QCOMPARE(record.value("http_status").toInt(), 401);
+        QCOMPARE(record.value("method").toString(), "primary");
         QVERIFY(!record.contains("elapsed_ms"));
-        const auto injection = Log::encode(Log::Level::Error, "bad\nevent", {{"code", "SECRET\nINJECT"}, {"mode", "synthetic-private"}});
+        const auto injection = Log::encode(Log::Level::Error, "bad\nevent", {{"code", "SECRET\nINJECT"}, {"mode", "synthetic-private"}, {"method", "synthetic-private"}});
         const auto invalid = QJsonDocument::fromJson(injection).object();
         QCOMPARE(invalid.value("event").toString(), "invalid_event");
         QCOMPARE(invalid.value("code").toString(), "REDACTED");
         QVERIFY(!invalid.contains("mode"));
+        QVERIFY(!invalid.contains("method"));
         QCOMPARE(injection.count('\n'), 1);
         const auto trailing = QJsonDocument::fromJson(Log::encode(Log::Level::Error, "bad.event\n", {{"code", "SECRET\n"}})).object();
         QCOMPARE(trailing.value("event").toString(), "invalid_event");

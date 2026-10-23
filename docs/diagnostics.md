@@ -54,6 +54,11 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 - `AUTH_FAILED`：请求返回401/403；`RATE_OR_QUOTA_LIMIT`：429；其他非200为HTTP_ERROR。需结合 `http_status` 判断，不能仅凭固定码区分所有服务原因。
 - `CLOUD_UNAVAILABLE`、`LOCAL_UNAVAILABLE`：网络等不可用，结合Qt数值 `network_error`；0不代表整个任务成功。
 - `TASK_TIMEOUT`、`STREAM_INTERRUPTED`、`PROTOCOL_INVALID`：超时、响应中断或协议不符合要求。
+- `SELECTION_NOT_FRESH`：没有本次新鲜AT-SPI选区；若有同源新PRIMARY会尝试安全后备。
+- `SAFE_TARGET_UNAVAILABLE`、`POLICY_BLOCKED`：无法确认安全表面/祖先链，或密码/未知角色被阻断，不可通过关闭隐私检查绕过。
+- `PRIMARY_UNAVAILABLE`、`PRIMARY_TIMEOUT`：后备能力/新owner/来源或文本不满足契约，或1秒未完成；`capture.ready`的`method=atspi|primary`只记录方式，不记录选区。
+
+终端/浏览器无反应时依次检查：`capture.policy.ack`是否启用、DDE monitor/AT-SPI是否就绪、是否产生candidate、是否被隐藏/锁屏/身份或隐私策略阻断。浏览器内容进程支持同前台子进程链；Deepin Terminal空几何兼容仅安全唯一表面。不能仅用PRIMARY有内容证明该内容是本次选区。结果窗口被遮挡可从托盘/设置“恢复当前结果”；不要为排查复制用户正文或凭据到日志。
 
 禁止添加选中文字、问题、回答、请求体、Authorization、Key、完整URL/模型名、窗口标题、来源路径、原始服务错误或Qt `errorString()`。不要通过配置开启Qt网络body/header追踪来绕过这一边界。日志白名单过滤不是任意内容的脱敏器；新增事件须使用源码固定名称/原因码，不能把正文塞入允许字段。
 

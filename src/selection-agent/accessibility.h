@@ -9,9 +9,10 @@ class Accessibility final : public QThread {
 public:
     explicit Accessibility(QObject *parent = nullptr);
     ~Accessibility() override;
-    void capture(qint64 pid, qint64 since, const QString &candidate);
+    void capture(qint64 pid, qint64 since, const QString &candidate, int horizontal = 0, int vertical = 0, bool primaryFresh = false);
 #ifdef SELECTION_TEST_PROBE
     void probe(qint64 pid, const QString &control);
+    void probePoint(qint64 pid, int horizontal, int vertical);
 #endif
     void setEnabled(bool enabled);
     static qint64 monotonicMs();

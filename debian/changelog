@@ -1,3 +1,20 @@
+ai-selection (0.1.3) UNRELEASED; urgency=medium
+
+  * Apply the DPI rounding policy before constructing the DTK application.
+  * Keep read-only results across outside clicks and native window dragging;
+    add task-switchable result windows and tray/settings recovery actions.
+  * Add Chinese/English interface selection with embedded translations and
+    localized application names plus executable paths in the hidden list.
+  * Support browser child processes and bounded fresh X11 PRIMARY capture,
+    retaining source, privacy and cancellation guards without CLIPBOARD reads.
+  * Adapt Deepin Terminal's empty accessibility geometry using a unique,
+    safe read-only surface; add isolated real-host and selection regression tests.
+  * Update design contracts, diagnostics, packaging dependencies and manuals.
+  * Verify 9 desktop-enabled CTest groups, 8 packaging groups, 28 design
+    checks and actual synthetic selection reads in Firefox and Deepin Terminal.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Fri, 23 Oct 2026 16:00:00 +0800
+
 ai-selection (0.1.2) UNRELEASED; urgency=medium
 
   * Align PRD 6.1 interactions with four horizontal skills, a grouped More

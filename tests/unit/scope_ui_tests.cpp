@@ -1,5 +1,6 @@
 #include "ui/selectionmenu.h"
 #include "ui/resultpanel.h"
+#include "ui/applicationinit.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QHBoxLayout>
@@ -119,5 +120,11 @@ private slots:
         QCOMPARE(dismissed.size(), 1);
     }
 };
-QTEST_MAIN(ScopeUiTests)
+int main(int argc, char **argv)
+{
+    Selection::configureHighDpi();
+    QApplication application(argc, argv);
+    ScopeUiTests tests;
+    return QTest::qExec(&tests, argc, argv);
+}
 #include "scope_ui_tests.moc"

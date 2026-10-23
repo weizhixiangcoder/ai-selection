@@ -1,4 +1,5 @@
 #include "selectionmenu.h"
+#include "applicationinit.h"
 #include <QApplication>
 #include <QFrame>
 #include <QHBoxLayout>
@@ -21,20 +22,20 @@ SelectionMenu::SelectionMenu(QWidget *parent)
     handle_->setFixedWidth(28);
     handle_->setFocusPolicy(Qt::NoFocus);
     handle_->setCursor(Qt::OpenHandCursor);
-    handle_->setToolTip(QStringLiteral("拖拽移动划词窗口"));
-    handle_->setAccessibleName(QStringLiteral("拖拽移动划词窗口"));
+    handle_->setToolTip(tr("拖拽移动划词窗口"));
+    handle_->setAccessibleName(tr("拖拽移动划词窗口"));
     handle_->installEventFilter(this);
     row->addWidget(handle_);
     for (const auto &skill : {QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写")}) {
-        auto *button = new QPushButton(skill, this);
+        auto *button = new QPushButton(skillLabel(skill), this);
         button->setFocusPolicy(Qt::NoFocus);
-        button->setAccessibleName(skill);
+        button->setAccessibleName(skillLabel(skill));
         row->addWidget(button);
         connect(button, &QPushButton::clicked, this, [this, skill] { emit skillRequested(skill); });
     }
-    moreButton_ = new QPushButton(QStringLiteral("更多"), this);
+    moreButton_ = new QPushButton(tr("更多"), this);
     moreButton_->setObjectName("moreButton");
-    moreButton_->setAccessibleName(QStringLiteral("更多划词操作"));
+    moreButton_->setAccessibleName(tr("更多划词操作"));
     moreButton_->setFocusPolicy(Qt::NoFocus);
     row->addWidget(moreButton_);
     connect(moreButton_, &QPushButton::clicked, this, &SelectionMenu::toggleMore);
@@ -43,17 +44,17 @@ SelectionMenu::SelectionMenu(QWidget *parent)
     more_->setAttribute(Qt::WA_ShowWithoutActivating);
     auto *column = new QVBoxLayout(more_);
     for (const auto &skill : {QStringLiteral("润色"), QStringLiteral("问 AI")}) {
-        auto *button = new QPushButton(skill, more_);
+        auto *button = new QPushButton(skillLabel(skill), more_);
         button->setFocusPolicy(Qt::NoFocus);
-        button->setAccessibleName(skill);
+        button->setAccessibleName(skillLabel(skill));
         column->addWidget(button);
         connect(button, &QPushButton::clicked, this, [this, skill] { emit skillRequested(skill); });
     }
     auto *separator = new QFrame(more_);
     separator->setFrameShape(QFrame::HLine);
     column->addWidget(separator);
-    auto *hide = new QPushButton(QStringLiteral("对此应用隐藏"), more_);
-    auto *settings = new QPushButton(QStringLiteral("更多设置"), more_);
+    auto *hide = new QPushButton(tr("对此应用隐藏"), more_);
+    auto *settings = new QPushButton(tr("更多设置"), more_);
     for (auto *button : {hide, settings}) {
         button->setFocusPolicy(Qt::NoFocus);
         button->setAccessibleName(button->text());
@@ -98,6 +99,7 @@ bool SelectionMenu::eventFilter(QObject *object, QEvent *event)
         const auto *mouse = static_cast<QMouseEvent *>(event);
         if (mouse->button() != Qt::LeftButton) return false;
         dragging_ = true;
+        handle_->grabMouse();
         dragOffset_ = mouse->globalPosition().toPoint() - pos();
         handle_->setCursor(Qt::ClosedHandCursor);
         more_->hide();
@@ -110,6 +112,7 @@ bool SelectionMenu::eventFilter(QObject *object, QEvent *event)
     }
     if (dragging_ && event->type() == QEvent::MouseButtonRelease) {
         dragging_ = false;
+        handle_->releaseMouse();
         handle_->setCursor(Qt::OpenHandCursor);
         return true;
     }
@@ -117,6 +120,7 @@ bool SelectionMenu::eventFilter(QObject *object, QEvent *event)
 }
 void SelectionMenu::hideEvent(QHideEvent *event)
 {
+    if (dragging_) { dragging_ = false; handle_->releaseMouse(); handle_->setCursor(Qt::OpenHandCursor); }
     if (more_) more_->hide();
     QWidget::hideEvent(event);
 }

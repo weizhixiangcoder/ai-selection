@@ -1,4 +1,5 @@
 #include "app/controller.h"
+#include "ui/applicationinit.h"
 #include <DApplication>
 #include <QCheckBox>
 #include <QJsonDocument>
@@ -170,6 +171,8 @@ private slots:
         QVERIFY(!controller.menu_ && controller.hidden_.contains("/synthetic/scope-editor"));
         QCOMPARE(controller.settings_.value("hidden/executables").toStringList(), controller.hidden_);
         controller.showSettings();
+        QCOMPARE(controller.hiddenList_->item(0)->text(), QStringLiteral("scope-editor\n/synthetic/scope-editor"));
+        QCOMPARE(controller.hiddenList_->item(0)->data(Qt::UserRole).toString(), QStringLiteral("/synthetic/scope-editor"));
         controller.hiddenList_->setCurrentRow(0);
         button(&controller.window_, QStringLiteral("恢复所选应用"))->click();
         QVERIFY(controller.hidden_.isEmpty());
@@ -183,11 +186,41 @@ private slots:
         QVERIFY(!controller.menu_ && !controller.anchor_ && !controller.result_);
         QVERIFY(requests_.isEmpty());
     }
+    void resultSurvivesOutsideClicksAndCanBeRestored()
+    {
+        Controller controller(false);
+        controller.anchor(snapshot());
+        controller.generate(QStringLiteral("翻译"));
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        auto *panel = controller.result_.data();
+        QCOMPARE(panel->windowType(), Qt::Window);
+        controller.generation_ = "synthetic-agent";
+        for (const auto &type : {"OutsideClick", "TargetInvalidated", "Candidate", "SelectionRejected"}) {
+            controller.message(envelope(type, controller.generation_, {{"session_generation", controller.session_},
+                {"candidate_id", "synthetic-candidate"}, {"error", "SELECT_UNAVAILABLE"}}));
+            QCOMPARE(controller.result_.data(), panel);
+        }
+        panel->hide();
+        panel->move(-10000, -10000);
+        controller.showSettings();
+        controller.window_.findChild<QPushButton *>("restoreResult")->click();
+        QVERIFY(panel->isVisible());
+        QVERIFY(QGuiApplication::screenAt(panel->frameGeometry().center()));
+        QCOMPARE(panel->findChild<QPlainTextEdit *>("modelOutput")->toPlainText(), QStringLiteral("Synthetic answer 1"));
+        panel->showMinimized();
+        controller.restoreResult();
+        QVERIFY(!panel->isMinimized());
+        controller.message(envelope("SessionLocked", controller.generation_, {{"session_generation", controller.session_}}));
+        QVERIFY(!controller.result_ && controller.snapshot_.isEmpty());
+        controller.restoreResult();
+        QVERIFY(controller.status_->text().contains(QStringLiteral("没有可恢复")));
+    }
 };
 }
 int main(int argc, char **argv)
 {
     if (qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1") return 77;
+    Selection::configureHighDpi();
     Dtk::Widget::DApplication application(argc, argv);
     Selection::ScopeTests tests;
     return QTest::qExec(&tests, argc, argv);

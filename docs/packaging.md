@@ -1,5 +1,13 @@
 # Debian 打包说明
 
+## 13. 0.1.3 可用性修复
+
+- 新增XFixes/XRes开发依赖（`libxcb-xfixes0-dev`、`libxcb-res0-dev`）及Qt LinguistTools（`qt6-l10n-tools`、`qt6-tools-dev`），运行库由shlibs计算，补充`qt6-translations-l10n`保证Qt内置控件中文翻译。英文QM嵌入程序，不依赖源码目录或运行时lrelease。
+- 默认8组非桌面CTest；隔离桌面补充PRIMARY协议、双语、窗口恢复和DPI回归。可选`--real-hosts`仅操作私有显示中的Firefox/Deepin Terminal合成内容。
+- 仍只安装GUI及代理，不安装探针/测试程序、模型、用户配置或凭据；历史验证编号保留，当前验证见实现状态0.1.3。
+- 原命令`dpkg-buildpackage -us -uc -j8`通过，构建内CTest **8/8 PASS**及设计 **28/28 PASS**；Debug完整回归 **9/9 PASS**，可选Firefox/Deepin Terminal合成实际取词通过。0.1.3产物位于项目父目录；未自动安装到用户系统。
+- 源码归档检查发现既有`debian/source/options`的显式tar-ignore未排除`.git`，因此本轮native源码包携带Git元数据；所有跟踪文件内容与工作区一致，build/obj/artifacts/用户配置未进入源码包。此既存打包问题不混入五项可用性修复，**源码包暂不可分发，后续须单独排除VCS并重验**；主deb不包含`.git`，不受此项影响。
+
 ## 12. 0.1.2 PRD 6.1 交互
 
 - 版本统一为0.1.2；新增菜单/结果UI库、临时多轮会话与合成控制器用例。生产GUI和代理仍是仅有的安装程序，不安装测试目标或模型。
@@ -41,7 +49,7 @@
 
 - 源码根 `debian/` 是唯一打包入口；设计 D11 已同步，不再使用 `packaging/debian/`。
 - 原生包 `3.0 (native)`，源码与 Debian 打包共同维护，debhelper compat 13，CMake/Ninja，`Rules-Requires-Root: no`。标准基线为 Debian Policy 4.7.4；实际环境是当前 DDE/SCALEOS，而非已认证的 Debian 13.5 发行镜像。
-- 当前包版本 `0.1.2`，对应 CMake 的 `0.1.2`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
+- 当前包版本 `0.1.3`，对应 CMake 的 `0.1.3`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
 - `Maintainer` 和 changelog 签名身份来自当前 Git 配置 `weizhixiang <weizhixiang@hygon.com>`，不是另行确认的公司维护团队。正式发布前需确认并调整。
 - 仓库没有明确项目许可证与版权归属；copyright 的 UNKNOWN 是显式待办，不是授权声明。源码、原始需求/原型及第三方依赖的授权均须确认，不因内部使用而跳过审核。
 
@@ -73,7 +81,7 @@ dpkg-checkbuilddeps
 dpkg-buildpackage -us -uc -j8
 ```
 
-该命令同时构建源码包与二进制包；仅需二进制包时增加 `-b`。构建产物出现在项目上一级；debhelper 工作目录为 `obj-<host-gnu-type>/`，不覆盖原有 `build/` 与 `build-release/`。默认执行七组不依赖真实桌面的 CTest、设计校验和 desktop 文件校验；清除传入的显示与会话总线环境，不调用真实模型或读取用户选区。`-j8` 指定八路并行，资源不足时可改用 `-j2`。
+该命令同时构建源码包与二进制包；仅需二进制包时增加 `-b`。构建产物出现在项目上一级；debhelper 工作目录为 `obj-<host-gnu-type>/`，不覆盖原有 `build/` 与 `build-release/`。默认执行八组不依赖真实桌面的 CTest、设计校验和 desktop 文件校验；清除传入的显示与会话总线环境，不调用真实模型或读取用户选区。`-j8` 指定八路并行，资源不足时可改用 `-j2`。
 
 显式跳过测试：
 

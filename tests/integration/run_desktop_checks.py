@@ -106,9 +106,12 @@ def inside(build):
                 assert result.get("text") == expected, result
                 assert result.get("write_capability") == "unsupported", result
             print(f"PASS synthetic AT-SPI {name}", flush=True)
-        smoke = subprocess.run([str(build / "ai-selection"), "--diagnostic-only", "--quit-after-ms", "800"],
+        rounding_environment = os.environ.copy()
+        rounding_environment["QT_SCALE_FACTOR_ROUNDING_POLICY"] = "PassThrough"
+        smoke = subprocess.run([str(build / "ai-selection"), "--diagnostic-only", "--quit-after-ms", "800"], env=rounding_environment,
                                check=True, timeout=12, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         assert not records(smoke.stderr), "application logs enabled by default"
+        assert b"setHighDpiScaleFactorRoundingPolicy must be called" not in smoke.stderr, smoke.stderr
         print("PASS DTK window / private agent lifecycle", flush=True)
         logging_checks(build)
         settings_tests = build / "settings-feedback-tests"
@@ -122,11 +125,18 @@ def inside(build):
             assert any(record["event"] == "model.request.failed" and record["code"] == "CONFIG_INVALID" for record in events)
             print("PASS isolated settings save / test feedback / diagnostic privacy", flush=True)
         subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=20)
+        subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
+        subprocess.run([str(build / "primary-selection-tests")], check=True, timeout=20)
         terminate(fixture)
         fixture = None
+        if os.environ.get("AI_SELECTION_REAL_HOST_CHECKS") == "1":
+            from real_host_checks import check_real_hosts
+            check_real_hosts(build)
         guard_tests = build / "desktop-guard-tests"
         if guard_tests.exists():
-            subprocess.run([str(guard_tests), str(build / "ai-selection-agent")], check=True, timeout=20)
+            for attempt in range(3):
+                subprocess.run([str(guard_tests), str(build / "ai-selection-agent")], check=True, timeout=25)
+                print(f"PASS isolated selection/lock lifecycle repetition {attempt + 1}/3", flush=True)
     finally:
         terminate(fixture)
 
@@ -135,6 +145,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--inside", action="store_true")
+    parser.add_argument("--real-hosts", action="store_true", help="Also check installed Firefox and Deepin Terminal using synthetic documents")
     arguments = parser.parse_args()
     build = arguments.build.resolve()
     if arguments.inside:
@@ -168,13 +179,14 @@ def main():
                                QT_LINUX_ACCESSIBILITY_ALWAYS_ON="1", AI_SELECTION_SYNTHETIC_SESSION="1",
                                XDG_CURRENT_DESKTOP="", QT_QPA_PLATFORMTHEME="generic", QT_STYLE_OVERRIDE="Fusion",
                                GIO_USE_VFS="local", GTK_USE_PORTAL="0")
+            environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
             for variable, suffix in [("XDG_RUNTIME_DIR", "runtime"), ("XDG_CONFIG_HOME", "config"),
                                      ("XDG_CACHE_HOME", "cache"), ("XDG_DATA_HOME", "data")]:
                 folder = Path(directory) / suffix
                 folder.mkdir(mode=0o700)
                 environment[variable] = str(folder)
             subprocess.run(["dbus-run-session", f"--config-file={config}", "--", sys.executable, str(Path(__file__).resolve()),
-                            "--inside", "--build", str(build)], env=environment, check=True, timeout=65)
+                            "--inside", "--build", str(build)], env=environment, check=True, timeout=180 if arguments.real_hosts else 90)
     finally:
         os.close(reader)
         if writer is not None:

@@ -1,0 +1,650 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE TS>
+<TS version="2.1" language="en_US">
+<context>
+    <name>Selection::Controller</name>
+    <message>
+        <location filename="../src/app/controller.cpp" line="53"/>
+        <source>AI 划词 · 设置</source>
+        <translation>AI Selection · Settings</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="57"/>
+        <source>登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。
+只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。
+当前仅支持 DDE/X11，不保存历史；未经认证的宿主不开放替换或插入。</source>
+        <translation>Runs in the background after desktop login. Cloud GPT is the default; local Ollama is also available.
+Selected text and questions are sent only when you choose a skill or send a question. Follow-ups include completed turns in this session. Cloud API charges may apply.
+DDE/X11 only. History is not saved. Replacement and insertion are disabled for uncertified targets.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="60"/>
+        <source>登录桌面时自动启动，常驻后台</source>
+        <translation>Start automatically at desktop login and run in the background</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="68"/>
+        <source>保存自启动设置失败</source>
+        <translation>Failed to save the autostart setting</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="71"/>
+        <source>启用鼠标划词（锁屏时暂停，解锁后恢复）</source>
+        <translation>Enable mouse selection (pause on lock, resume on unlock)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="78"/>
+        <source>跟随系统</source>
+        <translation>Follow system</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="82"/>
+        <source>界面语言（重启后生效）</source>
+        <translation>Interface language (restart required)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="86"/>
+        <source>语言已保存，退出并重新启动应用后生效。</source>
+        <translation>Language saved. Quit and restart the application to apply it.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="86"/>
+        <source>保存界面语言失败。</source>
+        <translation>Failed to save the interface language.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="89"/>
+        <source>云端 GPT（默认）</source>
+        <translation>Cloud GPT (default)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="90"/>
+        <source>本地 Ollama（不外发）</source>
+        <translation>Local Ollama (on-device only)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="92"/>
+        <source>模型模式</source>
+        <translation>Model mode</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="96"/>
+        <source>填写完整 Responses 接口地址，不是网站首页、API Key 或 /chat/completions 地址。</source>
+        <translation>Enter the full Responses endpoint, not a website homepage, API key, or /chat/completions address.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="103"/>
+        <source>填写你自己的 API Key；不会使用当前 AI 对话的内部凭据</source>
+        <translation>Enter your own API key; this app does not use the coding assistant&#x27;s internal credentials</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="104"/>
+        <source>云端 Responses 地址</source>
+        <translation>Cloud Responses endpoint</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="105"/>
+        <source>云端模型</source>
+        <translation>Cloud model</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="109"/>
+        <source>本地推理地址</source>
+        <translation>Local inference endpoint</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="110"/>
+        <source>本地模型名称</source>
+        <translation>Local model name</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="111"/>
+        <source>本地 endpoint</source>
+        <translation>Local endpoint</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="112"/>
+        <source>已安装的模型</source>
+        <translation>Installed model</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="124"/>
+        <source>API Key 输入时明文显示，请注意屏幕隐私。以明文保存在 %1（仅当前用户可读写），不使用密钥环。请勿分享或提交该文件。</source>
+        <translation>The API key is visible while typing. Protect your screen privacy. It is stored as plaintext in %1 (owner read/write only), not in the keyring. Do not share or commit this file.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="127"/>
+        <source>正在读取 API Key 配置…</source>
+        <translation>Loading API key configuration…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="134"/>
+        <source>保存模型配置</source>
+        <translation>Save model configuration</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="139"/>
+        <source>测试已保存的云端配置（发送固定测试文本，可能产生费用）</source>
+        <translation>Test saved cloud configuration (sends fixed test text; API charges may apply)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="143"/>
+        <source>删除已保存的 API Key</source>
+        <translation>Delete saved API key</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="151"/>
+        <source>正在删除 API Key 配置…</source>
+        <translation>Deleting API key configuration…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="156"/>
+        <source>API Key 配置读取失败（%1）；请重新填写并保存。</source>
+        <translation>Failed to load API key configuration (%1). Enter and save it again.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="157"/>
+        <source>尚未配置 API Key；请填写后保存。</source>
+        <translation>No API key configured. Enter a key and save it.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="157"/>
+        <source>已读取 API Key 配置；输入框留空保持原 Key 不变。</source>
+        <translation>API key loaded. Leave the field empty to keep the saved key.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="165"/>
+        <source>API Key 配置操作失败（%1）；检查配置目录写入权限，输入框已保留供重试。</source>
+        <translation>API key operation failed (%1). Check configuration directory permissions. Your input is kept for retry.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="166"/>
+        <source>保存失败，未启用新模型配置。</source>
+        <translation>Save failed. The new model configuration was not enabled.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="172"/>
+        <source>API Key 已删除。</source>
+        <translation>API key deleted.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="172"/>
+        <source>API Key 已保存到配置文件（权限 600）。</source>
+        <translation>API key saved to the configuration file (permissions 600).</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="174"/>
+        <source>已删除 API Key；云端暂不可用。</source>
+        <translation>API key deleted. Cloud models are unavailable.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="181"/>
+        <source>输入框中有未保存的 Key，请先点击“保存模型配置”，再测试。</source>
+        <translation>The API key field contains unsaved input. Click Save model configuration before testing.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="185"/>
+        <source>请先填写并保存 API Key。</source>
+        <translation>Enter and save an API key first.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="188"/>
+        <source>正在测试云端连接…</source>
+        <translation>Testing cloud connection…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="195"/>
+        <source>云端连接成功，可以开始划词。</source>
+        <translation>Cloud connection successful. You can now select text.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="199"/>
+        <source>云端测试失败（%1）；检查地址、模型、Key、余额及网络。不会显示服务原始正文。</source>
+        <translation>Cloud test failed (%1). Check the endpoint, model, key, account balance, and network. Raw server responses are not displayed.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="204"/>
+        <source>隐藏的来源应用（按可执行路径识别，可逐项恢复）</source>
+        <translation>Hidden applications (identified by executable path; restore individually)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="210"/>
+        <source>恢复所选应用</source>
+        <translation>Restore selected application</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="221"/>
+        <source>正在启动私有选区代理…</source>
+        <translation>Starting private selection agent…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="224"/>
+        <location filename="../src/app/controller.cpp" line="266"/>
+        <source>恢复当前结果</source>
+        <translation>Restore current result</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="228"/>
+        <source>退出应用</source>
+        <translation>Quit application</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="244"/>
+        <source>本地生成完成 · 纯文本</source>
+        <translation>Local generation completed · Plain text</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="249"/>
+        <source>本地请求失败（%1）；检查本地服务或在设置切换云端。部分结果不可复制。</source>
+        <translation>Local request failed (%1). Check the local service or switch to cloud in Settings. Partial results cannot be copied.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="255"/>
+        <source>云端生成完成 · 纯文本</source>
+        <translation>Cloud generation completed · Plain text</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="260"/>
+        <source>云端请求失败（%1）；检查 Key、模型、余额及网络。部分结果不可复制。</source>
+        <translation>Cloud request failed (%1). Check the key, model, account balance, and network. Partial results cannot be copied.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="265"/>
+        <source>设置</source>
+        <translation>Settings</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="267"/>
+        <source>关闭划词</source>
+        <translation>Disable selection</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="268"/>
+        <source>退出</source>
+        <translation>Quit</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="270"/>
+        <source>AI 划词 · 开发基线</source>
+        <translation>AI Selection · Development build</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="279"/>
+        <source>代理握手超时，划词已关闭</source>
+        <translation>Agent handshake timed out. Selection is disabled.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="287"/>
+        <source>选区代理已停止；重新启动应用后恢复。</source>
+        <translation>Selection agent stopped. Restart the application to recover.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="305"/>
+        <source>没有可恢复的当前结果，请重新划词。</source>
+        <translation>There is no current result to restore. Select text again.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="376"/>
+        <source>私有 IPC 已连接。请手动启用划词；不自动读取现有选区。</source>
+        <translation>Private IPC connected. Enable selection if needed; existing selections are not read automatically.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="400"/>
+        <source>本次未获得安全可读选区（%1）</source>
+        <translation>No safely readable selection was obtained (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="409"/>
+        <source>会话锁定或锁屏状态未知，划词已暂停；安全解锁后自动恢复。</source>
+        <translation>Session locked or lock state unknown. Selection is paused and resumes after a verified unlock.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="415"/>
+        <source>当前会话未满足安全取词条件，划词暂停。</source>
+        <translation>The session does not meet safe capture requirements. Selection is paused.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="418"/>
+        <source>划词已启用；请用鼠标重新选中文字。</source>
+        <translation>Selection is enabled. Select text again with the mouse.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="418"/>
+        <source>划词已暂停；可随时勾选启用。</source>
+        <translation>Selection is paused. Enable it at any time.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="425"/>
+        <source>AT-SPI 不可用，划词已关闭</source>
+        <translation>AT-SPI unavailable. Selection is disabled.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="462"/>
+        <source>打开 AI 划词菜单</source>
+        <translation>Open AI selection menu</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="514"/>
+        <source>已停止生成，部分结果不可复制；可以重试或继续提问。</source>
+        <translation>Generation stopped. Partial results cannot be copied. Retry or ask another question.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="525"/>
+        <source>诊断模式禁止模型请求。</source>
+        <translation>Model requests are disabled in diagnostic mode.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="531"/>
+        <source>选区较长</source>
+        <translation>Long selection</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="531"/>
+        <source>本次会话仅处理前 5000 字符，不提供回写。是否继续？</source>
+        <translation>Only the first 5,000 characters will be processed in this session, without write-back. Continue?</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="533"/>
+        <source>未发送选区；可缩小选区或重试。</source>
+        <translation>Selection was not sent. Select less text or retry.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="542"/>
+        <source>未发送请求（%1）：问题须为 1–2000 字符；会话最多 20 轮、请求上下文最多 64 KiB，达到上限请重新划词。</source>
+        <translation>Request not sent (%1). Questions must contain 1–2,000 characters. Sessions allow up to 20 turns and 64 KiB of request context. Select text again when a limit is reached.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="549"/>
+        <source>检测到可能的密钥/敏感材料，禁止发送云端；可切换本地模式。</source>
+        <translation>Possible credentials or sensitive content detected. Cloud transmission is blocked. You can switch to local mode.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="554"/>
+        <source>尚未配置云端 API Key；请在模型设置填写并保存。</source>
+        <translation>No cloud API key configured. Enter and save it in model settings.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="557"/>
+        <source>正在请求云端模型 · 部分结果不可复制…</source>
+        <translation>Requesting cloud model · Partial results cannot be copied…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="557"/>
+        <source>正在请求本地模型 · 部分结果不可复制…</source>
+        <translation>Requesting local model · Partial results cannot be copied…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="565"/>
+        <source>诊断模式不能保存模型配置。</source>
+        <translation>Model configuration cannot be saved in diagnostic mode.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="566"/>
+        <source>正在保存模型配置…</source>
+        <translation>Saving model configuration…</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="569"/>
+        <source>本地模式仅接受 http://127.0.0.1:端口/api/chat 或 [::1]；配置未保存。</source>
+        <translation>Local mode only accepts http://127.0.0.1:port/api/chat or [::1]. Configuration was not saved.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="575"/>
+        <source>云端地址为空，请填写完整 Responses 接口地址。</source>
+        <translation>The cloud endpoint is empty. Enter the full Responses endpoint.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="576"/>
+        <source>云端地址格式无效，请检查空格、端口和 URL 格式。</source>
+        <translation>Invalid cloud endpoint. Check whitespace, port, and URL format.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="577"/>
+        <source>云端地址必须以 https:// 开头，不能使用 http:// 或省略协议。</source>
+        <translation>The cloud endpoint must start with https://, not http:// or an omitted scheme.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="578"/>
+        <source>云端地址缺少服务器域名。</source>
+        <translation>The cloud endpoint is missing a server hostname.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="579"/>
+        <source>云端地址不能包含用户名或密码；Key 请填在 API Key 输入框。</source>
+        <translation>The cloud endpoint must not contain a username or password. Enter the key in the API key field.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="580"/>
+        <source>云端地址不能包含 ? 查询参数；Key 请填在 API Key 输入框。</source>
+        <translation>The cloud endpoint must not contain query parameters (?). Enter the key in the API key field.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="581"/>
+        <source>云端地址不能包含 # 片段。</source>
+        <translation>The cloud endpoint must not contain a fragment (#).</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="582"/>
+        <source>云端地址端口无效。</source>
+        <translation>The cloud endpoint has an invalid port.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="583"/>
+        <source>云端地址必须以 /responses 结尾；不能只填网站首页、/v1 或 /chat/completions。默认示例：https://api.openai.com/v1/responses。请确认服务支持 Responses 协议。</source>
+        <translation>The cloud endpoint must end in /responses, not a homepage, /v1, or /chat/completions. Default example: https://api.openai.com/v1/responses. Confirm that your service supports the Responses protocol.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="586"/>
+        <source>未保存（%1）：%2</source>
+        <translation>Not saved (%1): %2</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="592"/>
+        <source>未保存（MODEL_EMPTY）：云端模型名不能为空，请填写服务支持的模型名，例如 gpt-5-mini。</source>
+        <translation>Not saved (MODEL_EMPTY). Enter a supported cloud model name, for example gpt-5-mini.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="601"/>
+        <source>云端地址已改变，请重新填写该服务的 Key，避免把旧凭据发给其他服务。</source>
+        <translation>The cloud endpoint changed. Enter this service&#x27;s API key again to avoid sending old credentials to another service.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="605"/>
+        <source>API Key 不能包含换行。</source>
+        <translation>The API key must not contain line breaks.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="628"/>
+        <source>配置已保存，但尚缺 API Key，云端暂不可用。</source>
+        <translation>Configuration saved, but the API key is missing. Cloud models are unavailable.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="629"/>
+        <source>模型配置已保存，可以开始划词。</source>
+        <translation>Model configuration saved. You can now select text.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="629"/>
+        <source>配置保存失败</source>
+        <translation>Failed to save configuration</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="639"/>
+        <source>已对此应用隐藏 AI 划词；可在隐藏应用列表中逐个恢复。</source>
+        <translation>AI selection is hidden for this application. Restore it individually in the hidden applications list.</translation>
+    </message>
+    <message>
+        <location filename="../src/app/controller.cpp" line="640"/>
+        <source>已对此应用隐藏 AI 划词，可在更多设置中恢复。</source>
+        <translation>AI selection is hidden for this application. Restore it in More settings.</translation>
+    </message>
+</context>
+<context>
+    <name>Selection::ResultPanel</name>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="18"/>
+        <location filename="../src/ui/resultpanel.cpp" line="120"/>
+        <source>AI 划词 · %1</source>
+        <translation>AI Selection · %1</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="27"/>
+        <source>选中原文</source>
+        <translation>Selected source text</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="31"/>
+        <source>当前目标未经回写认证，仅支持复制；不保存历史。</source>
+        <translation>This target is not certified for write-back. Copy only; history is not saved.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="37"/>
+        <source>本次会话历史</source>
+        <translation>Current session history</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="44"/>
+        <source>模型回答</source>
+        <translation>Model response</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="48"/>
+        <source>复制</source>
+        <translation>Copy</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="52"/>
+        <location filename="../src/ui/resultpanel.cpp" line="134"/>
+        <location filename="../src/ui/resultpanel.cpp" line="148"/>
+        <source>重新生成</source>
+        <translation>Regenerate</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="56"/>
+        <source>继续问 AI</source>
+        <translation>Ask AI a follow-up</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="59"/>
+        <source>停止生成</source>
+        <translation>Stop generation</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="69"/>
+        <source>选区问题</source>
+        <translation>Question about selection</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="70"/>
+        <source>基于上方选区提问，Ctrl+Enter 发送；最多 2000 字符</source>
+        <translation>Ask about the selection above. Ctrl+Enter to send; up to 2,000 characters.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="75"/>
+        <source>这段话的核心观点是什么？</source>
+        <translation>What is the main point of this passage?</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="75"/>
+        <source>请举例说明。</source>
+        <translation>Please explain with examples.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="81"/>
+        <source>发送问题</source>
+        <translation>Send question</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="88"/>
+        <source>模型设置</source>
+        <translation>Model settings</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="90"/>
+        <source>关闭</source>
+        <translation>Close</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="112"/>
+        <source>请输入关于当前选区的问题。</source>
+        <translation>Enter a question about the current selection.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="113"/>
+        <source>问题不能超过 2000 字符。</source>
+        <translation>Questions must not exceed 2,000 characters.</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="145"/>
+        <source> · 未认证目标仅复制</source>
+        <translation> · Copy only for uncertified targets</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/resultpanel.cpp" line="160"/>
+        <source>重试</source>
+        <translation>Retry</translation>
+    </message>
+</context>
+<context>
+    <name>Selection::SelectionMenu</name>
+    <message>
+        <location filename="../src/ui/selectionmenu.cpp" line="25"/>
+        <location filename="../src/ui/selectionmenu.cpp" line="26"/>
+        <source>拖拽移动划词窗口</source>
+        <translation>Drag to move the selection window</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/selectionmenu.cpp" line="36"/>
+        <source>更多</source>
+        <translation>More</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/selectionmenu.cpp" line="38"/>
+        <source>更多划词操作</source>
+        <translation>More selection actions</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/selectionmenu.cpp" line="56"/>
+        <source>对此应用隐藏</source>
+        <translation>Hide for this application</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/selectionmenu.cpp" line="57"/>
+        <source>更多设置</source>
+        <translation>More settings</translation>
+    </message>
+</context>
+<context>
+    <name>Skills</name>
+    <message>
+        <location filename="../src/ui/applicationinit.cpp" line="46"/>
+        <source>解释</source>
+        <translation>Explain</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/applicationinit.cpp" line="47"/>
+        <source>翻译</source>
+        <translation>Translate</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/applicationinit.cpp" line="48"/>
+        <source>总结</source>
+        <translation>Summarize</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/applicationinit.cpp" line="49"/>
+        <source>扩写</source>
+        <translation>Expand</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/applicationinit.cpp" line="50"/>
+        <source>润色</source>
+        <translation>Polish</translation>
+    </message>
+    <message>
+        <location filename="../src/ui/applicationinit.cpp" line="51"/>
+        <source>问 AI</source>
+        <translation>Ask AI</translation>
+    </message>
+</context>
+</TS>

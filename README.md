@@ -1,4 +1,4 @@
-# AI 划词 · 0.1.2 开发基线
+# AI 划词 · 0.1.3 开发基线
 
 C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11，与输入法无关。
 默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。本次按 PRD 6.1 补齐四项横向菜单、更多分组、拖拽提示、结果面板与多轮追问。**替换/插入仍缺认证宿主事务，6.1 尚未全部完成**；自动端云回退、加密历史、混合 DPI 和五类真实应用认证也未完成，不是完整首版。
@@ -8,6 +8,10 @@ C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11
 安装后从托盘退出旧进程，再执行 `ai-selection --settings`。在云端模式填写你自己的 API Key，点击“保存模型配置”；成功后点击“测试已保存的云端配置”，再用鼠标重新选择文本，点击 AI 入口和技能。
 
 点击 AI 入口后默认横向显示“解释 / 翻译 / 总结 / 扩写”，更多菜单提供“润色 / 问 AI / 对此应用隐藏 / 更多设置”。最左侧手柄可拖动，悬停提示“拖拽移动划词窗口”。结果完成后可复制、重新生成或继续问 AI；输入问题后点击发送或 Ctrl+Enter，不自动发送建议问题。追问携带当前选区会话已完成问答；重新生成替换最近一轮，不累积旧版本。新选区或关闭面板即清空临时会话。
+
+结果窗可通过原生标题栏拖动、最小化和任务切换；普通外部点击不再销毁当前只读结果。托盘或设置中的“恢复当前结果”可找回被遮挡、最小化或移出屏幕的窗口；显式关闭、新选区确认、锁屏或策略变更后不恢复旧会话。设置支持“跟随系统 / 简体中文 / English”，保存语言后退出并重启生效；隐藏应用列表显示应用名称及可执行路径，按路径逐项恢复。
+
+取词优先 AT-SPI，缺少选区事件时使用受限的 X11 PRIMARY 后备：必须是本次鼠标操作更新的 owner、PID 与前台同进程或子进程、AT-SPI 安全控件/祖先链检查通过；不读 CLIPBOARD、不模拟 Ctrl+C。Deepin Terminal 空坐标控件使用有界、唯一候选的只读适配；未知/密码控件及多候选失败关闭。并非所有终端、浏览器或 PDF 均已认证。
 
 API Key输入框按用户要求明文显示，注意屏幕隐私；成功保存后清空输入框，不自动回显已存Key。云端地址填写完整Responses接口（默认 `https://api.openai.com/v1/responses`），模型名不能为空。仅填首页、`/v1`或`/chat/completions`不能用于当前Responses适配器；失败提示会指出具体字段与原因码，校验失败时尚未请求模型，不能据此判断Key有效性。
 
@@ -22,7 +26,7 @@ API Key 按用户要求保存为 `~/.config/ai-selection/credentials.json`（遵
 
 ## 构建与验证
 
-当前环境已有 CMake、Ninja、GCC、Qt6 6.8、DTK6、AT-SPI2/GIO 与 XCB 开发包，无libsecret依赖。
+当前环境需 CMake、Ninja、GCC、Qt6 6.8、DTK6、AT-SPI2/GIO、XCB/XFixes/XRes 开发包及 Qt LinguistTools（`qt6-l10n-tools`、`qt6-tools-dev`），无libsecret依赖。
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug
@@ -31,7 +35,7 @@ ctest --test-dir build --output-on-failure
 python3 docs/design/validate_design.py
 ```
 
-默认七组 CTest 不读取真实桌面，覆盖会话、菜单/结果界面、模型协议和安全守卫。凭据测试仅操作临时目录合成数据，日志测试验证级别过滤、脱敏和请求生命周期。隔离桌面测试额外需要 Xephyr、dbus-run-session、Python3 和可连接的父 X 显示：
+默认八组 CTest 不读取真实桌面，覆盖会话、菜单/结果界面、双语资源、模型协议和安全守卫。凭据测试仅操作临时目录合成数据，日志测试验证级别过滤、脱敏和请求生命周期。隔离桌面测试额外需要 Xephyr、dbus-run-session、Python3 和可连接的父 X 显示：
 
 ```sh
 cmake -S . -B build -DSELECTION_ENABLE_DESKTOP_TESTS=ON
@@ -40,12 +44,13 @@ ctest --test-dir build --output-on-failure
 ```
 
 也可单独执行 `python3 tests/integration/run_desktop_checks.py --build build`。
+安装 Firefox、Deepin Terminal、xdotool 后可增加 `--real-hosts`，只在隔离显示中打开临时本地网页与合成终端输出，验证实际选中文本（不访问用户浏览配置/终端）。
 脚本只操作自动分配的嵌套 X 显示、私有总线和合成材料；私有总线仅允许启动 AT-SPI 服务，不自动启动桌面门户/FUSE。
 桌面测试的 DDE 鼠标源和锁屏服务为合成替身，AT-SPI、XCB、DTK 和子进程为真实库/进程，不能等同五类真实应用已兼容。
 
 ## Debian 打包
 
-打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.1.2`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
+打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.1.3`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
 
 安装包包含 GUI、配套代理、登录自启动项、设置启动器和手册页。设置可关闭自启动，不注册系统服务。DTK6 依赖需要目标 DDE 软件源。版权归属和许可证尚待确认，当前 `UNRELEASED` 包不能据此直接对外分发。验证边界见[Debian 打包说明](docs/packaging.md)。
 

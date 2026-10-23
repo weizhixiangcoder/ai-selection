@@ -1,4 +1,5 @@
 #include "app/controller.h"
+#include "ui/applicationinit.h"
 #include <DApplication>
 #include <QtTest>
 #include <QFile>
@@ -78,6 +79,7 @@ private slots:
 };
 int main(int argc, char **argv)
 {
+    Selection::configureHighDpi();
     Dtk::Widget::DApplication application(argc, argv);
     Log::setLevel(Log::Level::Debug);
     SettingsFeedbackTests tests;

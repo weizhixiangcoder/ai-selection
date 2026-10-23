@@ -1,6 +1,8 @@
 #include "controller.h"
 #include "domain/contracts.h"
 #include "startup.h"
+#include "appidentity.h"
+#include "ui/applicationinit.h"
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -48,14 +50,14 @@ static void place(QWidget *widget, const QPoint &point)
 Controller::Controller(bool diagnosticOnly, QObject *parent)
     : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly)
 {
-    window_.setWindowTitle(QStringLiteral("AI 划词 · 设置"));
+    window_.setWindowTitle(tr("AI 划词 · 设置"));
     window_.resize(680, 780);
     auto *central = new QWidget(&window_);
     auto *layout = new QVBoxLayout(central);
-    auto *notice = new QLabel(QStringLiteral("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅支持 DDE/X11，不保存历史；未经认证的宿主不开放替换或插入。"));
+    auto *notice = new QLabel(tr("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅支持 DDE/X11，不保存历史；未经认证的宿主不开放替换或插入。"));
     notice->setWordWrap(true);
     layout->addWidget(notice);
-    auto *autostart = new QCheckBox(QStringLiteral("登录桌面时自动启动，常驻后台"));
+    auto *autostart = new QCheckBox(tr("登录桌面时自动启动，常驻后台"));
     autostart->setChecked(autostartEnabled());
     autostart->setEnabled(!diagnosticOnly_);
     layout->addWidget(autostart);
@@ -63,39 +65,51 @@ Controller::Controller(bool diagnosticOnly, QObject *parent)
         if (!setAutostartEnabled(checked)) {
             const QSignalBlocker blocker(autostart);
             autostart->setChecked(!checked);
-            status_->setText(QStringLiteral("保存自启动设置失败"));
+            status_->setText(tr("保存自启动设置失败"));
         }
     });
-    enabled_ = new QCheckBox(QStringLiteral("启用鼠标划词（锁屏时暂停，解锁后恢复）"));
+    enabled_ = new QCheckBox(tr("启用鼠标划词（锁屏时暂停，解锁后恢复）"));
     enabled_->setChecked(!diagnosticOnly_ && settings_.value("capture/enabled", true).toBool());
     enabled_->setEnabled(!diagnosticOnly_ && qEnvironmentVariable("XDG_SESSION_TYPE") == "x11");
     layout->addWidget(enabled_);
     auto *form = new QFormLayout;
+    auto *language = new QComboBox;
+    language->setObjectName("interfaceLanguage");
+    language->addItem(tr("跟随系统"), "system");
+    language->addItem(QStringLiteral("简体中文"), "zh_CN");
+    language->addItem(QStringLiteral("English"), "en_US");
+    language->setCurrentIndex(qMax(0, language->findData(settings_.value("ui/language", "system"))));
+    form->addRow(tr("界面语言（重启后生效）"), language);
+    connect(language, &QComboBox::currentIndexChanged, this, [this, language] {
+        settings_.setValue("ui/language", language->currentData());
+        settings_.sync();
+        status_->setText(settings_.status() == QSettings::NoError ? tr("语言已保存，退出并重新启动应用后生效。") : tr("保存界面语言失败。"));
+    });
     mode_ = new QComboBox;
-    mode_->addItem(QStringLiteral("云端 GPT（默认）"), "cloud");
-    mode_->addItem(QStringLiteral("本地 Ollama（不外发）"), "local");
+    mode_->addItem(tr("云端 GPT（默认）"), "cloud");
+    mode_->addItem(tr("本地 Ollama（不外发）"), "local");
     mode_->setCurrentIndex(settings_.value("ai/mode", "cloud").toString() == "local" ? 1 : 0);
-    form->addRow(QStringLiteral("模型模式"), mode_);
+    form->addRow(tr("模型模式"), mode_);
     cloudEndpoint_ = new QLineEdit(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString());
     cloudEndpoint_->setObjectName("cloudEndpoint");
     cloudEndpoint_->setPlaceholderText("https://api.openai.com/v1/responses");
-    cloudEndpoint_->setToolTip(QStringLiteral("填写完整 Responses 接口地址，不是网站首页、API Key 或 /chat/completions 地址。"));
+    cloudEndpoint_->setToolTip(tr("填写完整 Responses 接口地址，不是网站首页、API Key 或 /chat/completions 地址。"));
     cloudModel_ = new QLineEdit(settings_.value("cloud/model", "gpt-5-mini").toString());
     cloudModel_->setObjectName("cloudModel");
     cloudModel_->setPlaceholderText("gpt-5-mini");
     keyInput_ = new QLineEdit;
     keyInput_->setObjectName("apiKeyInput");
     keyInput_->setEchoMode(QLineEdit::Normal);
-    keyInput_->setPlaceholderText(QStringLiteral("填写你自己的 API Key；不会使用当前 AI 对话的内部凭据"));
-    form->addRow(QStringLiteral("云端 Responses 地址"), cloudEndpoint_);
-    form->addRow(QStringLiteral("云端模型"), cloudModel_);
+    keyInput_->setPlaceholderText(tr("填写你自己的 API Key；不会使用当前 AI 对话的内部凭据"));
+    form->addRow(tr("云端 Responses 地址"), cloudEndpoint_);
+    form->addRow(tr("云端模型"), cloudModel_);
     form->addRow(QStringLiteral("API Key"), keyInput_);
     endpoint_ = new QLineEdit(settings_.value("local/endpoint", "http://127.0.0.1:11434/api/chat").toString());
     model_ = new QLineEdit(settings_.value("local/model").toString());
-    endpoint_->setAccessibleName(QStringLiteral("本地推理地址"));
-    model_->setAccessibleName(QStringLiteral("本地模型名称"));
-    form->addRow(QStringLiteral("本地 endpoint"), endpoint_);
-    form->addRow(QStringLiteral("已安装的模型"), model_);
+    endpoint_->setAccessibleName(tr("本地推理地址"));
+    model_->setAccessibleName(tr("本地模型名称"));
+    form->addRow(tr("本地 endpoint"), endpoint_);
+    form->addRow(tr("已安装的模型"), model_);
     auto updateMode = [this, form] {
         const bool local = mode_->currentData().toString() == "local";
         form->setRowVisible(endpoint_, local);
@@ -107,26 +121,26 @@ Controller::Controller(bool diagnosticOnly, QObject *parent)
     connect(mode_, &QComboBox::currentIndexChanged, this, updateMode);
     updateMode();
     layout->addLayout(form);
-    auto *credentialNotice = new QLabel(QStringLiteral("API Key 输入时明文显示，请注意屏幕隐私。以明文保存在 %1（仅当前用户可读写），不使用密钥环。请勿分享或提交该文件。").arg(credentials_.path()));
+    auto *credentialNotice = new QLabel(tr("API Key 输入时明文显示，请注意屏幕隐私。以明文保存在 %1（仅当前用户可读写），不使用密钥环。请勿分享或提交该文件。").arg(credentials_.path()));
     credentialNotice->setWordWrap(true);
     layout->addWidget(credentialNotice);
-    keyStatus_ = new QLabel(QStringLiteral("正在读取 API Key 配置…"));
+    keyStatus_ = new QLabel(tr("正在读取 API Key 配置…"));
     keyStatus_->setWordWrap(true);
     layout->addWidget(keyStatus_);
     modelStatus_ = new QLabel;
     modelStatus_->setObjectName("modelStatus");
     modelStatus_->setWordWrap(true);
     layout->addWidget(modelStatus_);
-    save_ = new QPushButton(QStringLiteral("保存模型配置"));
+    save_ = new QPushButton(tr("保存模型配置"));
     save_->setObjectName("saveModelConfig");
     save_->setEnabled(!diagnosticOnly_);
     connect(save_, &QPushButton::clicked, this, &Controller::save);
     layout->addWidget(save_);
-    test_ = new QPushButton(QStringLiteral("测试已保存的云端配置（发送固定测试文本，可能产生费用）"));
+    test_ = new QPushButton(tr("测试已保存的云端配置（发送固定测试文本，可能产生费用）"));
     test_->setObjectName("testSavedCloudConfig");
     test_->setEnabled(!diagnosticOnly_);
     layout->addWidget(test_);
-    auto *clearKey = new QPushButton(QStringLiteral("删除已保存的 API Key"));
+    auto *clearKey = new QPushButton(tr("删除已保存的 API Key"));
     clearKey->setEnabled(!diagnosticOnly_);
     layout->addWidget(clearKey);
     connect(clearKey, &QPushButton::clicked, this, [this] {
@@ -134,13 +148,13 @@ Controller::Controller(bool diagnosticOnly, QObject *parent)
         connectionTest_.cancel();
         clearingKey_ = true;
         pendingKey_.clear();
-        modelStatus_->setText(QStringLiteral("正在删除 API Key 配置…"));
+        modelStatus_->setText(tr("正在删除 API Key 配置…"));
         credentials_.save({}, {});
     });
     connect(&credentials_, &Credentials::loaded, this, [this](const QString &key, bool success) {
         cloudKey_ = key;
-        keyStatus_->setText(!success ? QStringLiteral("API Key 配置读取失败（%1）；请重新填写并保存。").arg(credentials_.error())
-            : key.isEmpty() ? QStringLiteral("尚未配置 API Key；请填写后保存。") : QStringLiteral("已读取 API Key 配置；输入框留空保持原 Key 不变。"));
+        keyStatus_->setText(!success ? tr("API Key 配置读取失败（%1）；请重新填写并保存。").arg(credentials_.error())
+            : key.isEmpty() ? tr("尚未配置 API Key；请填写后保存。") : tr("已读取 API Key 配置；输入框留空保持原 Key 不变。"));
         if (key.isEmpty() && settings_.value("ai/mode", "cloud").toString() == "cloud") showSettings();
     });
     connect(&credentials_, &Credentials::saved, this, [this](bool success) {
@@ -148,72 +162,77 @@ Controller::Controller(bool diagnosticOnly, QObject *parent)
         if (!success) {
             pendingKey_.clear();
             clearingKey_ = false;
-            keyStatus_->setText(QStringLiteral("API Key 配置操作失败（%1）；检查配置目录写入权限，输入框已保留供重试。").arg(credentials_.error()));
-            modelStatus_->setText(QStringLiteral("保存失败，未启用新模型配置。"));
+            keyStatus_->setText(tr("API Key 配置操作失败（%1）；检查配置目录写入权限，输入框已保留供重试。").arg(credentials_.error()));
+            modelStatus_->setText(tr("保存失败，未启用新模型配置。"));
             return;
         }
         cloudKey_ = pendingKey_;
         pendingKey_.clear();
         keyInput_->clear();
-        keyStatus_->setText(cloudKey_.isEmpty() ? QStringLiteral("API Key 已删除。") : QStringLiteral("API Key 已保存到配置文件（权限 600）。"));
+        keyStatus_->setText(cloudKey_.isEmpty() ? tr("API Key 已删除。") : tr("API Key 已保存到配置文件（权限 600）。"));
         if (!clearingKey_) applySettings();
-        else modelStatus_->setText(QStringLiteral("已删除 API Key；云端暂不可用。"));
+        else modelStatus_->setText(tr("已删除 API Key；云端暂不可用。"));
         clearingKey_ = false;
     });
     connect(test_, &QPushButton::clicked, this, [this] {
         Log::write(Log::Level::Info, "settings.test.start");
         if (!keyInput_->text().trimmed().isEmpty()) {
             Log::write(Log::Level::Error, "settings.test.rejected", {{"code", "KEY_NOT_SAVED"}});
-            modelStatus_->setText(QStringLiteral("输入框中有未保存的 Key，请先点击“保存模型配置”，再测试。")); return;
+            modelStatus_->setText(tr("输入框中有未保存的 Key，请先点击“保存模型配置”，再测试。")); return;
         }
         if (cloudKey_.isEmpty()) {
             Log::write(Log::Level::Error, "settings.test.rejected", {{"code", "KEY_MISSING"}});
-            modelStatus_->setText(QStringLiteral("请先填写并保存 API Key。")); return;
+            modelStatus_->setText(tr("请先填写并保存 API Key。")); return;
         }
         connectionTest_.cancel();
-        modelStatus_->setText(QStringLiteral("正在测试云端连接…"));
+        modelStatus_->setText(tr("正在测试云端连接…"));
         connectionTest_.start(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()),
             settings_.value("cloud/model", "gpt-5-mini").toString(), cloudKey_,
             {QJsonObject{{"role", "user"}, {"content", "Reply with OK."}}});
     });
     connect(&connectionTest_, &OpenAIProvider::completed, this, [this] {
         Log::write(Log::Level::Info, "settings.test.completed");
-        modelStatus_->setText(QStringLiteral("云端连接成功，可以开始划词。"));
+        modelStatus_->setText(tr("云端连接成功，可以开始划词。"));
     });
     connect(&connectionTest_, &OpenAIProvider::failed, this, [this](const QString &code) {
         Log::write(Log::Level::Error, "settings.test.failed", {{"code", code}});
-        modelStatus_->setText(QStringLiteral("云端测试失败（%1）；检查地址、模型、Key、余额及网络。不会显示服务原始正文。").arg(code));
+        modelStatus_->setText(tr("云端测试失败（%1）；检查地址、模型、Key、余额及网络。不会显示服务原始正文。").arg(code));
     });
     if (!diagnosticOnly_) QTimer::singleShot(0, this, [this] {
         credentials_.load(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()).toString());
     });
-    layout->addWidget(new QLabel(QStringLiteral("隐藏的来源应用（按可执行路径识别，可逐项恢复）")));
+    layout->addWidget(new QLabel(tr("隐藏的来源应用（按可执行路径识别，可逐项恢复）")));
     hiddenList_ = new QListWidget;
     hidden_ = settings_.value("hidden/executables").toStringList();
-    hiddenList_->addItems(hidden_);
+    hiddenList_->setObjectName("hiddenApplications");
+    for (const auto &executable : hidden_) addHiddenApplication(executable);
     layout->addWidget(hiddenList_);
-    auto *restore = new QPushButton(QStringLiteral("恢复所选应用"));
+    auto *restore = new QPushButton(tr("恢复所选应用"));
     connect(restore, &QPushButton::clicked, this, [this] {
         auto *item = hiddenList_->currentItem();
         if (!item) return;
-        hidden_.removeAll(item->text());
+        hidden_.removeAll(item->data(Qt::UserRole).toString());
         delete item;
         settings_.setValue("hidden/executables", hidden_);
         settings_.sync();
         updatePolicy();
     });
     layout->addWidget(restore);
-    status_ = new QLabel(QStringLiteral("正在启动私有选区代理…"));
+    status_ = new QLabel(tr("正在启动私有选区代理…"));
     status_->setWordWrap(true);
     layout->addWidget(status_);
-    auto *quit = new QPushButton(QStringLiteral("退出应用"));
+    auto *recover = new QPushButton(tr("恢复当前结果"));
+    recover->setObjectName("restoreResult");
+    connect(recover, &QPushButton::clicked, this, &Controller::restoreResult);
+    layout->addWidget(recover);
+    auto *quit = new QPushButton(tr("退出应用"));
     connect(quit, &QPushButton::clicked, qApp, &QApplication::quit);
     layout->addWidget(quit);
     auto *scroll = new QScrollArea(&window_);
     scroll->setWidgetResizable(true);
     scroll->setWidget(central);
     window_.setCentralWidget(scroll);
-    window_.installEventFilter(this);
+    qApp->installEventFilter(this);
     connect(enabled_, &QCheckBox::toggled, this, [this](bool enabled) {
         if (!diagnosticOnly_) { settings_.setValue("capture/enabled", enabled); settings_.sync(); }
         updatePolicy();
@@ -222,32 +241,33 @@ Controller::Controller(bool diagnosticOnly, QObject *parent)
         if (result_ && conversation_.active()) result_->updateText(text);
     });
     connect(&provider_, &OllamaProvider::completed, this, [this](const QString &text) {
-        if (result_ && conversation_.complete(text)) result_->finish(text, QStringLiteral("本地生成完成 · 纯文本"));
+        if (result_ && conversation_.complete(text)) result_->finish(text, tr("本地生成完成 · 纯文本"));
     });
     connect(&provider_, &OllamaProvider::failed, this, [this](const QString &code) {
         if (!conversation_.active()) return;
         conversation_.cancel();
-        if (result_) result_->fail(QStringLiteral("本地请求失败（%1）；检查本地服务或在设置切换云端。部分结果不可复制。").arg(code), true);
+        if (result_) result_->fail(tr("本地请求失败（%1）；检查本地服务或在设置切换云端。部分结果不可复制。").arg(code), true);
     });
     connect(&cloud_, &OpenAIProvider::textChanged, this, [this](const QString &text) {
         if (result_ && conversation_.active()) result_->updateText(text);
     });
     connect(&cloud_, &OpenAIProvider::completed, this, [this](const QString &text) {
-        if (result_ && conversation_.complete(text)) result_->finish(text, QStringLiteral("云端生成完成 · 纯文本"));
+        if (result_ && conversation_.complete(text)) result_->finish(text, tr("云端生成完成 · 纯文本"));
     });
     connect(&cloud_, &OpenAIProvider::failed, this, [this](const QString &code) {
         if (!conversation_.active()) return;
         conversation_.cancel();
-        if (result_) result_->fail(QStringLiteral("云端请求失败（%1）；检查 Key、模型、余额及网络。部分结果不可复制。").arg(code), true);
+        if (result_) result_->fail(tr("云端请求失败（%1）；检查 Key、模型、余额及网络。部分结果不可复制。").arg(code), true);
     });
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
         auto *tray = new QSystemTrayIcon(QIcon::fromTheme("preferences-system"), this);
         auto *trayMenu = new QMenu(&window_);
-        trayMenu->addAction(QStringLiteral("设置"), this, &Controller::showSettings);
-        trayMenu->addAction(QStringLiteral("关闭划词"), this, [this] { enabled_->setChecked(false); });
-        trayMenu->addAction(QStringLiteral("退出"), qApp, &QApplication::quit);
+        trayMenu->addAction(tr("设置"), this, &Controller::showSettings);
+        trayMenu->addAction(tr("恢复当前结果"), this, &Controller::restoreResult);
+        trayMenu->addAction(tr("关闭划词"), this, [this] { enabled_->setChecked(false); });
+        trayMenu->addAction(tr("退出"), qApp, &QApplication::quit);
         tray->setContextMenu(trayMenu);
-        tray->setToolTip(QStringLiteral("AI 划词 · 开发基线"));
+        tray->setToolTip(tr("AI 划词 · 开发基线"));
         connect(tray, &QSystemTrayIcon::activated, this, [this](QSystemTrayIcon::ActivationReason reason) { if (reason == QSystemTrayIcon::Trigger) showSettings(); });
         tray->show();
     }
@@ -256,7 +276,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent)
     connect(&recovery_, &QTimer::timeout, this, [this] {
         if (enabled_->isChecked() && !generation_.isEmpty()) updatePolicy();
     });
-    connect(&handshake_, &QTimer::timeout, this, [this] { Log::write(Log::Level::Error, "agent.handshake.failed", {{"code", "HANDSHAKE_TIMEOUT"}}); dismiss(); enabled_->setChecked(false); agent_.kill(); status_->setText(QStringLiteral("代理握手超时，划词已关闭")); });
+    connect(&handshake_, &QTimer::timeout, this, [this] { Log::write(Log::Level::Error, "agent.handshake.failed", {{"code", "HANDSHAKE_TIMEOUT"}}); dismiss(); enabled_->setChecked(false); agent_.kill(); status_->setText(tr("代理握手超时，划词已关闭")); });
     connect(&agent_, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
         Log::write(stopping_ ? Log::Level::Info : Log::Level::Error, "agent.exited", {{"exit_code", exitCode}, {"exit_status", int(exitStatus)}});
         if (stopping_) return;
@@ -264,7 +284,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent)
         dismiss();
         generation_.clear();
         enabled_->setChecked(false);
-        status_->setText(QStringLiteral("选区代理已停止；重新启动应用后恢复。"));
+        status_->setText(tr("选区代理已停止；重新启动应用后恢复。"));
     });
 #ifdef SELECTION_TESTING
     if (!qEnvironmentVariableIsSet("AI_SELECTION_SYNTHETIC_SESSION")) startAgent();
@@ -280,6 +300,24 @@ Controller::~Controller()
     if (!agent_.waitForFinished(1500)) { agent_.kill(); agent_.waitForFinished(1500); }
 }
 void Controller::showSettings() { Log::write(Log::Level::Debug, "settings.open"); window_.show(); window_.raise(); window_.activateWindow(); }
+void Controller::restoreResult()
+{
+    if (!result_ || snapshot_.isEmpty()) { status_->setText(tr("没有可恢复的当前结果，请重新划词。")); return; }
+    if (!result_->isVisible() || result_->isMinimized()) result_->showNormal();
+    if (!QGuiApplication::screenAt(result_->frameGeometry().center())) place(result_, QCursor::pos());
+    result_->raise();
+    result_->activateWindow();
+    syncInternalWindows();
+}
+void Controller::syncInternalWindows()
+{
+    if (!channel_ || generation_.isEmpty()) return;
+    QJsonArray windows;
+    for (auto *widget : QApplication::topLevelWidgets()) {
+        if (widget->isVisible() && widget->testAttribute(Qt::WA_WState_Created)) windows.append(double(widget->winId()));
+    }
+    channel_->send(envelope("InternalWindows", generation_, {{"windows", windows}}));
+}
 void Controller::setLogLevel(Log::Level level)
 {
     if (level == Log::Level::Off) Log::write(Log::Level::Info, "logging.disabled");
@@ -335,15 +373,16 @@ void Controller::message(const QJsonObject &message)
         handshake_.stop();
         Log::write(Log::Level::Info, "agent.handshake.ready");
         setLogLevel(Log::level());
-        status_->setText(QStringLiteral("私有 IPC 已连接。请手动启用划词；不自动读取现有选区。"));
+        status_->setText(tr("私有 IPC 已连接。请手动启用划词；不自动读取现有选区。"));
         updatePolicy();
+        syncInternalWindows();
         return;
     }
     if (message.value("agent_generation").toString() != generation_) return;
     if (type == "Candidate") {
         Log::write(Log::Level::Debug, "selection.candidate");
         if (payload.value("session_generation").toString() == session_) {
-            dismiss(false);
+            if (!result_) dismiss(false);
             pendingCandidate_ = payload.value("candidate_id").toString();
         }
     } else if (type == "SelectionReady") {
@@ -358,7 +397,7 @@ void Controller::message(const QJsonObject &message)
         if (payload.value("session_generation").toString() == session_ && payload.value("candidate_id").toString() == pendingCandidate_) {
             Log::write(Log::Level::Debug, "selection.rejected", {{"code", payload.value("error")}});
             pendingCandidate_.clear();
-            status_->setText(QStringLiteral("本次未获得安全可读选区（%1）").arg(payload.value("error").toString()));
+            status_->setText(tr("本次未获得安全可读选区（%1）").arg(payload.value("error").toString()));
         }
     } else if (type == "LockState") {
         Log::write(Log::Level::Debug, "session.lock", {{"known", payload.value("known").toBool()}, {"locked", payload.value("locked").toBool(true)}});
@@ -367,23 +406,28 @@ void Controller::message(const QJsonObject &message)
             recovery_.stop();
             dismiss();
             connectionTest_.cancel();
-            status_->setText(QStringLiteral("会话锁定或锁屏状态未知，划词已暂停；安全解锁后自动恢复。"));
+            status_->setText(tr("会话锁定或锁屏状态未知，划词已暂停；安全解锁后自动恢复。"));
         } else updatePolicy();
     } else if (type == "PolicyAck" && payload.value("session_generation").toString() == session_) {
         Log::write(Log::Level::Debug, "capture.policy.ack", {{"enabled", payload.value("enabled").toBool()}});
         if (enabled_->isChecked() && !payload.value("enabled").toBool()) {
             if (payload.value("lock_known").toBool() && !payload.value("locked").toBool(true)) recovery_.start();
-            status_->setText(QStringLiteral("当前会话未满足安全取词条件，划词暂停。"));
+            status_->setText(tr("当前会话未满足安全取词条件，划词暂停。"));
         } else {
             recovery_.stop();
-            status_->setText(enabled_->isChecked() ? QStringLiteral("划词已启用；请用鼠标重新选中文字。") : QStringLiteral("划词已暂停；可随时勾选启用。"));
+            status_->setText(enabled_->isChecked() ? tr("划词已启用；请用鼠标重新选中文字。") : tr("划词已暂停；可随时勾选启用。"));
         }
-    } else if (type == "SessionLocked" || type == "TargetInvalidated" || type == "OutsideClick") {
+    } else if (type == "SessionLocked") {
         if (payload.value("session_generation").toString() == session_) dismiss(false);
+    } else if (type == "TargetInvalidated" || type == "OutsideClick") {
+        if (payload.value("session_generation").toString() == session_) {
+            pendingCandidate_.clear();
+            if (!result_) dismiss(false);
+        }
     } else if (type == "Capabilities") {
         if (payload.contains("error") || (payload.contains("atspi") && !payload.value("atspi").toBool())) {
             if (payload.value("error").toString() == "DDE_MONITOR_UNAVAILABLE") recovery_.start();
-            status_->setText(payload.value("error").toString(QStringLiteral("AT-SPI 不可用，划词已关闭")));
+            status_->setText(payload.value("error").toString(tr("AT-SPI 不可用，划词已关闭")));
         } else if (payload.value("atspi").toBool()) updatePolicy();
     }
 }
@@ -420,7 +464,7 @@ void Controller::anchor(const QJsonObject &snapshot)
     button->setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
     button->setAttribute(Qt::WA_ShowWithoutActivating);
     button->setFocusPolicy(Qt::NoFocus);
-    button->setAccessibleName(QStringLiteral("打开 AI 划词菜单"));
+    button->setAccessibleName(tr("打开 AI 划词菜单"));
     button->setFixedSize(40, 40);
     button->setStyleSheet(QStringLiteral("QPushButton { border-radius: 20px; }"));
     anchor_ = button;
@@ -472,7 +516,7 @@ void Controller::generate(const QString &skill)
         provider_.cancel();
         cloud_.cancel();
         conversation_.cancel();
-        if (result_) result_->fail(QStringLiteral("已停止生成，部分结果不可复制；可以重试或继续提问。"), conversation_.canRegenerate());
+        if (result_) result_->fail(tr("已停止生成，部分结果不可复制；可以重试或继续提问。"), conversation_.canRegenerate());
     });
     connect(panel, &ResultPanel::settingsRequested, this, &Controller::showSettings);
     connect(panel, &ResultPanel::dismissRequested, this, [this] { dismiss(); });
@@ -483,15 +527,15 @@ void Controller::generate(const QString &skill)
 void Controller::request(const QString &skill, const QString &question, bool regenerate)
 {
     if (!result_ || conversation_.active()) return;
-    if (diagnosticOnly_) { result_->fail(QStringLiteral("诊断模式禁止模型请求。"), false); return; }
+    if (diagnosticOnly_) { result_->fail(tr("诊断模式禁止模型请求。"), false); return; }
     const auto original = snapshot_.value("text").toString();
     if (!selectionConfirmed_) {
         effectiveSelection_ = original;
         if (original.toUcs4().size() > NormalCharacters) {
             const QPointer<ResultPanel> panel = result_;
-            const auto answer = QMessageBox::question(result_, QStringLiteral("选区较长"), QStringLiteral("本次会话仅处理前 5000 字符，不提供回写。是否继续？"));
+            const auto answer = QMessageBox::question(result_, tr("选区较长"), tr("本次会话仅处理前 5000 字符，不提供回写。是否继续？"));
             if (!panel || result_ != panel) return;
-            if (answer != QMessageBox::Yes) { result_->fail(QStringLiteral("未发送选区；可缩小选区或重试。"), skill != "问 AI"); return; }
+            if (answer != QMessageBox::Yes) { result_->fail(tr("未发送选区；可缩小选区或重试。"), skill != "问 AI"); return; }
             effectiveSelection_ = QString::fromStdU32String(original.toStdU32String().substr(0, NormalCharacters));
         }
         conversation_.reset(effectiveSelection_);
@@ -500,22 +544,22 @@ void Controller::request(const QString &skill, const QString &question, bool reg
     const auto error = conversation_.prepare(skill, question, regenerate);
     if (!error.isEmpty()) {
         Log::write(Log::Level::Error, "conversation.rejected", {{"code", error}});
-        result_->fail(QStringLiteral("未发送请求（%1）：问题须为 1–2000 字符；会话最多 20 轮、请求上下文最多 64 KiB，达到上限请重新划词。").arg(error), conversation_.canRegenerate());
+        result_->fail(tr("未发送请求（%1）：问题须为 1–2000 字符；会话最多 20 轮、请求上下文最多 64 KiB，达到上限请重新划词。").arg(error), conversation_.canRegenerate());
         return;
     }
     const bool cloudMode = settings_.value("ai/mode", "cloud").toString() != "local";
     if (cloudMode && (snapshot_.value("privacy").toString() == "LocalOnly"
         || !cloudTextAllowed(original, question) || !conversation_.cloudAllowed())) {
         conversation_.cancel();
-        result_->fail(QStringLiteral("检测到可能的密钥/敏感材料，禁止发送云端；可切换本地模式。"), true);
+        result_->fail(tr("检测到可能的密钥/敏感材料，禁止发送云端；可切换本地模式。"), true);
         return;
     }
     if (cloudMode && cloudKey_.isEmpty()) {
         conversation_.cancel();
-        result_->fail(QStringLiteral("尚未配置云端 API Key；请在模型设置填写并保存。"), true);
+        result_->fail(tr("尚未配置云端 API Key；请在模型设置填写并保存。"), true);
         return;
     }
-    result_->begin(conversation_.historyText(), cloudMode ? QStringLiteral("正在请求云端模型 · 部分结果不可复制…") : QStringLiteral("正在请求本地模型 · 部分结果不可复制…"), conversation_.skill());
+    result_->begin(conversation_.historyText(skillLabel), cloudMode ? tr("正在请求云端模型 · 部分结果不可复制…") : tr("正在请求本地模型 · 部分结果不可复制…"), conversation_.skill());
     if (cloudMode) cloud_.start(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()),
         settings_.value("cloud/model", "gpt-5-mini").toString(), cloudKey_, conversation_.messages());
     else provider_.start(QUrl(settings_.value("local/endpoint", "http://127.0.0.1:11434/api/chat").toString()), settings_.value("local/model").toString(), conversation_.messages());
@@ -523,34 +567,34 @@ void Controller::request(const QString &skill, const QString &question, bool reg
 void Controller::save()
 {
     Log::write(Log::Level::Info, "settings.save.start", {{"mode", mode_->currentData().toString()}});
-    if (diagnosticOnly_) { modelStatus_->setText(QStringLiteral("诊断模式不能保存模型配置。")); return; }
-    modelStatus_->setText(QStringLiteral("正在保存模型配置…"));
+    if (diagnosticOnly_) { modelStatus_->setText(tr("诊断模式不能保存模型配置。")); return; }
+    modelStatus_->setText(tr("正在保存模型配置…"));
     if (mode_->currentData().toString() == "local" && !validLoopbackEndpoint(QUrl(endpoint_->text()))) {
         Log::write(Log::Level::Error, "settings.save.rejected", {{"code", "LOCAL_ENDPOINT_INVALID"}});
-        modelStatus_->setText(QStringLiteral("本地模式仅接受 http://127.0.0.1:端口/api/chat 或 [::1]；配置未保存。"));
+        modelStatus_->setText(tr("本地模式仅接受 http://127.0.0.1:端口/api/chat 或 [::1]；配置未保存。"));
         return;
     }
     if (mode_->currentData().toString() == "cloud" || !keyInput_->text().trimmed().isEmpty()) {
         const auto error = cloudEndpointError(QUrl(cloudEndpoint_->text().trimmed(), QUrl::StrictMode));
         QString explanation;
-        if (error == "ENDPOINT_EMPTY") explanation = QStringLiteral("云端地址为空，请填写完整 Responses 接口地址。");
-        else if (error == "ENDPOINT_INVALID") explanation = QStringLiteral("云端地址格式无效，请检查空格、端口和 URL 格式。");
-        else if (error == "ENDPOINT_HTTPS_REQUIRED") explanation = QStringLiteral("云端地址必须以 https:// 开头，不能使用 http:// 或省略协议。");
-        else if (error == "ENDPOINT_HOST_REQUIRED") explanation = QStringLiteral("云端地址缺少服务器域名。");
-        else if (error == "ENDPOINT_CREDENTIALS_FORBIDDEN") explanation = QStringLiteral("云端地址不能包含用户名或密码；Key 请填在 API Key 输入框。");
-        else if (error == "ENDPOINT_QUERY_FORBIDDEN") explanation = QStringLiteral("云端地址不能包含 ? 查询参数；Key 请填在 API Key 输入框。");
-        else if (error == "ENDPOINT_FRAGMENT_FORBIDDEN") explanation = QStringLiteral("云端地址不能包含 # 片段。");
-        else if (error == "ENDPOINT_PORT_INVALID") explanation = QStringLiteral("云端地址端口无效。");
-        else if (error == "ENDPOINT_RESPONSES_REQUIRED") explanation = QStringLiteral("云端地址必须以 /responses 结尾；不能只填网站首页、/v1 或 /chat/completions。默认示例：https://api.openai.com/v1/responses。请确认服务支持 Responses 协议。");
+        if (error == "ENDPOINT_EMPTY") explanation = tr("云端地址为空，请填写完整 Responses 接口地址。");
+        else if (error == "ENDPOINT_INVALID") explanation = tr("云端地址格式无效，请检查空格、端口和 URL 格式。");
+        else if (error == "ENDPOINT_HTTPS_REQUIRED") explanation = tr("云端地址必须以 https:// 开头，不能使用 http:// 或省略协议。");
+        else if (error == "ENDPOINT_HOST_REQUIRED") explanation = tr("云端地址缺少服务器域名。");
+        else if (error == "ENDPOINT_CREDENTIALS_FORBIDDEN") explanation = tr("云端地址不能包含用户名或密码；Key 请填在 API Key 输入框。");
+        else if (error == "ENDPOINT_QUERY_FORBIDDEN") explanation = tr("云端地址不能包含 ? 查询参数；Key 请填在 API Key 输入框。");
+        else if (error == "ENDPOINT_FRAGMENT_FORBIDDEN") explanation = tr("云端地址不能包含 # 片段。");
+        else if (error == "ENDPOINT_PORT_INVALID") explanation = tr("云端地址端口无效。");
+        else if (error == "ENDPOINT_RESPONSES_REQUIRED") explanation = tr("云端地址必须以 /responses 结尾；不能只填网站首页、/v1 或 /chat/completions。默认示例：https://api.openai.com/v1/responses。请确认服务支持 Responses 协议。");
         if (!error.isEmpty()) {
             Log::write(Log::Level::Error, "settings.save.rejected", {{"code", error}});
-            modelStatus_->setText(QStringLiteral("未保存（%1）：%2").arg(error, explanation));
+            modelStatus_->setText(tr("未保存（%1）：%2").arg(error, explanation));
             cloudEndpoint_->setFocus();
             return;
         }
         if (cloudModel_->text().trimmed().isEmpty()) {
             Log::write(Log::Level::Error, "settings.save.rejected", {{"code", "MODEL_EMPTY"}});
-            modelStatus_->setText(QStringLiteral("未保存（MODEL_EMPTY）：云端模型名不能为空，请填写服务支持的模型名，例如 gpt-5-mini。"));
+            modelStatus_->setText(tr("未保存（MODEL_EMPTY）：云端模型名不能为空，请填写服务支持的模型名，例如 gpt-5-mini。"));
             cloudModel_->setFocus();
             return;
         }
@@ -559,11 +603,11 @@ void Controller::save()
     const auto next = QUrl(cloudEndpoint_->text().trimmed());
     if (previous != next && !cloudKey_.isEmpty() && keyInput_->text().isEmpty()) {
         Log::write(Log::Level::Error, "settings.save.rejected", {{"code", "ENDPOINT_KEY_REQUIRED"}});
-        modelStatus_->setText(QStringLiteral("云端地址已改变，请重新填写该服务的 Key，避免把旧凭据发给其他服务。")); return;
+        modelStatus_->setText(tr("云端地址已改变，请重新填写该服务的 Key，避免把旧凭据发给其他服务。")); return;
     }
     if (keyInput_->text().contains('\n') || keyInput_->text().contains('\r')) {
         Log::write(Log::Level::Error, "settings.save.rejected", {{"code", "KEY_INVALID"}});
-        modelStatus_->setText(QStringLiteral("API Key 不能包含换行。")); return;
+        modelStatus_->setText(tr("API Key 不能包含换行。")); return;
     }
     pendingConfiguration_ = {{"ai/mode", mode_->currentData().toString()}, {"cloud/endpoint", next.toString()},
         {"cloud/model", cloudModel_->text().trimmed()}, {"local/endpoint", endpoint_->text()}, {"local/model", model_->text().trimmed()}};
@@ -586,23 +630,33 @@ void Controller::applySettings()
         "settings.save.result", {{"success", settings_.status() == QSettings::NoError},
         {"code", settings_.status() == QSettings::NoError ? "OK" : "SETTINGS_WRITE_FAILED"}});
     modelStatus_->setText(settings_.status() == QSettings::NoError
-        ? mode_->currentData().toString() == "cloud" && cloudKey_.isEmpty() ? QStringLiteral("配置已保存，但尚缺 API Key，云端暂不可用。")
-            : QStringLiteral("模型配置已保存，可以开始划词。") : QStringLiteral("配置保存失败"));
+        ? mode_->currentData().toString() == "cloud" && cloudKey_.isEmpty() ? tr("配置已保存，但尚缺 API Key，云端暂不可用。")
+            : tr("模型配置已保存，可以开始划词。") : tr("配置保存失败"));
 }
 void Controller::hideSource()
 {
     const auto executable = snapshot_.value("executable").toString();
     if (executable.isEmpty()) return;
-    if (!hidden_.contains(executable)) { hidden_ << executable; hiddenList_->addItem(executable); }
+    if (!hidden_.contains(executable)) { hidden_ << executable; addHiddenApplication(executable); }
     settings_.setValue("hidden/executables", hidden_);
     settings_.sync();
     updatePolicy();
-    status_->setText(QStringLiteral("已对此应用隐藏 AI 划词；可在隐藏应用列表中逐个恢复。"));
-    QToolTip::showText(QCursor::pos(), QStringLiteral("已对此应用隐藏 AI 划词，可在更多设置中恢复。"), nullptr, {}, 2500);
+    status_->setText(tr("已对此应用隐藏 AI 划词；可在隐藏应用列表中逐个恢复。"));
+    QToolTip::showText(QCursor::pos(), tr("已对此应用隐藏 AI 划词，可在更多设置中恢复。"), nullptr, {}, 2500);
 }
 bool Controller::eventFilter(QObject *object, QEvent *event)
 {
+    const auto *widget = qobject_cast<QWidget *>(object);
+    if (widget && widget->isWindow() && (event->type() == QEvent::Show || event->type() == QEvent::Hide || event->type() == QEvent::WinIdChange))
+        QTimer::singleShot(0, this, &Controller::syncInternalWindows);
     if (object == &window_ && event->type() == QEvent::Close) { window_.hide(); event->ignore(); return true; }
     return QObject::eventFilter(object, event);
+}
+void Controller::addHiddenApplication(const QString &executable)
+{
+    const auto language = interfaceLanguage(settings_.value("ui/language", "system").toString());
+    auto *item = new QListWidgetItem(applicationDisplayText(applicationDisplayName(executable, language), executable), hiddenList_);
+    item->setData(Qt::UserRole, executable);
+    item->setToolTip(item->text());
 }
 }

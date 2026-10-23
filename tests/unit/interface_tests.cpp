@@ -1,0 +1,69 @@
+#include "app/appidentity.h"
+#include "ai/conversation.h"
+#include "ui/applicationinit.h"
+#include "ui/resultpanel.h"
+#include "ui/selectionmenu.h"
+#include <QApplication>
+#include <QDir>
+#include <QFile>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTemporaryDir>
+#include <QtTest>
+
+using namespace Selection;
+class InterfaceTests : public QObject {
+    Q_OBJECT
+private slots:
+    void applicationNamesHaveStableExecutableIdentity()
+    {
+        QTemporaryDir temporary;
+        QVERIFY(temporary.isValid());
+        QVERIFY(QDir().mkpath(temporary.path() + "/applications"));
+        QFile entry(temporary.path() + "/applications/synthetic.desktop");
+        QVERIFY(entry.open(QIODevice::WriteOnly));
+        entry.write("[Desktop Entry]\nType=Application\nName=Synthetic Editor\nName[zh_CN]=合成编辑器\nExec=\""
+            + QCoreApplication::applicationFilePath().toUtf8() + "\" %U\n");
+        entry.close();
+        QCOMPARE(applicationDisplayName(QCoreApplication::applicationFilePath(), "en_US", {temporary.path()}), "Synthetic Editor");
+        QCOMPARE(applicationDisplayName(QCoreApplication::applicationFilePath(), "zh_CN", {temporary.path()}), QStringLiteral("合成编辑器"));
+        QCOMPARE(applicationDisplayName("/synthetic/missing-editor", "en_US"), "missing-editor");
+        QCOMPARE(applicationDisplayText("Synthetic Editor", "/synthetic/editor"), "Synthetic Editor\n/synthetic/editor");
+    }
+    void englishCatalogPreservesSkillIdsAndUserContent()
+    {
+        QCOMPARE(interfaceLanguage("zh_CN"), "zh_CN");
+        QCOMPARE(interfaceLanguage("en_US"), "en_US");
+        QVERIFY(loadInterfaceTranslations(*qApp, "en_US"));
+        SelectionMenu menu;
+        QCOMPARE(menu.findChild<QPushButton *>("moreButton")->text(), "More");
+        QStringList labels;
+        for (auto *button : menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly)) labels << button->text();
+        QCOMPARE(labels.mid(1, 4), QStringList({"Explain", "Translate", "Summarize", "Expand"}));
+        QSignalSpy skill(&menu, &SelectionMenu::skillRequested);
+        menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly).at(2)->click();
+        QCOMPARE(skill.first().first().toString(), QStringLiteral("翻译"));
+        ResultPanel panel(QStringLiteral("翻译"), QStringLiteral("【翻译】User text"));
+        QCOMPARE(panel.findChild<QPushButton *>("copyResult")->text(), "Copy");
+        QCOMPARE(panel.findChild<QPlainTextEdit *>("selectionReference")->toPlainText(), QStringLiteral("【翻译】User text"));
+        Conversation conversation;
+        conversation.reset("Synthetic material");
+        QVERIFY(conversation.prepare(QStringLiteral("翻译")).isEmpty());
+        QVERIFY(conversation.complete(QStringLiteral("【翻译】Answer")));
+        QVERIFY(conversation.prepare(QStringLiteral("问 AI"), QStringLiteral("【翻译】Question")).isEmpty());
+        const auto history = conversation.historyText(skillLabel);
+        QVERIFY(history.startsWith(QStringLiteral("【Translate】")));
+        QVERIFY(history.contains(QStringLiteral("【翻译】Answer")));
+        panel.begin(history, "Synthetic status");
+        QCOMPARE(panel.findChild<QPlainTextEdit *>("conversationHistory")->toPlainText(), history);
+        QVERIFY(QCoreApplication::translate("Selection::Controller", "保存模型配置") != QStringLiteral("保存模型配置"));
+    }
+};
+int main(int argc, char **argv)
+{
+    configureHighDpi();
+    QApplication application(argc, argv);
+    InterfaceTests tests;
+    return QTest::qExec(&tests, argc, argv);
+}
+#include "interface_tests.moc"

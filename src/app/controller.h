@@ -42,6 +42,9 @@ private:
     void save();
     void applySettings();
     void hideSource();
+    void addHiddenApplication(const QString &executable);
+    void syncInternalWindows();
+    void restoreResult();
     bool eventFilter(QObject *object, QEvent *event) override;
     QSettings settings_;
     Dtk::Widget::DMainWindow window_;

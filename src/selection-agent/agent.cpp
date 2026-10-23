@@ -1,5 +1,6 @@
 #include "agent.h"
 #include "diagnostics/logging.h"
+#include "domain/contracts.h"
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusMessage>
@@ -35,11 +36,18 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
                 Log::write(Log::Level::Info, "logging.enabled");
             }
         }
+        else if (type == "InternalWindows") {
+            internalWindows_.clear();
+            const auto windows = message.value("payload").toObject().value("windows").toArray();
+            for (const auto &window : windows) if (window.toDouble() > 0 && internalWindows_.size() < 128) internalWindows_.insert(quint32(window.toDouble()));
+        }
         else if (type == "PolicyUpdate") policy(message);
         else if (type == "CancelRead") {
             const auto payload = message.value("payload").toObject();
             if (payload.value("candidate_id").toString() == candidate_ && payload.value("session_generation").toString() == session_) {
                 debounce_.stop();
+                primaryTimeout_.stop();
+                if (primarySelection_) primarySelection_->cancel();
                 candidate_.clear();
                 pressed_ = {};
             }
@@ -50,12 +58,13 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
     debounce_.setSingleShot(true);
     debounce_.setInterval(60);
     connect(&debounce_, &QTimer::timeout, this, [this] {
+        drainXEvents();
         const auto current = foreground();
         if (!enabled_ || candidate_.isEmpty() || pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) {
             Log::write(Log::Level::Debug, "capture.read.ignored", {{"code", "CANDIDATE_STALE"}}); return;
         }
         Log::write(Log::Level::Debug, "capture.read.start");
-        accessibility_.capture(current.pid, pressedAt_, candidate_);
+        accessibility_.capture(current.pid, pressedAt_, candidate_, horizontal_, vertical_, primarySelection_ && primarySelection_->freshFor(current.pid, pressedAt_));
     });
     connect(&accessibility_, &Accessibility::initialized, this, [this](bool available) {
         Log::write(available ? Log::Level::Info : Log::Level::Error, "capture.atspi.ready", {{"available", available}});
@@ -67,6 +76,32 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         if (!enabled_ || candidate_.isEmpty() || candidate != candidate_) return;
         const auto current = foreground();
         if (pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) return;
+        if (result.value("primary_safe").toBool()) {
+            if (!primarySelection_ || !primarySelection_->request(current.pid, pressedAt_, [this, candidate](const QString &text) {
+                    primaryTimeout_.stop();
+                    const auto latest = foreground();
+                    if (!enabled_ || candidate_ != candidate || latest.pid != pressed_.pid || latest.window != pressed_.window
+                        || latest.startTime != pressed_.startTime || !primarySelection_->freshFor(pressed_.pid, pressedAt_)
+                        || !validSelection(text)) {
+                        Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
+                        send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
+                        candidate_.clear();
+                        pressed_ = {};
+                        return;
+                    }
+                    finishSelection({{"selection_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}, {"text", text},
+                        {"pid", pressed_.pid}, {"start", -1}, {"end", -1}, {"capture_method", "primary"},
+                        {"privacy", classify(text) == Privacy::Normal ? "Normal" : "LocalOnly"},
+                        {"write_capability", "unsupported"}, {"offset_encoding", "selection-owner-opaque"}});
+                })) {
+                Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
+                send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
+                candidate_.clear();
+                pressed_ = {};
+            }
+            if (!candidate_.isEmpty()) primaryTimeout_.start(1000);
+            return;
+        }
         if (result.contains("error")) {
             Log::write(Log::Level::Debug, "capture.rejected", {{"code", result.value("error")}});
             send("SelectionRejected", {{"error", result.value("error")}, {"candidate_id", candidate_}, {"session_generation", session_}});
@@ -74,29 +109,44 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
             pressed_ = {};
             return;
         }
-        result.insert("x", horizontal_);
-        result.insert("y", vertical_);
-        result.insert("executable", pressed_.executable);
-        result.insert("pid_start_time", pressed_.startTime);
-        result.insert("source_window", double(pressed_.window));
-        result.insert("session_generation", session_);
-        result.insert("candidate_id", candidate_);
-        sourceWindow_ = pressed_.window;
-        Log::write(Log::Level::Debug, "capture.ready");
-        const uint32_t mask = XCB_EVENT_MASK_STRUCTURE_NOTIFY;
-        xcb_change_window_attributes(x11_, sourceWindow_, XCB_CW_EVENT_MASK, &mask);
-        xcb_flush(x11_);
-        send("SelectionReady", result);
+        finishSelection(result);
     });
     if (!diagnosticOnly_) {
         initializeDesktopGuards();
+        if (x11_ && root_) primarySelection_ = std::make_unique<PrimarySelection>(x11_, root_);
         accessibility_.start();
     }
+    primaryTimeout_.setSingleShot(true);
+    connect(&primaryTimeout_, &QTimer::timeout, this, [this] {
+        if (primarySelection_) primarySelection_->cancel();
+        Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_TIMEOUT"}});
+        send("SelectionRejected", {{"error", "PRIMARY_TIMEOUT"}, {"candidate_id", candidate_}, {"session_generation", session_}});
+        candidate_.clear();
+        pressed_ = {};
+    });
 }
 Agent::~Agent()
 {
     unregisterMonitor();
+    primarySelection_.reset();
     if (x11_) xcb_disconnect(x11_);
+}
+void Agent::finishSelection(const QJsonObject &captured)
+{
+    auto result = captured;
+    result.insert("x", horizontal_);
+    result.insert("y", vertical_);
+    result.insert("executable", pressed_.executable);
+    result.insert("pid_start_time", pressed_.startTime);
+    result.insert("source_window", double(pressed_.window));
+    result.insert("session_generation", session_);
+    result.insert("candidate_id", candidate_);
+    sourceWindow_ = pressed_.window;
+    Log::write(Log::Level::Debug, "capture.ready", {{"method", result.value("capture_method").toString()}});
+    const uint32_t mask = XCB_EVENT_MASK_STRUCTURE_NOTIFY;
+    xcb_change_window_attributes(x11_, sourceWindow_, XCB_CW_EVENT_MASK, &mask);
+    xcb_flush(x11_);
+    send("SelectionReady", result);
 }
 void Agent::send(const QString &type, const QJsonObject &payload)
 {
@@ -104,6 +154,8 @@ void Agent::send(const QString &type, const QJsonObject &payload)
 }
 void Agent::policy(const QJsonObject &message)
 {
+    primaryTimeout_.stop();
+    if (primarySelection_) primarySelection_->cancel();
     debounce_.stop();
     candidate_.clear();
     pressed_ = {};
@@ -180,16 +232,33 @@ bool Agent::pointerIsOurs() const
     if (!x11_) return false;
     auto window = root_;
     for (int depth = 0; window && depth < 32; ++depth) {
-        const auto pid = property(window, pidAtom_);
-        if (pid == quint32(getpid()) || pid == quint32(getppid())) return true;
+        if (windowIsOurs(window)) return true;
         auto *reply = xcb_query_pointer_reply(x11_, xcb_query_pointer(x11_, window), nullptr);
         window = reply ? reply->child : quint32(XCB_WINDOW_NONE);
         free(reply);
     }
     return false;
 }
+bool Agent::windowIsOurs(quint32 window) const
+{
+    if (!window || window == root_) return false;
+    const auto pid = property(window, pidAtom_);
+    if (pid == quint32(getpid()) || pid == quint32(getppid()) || internalWindows_.contains(window)) return true;
+    for (const auto internal : internalWindows_) {
+        auto ancestor = internal;
+        for (int depth = 0; ancestor && ancestor != root_ && depth < 16; ++depth) {
+            if (ancestor == window) return true;
+            auto *reply = xcb_query_tree_reply(x11_, xcb_query_tree(x11_, ancestor), nullptr);
+            ancestor = reply ? reply->parent : quint32(XCB_WINDOW_NONE);
+            free(reply);
+        }
+    }
+    return false;
+}
 void Agent::invalidate(const QString &reason)
 {
+    primaryTimeout_.stop();
+    if (primarySelection_) primarySelection_->cancel();
     debounce_.stop();
     candidate_.clear();
     pressed_ = {};
@@ -309,6 +378,7 @@ void Agent::lockedChanged(bool locked)
 void Agent::drainXEvents()
 {
     while (auto *event = xcb_poll_for_event(x11_)) {
+        if (primarySelection_ && primarySelection_->handle(event)) { free(event); continue; }
         const auto type = event->response_type & 0x7f;
         const auto watched = sourceWindow_ ? sourceWindow_ : pressed_.window;
         if (type == XCB_DESTROY_NOTIFY && watched && reinterpret_cast<xcb_destroy_notify_event_t *>(event)->window == watched)
@@ -317,8 +387,7 @@ void Agent::drainXEvents()
             const auto *change = reinterpret_cast<xcb_property_notify_event_t *>(event);
             if (change->window == root_ && change->atom == activeAtom_) {
                 const auto active = property(root_, activeAtom_);
-                const auto pid = property(active, pidAtom_);
-                if (active != watched && pid != quint32(getppid()) && pid != quint32(getpid())) invalidate("TargetInvalidated");
+                if (active != watched && !windowIsOurs(active)) invalidate("TargetInvalidated");
             }
         }
         free(event);
@@ -328,13 +397,19 @@ void Agent::buttonPress(int button, int horizontal, int vertical, const QString 
 {
     Q_UNUSED(horizontal); Q_UNUSED(vertical);
     if (!enabled_ || area != area_) return;
-    if (pointerIsOurs()) return;
+    internalPress_ = pointerIsOurs();
+    if (internalPress_) return;
+    if (x11_) {
+        free(xcb_get_input_focus_reply(x11_, xcb_get_input_focus(x11_), nullptr));
+        drainXEvents();
+    }
     invalidate("OutsideClick");
     if (button != 1) return;
     debounce_.stop();
     candidate_ = QUuid::createUuid().toString(QUuid::WithoutBraces);
     pressed_ = foreground();
     pressedAt_ = Accessibility::monotonicMs();
+    if (primarySelection_) primarySelection_->arm();
     if (hidden_.contains(pressed_.executable)) {
         Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_HIDDEN"}}); pressed_ = {};
     }
@@ -343,6 +418,7 @@ void Agent::buttonPress(int button, int horizontal, int vertical, const QString 
 }
 void Agent::buttonRelease(int button, int horizontal, int vertical, const QString &area)
 {
+    if (internalPress_) { internalPress_ = false; return; }
     if (!enabled_ || area != area_ || button != 1 || pressed_.pid <= 0) return;
     horizontal_ = horizontal;
     vertical_ = vertical;

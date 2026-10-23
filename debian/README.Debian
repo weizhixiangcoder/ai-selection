@@ -24,6 +24,18 @@ Followup requires an explicit question and Send or Ctrl+Enter. Regeneration
 replaces the most recent turn; closing the panel or selecting new text clears
 the memory-only conversation. Partial or failed output cannot be copied.
 
+Results use a native title bar and remain available across outside clicks.
+Use Restore current result in the tray or settings to recover a minimized,
+obscured or off-screen result; explicitly closed sessions cannot be restored.
+Settings offer System / Simplified Chinese / English (restart required).
+Hidden applications display their desktop name and executable path.
+
+Capture prefers AT-SPI. A bounded PRIMARY fallback requires a new owner from
+the current mouse interaction, matching source PID and safe accessibility
+ancestry. CLIPBOARD is never read for capture and Ctrl+C is never simulated.
+Deepin Terminal has a restricted read-only adapter for empty text geometry;
+unknown, protected or ambiguous surfaces remain unsupported.
+
 Enter your own API key in settings and click Save, then Test saved cloud config.
 The key input displays plaintext while typing; avoid screen sharing. Successful
 save clears the input and does not display the stored key automatically.
