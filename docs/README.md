@@ -11,6 +11,7 @@
 5. [需求与原型归档](reference/README.md)：查阅原文；原文不能覆盖已确认的产品决策。
 6. [Debian 打包说明](packaging.md)：打包文件、依赖、源码包与验证边界。
 7. [运行诊断](diagnostics.md)：日志开关、后台实例激活、事件和安全收集。
+8. [PRD 6.1 本期范围对照](design/03-verification-and-delivery.md#v08-prd-61-本期范围对照)：逐项实现、测试与替换/插入阻塞；不要把合成通过视为完整需求交付。
 
 ## 维护规则
 

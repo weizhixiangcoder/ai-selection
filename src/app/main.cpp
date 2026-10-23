@@ -21,7 +21,7 @@ int main(int argc, char **argv)
     Dtk::Widget::DApplication application(argc, argv);
     application.setApplicationName("ai-selection-dev");
     application.setOrganizationName("internal.ai-selection");
-    application.setApplicationVersion("0.2.3");
+    application.setApplicationVersion("0.1.2");
     application.setQuitOnLastWindowClosed(false);
     QCommandLineParser parser;
     parser.addHelpOption();

@@ -2,8 +2,11 @@
 #include "ipc/channel.h"
 #include "ai/ollamaprovider.h"
 #include "ai/openaiprovider.h"
+#include "ai/conversation.h"
 #include "credentials.h"
 #include "diagnostics/logging.h"
+#include "ui/selectionmenu.h"
+#include "ui/resultpanel.h"
 #include <QProcess>
 #include <QJsonObject>
 #include <QSettings>
@@ -27,6 +30,7 @@ public:
     void showSettings();
     void setLogLevel(Log::Level level);
 private:
+    friend class ScopeTests;
     void startAgent();
     void message(const QJsonObject &message);
     void updatePolicy();
@@ -34,6 +38,7 @@ private:
     void anchor(const QJsonObject &snapshot);
     void menu();
     void generate(const QString &skill);
+    void request(const QString &skill, const QString &question = {}, bool regenerate = false);
     void save();
     void applySettings();
     void hideSource();
@@ -64,18 +69,16 @@ private:
     OpenAIProvider cloud_;
     OpenAIProvider connectionTest_;
     QPointer<QWidget> anchor_;
-    QPointer<QWidget> menu_;
-    QPointer<QWidget> result_;
-    QPlainTextEdit *output_ = nullptr;
-    QLabel *resultStatus_ = nullptr;
-    QPushButton *copy_ = nullptr;
+    QPointer<SelectionMenu> menu_;
+    QPointer<ResultPanel> result_;
     QJsonObject snapshot_;
     QString generation_;
     QString session_;
     QString pendingCandidate_;
     QStringList hidden_;
-    QString plainText_;
-    QString question_;
+    Conversation conversation_;
+    QString effectiveSelection_;
+    bool selectionConfirmed_ = false;
     bool diagnosticOnly_ = false;
     bool stopping_ = false;
     QTimer handshake_;

@@ -1,4 +1,21 @@
-ai-selection (0.2.3) UNRELEASED; urgency=medium
+ai-selection (0.1.2) UNRELEASED; urgency=medium
+
+  * Align PRD 6.1 interactions with four horizontal skills, a grouped More
+    menu, a bounded drag handle and its hover tooltip, and settings access.
+  * Add a result panel with exact completed-text copy, retry/regeneration,
+    cancellation and bounded selection-scoped multi-turn questions.
+  * Test conversation isolation, regeneration and failure handling, menu
+    layout, application hiding/restoration and synthetic controller wiring.
+  * Synchronize scope/design contracts and keep uncertified replacement and
+    insertion explicitly blocked rather than claiming full PRD completion.
+  * Verify the isolated desktop suite (8/8), packaging suite (7/7), design
+    contract (26/26) and the native Debian build command.
+  * Keep the user-selected 0.1.1/0.1.2 changelog sequence and align the
+    CMake project, application version, manuals and current design records.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Fri, 23 Oct 2026 11:56:25 +0900
+
+ai-selection (0.1.1) UNRELEASED; urgency=medium
 
   * Run as a DDE login background application, activate settings in the
     existing instance, and retain local Ollama alongside the cloud provider.

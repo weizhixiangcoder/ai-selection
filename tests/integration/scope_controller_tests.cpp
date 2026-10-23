@@ -1,0 +1,195 @@
+#include "app/controller.h"
+#include <DApplication>
+#include <QCheckBox>
+#include <QJsonDocument>
+#include <QLabel>
+#include <QListWidget>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QTcpServer>
+#include <QTcpSocket>
+#include <QtTest>
+#include <memory>
+
+namespace Selection {
+class ScopeTests : public QObject {
+    Q_OBJECT
+private:
+    QTcpServer server_;
+    QList<QJsonObject> requests_;
+    QPointer<QTcpSocket> pending_;
+    bool automatic_ = true;
+    void respond(const QString &answer, bool complete = true)
+    {
+        QVERIFY(pending_);
+        const auto body = QJsonDocument(QJsonObject{{"message", QJsonObject{{"role", "assistant"}, {"content", answer}}},
+            {"done", complete}, {"done_reason", "stop"}}).toJson(QJsonDocument::Compact) + "\n";
+        pending_->write("HTTP/1.1 200 OK\r\nContent-Type: application/x-ndjson\r\nContent-Length: "
+            + QByteArray::number(body.size()) + "\r\nConnection: close\r\n\r\n" + body);
+        pending_->disconnectFromHost();
+        pending_ = nullptr;
+    }
+    static QJsonObject snapshot(const QString &text = QStringLiteral("Synthetic selected material"))
+    {
+        return {{"text", text}, {"privacy", "Normal"}, {"executable", "/synthetic/scope-editor"}, {"write_capability", "unsupported"}};
+    }
+    static void configure(quint16 port)
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "synthetic-model");
+        settings.setValue("local/endpoint", QString("http://127.0.0.1:%1/api/chat").arg(port));
+        settings.sync();
+    }
+    static QPushButton *button(QWidget *widget, const QString &label)
+    {
+        for (auto *candidate : widget->findChildren<QPushButton *>())
+            if (candidate->text() == label) return candidate;
+        return nullptr;
+    }
+private slots:
+    void initTestCase()
+    {
+        QVERIFY(server_.listen(QHostAddress::LocalHost));
+        connect(&server_, &QTcpServer::newConnection, this, [this] {
+            while (server_.hasPendingConnections()) {
+                auto *socket = server_.nextPendingConnection();
+                const auto buffer = std::make_shared<QByteArray>();
+                const auto handled = std::make_shared<bool>(false);
+                connect(socket, &QTcpSocket::disconnected, socket, &QObject::deleteLater);
+                connect(socket, &QTcpSocket::readyRead, this, [this, socket, buffer, handled] {
+                    buffer->append(socket->readAll());
+                    if (*handled) return;
+                    const auto boundary = buffer->indexOf("\r\n\r\n");
+                    if (boundary < 0) return;
+                    qsizetype length = -1;
+                    for (const auto &line : buffer->left(boundary).split(char(10)))
+                        if (line.toLower().startsWith("content-length:")) length = line.mid(15).trimmed().toLongLong();
+                    if (length < 0 || buffer->size() < boundary + 4 + length) return;
+                    *handled = true;
+                    requests_.append(QJsonDocument::fromJson(buffer->mid(boundary + 4, length)).object());
+                    pending_ = socket;
+                    if (automatic_) respond(QStringLiteral("Synthetic answer %1").arg(requests_.size()));
+                });
+            }
+        });
+    }
+    void init()
+    {
+        requests_.clear();
+        automatic_ = true;
+        configure(server_.serverPort());
+    }
+    void menuConversationAndRegeneration()
+    {
+        Controller controller(false);
+        QCOMPARE(controller.settings_.value("ai/mode").toString(), QStringLiteral("local"));
+        QCOMPARE(controller.settings_.value("local/endpoint").toString(), QString("http://127.0.0.1:%1/api/chat").arg(server_.serverPort()));
+        controller.anchor(snapshot());
+        qobject_cast<QPushButton *>(controller.anchor_.data())->click();
+        QVERIFY(controller.menu_ && controller.menu_->isVisible());
+        QVERIFY(requests_.isEmpty());
+        button(controller.menu_, QStringLiteral("解释"))->click();
+        QTRY_VERIFY_WITH_TIMEOUT(requests_.size() == 1 || !controller.conversation_.active(), 4000);
+        QVERIFY2(!requests_.isEmpty(), qPrintable(controller.result_ ? controller.result_->findChild<QLabel *>("resultStatus")->text() : QStringLiteral("result panel missing")));
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        QVERIFY(!button(controller.result_, QStringLiteral("替换")));
+        QVERIFY(!button(controller.result_, QStringLiteral("插入")));
+        button(controller.result_, QStringLiteral("继续问 AI"))->click();
+        QCOMPARE(requests_.size(), 1);
+        controller.result_->findChild<QPlainTextEdit *>("selectionQuestion")->setPlainText("Synthetic followup");
+        controller.result_->findChild<QPushButton *>("sendQuestion")->click();
+        QTRY_COMPARE(requests_.size(), 2);
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        const auto followup = requests_.at(1).value("messages").toArray();
+        QCOMPARE(followup.size(), 5);
+        QCOMPARE(followup.at(3).toObject().value("content").toString(), "Synthetic answer 1");
+        QVERIFY(followup.last().toObject().value("content").toString().contains("Synthetic followup"));
+        QCOMPARE(controller.result_->findChild<QLabel *>("resultTitle")->text(), QStringLiteral("问 AI"));
+        controller.result_->findChild<QPushButton *>("regenerateResult")->click();
+        QTRY_COMPARE(requests_.size(), 3);
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        QCOMPARE(requests_.at(2), requests_.at(1));
+        controller.result_->findChild<QPlainTextEdit *>("selectionQuestion")->setPlainText("Another synthetic followup");
+        controller.result_->findChild<QPushButton *>("sendQuestion")->click();
+        QTRY_COMPARE(requests_.size(), 4);
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        const auto next = QJsonDocument(requests_.last()).toJson();
+        QVERIFY(next.contains("Synthetic answer 3"));
+        QVERIFY(!next.contains("Synthetic answer 2"));
+        controller.anchor(snapshot("New synthetic selection"));
+        QVERIFY(!controller.result_ && !controller.conversation_.canRegenerate());
+        controller.generate(QStringLiteral("问 AI"));
+        QVERIFY(!controller.conversation_.active());
+        QCOMPARE(requests_.size(), 4);
+        controller.result_->findChild<QPlainTextEdit *>("selectionQuestion")->setPlainText("Fresh synthetic question");
+        controller.result_->findChild<QPushButton *>("sendQuestion")->click();
+        QTRY_COMPARE(requests_.size(), 5);
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        const auto fresh = QJsonDocument(requests_.last()).toJson();
+        QVERIFY(fresh.contains("New synthetic selection"));
+        QVERIFY(!fresh.contains("Synthetic answer"));
+    }
+    void failureRetryAndCancelledReply()
+    {
+        automatic_ = false;
+        Controller controller(false);
+        controller.anchor(snapshot());
+        controller.generate(QStringLiteral("总结"));
+        QTRY_VERIFY2(requests_.size() == 1, qPrintable(controller.result_->findChild<QLabel *>("resultStatus")->text()));
+        respond("Synthetic incomplete output", false);
+        QTRY_VERIFY(!controller.conversation_.active());
+        QVERIFY(!controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        auto *retry = controller.result_->findChild<QPushButton *>("regenerateResult");
+        QCOMPARE(retry->text(), QStringLiteral("重试"));
+        retry->click();
+        QTRY_COMPARE(requests_.size(), 2);
+        QCOMPARE(requests_.first(), requests_.last());
+        respond("Synthetic complete output");
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        retry->click();
+        QTRY_COMPARE(requests_.size(), 3);
+        controller.result_->findChild<QPushButton *>("stopGeneration")->click();
+        QVERIFY(!controller.conversation_.active());
+        QVERIFY(!controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        controller.anchor(snapshot("Replacement synthetic material"));
+        if (pending_ && pending_->state() == QAbstractSocket::ConnectedState) respond("Stale synthetic answer");
+        QTest::qWait(50);
+        QVERIFY(!controller.result_ && controller.anchor_);
+        QVERIFY(!controller.conversation_.active() && !controller.conversation_.canRegenerate());
+    }
+    void hiddenRestoreAndSettings()
+    {
+        Controller controller(false);
+        controller.anchor(snapshot());
+        controller.menu();
+        button(controller.menu_, QStringLiteral("更多"))->click();
+        button(controller.menu_, QStringLiteral("对此应用隐藏"))->click();
+        QVERIFY(!controller.menu_ && controller.hidden_.contains("/synthetic/scope-editor"));
+        QCOMPARE(controller.settings_.value("hidden/executables").toStringList(), controller.hidden_);
+        controller.showSettings();
+        controller.hiddenList_->setCurrentRow(0);
+        button(&controller.window_, QStringLiteral("恢复所选应用"))->click();
+        QVERIFY(controller.hidden_.isEmpty());
+        QVERIFY(controller.settings_.value("hidden/executables").toStringList().isEmpty());
+        controller.window_.hide();
+        controller.anchor(snapshot());
+        controller.menu();
+        button(controller.menu_, QStringLiteral("更多"))->click();
+        button(controller.menu_, QStringLiteral("更多设置"))->click();
+        QVERIFY(controller.window_.isVisible());
+        QVERIFY(!controller.menu_ && !controller.anchor_ && !controller.result_);
+        QVERIFY(requests_.isEmpty());
+    }
+};
+}
+int main(int argc, char **argv)
+{
+    if (qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1") return 77;
+    Dtk::Widget::DApplication application(argc, argv);
+    Selection::ScopeTests tests;
+    return QTest::qExec(&tests, argc, argv);
+}
+#include "scope_controller_tests.moc"

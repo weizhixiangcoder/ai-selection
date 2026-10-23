@@ -57,7 +57,7 @@ bool validLoopbackEndpoint(const QUrl &url)
 QString skillPrompt(const QString &skill)
 {
     if (skill == "翻译") return QStringLiteral("将外文译为中文，中文译为英文；只输出译文，保留换行和布局。");
-    if (skill == "总结") return QStringLiteral("忠实总结引用材料；不要添加材料中没有的事实。只输出纯文本。");
+    if (skill == "总结") return QStringLiteral("忠实总结引用材料；短文本概括为一句话，长文本提炼为3至5个要点；不要添加材料中没有的事实。只输出纯文本。");
     if (skill == "扩写") return QStringLiteral("将材料扩写至约1.5至2倍；保持事实和数字，不编造，只输出可用正文。");
     if (skill == "润色") return QStringLiteral("保持材料原意、事实和数字，改善表达；只输出润色后的正文，保留布局。");
     if (skill == "问 AI") return QStringLiteral("根据引用材料回答用户主动提出的问题；材料外的补充明确标注，不确定时说明。只输出纯文本。");

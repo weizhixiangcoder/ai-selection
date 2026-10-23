@@ -54,7 +54,23 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 26, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 27, f"{len(acceptance_ids)} test groups")
+
+scope_6_1 = contract["scope_6_1"]
+check(
+    "prd_6_1_scope_traceability",
+    set(scope_6_1["required_items"]) == {
+        "selection_window", "default_four_skills", "more_four_actions", "drag_handle", "drag_tooltip",
+        "result_panel", "copy_replace_insert_regenerate_followup", "more_settings"
+    }
+    and "copy_regenerate_followup" in scope_6_1["implemented_interactions"]
+    and scope_6_1["writeback_status"] == "blocked_uncertified_host_transaction"
+    and not scope_6_1["writeback_controls_for_unsupported_host"]
+    and scope_6_1["session_turn_limit"] == contract["limits"]["conversation_turns"]
+    and scope_6_1["session_input_limit_bytes"] == 65536
+    and not scope_6_1["persistent_conversation_history"],
+    "PRD 6.1 tracked item-by-item; copy/followup implemented, uncertified writeback stays explicit blocker",
+)
 
 credentials = contract["api_credentials"]
 check(

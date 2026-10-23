@@ -1,4 +1,4 @@
-.TH AI-SELECTION 1 "2026-10-22" "AI Selection 0.2.3" "User Commands"
+.TH AI-SELECTION 1 "2026-10-22" "AI Selection 0.1.2" "User Commands"
 .SH NAME
 ai-selection \- AI text-selection assistant for a DDE/X11 user session
 .SH SYNOPSIS
@@ -17,6 +17,14 @@ It does not yet implement automatic cloud fallback, encrypted history, or certif
 text replacement and insertion.
 The package enables desktop autostart, configurable in settings, but does not
 install a model or change system-wide accessibility settings.
+.PP
+The selection menu offers Explain, Translate, Summarize and Expand; More
+contains Polish, Ask AI, Hide for this application and More settings.
+The leading handle moves the menu within the available bounds.
+The result panel supports copying completed text, regeneration, cancellation
+and explicit multi-turn questions. Use Send or Ctrl+Enter to submit a question.
+Regeneration replaces the most recent turn. New selections or panel dismissal
+clear the memory-only conversation. Partial and failed results cannot be copied.
 .SH OPTIONS
 .TP
 .B \-h, \-\-help

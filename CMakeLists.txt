@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ai-selection VERSION 0.2.3 LANGUAGES CXX)
+project(ai-selection VERSION 0.1.2 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -16,7 +16,8 @@ add_library(selection-core STATIC
     src/ipc/channel.cpp src/ipc/channel.h)
 target_include_directories(selection-core PUBLIC src)
 target_link_libraries(selection-core PUBLIC Qt6::Core Qt6::Network)
-add_library(selection-ai STATIC src/ai/ollamaprovider.cpp src/ai/ollamaprovider.h
+add_library(selection-ai STATIC src/ai/conversation.cpp src/ai/conversation.h
+    src/ai/ollamaprovider.cpp src/ai/ollamaprovider.h
     src/ai/openaiprovider.cpp src/ai/openaiprovider.h)
 target_link_libraries(selection-ai PUBLIC selection-core)
 add_library(selection-accessibility STATIC src/selection-agent/accessibility.cpp src/selection-agent/accessibility.h)
@@ -24,9 +25,12 @@ target_link_libraries(selection-accessibility PUBLIC selection-core PkgConfig::A
 add_executable(ai-selection-agent src/selection-agent/main.cpp
     src/selection-agent/agent.cpp src/selection-agent/agent.h)
 target_link_libraries(ai-selection-agent PRIVATE selection-core selection-accessibility Qt6::DBus PkgConfig::XCB)
+add_library(selection-ui STATIC src/ui/selectionmenu.cpp src/ui/selectionmenu.h
+    src/ui/resultpanel.cpp src/ui/resultpanel.h)
+target_link_libraries(selection-ui PUBLIC selection-core Qt6::Widgets)
 add_executable(ai-selection src/app/main.cpp src/app/controller.cpp src/app/controller.h
     src/app/credentials.cpp src/app/credentials.h src/app/startup.cpp src/app/startup.h)
-target_link_libraries(ai-selection PRIVATE selection-core selection-ai Dtk6::Widget Qt6::DBus)
+target_link_libraries(ai-selection PRIVATE selection-ui selection-ai Dtk6::Widget Qt6::DBus)
 include(CTest)
 option(SELECTION_ENABLE_DESKTOP_TESTS "Run synthetic desktop checks with Xephyr and a private D-Bus" OFF)
 if(BUILD_TESTING)
@@ -34,6 +38,13 @@ if(BUILD_TESTING)
     add_executable(logging-tests tests/unit/logging_tests.cpp)
     target_link_libraries(logging-tests PRIVATE selection-ai Qt6::Test)
     add_test(NAME runtime-logging COMMAND logging-tests)
+    add_executable(conversation-tests tests/unit/conversation_tests.cpp)
+    target_link_libraries(conversation-tests PRIVATE selection-ai Qt6::Test)
+    add_test(NAME conversation-session COMMAND conversation-tests)
+    add_executable(scope-ui-tests tests/unit/scope_ui_tests.cpp)
+    target_link_libraries(scope-ui-tests PRIVATE selection-ui Qt6::Test)
+    add_test(NAME scope-ui COMMAND scope-ui-tests)
+    set_tests_properties(scope-ui PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
     add_executable(credentials-tests tests/unit/credentials_tests.cpp src/app/credentials.cpp src/app/credentials.h)
     target_include_directories(credentials-tests PRIVATE src)
     target_link_libraries(credentials-tests PRIVATE selection-core Qt6::Test)
@@ -41,7 +52,12 @@ if(BUILD_TESTING)
     add_executable(settings-feedback-tests tests/integration/settings_feedback_tests.cpp
         src/app/controller.cpp src/app/controller.h src/app/credentials.cpp src/app/credentials.h
         src/app/startup.cpp src/app/startup.h)
-    target_link_libraries(settings-feedback-tests PRIVATE selection-core selection-ai Dtk6::Widget Qt6::DBus Qt6::Test)
+    target_link_libraries(settings-feedback-tests PRIVATE selection-ui selection-ai Dtk6::Widget Qt6::DBus Qt6::Test)
+    add_executable(scope-controller-tests tests/integration/scope_controller_tests.cpp
+        src/app/controller.cpp src/app/controller.h src/app/credentials.cpp src/app/credentials.h
+        src/app/startup.cpp src/app/startup.h)
+    target_link_libraries(scope-controller-tests PRIVATE selection-ui selection-ai Dtk6::Widget Qt6::DBus Qt6::Test)
+    target_compile_definitions(scope-controller-tests PRIVATE SELECTION_TESTING)
     add_executable(core-tests tests/unit/core_tests.cpp)
     target_link_libraries(core-tests PRIVATE selection-core selection-ai Qt6::Test)
     add_test(NAME core-contracts COMMAND core-tests)

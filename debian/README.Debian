@@ -13,8 +13,16 @@ shortcut, simulated copy/paste, OCR or clipboard monitoring is installed.
 Local inference requires a separately installed and configured Ollama service
 and model. No model is downloaded or started by this package. Cloud GPT via
 Responses is the default mode, with local Ollama selectable in settings.
-Encrypted history, certified replacement/insertion and the final prototype UI
-are not implemented in this baseline. It is not the complete first release.
+The PRD 6.1 four-skill menu, grouped More actions, drag tooltip, result panel,
+copy, regeneration and multi-turn followup are available. Certified replacement
+and insertion remain blocked by missing host transaction adapters, so PRD 6.1
+is not fully implemented. Encrypted history and automatic cloud fallback also
+remain unimplemented. This is not the complete first release.
+
+Click AI after selecting text, then a skill, or choose Ask AI from More.
+Followup requires an explicit question and Send or Ctrl+Enter. Regeneration
+replaces the most recent turn; closing the panel or selecting new text clears
+the memory-only conversation. Partial or failed output cannot be copied.
 
 Enter your own API key in settings and click Save, then Test saved cloud config.
 The key input displays plaintext while typing; avoid screen sharing. Successful

@@ -1,5 +1,12 @@
 # Debian 打包说明
 
+## 12. 0.1.2 PRD 6.1 交互
+
+- 版本统一为0.1.2；新增菜单/结果UI库、临时多轮会话与合成控制器用例。生产GUI和代理仍是仅有的安装程序，不安装测试目标或模型。
+- 默认七组非桌面 CTest；显式开启桌面测试后另跑私有Xephyr/DBus，包括合成快照控制器接线。替换/插入仍未认证，本次打包成功也不能表述为6.1全功能或真实宿主验收通过。
+- 本次 `dpkg-buildpackage -us -uc -j8` 退出0，构建内 CTest **7/7 PASS**；另在 Debug 配置运行完整 CTest **8/8 PASS**（含隔离桌面），设计合同 **26/26 PASS**，`git diff --check` 通过。产物为 `../ai-selection_0.1.2_amd64.deb`、dbgsym 和 native 源码包，主包只安装两个产品二进制及既有启动/文档/手册；源码包含新增模块/测试，不含构建目录、验证产物或用户凭据。
+- 未安装生成包、访问真实 Key、请求真实模型或操作真实应用选区；现有 CMake 未使用变量告警保留，未运行 lintian 或安装/升级/卸载测试。以下0.2.3及更早测试数据为历史，不能替代本次结果。
+
 ## 11. 0.2.3 运行日志开关
 
 - 默认关闭应用结构化日志，新增等级参数与debug简写，支持已运行后台实例和代理动态同步；日志写stderr，不自动创建日志文件、不修改自启动。手册同步命令、等级、隐私和原实例重定向限制。
@@ -34,7 +41,7 @@
 
 - 源码根 `debian/` 是唯一打包入口；设计 D11 已同步，不再使用 `packaging/debian/`。
 - 原生包 `3.0 (native)`，源码与 Debian 打包共同维护，debhelper compat 13，CMake/Ninja，`Rules-Requires-Root: no`。标准基线为 Debian Policy 4.7.4；实际环境是当前 DDE/SCALEOS，而非已认证的 Debian 13.5 发行镜像。
-- 当前包版本 `0.1.0`，对应 CMake 的 `0.1.0`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
+- 当前包版本 `0.1.2`，对应 CMake 的 `0.1.2`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
 - `Maintainer` 和 changelog 签名身份来自当前 Git 配置 `weizhixiang <weizhixiang@hygon.com>`，不是另行确认的公司维护团队。正式发布前需确认并调整。
 - 仓库没有明确项目许可证与版权归属；copyright 的 UNKNOWN 是显式待办，不是授权声明。源码、原始需求/原型及第三方依赖的授权均须确认，不因内部使用而跳过审核。
 
@@ -66,7 +73,7 @@ dpkg-checkbuilddeps
 dpkg-buildpackage -us -uc -j8
 ```
 
-该命令同时构建源码包与二进制包；仅需二进制包时增加 `-b`。构建产物出现在项目上一级；debhelper 工作目录为 `obj-<host-gnu-type>/`，不覆盖原有 `build/` 与 `build-release/`。默认执行三组不依赖真实桌面的 CTest、设计校验和 desktop 文件校验；清除传入的显示与会话总线环境，不调用真实模型或读取用户选区。`-j8` 指定八路并行，资源不足时可改用 `-j2`。
+该命令同时构建源码包与二进制包；仅需二进制包时增加 `-b`。构建产物出现在项目上一级；debhelper 工作目录为 `obj-<host-gnu-type>/`，不覆盖原有 `build/` 与 `build-release/`。默认执行七组不依赖真实桌面的 CTest、设计校验和 desktop 文件校验；清除传入的显示与会话总线环境，不调用真实模型或读取用户选区。`-j8` 指定八路并行，资源不足时可改用 `-j2`。
 
 显式跳过测试：
 

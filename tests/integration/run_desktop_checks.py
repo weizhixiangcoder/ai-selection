@@ -121,6 +121,7 @@ def inside(build):
             assert any(record["event"] == "credentials.save.result" and record["success"] for record in events)
             assert any(record["event"] == "model.request.failed" and record["code"] == "CONFIG_INVALID" for record in events)
             print("PASS isolated settings save / test feedback / diagnostic privacy", flush=True)
+        subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=20)
         terminate(fixture)
         fixture = None
         guard_tests = build / "desktop-guard-tests"

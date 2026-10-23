@@ -1,11 +1,13 @@
-# AI 划词 · 0.2.3 开发基线
+# AI 划词 · 0.1.2 开发基线
 
 C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11，与输入法无关。
-默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。**自动端云回退、加密历史、认证替换/插入、原型最终交互和五类真实应用认证仍未完成**，不是完整首版。
+默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。本次按 PRD 6.1 补齐四项横向菜单、更多分组、拖拽提示、结果面板与多轮追问。**替换/插入仍缺认证宿主事务，6.1 尚未全部完成**；自动端云回退、加密历史、混合 DPI 和五类真实应用认证也未完成，不是完整首版。
 
 ## 快速使用与 API Key
 
 安装后从托盘退出旧进程，再执行 `ai-selection --settings`。在云端模式填写你自己的 API Key，点击“保存模型配置”；成功后点击“测试已保存的云端配置”，再用鼠标重新选择文本，点击 AI 入口和技能。
+
+点击 AI 入口后默认横向显示“解释 / 翻译 / 总结 / 扩写”，更多菜单提供“润色 / 问 AI / 对此应用隐藏 / 更多设置”。最左侧手柄可拖动，悬停提示“拖拽移动划词窗口”。结果完成后可复制、重新生成或继续问 AI；输入问题后点击发送或 Ctrl+Enter，不自动发送建议问题。追问携带当前选区会话已完成问答；重新生成替换最近一轮，不累积旧版本。新选区或关闭面板即清空临时会话。
 
 API Key输入框按用户要求明文显示，注意屏幕隐私；成功保存后清空输入框，不自动回显已存Key。云端地址填写完整Responses接口（默认 `https://api.openai.com/v1/responses`），模型名不能为空。仅填首页、`/v1`或`/chat/completions`不能用于当前Responses适配器；失败提示会指出具体字段与原因码，校验失败时尚未请求模型，不能据此判断Key有效性。
 
@@ -29,7 +31,7 @@ ctest --test-dir build --output-on-failure
 python3 docs/design/validate_design.py
 ```
 
-默认五组 CTest 不读取真实桌面，凭据测试仅操作临时目录合成数据，日志测试验证级别过滤、脱敏和请求生命周期。隔离桌面测试额外需要 Xephyr、dbus-run-session、Python3 和可连接的父 X 显示：
+默认七组 CTest 不读取真实桌面，覆盖会话、菜单/结果界面、模型协议和安全守卫。凭据测试仅操作临时目录合成数据，日志测试验证级别过滤、脱敏和请求生命周期。隔离桌面测试额外需要 Xephyr、dbus-run-session、Python3 和可连接的父 X 显示：
 
 ```sh
 cmake -S . -B build -DSELECTION_ENABLE_DESKTOP_TESTS=ON
@@ -43,7 +45,7 @@ ctest --test-dir build --output-on-failure
 
 ## Debian 打包
 
-打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.2.3`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
+打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.1.2`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
 
 安装包包含 GUI、配套代理、登录自启动项、设置启动器和手册页。设置可关闭自启动，不注册系统服务。DTK6 依赖需要目标 DDE 软件源。版权归属和许可证尚待确认，当前 `UNRELEASED` 包不能据此直接对外分发。验证边界见[Debian 打包说明](docs/packaging.md)。
 
@@ -84,8 +86,9 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 ## 实现结构与接手
 
 - `src/app`：DTK 窗口、临时选区会话、设置与进程管理。
+- `src/ui`：四项菜单、更多分组、拖拽与结果/追问面板。
 - `src/selection-agent`：DDE/X11 候选、锁屏守卫、AT-SPI 工作线程，只读取词。
-- `src/ai`：本机 Ollama NDJSON、云端 Responses SSE、限长、取消；完整自动回退 Router 尚未接入。
+- `src/ai`：有界临时多轮会话、本机 Ollama NDJSON、云端 Responses SSE、限长、取消；完整自动回退 Router 尚未接入。
 - `src/domain`、`src/ipc`：领域约束、回退守卫和私有长度前缀消息。
 - `tests`：契约、IPC、本机 HTTP、隔离桌面回归，不调用真实模型。
 

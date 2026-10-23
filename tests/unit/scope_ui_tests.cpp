@@ -1,0 +1,123 @@
+#include "ui/selectionmenu.h"
+#include "ui/resultpanel.h"
+#include <QApplication>
+#include <QClipboard>
+#include <QHBoxLayout>
+#include <QMouseEvent>
+#include <QPlainTextEdit>
+#include <QPushButton>
+#include <QtTest>
+
+using namespace Selection;
+class ScopeUiTests : public QObject {
+    Q_OBJECT
+private slots:
+    void menuHasExactlyFourDefaultSkills()
+    {
+        SelectionMenu menu;
+        menu.openAt(QPoint(980, 740), QRect(0, 0, 1024, 768));
+        QVERIFY(menu.geometry().right() < 1024 && menu.geometry().bottom() < 768);
+        QVERIFY(qobject_cast<QHBoxLayout *>(menu.layout()));
+        QStringList labels;
+        for (auto *button : menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly)) labels << button->text();
+        QCOMPARE(labels, QStringList({QStringLiteral("⠿"), QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写"), QStringLiteral("更多")}));
+        auto *handle = menu.findChild<QPushButton *>("dragHandle");
+        QCOMPARE(handle->toolTip(), QStringLiteral("拖拽移动划词窗口"));
+        QCOMPARE(handle->cursor().shape(), Qt::OpenHandCursor);
+        QVERIFY(menu.windowFlags() & Qt::WindowDoesNotAcceptFocus);
+        QSignalSpy requested(&menu, &SelectionMenu::skillRequested);
+        menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly).at(1)->click();
+        QCOMPARE(requested.first().first().toString(), QStringLiteral("解释"));
+    }
+    void moreMenuIsGroupedAndScreenBounded()
+    {
+        SelectionMenu menu;
+        menu.openAt(QPoint(980, 740), QRect(0, 0, 1024, 768));
+        auto *submenu = menu.findChild<QWidget *>("selectionMoreMenu");
+        QVERIFY(!submenu->isVisible());
+        menu.findChild<QPushButton *>("moreButton")->click();
+        QVERIFY(submenu->isVisible());
+        QVERIFY(submenu->geometry().right() < 1024 && submenu->geometry().bottom() < 768);
+        QStringList labels;
+        for (auto *button : submenu->findChildren<QPushButton *>()) labels << button->text();
+        QCOMPARE(labels, QStringList({QStringLiteral("润色"), QStringLiteral("问 AI"), QStringLiteral("对此应用隐藏"), QStringLiteral("更多设置")}));
+        QVERIFY(submenu->layout()->itemAt(2)->widget()->inherits("QFrame"));
+        QSignalSpy hidden(&menu, &SelectionMenu::hideSourceRequested);
+        QSignalSpy settings(&menu, &SelectionMenu::settingsRequested);
+        submenu->findChildren<QPushButton *>().at(2)->click();
+        submenu->findChildren<QPushButton *>().at(3)->click();
+        QCOMPARE(hidden.size(), 1);
+        QCOMPARE(settings.size(), 1);
+        menu.hide();
+        QVERIFY(!submenu->isVisible());
+    }
+    void dragClampsToSourceAndResetsOnNewSelection()
+    {
+        SelectionMenu menu;
+        const QRect source(100, 100, 800, 500);
+        menu.openAt(QPoint(120, 120), QRect(0, 0, 1024, 768), source);
+        auto *handle = menu.findChild<QPushButton *>("dragHandle");
+        QTest::mousePress(handle, Qt::LeftButton);
+        QCOMPARE(handle->cursor().shape(), Qt::ClosedHandCursor);
+        const QPoint global(2000, 2000);
+        QMouseEvent move(QEvent::MouseMove, handle->mapFromGlobal(global), global, Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(handle, &move);
+        QVERIFY(source.contains(menu.geometry()));
+        QTest::mouseRelease(handle, Qt::LeftButton);
+        QCOMPARE(handle->cursor().shape(), Qt::OpenHandCursor);
+        menu.openAt(QPoint(130, 130), QRect(0, 0, 1024, 768), source);
+        QCOMPARE(menu.pos(), QPoint(130, 130));
+        QCOMPARE(SelectionMenu::boundedPosition(QPoint(-50, 900), QSize(100, 100), QRect(-800, 0, 800, 600)), QPoint(-100, 500));
+    }
+    void resultCopyIsExactAndOnlyComplete()
+    {
+        ResultPanel panel(QStringLiteral("解释"), QStringLiteral("引用内容"));
+        panel.show();
+        auto *copy = panel.findChild<QPushButton *>("copyResult");
+        QVERIFY(!copy->isEnabled());
+        panel.begin({}, QStringLiteral("请求中"));
+        panel.updateText(QStringLiteral("部分回答"));
+        QVERIFY(!copy->isEnabled());
+        const QString answer = QStringLiteral("  第一行\r\n    第二行\n");
+        panel.finish(answer, QStringLiteral("已完成"));
+        QVERIFY(copy->isEnabled());
+        copy->click();
+        QCOMPARE(QApplication::clipboard()->text(), answer);
+        panel.fail(QStringLiteral("请求失败"), true);
+        QVERIFY(!copy->isEnabled());
+        QCOMPARE(panel.findChild<QPushButton *>("regenerateResult")->text(), QStringLiteral("重试"));
+    }
+    void followupDoesNotSendUntilExplicitSubmit()
+    {
+        ResultPanel panel(QStringLiteral("解释"), QStringLiteral("引用内容"));
+        panel.show();
+        QSignalSpy requested(&panel, &ResultPanel::questionRequested);
+        auto *question = panel.findChild<QPlainTextEdit *>("selectionQuestion");
+        QVERIFY(!question->isVisible());
+        panel.findChild<QPushButton *>("continueAsk")->click();
+        QVERIFY(question->isVisible());
+        QCOMPARE(requested.size(), 0);
+        panel.findChild<QPushButton *>("sendQuestion")->click();
+        QCOMPARE(requested.size(), 0);
+        question->setPlainText(QStringLiteral("补充问题"));
+        QTest::keyClick(question, Qt::Key_Return, Qt::ControlModifier);
+        QCOMPARE(requested.size(), 1);
+        QCOMPARE(requested.first().first().toString(), QStringLiteral("补充问题"));
+        panel.begin(QStringLiteral("本会话第一轮"), QStringLiteral("请求中"));
+        QVERIFY(!panel.findChild<QPushButton *>("sendQuestion")->isEnabled());
+        QVERIFY(panel.findChild<QPlainTextEdit *>("conversationHistory")->isVisible());
+        QSignalSpy stopped(&panel, &ResultPanel::stopRequested);
+        panel.findChild<QPushButton *>("stopGeneration")->click();
+        QCOMPARE(stopped.size(), 1);
+    }
+    void escapeClosesFromChildWidget()
+    {
+        ResultPanel panel(QStringLiteral("问 AI"), QStringLiteral("引用"));
+        panel.show();
+        QSignalSpy dismissed(&panel, &ResultPanel::dismissRequested);
+        QTest::keyClick(panel.findChild<QPlainTextEdit *>("selectionQuestion"), Qt::Key_Escape);
+        QCOMPARE(dismissed.size(), 1);
+    }
+};
+QTEST_MAIN(ScopeUiTests)
+#include "scope_ui_tests.moc"

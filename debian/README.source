@@ -1,6 +1,6 @@
 This is a native Debian source package using format 3.0 (native).
 Source and Debian packaging are maintained together. The package version is
-0.2.3 and must not contain a Debian revision such as -1.
+0.1.2 and must not contain a Debian revision such as -1.
 
 The package builds the CMake project with debhelper compatibility level 13.
 Tests use the normal non-desktop CTest suite; synthetic desktop tests remain an
@@ -24,7 +24,7 @@ Full source and binary build from the project root:
     dpkg-buildpackage -us -uc -j8
 
 Add -b for a binary-only build, or use -S for a source-only build. No orig
-archive is required: the native source archive ai-selection_0.2.3.tar.xz includes
+archive is required: the native source archive ai-selection_0.1.2.tar.xz includes
 debian/ alongside the source and project documentation. Git metadata is excluded
 by dpkg-source; debian/source/options also excludes local build directories,
 artifacts and Python caches with tar-ignore. Raw DOCX and HTML design inputs
