@@ -24,7 +24,7 @@ int main(int argc, char **argv)
     Dtk::Widget::DApplication application(argc, argv);
     application.setApplicationName("ai-selection-dev");
     application.setOrganizationName("internal.ai-selection");
-    application.setApplicationVersion("0.1.5");
+    application.setApplicationVersion("0.1.6");
     application.setQuitOnLastWindowClosed(false);
     QSettings settings("internal.ai-selection", "ai-selection-dev");
     const auto language = Selection::interfaceLanguage(settings.value("ui/language", "system").toString());
@@ -38,8 +38,14 @@ int main(int argc, char **argv)
     parser.addOption({"settings", "Open settings"});
     parser.addOption({"background", "Start in background with tray icon"});
     parser.addOption({"diagnostic-only", "Start without desktop monitoring"});
+    parser.addOption({"selection-backend", "Mouse monitoring: x11 (XRecord, default) or dde; restart required", "backend", "x11"});
     parser.addOption({"quit-after-ms", "Diagnostic smoke-test lifetime", "milliseconds"});
     parser.process(application);
+    const auto backend = parser.value("selection-backend");
+    if (backend != "x11" && backend != "dde") {
+        std::fputs("Invalid selection backend: use x11 or dde.\n", stderr);
+        return 64;
+    }
     Selection::Log::Level logging = Selection::Log::Level::Off;
     if (!Selection::Log::parseLevel(parser.value("log-level"), logging)
         || (parser.isSet("debug") && parser.isSet("log-level"))) {
@@ -59,6 +65,10 @@ int main(int argc, char **argv)
     QLockFile lock(runtime + "/ai-selection-dev.lock");
     const QString activationPath = runtime + "/ai-selection-activation";
     if (!lock.tryLock(0)) {
+        if (parser.isSet("selection-backend")) {
+            std::fputs("Selection backend requires exiting the running instance before restart.\n", stderr);
+            return 73;
+        }
         if (parser.isSet("background") && !loggingSpecified) return 0;
         QLocalSocket activation;
         activation.connectToServer(activationPath);
@@ -90,7 +100,7 @@ int main(int argc, char **argv)
     QLocalServer::removeServer(activationPath);
     if (!activationServer.listen(activationPath)) { Selection::Log::write(Selection::Log::Level::Error, "activation.failed", {{"code", "LISTEN_FAILED"}}); return 73; }
     prctl(PR_SET_DUMPABLE, 0);
-    Selection::Controller controller(diagnostic);
+    Selection::Controller controller(diagnostic, nullptr, backend);
     QObject::connect(&activationServer, &QLocalServer::newConnection, &controller, [&] {
         while (activationServer.hasPendingConnections()) {
             auto *connection = activationServer.nextPendingConnection();

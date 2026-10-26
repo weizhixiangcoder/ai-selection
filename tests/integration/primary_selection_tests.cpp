@@ -9,6 +9,7 @@
 #include <limits>
 #include <unistd.h>
 #include <xcb/xcb.h>
+#include <xcb/xfixes.h>
 
 using namespace Selection;
 class PrimarySelectionTests : public QObject {
@@ -114,8 +115,42 @@ private slots:
         QVERIFY(!primary_->freshFor(getppid() + 10000000, 0));
         QVERIFY(!primary_->freshFor(getpid(), std::numeric_limits<qint64>::max()));
         primary_->arm();
+        QVERIFY(!primary_->freshFor(getpid(), 0));
         QVERIFY(!request());
         QCOMPARE(calls_, 0);
+    }
+    void serverTimestampRequiresNewRevision()
+    {
+        const auto *extension = xcb_get_extension_data(reader_, &xcb_xfixes_id);
+        QVERIFY(extension && extension->present);
+        xcb_xfixes_selection_notify_event_t event{};
+        event.response_type = extension->first_event + XCB_XFIXES_SELECTION_NOTIFY;
+        event.subtype = XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER;
+        event.selection = XCB_ATOM_PRIMARY;
+        event.owner = window_;
+        const auto notify = [this, &event](quint32 timestamp) {
+            event.selection_timestamp = timestamp;
+            QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        };
+        primary_->arm(100);
+        notify(110);
+        QVERIFY(primary_->freshFor(getpid(), 0));
+        primary_->arm(100);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+        notify(110);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+        notify(90);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+        notify(120);
+        QVERIFY(primary_->freshFor(getpid(), 0));
+        notify(XCB_CURRENT_TIME);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+        primary_->arm(0xfffffff0);
+        notify(20);
+        QVERIFY(primary_->freshFor(getpid(), 0));
+        primary_->arm(20);
+        notify(0xfffffff0);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
     }
     void responses_data()
     {

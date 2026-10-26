@@ -3,6 +3,7 @@ import json
 import os
 from pathlib import Path
 import shutil
+import signal
 import subprocess
 import tempfile
 import time
@@ -39,7 +40,8 @@ def check_anchor(build, window, horizontal, vertical, host="editor"):
                     time.sleep(0.05)
                 raise RuntimeError(f"Full {host} chain timed out: {events()}")
 
-            wait_for(lambda: any(event["event"] == "capture.monitor.ready" for event in events())
+            wait_for(lambda: any(event["event"] == "capture.monitor.ready" and event.get("code") == "XRECORD_READY"
+                                 and event.get("available") for event in events())
                      and any(event["event"] == "capture.atspi.ready" and event["available"] for event in events()))
             time.sleep(0.2)
             xdo("windowraise", window)
@@ -47,35 +49,31 @@ def check_anchor(build, window, horizontal, vertical, host="editor"):
             subprocess.run(["xprop", "-root", "-f", "_NET_ACTIVE_WINDOW", "32x", "-set", "_NET_ACTIVE_WINDOW", str(window)],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=5)
             for gesture in ("double-click", "drag"):
-                xdo("mousemove", "--window", window, 650, vertical + 5)
-                xdo("click", 1)
+                xdo("mousemove", "--window", window, 200 if host == "terminal" else 650, vertical + 5)
+                if host == "terminal":
+                    xdo("click", "--repeat", 2, "--delay", 90, 1)
+                else:
+                    xdo("click", 1)
                 time.sleep(0.6)
                 previous = sum(event["event"] == "selection.ready" for event in events())
                 gesture_vertical = vertical if gesture == "double-click" else vertical + 5
                 xdo("mousemove", "--window", window, horizontal if gesture == "double-click" else 40, gesture_vertical)
-                for method in ("Press", "Release"):
-                    endpoint = horizontal if gesture == "double-click" else (40 if method == "Press" else 230)
-                    subprocess.run(["gdbus", "call", "--session", "--dest", "org.deepin.dde.XEventMonitor1",
-                        "--object-path", "/org/deepin/dde/XEventMonitor1", "--method", f"org.deepin.dde.XEventMonitor1.{method}",
-                        str(endpoint), str(gesture_vertical)], check=True, capture_output=True, timeout=5)
-                    if method == "Press":
-                        time.sleep(0.1)
-                        if gesture == "double-click":
-                            xdo("click", "--repeat", 2, "--delay", 90, 1)
-                        else:
-                            xdo("mousedown", 1)
-                            time.sleep(0.1)
-                            xdo("mousemove", "--window", window, 120, gesture_vertical)
-                            time.sleep(0.1)
-                            xdo("mousemove", "--window", window, 230, gesture_vertical)
-                            time.sleep(0.1)
-                            xdo("mouseup", 1)
+                if gesture == "double-click":
+                    xdo("click", "--repeat", 2, "--delay", 90, 1)
+                else:
+                    xdo("mousedown", 1)
+                    time.sleep(0.1)
+                    xdo("mousemove", "--window", window, 120, gesture_vertical)
+                    time.sleep(0.1)
+                    xdo("mousemove", "--window", window, 230, gesture_vertical)
+                    time.sleep(0.1)
+                    xdo("mouseup", 1)
                 wait_for(lambda: sum(event["event"] == "selection.ready" for event in events()) > previous)
                 windows = xdo("search", "--onlyvisible", "--pid", application.pid).splitlines()
                 geometries = [xdo("getwindowgeometry", "--shell", item) for item in windows]
                 if not any("WIDTH=40\nHEIGHT=40" in geometry for geometry in geometries):
                     raise RuntimeError(f"{host}: selection reached controller but no visible AI anchor")
-                print(f"PASS isolated installed {host}: {gesture}, actual product agent/controller and visible AI anchor (synthetic DDE services)", flush=True)
+                print(f"PASS isolated installed {host}: {gesture}, actual XRecord/product agent/controller and visible AI anchor (synthetic lock service)", flush=True)
             if host == "browser":
                 blocked_codes = ("POLICY_BLOCKED", "CAPTURE_TIMEOUT")
                 previous = sum(event["event"] == "capture.rejected" and event.get("code") in blocked_codes for event in events())
@@ -87,13 +85,7 @@ def check_anchor(build, window, horizontal, vertical, host="editor"):
                     raise RuntimeError("Browser synthetic password geometry unavailable")
                 password_horizontal, password_vertical = point["x"], point["y"]
                 xdo("mousemove", password_horizontal, password_vertical)
-                subprocess.run(["gdbus", "call", "--session", "--dest", "org.deepin.dde.XEventMonitor1",
-                    "--object-path", "/org/deepin/dde/XEventMonitor1", "--method", "org.deepin.dde.XEventMonitor1.Press",
-                    str(password_horizontal), str(password_vertical)], check=True, capture_output=True, timeout=5)
                 xdo("click", "--repeat", 2, "--delay", 90, 1)
-                subprocess.run(["gdbus", "call", "--session", "--dest", "org.deepin.dde.XEventMonitor1",
-                    "--object-path", "/org/deepin/dde/XEventMonitor1", "--method", "org.deepin.dde.XEventMonitor1.Release",
-                    str(password_horizontal), str(password_vertical)], check=True, capture_output=True, timeout=5)
                 wait_for(lambda: sum(event["event"] == "capture.rejected" and event.get("code") in blocked_codes for event in events()) > previous)
                 if sum(event["event"] == "selection.ready" for event in events()) != ready:
                     raise RuntimeError("Browser password selection reached the controller")
@@ -117,7 +109,7 @@ def check_real_hosts(build):
     if os.environ.get("AI_SELECTION_SYNTHETIC_SESSION") != "1":
         raise RuntimeError("Real-host checks require the isolated desktop wrapper")
     hosts = os.environ.get("AI_SELECTION_REAL_HOSTS", "editor,browser,terminal").split(",")
-    prerequisites = {"editor": "deepin-editor", "browser": "firefox", "terminal": "deepin-terminal"}
+    prerequisites = {"editor": "deepin-editor", "browser": "firefox", "terminal": "deepin-terminal", "wps": "wps", "pdf": "deepin-reader"}
     for executable in ("xdotool", *(prerequisites[host] for host in hosts)):
         if not shutil.which(executable):
             raise RuntimeError(f"Missing optional real-host prerequisite: {executable}")
@@ -143,6 +135,22 @@ def check_real_hosts(build):
         environment.update(MOZ_ACCESSIBILITY_ATSPI_ENABLED="1", MOZ_ENABLE_WAYLAND="0")
         document = directory / "AI_SELECTION_SYNTHETIC_EDITOR.txt"
         document.write_text("SAFEEDITORTEXT synthetic material\n")
+        pdf_document = directory / "AI_SELECTION_SYNTHETIC_PDF.pdf"
+        if "pdf" in hosts:
+            if not shutil.which("ps2pdf"):
+                raise RuntimeError("Missing optional PDF prerequisite: ps2pdf")
+            postscript = directory / "synthetic.ps"
+            postscript.write_text("%!PS\n<< /PageSize [600 650] >> setpagedevice\n"
+                                  "/Courier findfont 20 scalefont setfont\n"
+                                  "40 500 moveto (SAFEPDFTEXT synthetic material) show\nshowpage\n")
+            subprocess.run(["ps2pdf", str(postscript), str(pdf_document)], check=True, timeout=10)
+        wps_document = directory / "AI_SELECTION_SYNTHETIC_WPS.rtf"
+        wps_document.write_text(r"{\rtf1\ansi\deff0{\fonttbl{\f0 Courier New;}}\f0\fs36 SAFEWPSTEXT synthetic material\par}")
+        wps_home = directory / "wps-home"
+        wps_home.mkdir(mode=0o700)
+        wps_environment = {**environment, "HOME": str(wps_home)}
+        wps_environment.pop("QT_QPA_PLATFORMTHEME", None)
+        wps_environment["QT_LINUX_ACCESSIBILITY_ALWAYS_ON"] = "1"
         cases = [
             ("editor", ["deepin-editor", str(document)],
              document.name, "SAFEEDITORTEXT", range(55, 80, 5)),
@@ -151,16 +159,25 @@ def check_real_hosts(build):
             ("terminal", ["deepin-terminal", "-e", "bash", "--noprofile", "--norc", "-c",
                 "printf '\\033[2J\\033[HSAFETERMINALTEXT synthetic material\\n'; sleep 60"],
              "", "SAFETERMINALTEXT", range(35, 125, 15)),
+            ("wps", ["wps", "-multiply", str(wps_document)],
+             wps_document.stem, "SAFEWPSTEXT", range(180, 580, 25)),
+            ("pdf", ["deepin-reader", str(pdf_document)],
+             "", "SAFEPDFTEXT", range(120, 580, 15)),
         ]
         for name, command, title, expected, verticals in cases:
             if name not in hosts:
                 continue
             with tempfile.TemporaryFile() as stderr:
-                process = subprocess.Popen(command, env=environment, stdout=subprocess.DEVNULL, stderr=stderr)
+                if name == "wps":
+                    existing = subprocess.run(["pgrep", "-x", "wps|wpsoffice|wpscloudsvr"], capture_output=True)
+                    if existing.returncode == 0:
+                        raise RuntimeError("Refusing WPS test while another WPS process exists")
+                process = subprocess.Popen(command, env=wps_environment if name == "wps" else environment,
+                                           stdout=subprocess.DEVNULL, stderr=stderr, start_new_session=name == "wps")
                 try:
                     window = None
                     deadline = time.monotonic() + 30
-                    while time.monotonic() < deadline and process.poll() is None:
+                    while time.monotonic() < deadline and (process.poll() is None or name == "wps"):
                         arguments = ["search", "--onlyvisible", "--name", title] if title else ["search", "--onlyvisible", "--pid", process.pid]
                         found = subprocess.run(["xdotool", *map(str, arguments)], capture_output=True, text=True)
                         if found.returncode == 0:
@@ -173,8 +190,18 @@ def check_real_hosts(build):
                             if candidates:
                                 window = max(candidates)[1]
                                 break
+                        if name == "wps":
+                            license_dialog = subprocess.run(["xdotool", "search", "--onlyvisible", "--name",
+                                "金山办公软件许可协议和隐私政策"], capture_output=True, text=True, timeout=5)
+                            if license_dialog.returncode == 0:
+                                raise RuntimeError("WPS verification blocked by first-run license/privacy dialog; "
+                                                   "no agreement is accepted automatically and no document selection was tested")
                         time.sleep(0.2)
                     if window is None:
+                        if name in ("wps", "pdf"):
+                            stderr.seek(0)
+                            print(stderr.read(8192).decode(errors="replace"), flush=True)
+                            print(subprocess.run(["xwininfo", "-root", "-tree"], capture_output=True, text=True).stdout, flush=True)
                         raise RuntimeError(f"{name}: no private test window")
                     xdo("windowmove", window, 0, 0)
                     xdo("windowsize", window, 900, 600)
@@ -213,7 +240,7 @@ def check_real_hosts(build):
                         results.append(result)
                         if expected in result.get("text", ""):
                             print(f"PASS isolated installed {name}: selected synthetic text ({result.get('capture_method')})", flush=True)
-                            if name in ("editor", "browser"):
+                            if name in ("editor", "browser", "terminal", "wps", "pdf"):
                                 check_anchor(build, window, 90, vertical, name)
                             break
                     else:
@@ -221,6 +248,11 @@ def check_real_hosts(build):
                         errors = sorted({result.get("error", "NO_SAFE_SELECTION") for result in results})
                         raise RuntimeError(f"{name}: {errors}")
                 finally:
+                    if name == "wps":
+                        try:
+                            os.killpg(process.pid, signal.SIGTERM)
+                        except ProcessLookupError:
+                            pass
                     process.terminate()
                     try:
                         process.wait(timeout=5)

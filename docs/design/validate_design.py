@@ -42,10 +42,17 @@ check(
 )
 interface = contract["interface"]
 check(
+    "native_xrecord_gesture_backend",
+    capture["gesture_monitor_preferred"] == "x11_record"
+    and capture["gesture_monitor_fallback"] == "dde_xevent_monitor"
+    and capture["x11_gesture_backend"] == "XRecord_ButtonPress_ButtonRelease",
+    "native mouse-only XRecord by default, compatible DDE fallback, no Electron/Node dependency",
+)
+check(
     "bounded_async_selection_wait",
     contract["timing_ms"]["capture_retry_interval"] == 80
     and contract["timing_ms"]["capture_release_deadline"] == 1200
-    and set(capture["retryable_capture_errors"]) == {"SELECTION_NOT_FRESH", "SELECT_UNAVAILABLE", "SELECTION_RANGE_UNSUPPORTED"}
+    and set(capture["retryable_capture_errors"]) == {"SELECTION_NOT_FRESH", "SELECT_UNAVAILABLE", "SELECTION_RANGE_UNSUPPORTED", "SELECTION_CHANGED"}
     and capture["retry_revalidates_source"] and capture["retry_preserves_original_press"]
     and capture["cancel_discards_pending_retry"] and capture["late_capture_rejected"],
     "bounded wait for asynchronous events, original gesture/source guards, cancellation and deadline remain terminal",

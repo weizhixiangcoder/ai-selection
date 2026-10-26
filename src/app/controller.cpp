@@ -47,8 +47,8 @@ static void place(QWidget *widget, const QPoint &point)
     widget->move(qBound(bounds.left(), point.x(), qMax(bounds.left(), bounds.right() - widget->width() + 1)),
         qBound(bounds.top(), point.y(), qMax(bounds.top(), bounds.bottom() - widget->height() + 1)));
 }
-Controller::Controller(bool diagnosticOnly, QObject *parent)
-    : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly)
+Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &selectionBackend)
+    : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly), selectionBackend_(selectionBackend)
 {
     window_.setWindowTitle(tr("AI 划词 · 设置"));
     window_.resize(680, 780);
@@ -334,7 +334,8 @@ void Controller::startAgent()
     const int parentDescriptor = descriptors[0];
     const int childDescriptor = descriptors[1];
     agent_.setProgram(QCoreApplication::applicationDirPath() + "/ai-selection-agent");
-    QStringList arguments = {"--ipc-fd", QString::number(childDescriptor), "--log-level", Log::levelName(Log::level())};
+    QStringList arguments = {"--ipc-fd", QString::number(childDescriptor), "--log-level", Log::levelName(Log::level()),
+                             "--selection-backend", selectionBackend_};
     if (diagnosticOnly_) arguments << "--diagnostic-only";
     agent_.setArguments(arguments);
     agent_.setChildProcessModifier([parentDescriptor, childDescriptor] {

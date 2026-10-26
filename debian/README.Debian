@@ -10,11 +10,13 @@ Automatic text capture is initially enabled. Capture requires a known,
 unlocked DDE session. Unknown lock state is treated as unavailable. No global
 shortcut, simulated copy/paste, OCR or clipboard monitoring is installed.
 
-The native org.deepin.dde.XEventMonitor1 interface is preferred. Legacy proxy
-replies must contain valid area IDs; error strings never mean monitoring works.
+Native XRecord mouse monitoring is the default. If unavailable, use the DDE
+backend, preferring org.deepin.dde.XEventMonitor1 over its legacy proxy.
+Use --selection-backend=dde for diagnosis after exiting the tray instance.
+Legacy proxy replies must contain valid area IDs; errors never mean readiness.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.5 code.
+background process. Historical package 0.2.4 predates the current 0.1.6 code.
 
 Browser selection notifications may arrive after the first read. Version 0.1.5
 waits up to 1200 ms after release, without accepting stale selections or

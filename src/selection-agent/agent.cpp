@@ -22,8 +22,8 @@
 namespace Selection {
 static const QString Service = "com.deepin.api.XEventMonitor";
 static const QString Path = "/com/deepin/api/XEventMonitor";
-Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
-    : QObject(parent), channel_(descriptor), generation_(QUuid::createUuid().toString(QUuid::WithoutBraces)), diagnosticOnly_(diagnosticOnly)
+Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBackend, QObject *parent)
+    : QObject(parent), channel_(descriptor), generation_(QUuid::createUuid().toString(QUuid::WithoutBraces)), diagnosticOnly_(diagnosticOnly), selectionBackend_(selectionBackend)
 {
     connect(&channel_, &Channel::failed, this, [] { QCoreApplication::exit(2); });
     connect(&channel_, &Channel::messageReceived, this, [this](const QJsonObject &message) {
@@ -110,7 +110,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         }
         if (result.contains("error")) {
             const auto code = result.value("error").toString();
-            if ((code == "SELECTION_NOT_FRESH" || code == "SELECT_UNAVAILABLE" || code == "SELECTION_RANGE_UNSUPPORTED")
+            if ((code == "SELECTION_NOT_FRESH" || code == "SELECT_UNAVAILABLE" || code == "SELECTION_RANGE_UNSUPPORTED" || code == "SELECTION_CHANGED")
                 && Accessibility::monotonicMs() < captureDeadline_) {
                 Log::write(Log::Level::Debug, "capture.read.wait", {{"code", code}});
                 debounce_.start(80);
@@ -125,6 +125,23 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         initializeDesktopGuards();
         if (x11_ && root_) primarySelection_ = std::make_unique<PrimarySelection>(x11_, root_);
         accessibility_.start();
+        if (selectionBackend_ == "x11") {
+            x11Gesture_ = std::make_unique<X11GestureSource>();
+            connect(x11Gesture_.get(), &X11GestureSource::monitorReady, this, [this](bool available) {
+                Log::write(available ? Log::Level::Info : Log::Level::Error, "capture.monitor.ready",
+                           {{"code", available ? "XRECORD_READY" : "XRECORD_UNAVAILABLE"}, {"available", available}});
+                send("Capabilities", {{"x11_gesture", available}, {"selection_backend", "x11"}});
+                if (!available) {
+                    invalidate("TargetInvalidated");
+                    selectionBackend_ = "dde";
+                    Log::write(Log::Level::Info, "capture.monitor.fallback", {{"code", "DDE_FALLBACK"}});
+                    if (enabled_) registerMonitor();
+                }
+            });
+            connect(x11Gesture_.get(), &X11GestureSource::buttonPress, this, &Agent::x11ButtonPress, Qt::QueuedConnection);
+            connect(x11Gesture_.get(), &X11GestureSource::buttonRelease, this, &Agent::x11ButtonRelease, Qt::QueuedConnection);
+            x11Gesture_->start();
+        }
     }
     primaryTimeout_.setSingleShot(true);
     connect(&primaryTimeout_, &QTimer::timeout, this, [this] {
@@ -137,6 +154,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
 }
 Agent::~Agent()
 {
+    if (x11Gesture_) { x11Gesture_->stopMonitoring(); x11Gesture_->wait(); }
     unregisterMonitor();
     primarySelection_.reset();
     if (x11_) xcb_disconnect(x11_);
@@ -187,7 +205,7 @@ void Agent::policy(const QJsonObject &message)
     enabled_ = payload.value("enabled").toBool() && !diagnosticOnly_ && lockKnown_ && !locked_ && x11_ && root_ && !xcb_connection_has_error(x11_);
     Log::write(Log::Level::Debug, "capture.policy", {{"enabled", enabled_}, {"known", lockKnown_}, {"locked", locked_}});
     accessibility_.setEnabled(enabled_);
-    if (enabled_) registerMonitor(); else unregisterMonitor();
+    if (enabled_ && selectionBackend_ == "dde") registerMonitor(); else unregisterMonitor();
     send("PolicyAck", {{"session_generation", session_}, {"enabled", enabled_}, {"atspi", available_}, {"lock_known", lockKnown_}, {"locked", locked_}});
 }
 void Agent::registerMonitor()
@@ -426,8 +444,17 @@ void Agent::drainXEvents()
 }
 void Agent::buttonPress(int button, int horizontal, int vertical, const QString &area)
 {
+    beginSelection(button, horizontal, vertical, area, true);
+}
+void Agent::x11ButtonPress(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt)
+{
+    beginSelection(button, horizontal, vertical, {}, false, timestamp, observedAt);
+}
+void Agent::beginSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, quint32 timestamp, qint64 observedAt)
+{
+    if (!enabled_ || (fromDde && (selectionBackend_ != "dde" || area != area_)) || (!fromDde && selectionBackend_ != "x11")) return;
     Q_UNUSED(horizontal); Q_UNUSED(vertical);
-    if (!enabled_ || area != area_) return;
+    if (button == 1 && timestamp && primarySelection_) primarySelection_->arm(timestamp);
     internalPress_ = pointerIsOurs();
     if (internalPress_) return;
     if (x11_) {
@@ -439,21 +466,32 @@ void Agent::buttonPress(int button, int horizontal, int vertical, const QString 
     debounce_.stop();
     candidate_ = QUuid::createUuid().toString(QUuid::WithoutBraces);
     pressed_ = foreground();
-    pressedAt_ = Accessibility::monotonicMs();
-    if (primarySelection_) primarySelection_->arm();
+    pressedAt_ = observedAt ? observedAt : Accessibility::monotonicMs();
+    if (!timestamp && primarySelection_) primarySelection_->arm();
     if (hidden_.contains(pressed_.executable)) {
         Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_HIDDEN"}}); pressed_ = {};
     }
     if (pressed_.pid <= 0) { Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_UNAVAILABLE"}}); return; }
+    Log::write(Log::Level::Debug, "capture.gesture.press", {{"code", fromDde ? "DDE" : "XRECORD"}});
     send("Candidate", {{"session_generation", session_}, {"candidate_id", candidate_}});
 }
 void Agent::buttonRelease(int button, int horizontal, int vertical, const QString &area)
 {
+    endSelection(button, horizontal, vertical, area, true);
+}
+void Agent::x11ButtonRelease(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt)
+{
+    Q_UNUSED(timestamp);
+    endSelection(button, horizontal, vertical, {}, false, observedAt);
+}
+void Agent::endSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, qint64 observedAt)
+{
     if (internalPress_) { internalPress_ = false; return; }
-    if (!enabled_ || area != area_ || button != 1 || pressed_.pid <= 0) return;
+    if (!enabled_ || (fromDde && (selectionBackend_ != "dde" || area != area_)) || (!fromDde && selectionBackend_ != "x11") || button != 1 || pressed_.pid <= 0) return;
     horizontal_ = horizontal;
     vertical_ = vertical;
-    captureDeadline_ = Accessibility::monotonicMs() + 1200;
+    Log::write(Log::Level::Debug, "capture.gesture.release", {{"code", fromDde ? "DDE" : "XRECORD"}});
+    captureDeadline_ = (observedAt ? observedAt : Accessibility::monotonicMs()) + 1200;
     debounce_.start(60);
 }
 }

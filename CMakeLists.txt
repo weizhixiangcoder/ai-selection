@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ai-selection VERSION 0.1.5 LANGUAGES CXX)
+project(ai-selection VERSION 0.1.6 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -9,6 +9,7 @@ find_package(Qt6 6.8 REQUIRED COMPONENTS Core Gui Widgets Network DBus LinguistT
 find_package(Dtk6Widget REQUIRED)
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(ATSPI REQUIRED IMPORTED_TARGET atspi-2 gio-2.0)
+pkg_check_modules(X11_HOOK REQUIRED IMPORTED_TARGET x11 xtst xfixes)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-xfixes xcb-res)
 add_library(selection-core STATIC
     src/diagnostics/logging.cpp src/diagnostics/logging.h
@@ -25,8 +26,9 @@ add_library(selection-accessibility STATIC src/selection-agent/accessibility.cpp
 target_link_libraries(selection-accessibility PUBLIC selection-core PkgConfig::ATSPI)
 add_executable(ai-selection-agent src/selection-agent/main.cpp
     src/selection-agent/primaryselection.cpp src/selection-agent/primaryselection.h
-    src/selection-agent/agent.cpp src/selection-agent/agent.h)
-target_link_libraries(ai-selection-agent PRIVATE selection-core selection-accessibility Qt6::DBus PkgConfig::XCB)
+    src/selection-agent/agent.cpp src/selection-agent/agent.h
+    src/selection-agent/x11gesture.cpp src/selection-agent/x11gesture.h)
+target_link_libraries(ai-selection-agent PRIVATE selection-core selection-accessibility Qt6::DBus PkgConfig::XCB PkgConfig::X11_HOOK)
 add_library(selection-ui STATIC src/ui/selectionmenu.cpp src/ui/selectionmenu.h
     src/ui/resultpanel.cpp src/ui/resultpanel.h src/ui/applicationinit.cpp src/ui/applicationinit.h)
 target_link_libraries(selection-ui PUBLIC selection-core Qt6::Widgets)
@@ -88,6 +90,9 @@ if(BUILD_TESTING)
     target_link_libraries(selection-fixture PRIVATE selection-ui Qt6::DBus)
     add_executable(desktop-guard-tests tests/integration/desktop_guard_tests.cpp)
     target_link_libraries(desktop-guard-tests PRIVATE selection-core Qt6::DBus Qt6::Test PkgConfig::XCB)
+    add_executable(x11-gesture-tests tests/integration/x11_gesture_tests.cpp
+        src/selection-agent/x11gesture.cpp src/selection-agent/x11gesture.h)
+    target_link_libraries(x11-gesture-tests PRIVATE selection-core Qt6::Test PkgConfig::X11_HOOK)
     add_executable(primary-selection-tests tests/integration/primary_selection_tests.cpp
         src/selection-agent/primaryselection.cpp src/selection-agent/primaryselection.h)
     target_link_libraries(primary-selection-tests PRIVATE selection-core Qt6::Test PkgConfig::XCB)

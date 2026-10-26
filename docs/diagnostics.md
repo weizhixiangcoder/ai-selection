@@ -1,4 +1,8 @@
-# 运行诊断（0.2.3）
+# 运行诊断（0.1.6；含历史日志设计）
+
+## 0.1.6 鼠标后端诊断
+
+默认原生 XRecord，启动 `ai-selection --settings --debug` 后应看到 `capture.monitor.ready` 的 `XRECORD_READY`；`capture.gesture.press/release` 的 `XRECORD` 表示鼠标已送到候选链路。`XRECORD_UNAVAILABLE` 后 `capture.monitor.fallback/DDE_FALLBACK` 表示改用DDE兼容源，可显式 `--selection-backend=dde` 对照（先退出旧托盘实例，不能热切换后端）。后端就绪不等于读到文本；继续检查 `capture.primary.freshness`、`capture.atspi.freshness`、`capture.read.wait` 与 `selection.ready`，不得用有鼠标事件证明全应用兼容。`SELECTION_CHANGED` 在原截止内重试，`ACCESSIBLE_DEFUNCT` 失败关闭。完整记录见 `design/09-xrecord-selection-verification.md`。
 
 ## 参数与等级
 

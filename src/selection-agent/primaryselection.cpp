@@ -58,7 +58,7 @@ PrimarySelection::~PrimarySelection()
     if (connection_ && requestWindow_) xcb_destroy_window(connection_, requestWindow_);
 }
 bool PrimarySelection::available() const { return requestWindow_ && primary_ && utf8_ && property_; }
-void PrimarySelection::arm() { baseline_ = revision_; }
+void PrimarySelection::arm(xcb_timestamp_t timestamp) { baseline_ = revision_; pressTimestamp_ = timestamp; }
 void PrimarySelection::cancel()
 {
     pendingCallback_ = {};
@@ -102,7 +102,11 @@ bool PrimarySelection::updateOwner(xcb_window_t owner, xcb_timestamp_t timestamp
 }
 bool PrimarySelection::freshFor(qint64 pid, qint64 since) const
 {
-    return available() && owner_ && revision_ > baseline_ && ownerChangedAt_ >= since && ownerPid_ > 0 && relatedProcess(ownerPid_, pid);
+    const bool changed = revision_ > baseline_;
+    const bool timestampFresh = pressTimestamp_ == XCB_CURRENT_TIME
+        ? ownerChangedAt_ >= since
+        : ownerTimestamp_ != XCB_CURRENT_TIME && qint32(ownerTimestamp_ - pressTimestamp_) >= 0;
+    return available() && owner_ && changed && timestampFresh && ownerPid_ > 0 && relatedProcess(ownerPid_, pid);
 }
 bool PrimarySelection::request(qint64 pid, qint64 since, std::function<void(const QString &)> callback)
 {

@@ -57,7 +57,7 @@ struct Accessibility::Backend {
             if (!states || atspi_state_set_contains(states, ATSPI_STATE_DEFUNCT)) {
                 if (states) g_object_unref(states);
                 g_object_unref(ancestor);
-                return reject("TARGET_INVALIDATED");
+                return reject("ACCESSIBLE_DEFUNCT");
             }
             g_object_unref(states);
             if (role == ATSPI_ROLE_APPLICATION) { safe = true; g_object_unref(ancestor); break; }
@@ -112,7 +112,7 @@ struct Accessibility::Backend {
         if (check) g_boxed_free(ATSPI_TYPE_RANGE, check);
         if (error) { g_error_free(error); error = nullptr; }
         g_object_unref(text);
-        if (!unchanged) return reject("TARGET_INVALIDATED");
+        if (!unchanged) return reject("SELECTION_CHANGED");
         return {{"selection_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}, {"text", selected},
             {"pid", qint64(pid)}, {"start", start}, {"end", end}, {"capture_method", "atspi"},
             {"privacy", classify(selected) == Privacy::Normal ? "Normal" : "LocalOnly"},

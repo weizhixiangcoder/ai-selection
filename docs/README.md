@@ -14,6 +14,7 @@
 8. [PRD 6.1 本期范围对照](design/03-verification-and-delivery.md#v08-prd-61-本期范围对照)：逐项实现、测试与替换/插入阻塞；不要把合成通过视为完整需求交付。
 9. [划词故障验证记录](design/07-selection-capture-verification.md)：DDE原生/旧代理差异、编辑器完整入口链路、安装错包核对与验证边界。
 10. [浏览器入口验证](design/08-browser-selection-verification.md)：Firefox异步选区通知、固定等待截止、安全终态及完整产品入口回归。
+11. [XRecord 划词验证](design/09-xrecord-selection-verification.md)：selection-hook原生路线、默认后端/回退、三类真实入口证据与WPS/PDF剩余问题。
 
 ## 维护规则
 

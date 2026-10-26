@@ -25,7 +25,7 @@ namespace Selection {
 class Controller : public QObject {
     Q_OBJECT
 public:
-    explicit Controller(bool diagnosticOnly, QObject *parent = nullptr);
+    explicit Controller(bool diagnosticOnly, QObject *parent = nullptr, const QString &selectionBackend = "x11");
     ~Controller() override;
     void showSettings();
     void setLogLevel(Log::Level level);
@@ -83,6 +83,7 @@ private:
     QString effectiveSelection_;
     bool selectionConfirmed_ = false;
     bool diagnosticOnly_ = false;
+    QString selectionBackend_ = "x11";
     bool stopping_ = false;
     QTimer handshake_;
     QTimer recovery_;

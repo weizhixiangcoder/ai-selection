@@ -1,4 +1,4 @@
-.TH AI-SELECTION-AGENT 1 "2026-10-26" "AI Selection 0.1.5" "User Commands"
+.TH AI-SELECTION-AGENT 1 "2026-10-26" "AI Selection 0.1.6" "User Commands"
 .SH NAME
 ai-selection-agent \- private text-selection worker for AI Selection
 .SH SYNOPSIS
@@ -17,6 +17,11 @@ The worker validates an inherited Unix stream socket and the parent's
 credentials before accepting private IPC messages.
 It does not perform model requests or provide unrestricted text writeback.
 .SH OPTIONS
+.TP
+.BI \-\-selection-backend " backend"
+Mouse monitoring: x11 (default, XRecord) or dde.
+XRecord failure falls back to the DDE monitor. The parent supplies this option.
+Selected text still requires fresh AT-SPI or guarded PRIMARY evidence.
 .TP
 .B \-h, \-\-help
 Display command-line help.

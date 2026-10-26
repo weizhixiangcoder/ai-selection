@@ -1,5 +1,12 @@
 # Debian 打包说明
 
+## 16. 0.1.6 XRecord 原生划词
+
+- 新增构建依赖 `libx11-dev`、`libxtst-dev`、`libxfixes-dev`，运行库由 `${shlibs:Depends}` 自动计算；无Electron/Node，仍仅安装两个产品可执行文件。
+- GUI与代理均支持 `--selection-backend=x11|dde`，默认XRecord，不可用回退DDE；变更后须退出旧后台。版本、手册、changelog统一0.1.6，明确选择 `../ai-selection_0.1.6_amd64.deb`，历史0.2.4不是更新代码。
+- 构建命令仍为 `dpkg-buildpackage -us -uc -j8`；独立Debug的9组包含私有桌面，包内默认8组不操作真实桌面。包生成不能代替WPS/PDF/终端及模型验收，完整结果见 `design/09-xrecord-selection-verification.md`。
+- 本轮原命令退出0，包内8/8 CTest与31/31设计校验通过；主包实查仅两个产品程序，无测试探针或凭据。未安装/停止用户旧进程、未调用模型。native源码包仍带既有 `.git/` 归档风险，禁止分发；不把构建成功当作发行许可。
+
 ## 15. 0.1.5 浏览器异步选区修复
 
 - 代理增加固定1200ms捕获等待和安全终态，未新增运行依赖。Firefox用例补充实际产品入口和密码框拒绝，不安装测试探针/夹具；详细设计与验证见设计08。
@@ -61,7 +68,7 @@
 
 - 源码根 `debian/` 是唯一打包入口；设计 D11 已同步，不再使用 `packaging/debian/`。
 - 原生包 `3.0 (native)`，源码与 Debian 打包共同维护，debhelper compat 13，CMake/Ninja，`Rules-Requires-Root: no`。标准基线为 Debian Policy 4.7.4；实际环境是当前 DDE/SCALEOS，而非已认证的 Debian 13.5 发行镜像。
-- 当前包版本 `0.1.5`，对应 CMake 的 `0.1.5`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
+- 当前包版本 `0.1.6`，对应 CMake 的 `0.1.6`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
 - `Maintainer` 和 changelog 签名身份来自当前 Git 配置 `weizhixiang <weizhixiang@hygon.com>`，不是另行确认的公司维护团队。正式发布前需确认并调整。
 - 仓库没有明确项目许可证与版权归属；copyright 的 UNKNOWN 是显式待办，不是授权声明。源码、原始需求/原型及第三方依赖的授权均须确认，不因内部使用而跳过审核。
 

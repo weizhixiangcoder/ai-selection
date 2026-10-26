@@ -45,7 +45,7 @@ def main():
         parent, child = socket.socketpair()
         environment = {**os.environ, "DISPLAY": f":{number}"}
         agent = subprocess.Popen([str(arguments.build.resolve() / "ai-selection-agent"), "--ipc-fd", str(child.fileno()),
-            "--log-level", "debug"], pass_fds=(child.fileno(),), env=environment,
+            "--log-level", "debug", "--selection-backend", "dde"], pass_fds=(child.fileno(),), env=environment,
             stdout=subprocess.DEVNULL, stderr=subprocess.PIPE)
         child.close()
         child = None

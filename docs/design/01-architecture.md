@@ -9,6 +9,7 @@
 | 主语言 | C++17 | 与 Qt6/DTK 原生接口一致；使用 RAII、明确所有权和异步信号；不因使用 C++ 而宣称不存在内存风险。 |
 | UI | Qt Widgets + DtkWidget / DtkGui | 首版统一原生界面，不同时引入 QML/WebView；入口、菜单、面板、设置均为 Qt UI。 |
 | 会话通信 | Qt DBus | DDE 事件接口、单实例激活和系统会话状态接入。 |
+| 鼠标候选 | XRecord / Qt QThread；DDE 兼容源 | 0.1.6 默认参考 selection-hook 的原生 X11 路线，不引入 Electron/Node.js；仅鼠标 press/release，无键盘内容采集。 |
 | 选区读取 | libatspi + XCB/XFixes/XRes | 语义化读选区为主；同源新owner及安全AT-SPI表面确认后的PRIMARY为后备。浏览器子进程与Deepin Terminal空几何只读适配见D02。 |
 | AI 请求 | Qt Network / JSON | 主进程统一连接、超时、取消、TLS、流解析和错误映射；网络不在选区代理内实现。 |
 | 本地推理 | 独立本机推理服务 | 首个适配器面向 Ollama HTTP API；引擎与模型权重不嵌入 GUI，不把 Python 作为产品必需运行时。 |
@@ -46,6 +47,8 @@ ai-selection-agent  ←私有本地 IPC→  ai-selection（Qt / DTK 主程序）
 会话锁屏：立即关闭浮层，取消模型请求，撤销全部回写令牌，清除未持久化正文和内存密钥引用；解锁后不自动重放请求。已有持久化历史按保留策略存在。
 
 ## A03. 线程与事件循环
+
+0.1.6 默认 `--selection-backend=x11`：代理专属 QThread 打开独立 XRecord 数据/控制连接，原始按键事件中的鼠标根坐标、X11时间戳和单调观测时间按值排队给代理主线程；不在 AT-SPI 或 GUI 线程调用 XRecord。事件缓冲按4字节长度单位、32字节 xEvent 逐条解析；拒绝 swapped/SendEvent 数据。停止由原子标记与50ms poll 周期协调，在线程内 Disable/FreeContext/CloseDisplay，析构等待线程结束。无共享 Display，不依赖跨线程 Xlib 调用。XRecord 不可用切换 DDE 兼容源；显式 `dde` 参数用于诊断，锁屏、隐藏和来源守卫保持不变。参考提交及验证边界见09章，不能将鼠标事件等同成功选区。
 
 主进程 GUI 线程只负责 Qt 窗口、协调状态及非阻塞网络事件；SQLite、加解密和较大文本处理放到受控工作线程。网络解析按有界缓冲增量执行，禁止 GUI 线程执行同步 DBus/HTTP 等待或加载推理权重。
 

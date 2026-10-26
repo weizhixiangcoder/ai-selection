@@ -147,6 +147,7 @@ def inside(build):
         subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=20)
         subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
         subprocess.run([str(build / "primary-selection-tests")], check=True, timeout=20)
+        subprocess.run([str(build / "x11-gesture-tests")], check=True, timeout=30)
         terminate(fixture)
         fixture = None
         if os.environ.get("AI_SELECTION_REAL_HOST_CHECKS") == "1":
@@ -166,7 +167,7 @@ def main():
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--inside", action="store_true")
     parser.add_argument("--real-hosts", action="store_true", help="Also check installed Deepin Editor, Firefox and Deepin Terminal using synthetic documents")
-    parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal"),
+    parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal", "wps", "pdf"),
                         help="Limit optional real-host checks; repeat to select several")
     parser.add_argument("--hosts-only", action="store_true", help="Run optional host checks without the fixture suite")
     arguments = parser.parse_args()

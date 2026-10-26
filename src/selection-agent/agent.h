@@ -2,6 +2,7 @@
 #include "ipc/channel.h"
 #include "accessibility.h"
 #include "primaryselection.h"
+#include "x11gesture.h"
 #include <QTimer>
 #include <QSet>
 #include <xcb/xcb.h>
@@ -11,11 +12,13 @@ namespace Selection {
 class Agent : public QObject {
     Q_OBJECT
 public:
-    Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent = nullptr);
+    Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBackend = "x11", QObject *parent = nullptr);
     ~Agent() override;
 private slots:
     void buttonPress(int button, int horizontal, int vertical, const QString &area);
     void buttonRelease(int button, int horizontal, int vertical, const QString &area);
+    void x11ButtonPress(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);
+    void x11ButtonRelease(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);
     void lockedChanged(bool locked);
 private:
     void policy(const QJsonObject &message);
@@ -27,6 +30,8 @@ private:
     void invalidate(const QString &reason);
     void drainXEvents();
     void finishSelection(const QJsonObject &result);
+    void beginSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, quint32 timestamp = 0, qint64 observedAt = 0);
+    void endSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, qint64 observedAt = 0);
     void rejectSelection(const QString &code);
     quint32 property(quint32 window, quint32 atom) const;
     bool pointerIsOurs() const;
@@ -35,6 +40,7 @@ private:
     Foreground foreground() const;
     Channel channel_;
     Accessibility accessibility_;
+    std::unique_ptr<X11GestureSource> x11Gesture_;
     std::unique_ptr<PrimarySelection> primarySelection_;
     QTimer primaryTimeout_;
     QString generation_;
@@ -51,6 +57,7 @@ private:
     bool enabled_ = false;
     bool available_ = false;
     bool diagnosticOnly_ = false;
+    QString selectionBackend_ = "x11";
     bool registering_ = false;
     bool lockKnown_ = false;
     bool locked_ = true;

@@ -1,3 +1,21 @@
+ai-selection (0.1.6) UNRELEASED; urgency=medium
+
+  * Add a Qt-native XRecord mouse backend following the audited selection-hook
+    X11 approach, without Electron, Node.js or simulated clipboard shortcuts.
+  * Default to XRecord, retain a selectable DDE backend and fall back to DDE
+    when XRecord is unavailable; preserve source, lock and privacy guards.
+  * Associate PRIMARY ownership with the original X11 press timestamp and
+    require a new owner revision; retry changed asynchronous selection ranges.
+  * Arm PRIMARY before synchronous X11 event draining so fresh terminal
+    ownership is not consumed as an old baseline; verify terminal AI anchors.
+  * Add XRecord lifecycle, batched-button, unavailable-display and PRIMARY
+    timestamp regressions; exercise real editor/browser visible AI anchors.
+  * Synchronize design contracts, manuals and dependencies; explicitly record
+    the WPS first-run agreement blocker and PDF safe-target failure instead
+    of claiming universal support.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Mon, 26 Oct 2026 17:00:00 +0800
+
 ai-selection (0.1.5) UNRELEASED; urgency=medium
 
   * Wait for delayed browser selection notifications after mouse release,

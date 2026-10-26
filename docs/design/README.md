@@ -1,5 +1,7 @@
 # AI 划词：整体架构与详细设计
 
+当前默认鼠标采集为 Qt 原生 XRecord（0.1.6，参考 selection-hook），DDE 为兼容后备；文本仍 AT-SPI/受限 PRIMARY。接手优先阅读 `06-implementation-status.md` 及 `09-xrecord-selection-verification.md`，不要以旧DDE默认实现或局部探针结果作为当前全应用兼容结论。
+
 版本：V1.0 设计基线草案。状态：可用于实现拆解和技术评审，尚非实现完成或兼容性承诺。
 
 ## 1. 文档导航

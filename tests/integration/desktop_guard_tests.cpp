@@ -8,6 +8,8 @@
 #include <QDir>
 #include <QFileInfo>
 #include <QProcess>
+#include <QProcessEnvironment>
+#include <QScopeGuard>
 #include <QtTest>
 #include <fcntl.h>
 #include <cstring>
@@ -56,15 +58,37 @@ private slots:
     {
         QTest::addColumn<QString>("area");
         QTest::addColumn<bool>("accepted");
-        QTest::newRow("legacy-success") << QString("0123456789abcdef0123456789abcdef") << true;
-        QTest::newRow("proxy-error-string") << QString("the areas has been registered") << false;
-        QTest::newRow("empty-area") << QString() << false;
+        QTest::addColumn<bool>("withoutRecord");
+        QTest::newRow("legacy-success") << QString("0123456789abcdef0123456789abcdef") << true << false;
+        QTest::newRow("proxy-error-string") << QString("the areas has been registered") << false << false;
+        QTest::newRow("empty-area") << QString() << false << false;
+        QTest::newRow("xrecord-unavailable-dde-fallback") << QString("0123456789abcdef0123456789abcdef") << true << true;
     }
     void monitorReplyValidation()
     {
         QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
         QFETCH(QString, area);
         QFETCH(bool, accepted);
+        QFETCH(bool, withoutRecord);
+        QProcess display;
+        const auto cleanupDisplay = qScopeGuard([&display] {
+            if (display.state() != QProcess::NotRunning) {
+                display.terminate();
+                if (!display.waitForFinished(3000)) { display.kill(); display.waitForFinished(3000); }
+            }
+        });
+        auto environment = QProcessEnvironment::systemEnvironment();
+        if (withoutRecord) {
+            display.start("Xephyr", {"-displayfd", "1", "-screen", "640x480", "-nolisten", "tcp",
+                                     "-no-host-grab", "-ac", "-extension", "RECORD"});
+            QVERIFY(display.waitForStarted());
+            QVERIFY(display.waitForReadyRead(5000));
+            const auto number = display.readAllStandardOutput().trimmed();
+            bool numeric = false;
+            number.toInt(&numeric);
+            QVERIFY(numeric);
+            environment.insert("DISPLAY", ":" + QString::fromLatin1(number));
+        }
         auto bus = QDBusConnection::sessionBus();
         SyntheticSession session;
         session.change(false);
@@ -80,7 +104,8 @@ private slots:
         const int parent = descriptors[0];
         const int child = descriptors[1];
         process.setChildProcessModifier([parent, child] { close(parent); if (fcntl(child, F_SETFD, 0) != 0) _exit(127); });
-        process.start(agentExecutable, {"--ipc-fd", QString::number(child)});
+        process.setProcessEnvironment(environment);
+        process.start(agentExecutable, {"--ipc-fd", QString::number(child), "--selection-backend", withoutRecord ? "x11" : "dde"});
         QVERIFY(process.waitForStarted());
         close(child);
         Channel channel(parent);
@@ -108,6 +133,16 @@ private slots:
         };
         QTRY_VERIFY(!monitorReply().isEmpty());
         QCOMPARE(monitorReply().value("dde_mouse").toBool(), accepted);
+        if (withoutRecord) {
+            bool unavailable = false;
+            for (const auto &arguments : messages) {
+                const auto message = arguments.first().toJsonObject();
+                const auto value = message.value("payload").toObject();
+                if (message.value("type") == "Capabilities" && value.contains("x11_gesture"))
+                    unavailable = !value.value("x11_gesture").toBool();
+            }
+            QVERIFY(unavailable);
+        }
         if (!accepted) QCOMPARE(monitorReply().value("error").toString(), "DDE_MONITOR_INVALID_AREA");
         QVERIFY(channel.send(envelope("Shutdown", generation)));
         QTRY_COMPARE(process.state(), QProcess::NotRunning);
@@ -137,7 +172,7 @@ private slots:
         const int parent = descriptors[0];
         const int child = descriptors[1];
         process.setChildProcessModifier([parent, child] { close(parent); if (fcntl(child, F_SETFD, 0) != 0) _exit(127); });
-        process.start(agentExecutable, {"--ipc-fd", QString::number(child), "--log-level", "debug"});
+        process.start(agentExecutable, {"--ipc-fd", QString::number(child), "--log-level", "debug", "--selection-backend", "dde"});
         QVERIFY(process.waitForStarted());
         close(child);
         Channel channel(parent);

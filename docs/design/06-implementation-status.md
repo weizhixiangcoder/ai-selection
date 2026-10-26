@@ -1,6 +1,15 @@
 # 06 实现状态与 AI 接手指南
 
-## 当前迭代：0.1.5 浏览器异步选区入口
+## 当前迭代：0.1.6 原生 XRecord 划词入口
+
+- 本节为当前实现基线；后续0.1.5及更早记录为历史。新增 `src/selection-agent/x11gesture.*`：参考 selection-hook 的 X11 路线，用 Qt QThread + XRecord 监听鼠标 press/release，默认 `x11`，不可用回退 `dde`，支持启动参数显式选源；无 Electron/Node、键盘内容采集或模拟复制。
+- Agent 复用原候选/锁屏/来源/隐藏/异步读取状态机。PRIMARY同时检查新revision与服务器按下时间戳，CurrentTime/旧owner拒绝；范围变化允许在原1200ms截止内重试，defunct仍拒绝。日志只含后端和固定原因码，没有选区、标题、路径或Key。
+- 已执行 Debug 构建和9/9 CTest。XRecord测试覆盖坐标/时间、多轮生命周期、立即停止、批量按钮、无显示；私有关闭RECORD的Xephyr验证自动DDE回退。PRIMARY覆盖重复revision/旧时间戳/CurrentTime/回绕。设计校验31/31；Debian用户原命令结果在09章记录。
+- 私有Xephyr/DBus中真实 Deepin Editor 和 Firefox：实际选区读取、双击/拖选经XRecord→代理→控制器→40×40可见入口通过；Firefox密码框无入口。锁屏服务是替身，不将其升级为真实DDE安全或全浏览器认证。
+- WPS临时HOME启动被首次许可/隐私弹窗阻塞：未进入文档、未测选区，不自动同意，不修改用户配置。多屏DPI未认证；终端已通过双击/拖选完整入口（受限PRIMARY）；Deepin Reader合成PDF实测 `SAFE_TARGET_UNAVAILABLE`，保留待修复。总体“所有应用有入口”目标尚未完成。
+- 接手先读09章，再看 `x11gesture.*`、`agent.*`、`primaryselection.*`、`tests/integration/real_host_checks.py`；不得用鼠标事件伪造入口或删除隐私守卫。设计调整覆盖旧DDE默认描述，不更改原始PRD。替换/插入、历史、自动端云回退等原发布门禁仍未完成。
+
+## 历史迭代：0.1.5 浏览器异步选区入口
 
 - 本轮现场安装已是0.1.4，不是上轮旧0.2.4错包。Firefox的完整产品链路已复现：首次60ms去抖读取时没有新鲜事件，旧代理立即销毁候选，而选区通知约445ms后才到达。上轮Firefox仅有局部探针通过，不能说明产品入口可用；证据及命令见[浏览器验证](08-browser-selection-verification.md)。
 - 取词代理保留原候选/按下时间/PRIMARY基线，以80ms间隔等待暂未就绪的三类错误，固定释放后1200ms截止；每次复核来源、代次和隐私，取消/锁屏/目标变化停止等待，迟到结果不得恢复入口。其他错误不重试，无模拟复制、全文扫描、插件或模型调用。默认日志仍关闭，仅新增事件到达、布尔新鲜度、年龄与固定等待原因码。

@@ -40,9 +40,9 @@
 
 1. 检查 XDG_SESSION_TYPE=x11；非 X11 打开设置并显示“当前版本仅支持 X11”，不偷偷走 XWayland。
 2. 初始化 AT-SPI 并探测可达应用。仅总线存在不代表目标应用暴露了选区；不自动开启屏幕阅读器、不重启别的应用、不改用户全局环境变量。
-3. 初始化 DDE 鼠标候选源。0.1.4优先使用已注册或可激活的`org.deepin.dde.XEventMonitor1`，路径`/org/deepin/dde/XEventMonitor1`、接口同服务名；仅当原生不可用时选旧`com.deepin.api.XEventMonitor`、路径`/com/deepin/api/XEventMonitor`。RegisterFullScreen/UnregisterArea与ButtonPress/Release沿用已现场核对的签名；当前代码不是运行时通用introspection适配器。注册区域必须是32位小写十六进制ID；DBus错误、空值或其他字符串返回`DDE_MONITOR_UNAVAILABLE`/`DDE_MONITOR_INVALID_AREA`，绝不标为监听就绪。旧兼容代理可能丢失调用者PID，并把重复注册错误作为普通字符串返回；原生存在时不能因注册失败再降级走该代理。日志只输出固定后端代码，不记录服务原始错误。
-4. 只处理本次注册 area_id 的信号并做序号/时间去重；同一 area_id 仍可能需要去重，不把它当私有身份凭证。只消费需要的鼠标事件，不记录普通按键。
-5. DDE 候选服务不可用时，优先继续消费 AT-SPI 选区事件，并在鼠标释放证据可获得时展示；不另装系统级输入钩子、不开 root。无可靠释放证据则进入能力受限并提示诊断，不能用陈旧 PRIMARY 伪造自动能力。
+3. 0.1.6默认初始化原生 XRecord 鼠标候选源（`--selection-backend=x11`），参考 selection-hook 的 Linux X11 方案，用 Qt QThread 独立连接监听 ButtonPress/ButtonRelease；不引入 Electron/Node.js、不抓普通键盘、不提权。使用事件携带的根坐标和X11服务器时间戳，单调观测时间限定固定截止。
+4. XRecord 不可用或显式指定 `--selection-backend=dde` 时使用兼容源：优先已注册/可激活的 `org.deepin.dde.XEventMonitor1`，仅原生不存在时使用 `com.deepin.api.XEventMonitor`。只处理本次注册的32位小写十六进制 area_id；空值、错误字符串、DBus失败不是就绪。原生注册失败不再尝试可能丢失调用PID的旧代理。监听选择不改锁屏与读取权限。
+5. 两类源均没有可靠释放证据时，不展示猜测的选区。不能用陈旧 PRIMARY、放宽密码/未知角色守卫、模拟复制或读取全文补齐覆盖率。XRecord 线程只向现有候选状态机送事件，左键产生候选，其他鼠标按下用于外部操作失效；不会因为收到鼠标事件直接弹入口。
 
 ### 2.2 捕获算法
 
@@ -71,6 +71,8 @@ Deepin Terminal 的 Qt 文本对象可能返回0×0坐标且无可用选区范�
 PRIMARY 读取使用独立 InputOnly 请求窗口、1秒超时、160KiB上限（不超过已有IPC帧预算），拒绝 INCR、错误 target/type、无效UTF-8、部分属性及 owner 变更；取消重建请求窗口，旧回复不可完成新任务。返回前复核候选、会话、前台窗口/PID/进程起始时间及文本契约。CLIPBOARD 从不参与取词。
 
 ### 2.3 新鲜度与失效
+
+0.1.6 XRecord 路径同时要求 `PRIMARY revision > press baseline` 和 `qint32(ownerTimestamp - pressTimestamp) >= 0`，owner时间戳为CurrentTime则拒绝；使用X11同一服务器时间域及32位回绕比较，不能仅用时间戳放过按下前已有owner。在按下处理开始、同步查询鼠标/前台与排空XCB事件之前建立PRIMARY基线，否则终端的同次owner更新可能被提前消费并误记为旧revision。DDE路径仍用revision及单调时间。AT-SPI读取期间范围变化返回 `SELECTION_CHANGED`，纳入原1200ms截止内重试；defunct对象独立返回 `ACCESSIBLE_DEFUNCT` 并失败关闭，来源/会话失效仍终止，不把失效对象当新鲜文本。
 
 0.1.5处理浏览器异步选区通知：释放后60ms仍立即尝试；仅`SELECTION_NOT_FRESH`、`SELECT_UNAVAILABLE`、`SELECTION_RANGE_UNSUPPORTED`在原候选上每80ms重读，固定截止为本次释放后1200ms，不因重试延长。每次读取前、异步返回后仍复核启用状态、候选代次、前台窗口/PID/进程起始时间；保留最初按下时间及PRIMARY revision基线，不把旧选区重新标新。密码/隐私阻断、身份不匹配、目标失效等不进入重试；超时返回`CAPTURE_TIMEOUT`，迟到结果不得显示。PRIMARY传输仍最多1秒且不得越过本次捕获截止。新鼠标按下、取消、锁屏、策略变更、来源失效清除候选并停止计时器。没有等待到安全选区时不显示入口，不因模型可用而绕过。此1200ms是兼容等待上限，不能将其写成300ms入口P95达标。
 

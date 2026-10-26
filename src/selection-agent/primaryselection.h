@@ -10,7 +10,7 @@ public:
     explicit PrimarySelection(xcb_connection_t *connection, xcb_window_t root);
     ~PrimarySelection();
     bool available() const;
-    void arm();
+    void arm(xcb_timestamp_t timestamp = XCB_CURRENT_TIME);
     void cancel();
     bool freshFor(qint64 pid, qint64 since) const;
     bool handle(const xcb_generic_event_t *event);
@@ -34,6 +34,7 @@ private:
     std::function<void(const QString &)> pendingCallback_;
     quint64 revision_ = 0;
     quint64 baseline_ = 0;
+    xcb_timestamp_t pressTimestamp_ = XCB_CURRENT_TIME;
     quint64 pendingRevision_ = 0;
 };
 }
