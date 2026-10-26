@@ -1,4 +1,4 @@
-# AI 划词 · 0.1.3 开发基线
+# AI 划词 · 0.1.4 开发基线
 
 C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11，与输入法无关。
 默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。本次按 PRD 6.1 补齐四项横向菜单、更多分组、拖拽提示、结果面板与多轮追问。**替换/插入仍缺认证宿主事务，6.1 尚未全部完成**；自动端云回退、加密历史、混合 DPI 和五类真实应用认证也未完成，不是完整首版。
@@ -6,6 +6,8 @@ C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11
 ## 快速使用与 API Key
 
 安装后从托盘退出旧进程，再执行 `ai-selection --settings`。在云端模式填写你自己的 API Key，点击“保存模型配置”；成功后点击“测试已保存的云端配置”，再用鼠标重新选择文本，点击 AI 入口和技能。
+
+0.1.4修复当前DDE旧DBus代理把注册错误当字符串返回、导致永远匹配不到鼠标事件的问题，并修复Deepin编辑器非文本视口遮挡取词命中。现场安装的历史0.2.4不包含这些修复，不能仅按版本数字或文件通配符选择包；请明确安装新构建的`ai-selection_0.1.4_amd64.deb`，退出旧后台实例后重新启动。排查证据和验证边界见[划词故障验证记录](docs/design/07-selection-capture-verification.md)。
 
 点击 AI 入口后默认横向显示“解释 / 翻译 / 总结 / 扩写”，更多菜单提供“润色 / 问 AI / 对此应用隐藏 / 更多设置”。最左侧手柄可拖动，悬停提示“拖拽移动划词窗口”。结果完成后可复制、重新生成或继续问 AI；输入问题后点击发送或 Ctrl+Enter，不自动发送建议问题。追问携带当前选区会话已完成问答；重新生成替换最近一轮，不累积旧版本。新选区或关闭面板即清空临时会话。
 
@@ -44,13 +46,16 @@ ctest --test-dir build --output-on-failure
 ```
 
 也可单独执行 `python3 tests/integration/run_desktop_checks.py --build build`。
-安装 Firefox、Deepin Terminal、xdotool 后可增加 `--real-hosts`，只在隔离显示中打开临时本地网页与合成终端输出，验证实际选中文本（不访问用户浏览配置/终端）。
+安装 Deepin Editor、Firefox、Deepin Terminal、xdotool、gdbus、xprop 后可增加 `--real-hosts`，只在隔离显示中打开临时编辑器文档、本地网页与合成终端输出，验证实际选中文本；编辑器额外通过产品代理/控制器检查可见的40×40 AI入口（不访问用户文档/浏览配置/终端）。
 脚本只操作自动分配的嵌套 X 显示、私有总线和合成材料；私有总线仅允许启动 AT-SPI 服务，不自动启动桌面门户/FUSE。
 桌面测试的 DDE 鼠标源和锁屏服务为合成替身，AT-SPI、XCB、DTK 和子进程为真实库/进程，不能等同五类真实应用已兼容。
+可用`--real-hosts --host editor --host browser`限定宿主；当前编辑器双击/拖选入口与Firefox取词通过，终端最终复测安全目标不可用，默认全宿主检查尚未全部通过，详见故障验证记录。
+
+可单独运行`python3 tests/integration/check_dde_monitor.py --build build`检查当前真实DDE的代理注册身份和注销：代理仅连接一个空的私有X显示，绝不在真实桌面生成输入或取词。若当前会话已锁屏，只检查阻断并明确跳过解锁态注册，不修改锁屏/全局无障碍设置。
 
 ## Debian 打包
 
-打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.1.3`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
+打包文件位于 `debian/`，使用 debhelper 13、CMake/Ninja 和 `3.0 (native)` 格式，版本为 `0.1.4`，不能附加 `-1` 等 Debian 修订号。安装构建依赖后，在项目根执行 `dpkg-buildpackage -us -uc -j8`；仅构建二进制包可增加 `-b`。
 
 安装包包含 GUI、配套代理、登录自启动项、设置启动器和手册页。设置可关闭自启动，不注册系统服务。DTK6 依赖需要目标 DDE 软件源。版权归属和许可证尚待确认，当前 `UNRELEASED` 包不能据此直接对外分发。验证边界见[Debian 打包说明](docs/packaging.md)。
 

@@ -40,7 +40,7 @@
 
 1. 检查 XDG_SESSION_TYPE=x11；非 X11 打开设置并显示“当前版本仅支持 X11”，不偷偷走 XWayland。
 2. 初始化 AT-SPI 并探测可达应用。仅总线存在不代表目标应用暴露了选区；不自动开启屏幕阅读器、不重启别的应用、不改用户全局环境变量。
-3. 初始化 DDE 鼠标候选源。当前已测代理接口是 `com.deepin.api.XEventMonitor`、路径 `/com/deepin/api/XEventMonitor`，使用 RegisterFullScreen/UnregisterArea。实现先 introspect 并核对签名；新旧服务名通过版本化适配器处理。
+3. 初始化 DDE 鼠标候选源。0.1.4优先使用已注册或可激活的`org.deepin.dde.XEventMonitor1`，路径`/org/deepin/dde/XEventMonitor1`、接口同服务名；仅当原生不可用时选旧`com.deepin.api.XEventMonitor`、路径`/com/deepin/api/XEventMonitor`。RegisterFullScreen/UnregisterArea与ButtonPress/Release沿用已现场核对的签名；当前代码不是运行时通用introspection适配器。注册区域必须是32位小写十六进制ID；DBus错误、空值或其他字符串返回`DDE_MONITOR_UNAVAILABLE`/`DDE_MONITOR_INVALID_AREA`，绝不标为监听就绪。旧兼容代理可能丢失调用者PID，并把重复注册错误作为普通字符串返回；原生存在时不能因注册失败再降级走该代理。日志只输出固定后端代码，不记录服务原始错误。
 4. 只处理本次注册 area_id 的信号并做序号/时间去重；同一 area_id 仍可能需要去重，不把它当私有身份凭证。只消费需要的鼠标事件，不记录普通按键。
 5. DDE 候选服务不可用时，优先继续消费 AT-SPI 选区事件，并在鼠标释放证据可获得时展示；不另装系统级输入钩子、不开 root。无可靠释放证据则进入能力受限并提示诊断，不能用陈旧 PRIMARY 伪造自动能力。
 
@@ -63,6 +63,8 @@
 PRIMARY 本身不提供控件角色、文档版本和可靠写入坐标，单独 PRIMARY 结果始终 C1。源身份、隐私状态或新鲜度未知时可拒绝支持；产品诊断从设置中访问，不在每次拖动时弹错误框。
 
 0.1.3实现：XFixes owner revision 在鼠标按下时建立基线，释放后仅接收新 revision；XRes 1.2 取得真实 owner PID，允许前台同进程或最多32层子进程链（浏览器内容进程），不允许同组/同名任意进程。主读仍是新鲜 AT-SPI 事件；后备只接受同源 AT-SPI 命中对象的安全角色与祖先链。无单一选区时仅 count=0 可请求 PRIMARY/UTF8_STRING；失败、密码/未知/失效对象不放行。
+
+0.1.4点命中仍优先最深文本对象；Qt的component命中可能返回非文本空容器，不能因此立即丢弃整个源应用。安全空容器未找到文本时继续按包含释放点的子几何查找；非文本viewport下方没有更深文本时允许回到其安全Text祖先。遍历路径遇到密码/unknown/invalid/defunct、读取错误或预算/截止耗尽即传播阻断，不能借祖先回退或终端适配绕过；读取选区前仍完整检查同源PID和到APPLICATION的祖先链，不读全文。
 
 Deepin Terminal 的 Qt 文本对象可能返回0×0坐标且无可用选区范围。直接命中失败后，在包含释放点的顶层窗口内有界查找唯一 terminal 文本表面；仅安装的 `/usr/bin/deepin-terminal` 的规范可执行路径允许 TEXT 角色兼容，通用终端仅 TERMINAL 角色。未知/密码节点、多个候选、128节点预算或1秒截止耗尽均拒绝；仍验证表面到 APPLICATION 的安全祖先链。该分支只返回 PRIMARY 读取资格，不读取表面全文/伪造选区/启用写入。
 

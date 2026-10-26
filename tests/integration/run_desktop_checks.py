@@ -2,6 +2,7 @@
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import select
 import shutil
@@ -106,6 +107,21 @@ def inside(build):
                 assert result.get("text") == expected, result
                 assert result.get("write_capability") == "unsupported", result
             print(f"PASS synthetic AT-SPI {name}", flush=True)
+        for name, expected in [("safe-viewport", "SAFE_VIEWPORT_TEXT"), ("safe-password", None)]:
+            subprocess.run(["gdbus", "call", "--session", "--dest", "internal.SelectionFixture", "--object-path", "/fixture",
+                "--method", "internal.SelectionFixture.SelectControl", name], check=True, capture_output=True, timeout=5)
+            point = subprocess.run(["gdbus", "call", "--session", "--dest", "internal.SelectionFixture", "--object-path", "/fixture",
+                "--method", "internal.SelectionFixture.ControlPoint", name], check=True, capture_output=True, text=True, timeout=5).stdout
+            horizontal = re.search(r"'x': <(-?\d+)>", point).group(1)
+            vertical = re.search(r"'y': <(-?\d+)>", point).group(1)
+            output = subprocess.run([str(build / "selection-probe"), "--pid", str(fixture.pid), "--host-point", f"{horizontal},{vertical}"],
+                                    check=True, capture_output=True, text=True, timeout=12)
+            result = json.loads(output.stdout)
+            if expected is None:
+                assert result.get("error") == "POLICY_BLOCKED" and "text" not in result, result
+            else:
+                assert result.get("text") == expected, result
+            print(f"PASS synthetic point/viewport privacy {name}", flush=True)
         rounding_environment = os.environ.copy()
         rounding_environment["QT_SCALE_FACTOR_ROUNDING_POLICY"] = "PassThrough"
         smoke = subprocess.run([str(build / "ai-selection"), "--diagnostic-only", "--quit-after-ms", "800"], env=rounding_environment,
@@ -145,8 +161,12 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--inside", action="store_true")
-    parser.add_argument("--real-hosts", action="store_true", help="Also check installed Firefox and Deepin Terminal using synthetic documents")
+    parser.add_argument("--real-hosts", action="store_true", help="Also check installed Deepin Editor, Firefox and Deepin Terminal using synthetic documents")
+    parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal"),
+                        help="Limit optional real-host checks; repeat to select several")
     arguments = parser.parse_args()
+    if arguments.host and not arguments.real_hosts:
+        parser.error("--host requires --real-hosts")
     build = arguments.build.resolve()
     if arguments.inside:
         inside(build)
@@ -180,6 +200,7 @@ def main():
                                XDG_CURRENT_DESKTOP="", QT_QPA_PLATFORMTHEME="generic", QT_STYLE_OVERRIDE="Fusion",
                                GIO_USE_VFS="local", GTK_USE_PORTAL="0")
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
+            environment["AI_SELECTION_REAL_HOSTS"] = ",".join(arguments.host or ("editor", "browser", "terminal"))
             for variable, suffix in [("XDG_RUNTIME_DIR", "runtime"), ("XDG_CONFIG_HOME", "config"),
                                      ("XDG_CACHE_HOME", "cache"), ("XDG_DATA_HOME", "data")]:
                 folder = Path(directory) / suffix

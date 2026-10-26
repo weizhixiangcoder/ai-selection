@@ -3,6 +3,7 @@
 #include "domain/contracts.h"
 #include <QCoreApplication>
 #include <QDBusConnection>
+#include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
@@ -11,6 +12,7 @@
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
+#include <QRegularExpression>
 #include <cstring>
 #include <QUuid>
 #include <QSocketNotifier>
@@ -174,29 +176,35 @@ void Agent::registerMonitor()
 {
     if (!area_.isEmpty() || registering_) return;
     registering_ = true;
-    auto message = QDBusMessage::createMethodCall(Service, Path, Service, "RegisterFullScreen");
+    auto message = QDBusMessage::createMethodCall(monitorService_, monitorPath_, monitorService_, "RegisterFullScreen");
     auto *watcher = new QDBusPendingCallWatcher(QDBusConnection::sessionBus().asyncCall(message, 1000), this);
     connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher] {
         QDBusPendingReply<QString> reply = *watcher;
         registering_ = false;
         watcher->deleteLater();
         if (reply.isError()) { Log::write(Log::Level::Error, "capture.monitor.failed", {{"code", "DDE_MONITOR_UNAVAILABLE"}}); send("Capabilities", {{"dde_mouse", false}, {"error", "DDE_MONITOR_UNAVAILABLE"}}); return; }
+        static const QRegularExpression areaPattern("\\A[0-9a-f]{32}\\z");
+        if (!areaPattern.match(reply.value()).hasMatch()) {
+            Log::write(Log::Level::Error, "capture.monitor.failed", {{"code", "DDE_MONITOR_INVALID_AREA"}});
+            send("Capabilities", {{"dde_mouse", false}, {"error", "DDE_MONITOR_INVALID_AREA"}});
+            return;
+        }
         area_ = reply.value();
         if (!enabled_) { unregisterMonitor(); return; }
         auto bus = QDBusConnection::sessionBus();
-        bus.connect(Service, Path, Service, "ButtonPress", this, SLOT(buttonPress(int,int,int,QString)));
-        bus.connect(Service, Path, Service, "ButtonRelease", this, SLOT(buttonRelease(int,int,int,QString)));
+        bus.connect(monitorService_, monitorPath_, monitorService_, "ButtonPress", this, SLOT(buttonPress(int,int,int,QString)));
+        bus.connect(monitorService_, monitorPath_, monitorService_, "ButtonRelease", this, SLOT(buttonRelease(int,int,int,QString)));
         send("Capabilities", {{"dde_mouse", true}});
-        Log::write(Log::Level::Info, "capture.monitor.ready");
+        Log::write(Log::Level::Info, "capture.monitor.ready", {{"code", monitorService_ == Service ? "DDE_MONITOR_LEGACY" : "DDE_MONITOR_NATIVE"}});
     });
 }
 void Agent::unregisterMonitor()
 {
     if (area_.isEmpty()) return;
     auto bus = QDBusConnection::sessionBus();
-    bus.disconnect(Service, Path, Service, "ButtonPress", this, SLOT(buttonPress(int,int,int,QString)));
-    bus.disconnect(Service, Path, Service, "ButtonRelease", this, SLOT(buttonRelease(int,int,int,QString)));
-    auto message = QDBusMessage::createMethodCall(Service, Path, Service, "UnregisterArea");
+    bus.disconnect(monitorService_, monitorPath_, monitorService_, "ButtonPress", this, SLOT(buttonPress(int,int,int,QString)));
+    bus.disconnect(monitorService_, monitorPath_, monitorService_, "ButtonRelease", this, SLOT(buttonRelease(int,int,int,QString)));
+    auto message = QDBusMessage::createMethodCall(monitorService_, monitorPath_, monitorService_, "UnregisterArea");
     message << area_;
     bus.asyncCall(message, 1000);
     area_.clear();
@@ -320,6 +328,11 @@ void Agent::initializeDesktopGuards()
         events->start();
     }
     auto bus = QDBusConnection::sessionBus();
+    const QString nativeMonitor = "org.deepin.dde.XEventMonitor1";
+    const bool nativeAvailable = bus.interface() && (bus.interface()->isServiceRegistered(nativeMonitor).value()
+        || bus.interface()->activatableServiceNames().value().contains(nativeMonitor));
+    monitorService_ = nativeAvailable ? nativeMonitor : Service;
+    monitorPath_ = nativeAvailable ? "/org/deepin/dde/XEventMonitor1" : Path;
     const QString service = "com.deepin.SessionManager";
     const QString path = "/com/deepin/SessionManager";
     const bool subscribed = bus.connect(service, path, service, "LockedChanged", this, SLOT(lockedChanged(bool)));

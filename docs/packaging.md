@@ -1,5 +1,11 @@
 # Debian 打包说明
 
+## 14. 0.1.4 无浮窗故障修复
+
+- 原生DDE监听及区域ID校验、安全viewport命中与新增测试，无新产品运行依赖，仍只安装两个产品程序。完整产品入口测试的DDE服务是替身，另有只连接空私有X显示的真实DDE安全检查，均不需要真实API Key。
+- 当前现场安装的历史0.2.4程序与旧包一致；仓库按0.1.x序列迭代。明确安装`../ai-selection_0.1.4_amd64.deb`后检查包/磁盘程序版本，并从托盘退出旧实例后重启；单实例激活或覆盖磁盘文件不能替换已运行映像。详见设计07故障记录。
+- `dpkg-buildpackage -us -uc -j8`退出0，构建内CTest **8/8 PASS**、设计 **29/29 PASS**；Debug完整CTest **9/9 PASS**。包内版本0.1.4，只有GUI/代理两个产品程序，无测试/探针、VCS或凭据；新增验证脚本与故障记录进入native源码归档。下节所述既有native源码包携带`.git`问题仍未纳入本次取词修复，源码归档禁分发；主deb不受影响。未自动安装/降级、调用模型或停止用户实例。
+
 ## 13. 0.1.3 可用性修复
 
 - 新增XFixes/XRes开发依赖（`libxcb-xfixes0-dev`、`libxcb-res0-dev`）及Qt LinguistTools（`qt6-l10n-tools`、`qt6-tools-dev`），运行库由shlibs计算，补充`qt6-translations-l10n`保证Qt内置控件中文翻译。英文QM嵌入程序，不依赖源码目录或运行时lrelease。
@@ -49,7 +55,7 @@
 
 - 源码根 `debian/` 是唯一打包入口；设计 D11 已同步，不再使用 `packaging/debian/`。
 - 原生包 `3.0 (native)`，源码与 Debian 打包共同维护，debhelper compat 13，CMake/Ninja，`Rules-Requires-Root: no`。标准基线为 Debian Policy 4.7.4；实际环境是当前 DDE/SCALEOS，而非已认证的 Debian 13.5 发行镜像。
-- 当前包版本 `0.1.3`，对应 CMake 的 `0.1.3`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
+- 当前包版本 `0.1.4`，对应 CMake 的 `0.1.4`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
 - `Maintainer` 和 changelog 签名身份来自当前 Git 配置 `weizhixiang <weizhixiang@hygon.com>`，不是另行确认的公司维护团队。正式发布前需确认并调整。
 - 仓库没有明确项目许可证与版权归属；copyright 的 UNKNOWN 是显式待办，不是授权声明。源码、原始需求/原型及第三方依赖的授权均须确认，不因内部使用而跳过审核。
 

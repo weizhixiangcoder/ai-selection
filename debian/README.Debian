@@ -10,6 +10,12 @@ Automatic text capture is initially enabled. Capture requires a known,
 unlocked DDE session. Unknown lock state is treated as unavailable. No global
 shortcut, simulated copy/paste, OCR or clipboard monitoring is installed.
 
+The native org.deepin.dde.XEventMonitor1 interface is preferred. Legacy proxy
+replies must contain valid area IDs; error strings never mean monitoring works.
+After installing an explicitly selected new package, exit the old tray instance
+and relaunch. Installing files or activating settings does not restart an old
+background process. Historical package 0.2.4 predates the current 0.1.4 code.
+
 Local inference requires a separately installed and configured Ollama service
 and model. No model is downloaded or started by this package. Cloud GPT via
 Responses is the default mode, with local Ollama selectable in settings.

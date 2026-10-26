@@ -23,6 +23,7 @@
 | ADR-017 | 默认云端遵循后续用户明确要求 | 覆盖 ADR-005 的默认本地优先，仅接通手动端云切换；自动安全回退设计仍待实现，不能用这次范围调整取消其原验收要求。 |
 | ADR-018 | 0.1.3保留可恢复的只读结果，窗口生命周期与取词候选分离 | 外部点击/源失效仅撤销目标并关闭入口菜单，已打开结果可继续阅读/生成；新选区确认、显式关闭、锁屏、策略与代理故障清空。内部窗口与WM父框过滤，托盘/设置可恢复，不复活旧lease。 |
 | ADR-019 | 受限PRIMARY后备及Deepin Terminal空几何兼容 | 新owner revision、XRes PID同源/子进程、AT-SPI安全表面与祖先链、限时限量及取消隔离缺一不可。仅规范Deepin Terminal允许TEXT空几何唯一候选；未知/多候选拒绝。CLIPBOARD和模拟复制仍禁止，无认证回写。 |
+| ADR-020 | 0.1.4原生DDE监听优先并验证返回ID；安全处理编辑器非文本视口 | 现场旧代理将重复注册错误作为字符串返回且调用身份归属代理，造成假就绪。原生接口保留调用PID；旧接口仅原生缺失时使用，非法ID失败关闭。点命中允许安全Text祖先但传播密码/未知/失效阻断，不用放宽隐私换兼容。 |
 
 ## P02. 尚未由用户确定的设计默认值
 
@@ -72,7 +73,7 @@
 - Qt 网络取消接口：`/home/wzx/code/qt6-base/src/network/access/qnetworkreply.h:124`。
 - AT-SPI 主循环与 timeout/context API：`/usr/include/at-spi-2.0/atspi/atspi-misc.h:31`。
 - AT-SPI insert/delete：`/usr/include/at-spi-2.0/atspi/atspi-editabletext.h:54`；API 的存在不构成跨调用原子性证明。
-- DDE 监视服务实现：`/home/wzx/code/dde-daemon/x_event_monitor1/manager.go:664`；当前会话仍以实测旧代理接口为准，不硬套源码服务名。
+- DDE 监视服务实现：`/home/wzx/code/dde-daemon/x_event_monitor1/manager.go:664`；0.1.4已核对现场原生接口、调用者PID与32位区域ID，旧代理异常见验证记录，不再默认代理可靠。
 - libsodium AEAD API：`/usr/include/sodium/crypto_aead_xchacha20poly1305.h:36`。
 
 在线一手参考地址记录如下；本次通过 HTTP 读取了 Ollama chat 文档和 Qt6.8 QNetworkReply 文档，并核对 QLocalSocket 的 QtNetwork 依赖；官方 API 将来变化必须按目标版本重新确认。AT-SPI 使用当前已安装头文件而不是不存在的文档页：

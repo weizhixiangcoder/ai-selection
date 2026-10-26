@@ -57,6 +57,9 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 - `SELECTION_NOT_FRESH`：没有本次新鲜AT-SPI选区；若有同源新PRIMARY会尝试安全后备。
 - `SAFE_TARGET_UNAVAILABLE`、`POLICY_BLOCKED`：无法确认安全表面/祖先链，或密码/未知角色被阻断，不可通过关闭隐私检查绕过。
 - `PRIMARY_UNAVAILABLE`、`PRIMARY_TIMEOUT`：后备能力/新owner/来源或文本不满足契约，或1秒未完成；`capture.ready`的`method=atspi|primary`只记录方式，不记录选区。
+- `DDE_MONITOR_UNAVAILABLE`、`DDE_MONITOR_INVALID_AREA`：DBus调用失败或返回值不是有效32位区域ID；旧兼容代理可能把重复注册错误作为普通字符串返回，不能因此报告ready。0.1.4优先原生接口，`capture.monitor.ready`的固定代码`DDE_MONITOR_NATIVE|DDE_MONITOR_LEGACY`标识后端，不输出原始回复。
+
+编辑器无浮窗时先核对`dpkg-query -W ai-selection`和`ai-selection --version`，再从托盘退出旧实例重启；这些版本命令只反映磁盘安装，不证明旧后台映像已换新。现场历史0.2.4不含0.1.4修复，数字排序不代表代码新旧。复现与安全验证见`docs/design/07-selection-capture-verification.md`；无需修改Key排查入口阶段故障。
 
 终端/浏览器无反应时依次检查：`capture.policy.ack`是否启用、DDE monitor/AT-SPI是否就绪、是否产生candidate、是否被隐藏/锁屏/身份或隐私策略阻断。浏览器内容进程支持同前台子进程链；Deepin Terminal空几何兼容仅安全唯一表面。不能仅用PRIMARY有内容证明该内容是本次选区。结果窗口被遮挡可从托盘/设置“恢复当前结果”；不要为排查复制用户正文或凭据到日志。
 

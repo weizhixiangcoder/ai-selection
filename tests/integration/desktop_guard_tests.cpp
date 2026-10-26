@@ -31,27 +31,106 @@ private:
 };
 class SyntheticMonitor : public QObject {
     Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "com.deepin.api.XEventMonitor")
+    Q_CLASSINFO("D-Bus Interface", "org.deepin.dde.XEventMonitor1")
 public slots:
-    QString RegisterFullScreen() { return "synthetic-area"; }
+    QString RegisterFullScreen() { return "0123456789abcdef0123456789abcdef"; }
     void UnregisterArea(const QString &) { }
 signals:
     void ButtonPress(int button, int horizontal, int vertical, const QString &area);
     void ButtonRelease(int button, int horizontal, int vertical, const QString &area);
 };
+class LegacyMonitor : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "com.deepin.api.XEventMonitor")
+public:
+    QString area;
+    int registrations = 0;
+public slots:
+    QString RegisterFullScreen() { ++registrations; return area; }
+    bool UnregisterArea(const QString &) { return true; }
+};
 class DesktopGuardTests : public QObject {
     Q_OBJECT
 private slots:
+    void monitorReplyValidation_data()
+    {
+        QTest::addColumn<QString>("area");
+        QTest::addColumn<bool>("accepted");
+        QTest::newRow("legacy-success") << QString("0123456789abcdef0123456789abcdef") << true;
+        QTest::newRow("proxy-error-string") << QString("the areas has been registered") << false;
+        QTest::newRow("empty-area") << QString() << false;
+    }
+    void monitorReplyValidation()
+    {
+        QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
+        QFETCH(QString, area);
+        QFETCH(bool, accepted);
+        auto bus = QDBusConnection::sessionBus();
+        SyntheticSession session;
+        session.change(false);
+        LegacyMonitor monitor;
+        monitor.area = area;
+        QVERIFY(bus.registerService("com.deepin.SessionManager"));
+        QVERIFY(bus.registerObject("/com/deepin/SessionManager", &session, QDBusConnection::ExportAllProperties | QDBusConnection::ExportAllSignals));
+        QVERIFY(bus.registerService("com.deepin.api.XEventMonitor"));
+        QVERIFY(bus.registerObject("/com/deepin/api/XEventMonitor", &monitor, QDBusConnection::ExportAllSlots));
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) == 0);
+        QProcess process;
+        const int parent = descriptors[0];
+        const int child = descriptors[1];
+        process.setChildProcessModifier([parent, child] { close(parent); if (fcntl(child, F_SETFD, 0) != 0) _exit(127); });
+        process.start(agentExecutable, {"--ipc-fd", QString::number(child)});
+        QVERIFY(process.waitForStarted());
+        close(child);
+        Channel channel(parent);
+        QSignalSpy messages(&channel, &Channel::messageReceived);
+        auto payload = [&](const QString &type) {
+            QJsonObject result;
+            for (const auto &arguments : messages) {
+                const auto message = arguments.first().toJsonObject();
+                if (message.value("type") == type) result = message;
+            }
+            return result;
+        };
+        QVERIFY(channel.send(envelope("Hello", {})));
+        QTRY_VERIFY(!payload("Hello").isEmpty());
+        const auto generation = payload("Hello").value("agent_generation").toString();
+        QTRY_VERIFY(payload("LockState").value("payload").toObject().value("known").toBool());
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "reply-validation"}})));
+        auto monitorReply = [&] {
+            for (const auto &arguments : messages) {
+                const auto message = arguments.first().toJsonObject();
+                const auto value = message.value("payload").toObject();
+                if (message.value("type") == "Capabilities" && value.contains("dde_mouse")) return value;
+            }
+            return QJsonObject();
+        };
+        QTRY_VERIFY(!monitorReply().isEmpty());
+        QCOMPARE(monitorReply().value("dde_mouse").toBool(), accepted);
+        if (!accepted) QCOMPARE(monitorReply().value("error").toString(), "DDE_MONITOR_INVALID_AREA");
+        QVERIFY(channel.send(envelope("Shutdown", generation)));
+        QTRY_COMPARE(process.state(), QProcess::NotRunning);
+        QCOMPARE(process.exitCode(), 0);
+        bus.unregisterObject("/com/deepin/SessionManager");
+        bus.unregisterService("com.deepin.SessionManager");
+        bus.unregisterObject("/com/deepin/api/XEventMonitor");
+        bus.unregisterService("com.deepin.api.XEventMonitor");
+    }
     void lockDisablesAndUnlockDoesNotEnable()
     {
         QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
         auto bus = QDBusConnection::sessionBus();
         SyntheticSession session;
         SyntheticMonitor monitor;
+        LegacyMonitor legacy;
+        legacy.area = "the areas has been registered";
         QVERIFY(bus.registerService("com.deepin.SessionManager"));
         QVERIFY(bus.registerObject("/com/deepin/SessionManager", &session, QDBusConnection::ExportAllProperties | QDBusConnection::ExportAllSignals));
+        QVERIFY(bus.registerService("org.deepin.dde.XEventMonitor1"));
+        QVERIFY(bus.registerObject("/org/deepin/dde/XEventMonitor1", &monitor, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals));
         QVERIFY(bus.registerService("com.deepin.api.XEventMonitor"));
-        QVERIFY(bus.registerObject("/com/deepin/api/XEventMonitor", &monitor, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals));
+        QVERIFY(bus.registerObject("/com/deepin/api/XEventMonitor", &legacy, QDBusConnection::ExportAllSlots));
         int descriptors[2];
         QVERIFY(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) == 0);
         QProcess process;
@@ -118,12 +197,12 @@ private slots:
         xcb_flush(connection);
         QTest::qWait(100);
         auto select = [&] {
-            monitor.ButtonPress(1, 500, 500, "synthetic-area");
+            monitor.ButtonPress(1, 500, 500, "0123456789abcdef0123456789abcdef");
             QTest::qWait(50);
             auto message = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "Select");
             bus.asyncCall(message);
             QTest::qWait(250);
-            monitor.ButtonRelease(1, 500, 500, "synthetic-area");
+            monitor.ButtonRelease(1, 500, 500, "0123456789abcdef0123456789abcdef");
         };
         messages.clear();
         select();
@@ -140,7 +219,7 @@ private slots:
         xcb_flush(connection);
         QTest::qWait(50);
         messages.clear();
-        monitor.ButtonPress(1, 500, 500, "synthetic-area");
+        monitor.ButtonPress(1, 500, 500, "0123456789abcdef0123456789abcdef");
         QTRY_VERIFY(!find("Candidate").isEmpty());
         QVERIFY(channel.send(envelope("CancelRead", generation, {{"session_generation", "unlocked"},
             {"candidate_id", find("Candidate").value("payload").toObject().value("candidate_id")}})));
@@ -148,7 +227,7 @@ private slots:
         auto message = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "Select");
         bus.asyncCall(message);
         QTest::qWait(250);
-        monitor.ButtonRelease(1, 500, 500, "synthetic-area");
+        monitor.ButtonRelease(1, 500, 500, "0123456789abcdef0123456789abcdef");
         QTest::qWait(250);
         QVERIFY(find("SelectionReady").isEmpty());
         messages.clear();
@@ -162,12 +241,12 @@ private slots:
         const int horizontal = point.value("x").toInt();
         const int vertical = point.value("y").toInt();
         QVERIFY(horizontal > 0 && vertical > 0);
-        monitor.ButtonPress(1, horizontal, vertical, "synthetic-area");
+        monitor.ButtonPress(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
         QTest::qWait(40);
         auto primaryCall = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "SelectPrimaryControl");
         QVERIFY(bus.call(primaryCall).type() == QDBusMessage::ReplyMessage);
         QTest::qWait(40);
-        monitor.ButtonRelease(1, horizontal, vertical, "synthetic-area");
+        monitor.ButtonRelease(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
         QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty() || !find("SelectionRejected").isEmpty(), 5000);
         const auto primaryResult = find("SelectionReady").value("payload").toObject();
         QVERIFY2(!primaryResult.isEmpty(), qPrintable(QJsonDocument(find("SelectionRejected")).toJson()));
@@ -191,7 +270,10 @@ private slots:
         QVERIFY(channel.send(envelope("Shutdown", generation)));
         QTRY_COMPARE(process.state(), QProcess::NotRunning);
         QCOMPARE(process.exitCode(), 0);
+        QCOMPARE(legacy.registrations, 0);
         bus.unregisterObject("/com/deepin/SessionManager");
+        bus.unregisterObject("/org/deepin/dde/XEventMonitor1");
+        bus.unregisterService("org.deepin.dde.XEventMonitor1");
         bus.unregisterObject("/com/deepin/api/XEventMonitor");
         bus.unregisterService("com.deepin.api.XEventMonitor");
     }

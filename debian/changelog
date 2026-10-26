@@ -1,3 +1,19 @@
+ai-selection (0.1.4) UNRELEASED; urgency=medium
+
+  * Prefer the native DDE XEventMonitor interface to preserve the caller PID;
+    reject malformed area IDs, including legacy proxy error strings.
+  * Resolve editor text behind non-text accessibility viewport children,
+    retaining bounded traversal and password/unknown/defunct guards.
+  * Add native/legacy monitor regressions, actual Deepin Editor selection
+    and double-click/drag visible-anchor checks on isolated synthetic documents.
+  * Document installed-build verification, safe real-DDE registration checks
+    and the distinction between fixture and actual desktop evidence.
+  * Verify 9 desktop-enabled CTest groups, 8 packaging groups, 29 design
+    checks and isolated editor/browser selection regressions; record the
+    unresolved terminal safe-target failure without weakening privacy guards.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Mon, 26 Oct 2026 09:30:00 +0800
+
 ai-selection (0.1.3) UNRELEASED; urgency=medium
 
   * Apply the DPI rounding policy before constructing the DTK application.

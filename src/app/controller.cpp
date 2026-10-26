@@ -426,7 +426,7 @@ void Controller::message(const QJsonObject &message)
         }
     } else if (type == "Capabilities") {
         if (payload.contains("error") || (payload.contains("atspi") && !payload.value("atspi").toBool())) {
-            if (payload.value("error").toString() == "DDE_MONITOR_UNAVAILABLE") recovery_.start();
+            if (payload.value("error").toString() == "DDE_MONITOR_UNAVAILABLE" || payload.value("error").toString() == "DDE_MONITOR_INVALID_AREA") recovery_.start();
             status_->setText(payload.value("error").toString(tr("AT-SPI 不可用，划词已关闭")));
         } else if (payload.value("atspi").toBool()) updatePolicy();
     }

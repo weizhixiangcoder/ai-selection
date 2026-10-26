@@ -42,6 +42,15 @@ check(
 )
 interface = contract["interface"]
 check(
+    "native_monitor_and_safe_viewport_hit",
+    capture["dde_monitor_preferred"] == "org.deepin.dde.XEventMonitor1"
+    and capture["dde_monitor_legacy"] == "com.deepin.api.XEventMonitor"
+    and capture["legacy_only_without_native"] and capture["monitor_area_pattern"] == "[0-9a-f]{32}"
+    and capture["invalid_area_is_failure"] and capture["safe_text_ancestor_hit"]
+    and capture["unsafe_hit_blocks_ancestor_fallback"],
+    "native caller identity, validated area IDs and bounded viewport fallback without bypassing unsafe targets",
+)
+check(
     "localized_recoverable_interface",
     interface["languages"] == ["system", "zh_CN", "en_US"]
     and interface["language_change"] == "restart_required"

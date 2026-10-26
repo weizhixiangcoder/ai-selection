@@ -37,6 +37,8 @@ private:
     std::unique_ptr<PrimarySelection> primarySelection_;
     QTimer primaryTimeout_;
     QString generation_;
+    QString monitorService_;
+    QString monitorPath_;
     QString area_;
     QString candidate_;
     QString session_;

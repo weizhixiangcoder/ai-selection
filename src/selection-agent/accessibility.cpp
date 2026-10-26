@@ -116,36 +116,56 @@ struct Accessibility::Backend {
             {"privacy", classify(selected) == Privacy::Normal ? "Normal" : "LocalOnly"},
             {"write_capability", "unsupported"}, {"offset_encoding", "atspi-native-unverified"}};
     }
-    AtspiAccessible *hit(AtspiAccessible *node, int horizontal, int vertical, int &budget, qint64 deadline)
+    AtspiAccessible *hit(AtspiAccessible *node, int horizontal, int vertical, int &budget, qint64 deadline, bool &blocked)
     {
-        if (!node || --budget < 0 || Accessibility::monotonicMs() > deadline) return nullptr;
+        if (!node) return nullptr;
+        if (--budget < 0 || Accessibility::monotonicMs() > deadline) { blocked = true; return nullptr; }
         GError *error = nullptr;
+        const auto role = atspi_accessible_get_role(node, &error);
+        if (error || role == ATSPI_ROLE_PASSWORD_TEXT || role == ATSPI_ROLE_UNKNOWN || role == ATSPI_ROLE_INVALID) {
+            if (error) g_error_free(error);
+            blocked = true;
+            return nullptr;
+        }
+        auto *states = atspi_accessible_get_state_set(node);
+        const bool invalid = !states || atspi_state_set_contains(states, ATSPI_STATE_DEFUNCT);
+        if (states) g_object_unref(states);
+        if (invalid) { blocked = true; return nullptr; }
         auto *component = atspi_accessible_get_component_iface(node);
         if (component) {
             auto *child = atspi_component_get_accessible_at_point(component, horizontal, vertical, ATSPI_COORD_TYPE_SCREEN, &error);
             g_object_unref(component);
-            if (error) { g_error_free(error); error = nullptr; }
+            if (error) {
+                g_error_free(error);
+                if (child) g_object_unref(child);
+                blocked = true;
+                return nullptr;
+            }
             if (child && child != node) {
-                auto *found = hit(child, horizontal, vertical, budget, deadline);
+                auto *found = hit(child, horizontal, vertical, budget, deadline, blocked);
                 g_object_unref(child);
-                return found;
+                if (found || blocked) return found;
             } else if (child) g_object_unref(child);
         }
         const int count = atspi_accessible_get_child_count(node, &error);
-        if (error) { g_error_free(error); return nullptr; }
+        if (error) { g_error_free(error); blocked = true; return nullptr; }
         for (int index = 0; index < count && budget > 0 && Accessibility::monotonicMs() <= deadline; ++index) {
             auto *child = atspi_accessible_get_child_at_index(node, index, &error);
-            if (error) { g_error_free(error); error = nullptr; continue; }
+            if (error) { g_error_free(error); blocked = true; return nullptr; }
             auto *bounds = child ? atspi_accessible_get_component_iface(child) : nullptr;
             auto *rect = bounds ? atspi_component_get_extents(bounds, ATSPI_COORD_TYPE_SCREEN, &error) : nullptr;
             const bool contains = !error && rect && horizontal >= rect->x && vertical >= rect->y && horizontal < rect->x + rect->width && vertical < rect->y + rect->height;
+            const bool failed = error;
             if (error) { g_error_free(error); error = nullptr; }
             if (rect) g_boxed_free(ATSPI_TYPE_RECT, rect);
             if (bounds) g_object_unref(bounds);
-            auto *found = contains ? hit(child, horizontal, vertical, budget, deadline) : nullptr;
+            auto *found = contains && !failed ? hit(child, horizontal, vertical, budget, deadline, blocked) : nullptr;
             if (child) g_object_unref(child);
-            if (contains) return found;
+            if (failed) blocked = true;
+            if (found || blocked) return found;
+            if (contains) break;
         }
+        if (budget <= 0 || Accessibility::monotonicMs() > deadline) { blocked = true; return nullptr; }
         auto *text = atspi_accessible_get_text_iface(node);
         if (text) { g_object_unref(text); return ATSPI_ACCESSIBLE(g_object_ref(node)); }
         return nullptr;
@@ -209,9 +229,11 @@ struct Accessibility::Backend {
             const auto applicationPid = application ? atspi_accessible_get_process_id(application, &error) : 0;
             if (!error && relatedProcess(applicationPid, pid)) {
                 int budget = 128;
-                auto *target = hit(application, horizontal, vertical, budget, deadline);
+                bool blocked = false;
+                auto *target = hit(application, horizontal, vertical, budget, deadline, blocked);
+                if (blocked) result = {{"error", "POLICY_BLOCKED"}};
                 bool primaryOnly = false;
-                if (!target) {
+                if (!target && !blocked) {
                     AtspiAccessible *terminal = nullptr;
                     bool ambiguous = false;
                     budget = 128;
