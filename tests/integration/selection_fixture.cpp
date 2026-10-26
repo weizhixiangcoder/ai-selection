@@ -41,6 +41,20 @@ public slots:
         edit_->deselect();
         QTimer::singleShot(100, edit_, [this] { edit_->selectAll(); });
     }
+    void ClearSelections()
+    {
+        for (auto *control : controls_) control->deselect();
+        auto cursor = viewport_->textCursor();
+        cursor.clearSelection();
+        viewport_->setTextCursor(cursor);
+    }
+    void SelectAfter(int delay)
+    {
+        if (delay < 0 || delay > 2000) return;
+        edit_->setFocus(Qt::OtherFocusReason);
+        edit_->deselect();
+        QTimer::singleShot(delay, edit_, [this] { edit_->selectAll(); });
+    }
     void SelectControl(const QString &name)
     {
         for (auto *control : controls_) if (control->accessibleName() == name) {

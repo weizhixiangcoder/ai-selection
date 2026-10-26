@@ -65,8 +65,11 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         if (!enabled_ || candidate_.isEmpty() || pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) {
             Log::write(Log::Level::Debug, "capture.read.ignored", {{"code", "CANDIDATE_STALE"}}); return;
         }
+        if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         Log::write(Log::Level::Debug, "capture.read.start");
-        accessibility_.capture(current.pid, pressedAt_, candidate_, horizontal_, vertical_, primarySelection_ && primarySelection_->freshFor(current.pid, pressedAt_));
+        const bool primaryFresh = primarySelection_ && primarySelection_->freshFor(current.pid, pressedAt_);
+        Log::write(Log::Level::Debug, "capture.primary.freshness", {{"available", primaryFresh}});
+        accessibility_.capture(current.pid, pressedAt_, candidate_, horizontal_, vertical_, primaryFresh);
     });
     connect(&accessibility_, &Accessibility::initialized, this, [this](bool available) {
         Log::write(available ? Log::Level::Info : Log::Level::Error, "capture.atspi.ready", {{"available", available}});
@@ -78,13 +81,14 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
         if (!enabled_ || candidate_.isEmpty() || candidate != candidate_) return;
         const auto current = foreground();
         if (pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) return;
+        if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         if (result.value("primary_safe").toBool()) {
             if (!primarySelection_ || !primarySelection_->request(current.pid, pressedAt_, [this, candidate](const QString &text) {
                     primaryTimeout_.stop();
                     const auto latest = foreground();
                     if (!enabled_ || candidate_ != candidate || latest.pid != pressed_.pid || latest.window != pressed_.window
                         || latest.startTime != pressed_.startTime || !primarySelection_->freshFor(pressed_.pid, pressedAt_)
-                        || !validSelection(text)) {
+                        || Accessibility::monotonicMs() >= captureDeadline_ || !validSelection(text)) {
                         Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
                         send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
                         candidate_.clear();
@@ -101,14 +105,18 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, QObject *parent)
                 candidate_.clear();
                 pressed_ = {};
             }
-            if (!candidate_.isEmpty()) primaryTimeout_.start(1000);
+            if (!candidate_.isEmpty()) primaryTimeout_.start(int(qMin(qint64(1000), qMax(qint64(1), captureDeadline_ - Accessibility::monotonicMs()))));
             return;
         }
         if (result.contains("error")) {
-            Log::write(Log::Level::Debug, "capture.rejected", {{"code", result.value("error")}});
-            send("SelectionRejected", {{"error", result.value("error")}, {"candidate_id", candidate_}, {"session_generation", session_}});
-            candidate_.clear();
-            pressed_ = {};
+            const auto code = result.value("error").toString();
+            if ((code == "SELECTION_NOT_FRESH" || code == "SELECT_UNAVAILABLE" || code == "SELECTION_RANGE_UNSUPPORTED")
+                && Accessibility::monotonicMs() < captureDeadline_) {
+                Log::write(Log::Level::Debug, "capture.read.wait", {{"code", code}});
+                debounce_.start(80);
+                return;
+            }
+            rejectSelection(code);
             return;
         }
         finishSelection(result);
@@ -132,6 +140,16 @@ Agent::~Agent()
     unregisterMonitor();
     primarySelection_.reset();
     if (x11_) xcb_disconnect(x11_);
+}
+void Agent::rejectSelection(const QString &code)
+{
+    debounce_.stop();
+    primaryTimeout_.stop();
+    if (primarySelection_) primarySelection_->cancel();
+    Log::write(Log::Level::Debug, "capture.rejected", {{"code", code}});
+    send("SelectionRejected", {{"error", code}, {"candidate_id", candidate_}, {"session_generation", session_}});
+    candidate_.clear();
+    pressed_ = {};
 }
 void Agent::finishSelection(const QJsonObject &captured)
 {
@@ -435,6 +453,7 @@ void Agent::buttonRelease(int button, int horizontal, int vertical, const QStrin
     if (!enabled_ || area != area_ || button != 1 || pressed_.pid <= 0) return;
     horizontal_ = horizontal;
     vertical_ = vertical;
-    debounce_.start();
+    captureDeadline_ = Accessibility::monotonicMs() + 1200;
+    debounce_.start(60);
 }
 }

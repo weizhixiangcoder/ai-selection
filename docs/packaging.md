@@ -1,5 +1,11 @@
 # Debian 打包说明
 
+## 15. 0.1.5 浏览器异步选区修复
+
+- 代理增加固定1200ms捕获等待和安全终态，未新增运行依赖。Firefox用例补充实际产品入口和密码框拒绝，不安装测试探针/夹具；详细设计与验证见设计08。
+- 现场当前已安装0.1.4，本轮生成目标为`../ai-selection_0.1.5_amd64.deb`；安装后仍需从托盘退出旧后台再启动，单实例激活不会热换代理。历史0.2.4的数字排序更高但代码更旧。
+- `dpkg-buildpackage -us -uc -j8`退出0、包内CTest **8/8 PASS**及设计 **30/30 PASS**；Debug完整CTest **9/9 PASS**。主包只含两个产品程序及既有启动器/手册/说明，无探针/测试、凭据或VCS。未自动安装、读取用户真实选区、调用模型或停止用户进程。native源码包既有VCS归档问题仍未纳入此修复，源码归档禁分发；完整边界见实现状态0.1.5。
+
 ## 14. 0.1.4 无浮窗故障修复
 
 - 原生DDE监听及区域ID校验、安全viewport命中与新增测试，无新产品运行依赖，仍只安装两个产品程序。完整产品入口测试的DDE服务是替身，另有只连接空私有X显示的真实DDE安全检查，均不需要真实API Key。
@@ -55,7 +61,7 @@
 
 - 源码根 `debian/` 是唯一打包入口；设计 D11 已同步，不再使用 `packaging/debian/`。
 - 原生包 `3.0 (native)`，源码与 Debian 打包共同维护，debhelper compat 13，CMake/Ninja，`Rules-Requires-Root: no`。标准基线为 Debian Policy 4.7.4；实际环境是当前 DDE/SCALEOS，而非已认证的 Debian 13.5 发行镜像。
-- 当前包版本 `0.1.4`，对应 CMake 的 `0.1.4`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
+- 当前包版本 `0.1.5`，对应 CMake 的 `0.1.5`；native 版本不能含 `-1` 等 Debian 修订号。分发目标 `UNRELEASED`，不声明已发布。
 - `Maintainer` 和 changelog 签名身份来自当前 Git 配置 `weizhixiang <weizhixiang@hygon.com>`，不是另行确认的公司维护团队。正式发布前需确认并调整。
 - 仓库没有明确项目许可证与版权归属；copyright 的 UNKNOWN 是显式待办，不是授权声明。源码、原始需求/原型及第三方依赖的授权均须确认，不因内部使用而跳过审核。
 

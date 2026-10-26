@@ -41,6 +41,8 @@ ai-selection-agent  ←私有本地 IPC→  ai-selection（Qt / DTK 主程序）
 
 0.1.4取词代理优先直连原生`org.deepin.dde.XEventMonitor1`以保留DBus调用者PID，原生服务既未注册也不可激活时才使用旧`com.deepin.api.XEventMonitor`。RegisterFullScreen的返回值必须符合当前DDE区域ID契约，错误文本不是成功能力；不因当前代理存在就默认它可靠。服务选择在代理启动时完成，守护服务重启恢复仍需另验。
 
+0.1.5将“鼠标释放”与“浏览器已发布选区”解耦：取词代理在固定1200ms截止内等待当前候选的安全新鲜数据，主进程仍只收到最终SelectionReady/SelectionRejected。等待不延长候选身份、不复用旧快照；取消和失效仍终止，不增加轮询全文或浏览器插件。
+
 会话锁屏：立即关闭浮层，取消模型请求，撤销全部回写令牌，清除未持久化正文和内存密钥引用；解锁后不自动重放请求。已有持久化历史按保留策略存在。
 
 ## A03. 线程与事件循环

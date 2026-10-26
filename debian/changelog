@@ -1,3 +1,16 @@
+ai-selection (0.1.5) UNRELEASED; urgency=medium
+
+  * Wait for delayed browser selection notifications after mouse release,
+    with a fixed 1200 ms deadline and unchanged freshness/privacy guards.
+  * Cancel pending reads on invalidation and reject late results; add delayed,
+    cancelled and expired selection regressions.
+  * Exercise the actual Firefox agent/controller/visible-anchor chain rather
+    than only a point-read probe; synchronize probes with completed gestures.
+  * Add opt-in content-free freshness/wait diagnostics and document the
+    browser failure, implementation constraints and verification boundaries.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Mon, 26 Oct 2026 10:10:00 +0800
+
 ai-selection (0.1.4) UNRELEASED; urgency=medium
 
   * Prefer the native DDE XEventMonitor interface to preserve the caller PID;

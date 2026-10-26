@@ -13,6 +13,7 @@
 7. [运行诊断](diagnostics.md)：日志开关、后台实例激活、事件和安全收集。
 8. [PRD 6.1 本期范围对照](design/03-verification-and-delivery.md#v08-prd-61-本期范围对照)：逐项实现、测试与替换/插入阻塞；不要把合成通过视为完整需求交付。
 9. [划词故障验证记录](design/07-selection-capture-verification.md)：DDE原生/旧代理差异、编辑器完整入口链路、安装错包核对与验证边界。
+10. [浏览器入口验证](design/08-browser-selection-verification.md)：Firefox异步选区通知、固定等待截止、安全终态及完整产品入口回归。
 
 ## 维护规则
 

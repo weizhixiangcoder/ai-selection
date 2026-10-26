@@ -14,7 +14,11 @@ The native org.deepin.dde.XEventMonitor1 interface is preferred. Legacy proxy
 replies must contain valid area IDs; error strings never mean monitoring works.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.4 code.
+background process. Historical package 0.2.4 predates the current 0.1.5 code.
+
+Browser selection notifications may arrive after the first read. Version 0.1.5
+waits up to 1200 ms after release, without accepting stale selections or
+weakening password, source identity or PRIMARY ownership checks.
 
 Local inference requires a separately installed and configured Ollama service
 and model. No model is downloaded or started by this package. Cloud GPT via

@@ -42,6 +42,15 @@ check(
 )
 interface = contract["interface"]
 check(
+    "bounded_async_selection_wait",
+    contract["timing_ms"]["capture_retry_interval"] == 80
+    and contract["timing_ms"]["capture_release_deadline"] == 1200
+    and set(capture["retryable_capture_errors"]) == {"SELECTION_NOT_FRESH", "SELECT_UNAVAILABLE", "SELECTION_RANGE_UNSUPPORTED"}
+    and capture["retry_revalidates_source"] and capture["retry_preserves_original_press"]
+    and capture["cancel_discards_pending_retry"] and capture["late_capture_rejected"],
+    "bounded wait for asynchronous events, original gesture/source guards, cancellation and deadline remain terminal",
+)
+check(
     "native_monitor_and_safe_viewport_hit",
     capture["dde_monitor_preferred"] == "org.deepin.dde.XEventMonitor1"
     and capture["dde_monitor_legacy"] == "com.deepin.api.XEventMonitor"

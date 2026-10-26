@@ -91,6 +91,10 @@ def logging_checks(build):
 
 
 def inside(build):
+    if os.environ.get("AI_SELECTION_HOSTS_ONLY") == "1":
+        from real_host_checks import check_real_hosts
+        check_real_hosts(build)
+        return
     fixture = None
     try:
         fixture = subprocess.Popen([str(build / "selection-fixture")], stdout=subprocess.DEVNULL)
@@ -164,9 +168,10 @@ def main():
     parser.add_argument("--real-hosts", action="store_true", help="Also check installed Deepin Editor, Firefox and Deepin Terminal using synthetic documents")
     parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal"),
                         help="Limit optional real-host checks; repeat to select several")
+    parser.add_argument("--hosts-only", action="store_true", help="Run optional host checks without the fixture suite")
     arguments = parser.parse_args()
-    if arguments.host and not arguments.real_hosts:
-        parser.error("--host requires --real-hosts")
+    if (arguments.host or arguments.hosts_only) and not arguments.real_hosts:
+        parser.error("--host and --hosts-only require --real-hosts")
     build = arguments.build.resolve()
     if arguments.inside:
         inside(build)
@@ -201,6 +206,7 @@ def main():
                                GIO_USE_VFS="local", GTK_USE_PORTAL="0")
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
             environment["AI_SELECTION_REAL_HOSTS"] = ",".join(arguments.host or ("editor", "browser", "terminal"))
+            environment["AI_SELECTION_HOSTS_ONLY"] = "1" if arguments.hosts_only else "0"
             for variable, suffix in [("XDG_RUNTIME_DIR", "runtime"), ("XDG_CONFIG_HOME", "config"),
                                      ("XDG_CACHE_HOME", "cache"), ("XDG_DATA_HOME", "data")]:
                 folder = Path(directory) / suffix

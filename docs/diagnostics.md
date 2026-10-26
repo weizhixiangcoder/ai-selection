@@ -55,6 +55,8 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 - `CLOUD_UNAVAILABLE`、`LOCAL_UNAVAILABLE`：网络等不可用，结合Qt数值 `network_error`；0不代表整个任务成功。
 - `TASK_TIMEOUT`、`STREAM_INTERRUPTED`、`PROTOCOL_INVALID`：超时、响应中断或协议不符合要求。
 - `SELECTION_NOT_FRESH`：没有本次新鲜AT-SPI选区；若有同源新PRIMARY会尝试安全后备。
+- `capture.atspi.selection`记录选区事件到达；`capture.atspi.freshness`仅记录来源是否存在、新鲜度布尔值和事件年龄，`capture.primary.freshness`仅记录本次安全PRIMARY是否可用。`capture.read.wait`表示尚在固定1200ms等待窗；不输出事件源名称、网页、坐标或选区。
+- `CAPTURE_TIMEOUT`：本次释放后1200ms仍未得到安全新鲜选区，候选终止。浏览器通知异步到达时，首次`SELECTION_NOT_FRESH`本身不再立刻拒绝；仍不可放宽隐私/来源检查。修复及证据见`docs/design/08-browser-selection-verification.md`。
 - `SAFE_TARGET_UNAVAILABLE`、`POLICY_BLOCKED`：无法确认安全表面/祖先链，或密码/未知角色被阻断，不可通过关闭隐私检查绕过。
 - `PRIMARY_UNAVAILABLE`、`PRIMARY_TIMEOUT`：后备能力/新owner/来源或文本不满足契约，或1秒未完成；`capture.ready`的`method=atspi|primary`只记录方式，不记录选区。
 - `DDE_MONITOR_UNAVAILABLE`、`DDE_MONITOR_INVALID_AREA`：DBus调用失败或返回值不是有效32位区域ID；旧兼容代理可能把重复注册错误作为普通字符串返回，不能因此报告ready。0.1.4优先原生接口，`capture.monitor.ready`的固定代码`DDE_MONITOR_NATIVE|DDE_MONITOR_LEGACY`标识后端，不输出原始回复。

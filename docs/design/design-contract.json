@@ -21,7 +21,12 @@
     "fallback_bytes": 163840,
     "fallback_timeout_ms": 1000,
     "incr_supported": false,
-    "fallback_write_capability": "unsupported"
+    "fallback_write_capability": "unsupported",
+    "retryable_capture_errors": ["SELECTION_NOT_FRESH", "SELECT_UNAVAILABLE", "SELECTION_RANGE_UNSUPPORTED"],
+    "retry_revalidates_source": true,
+    "retry_preserves_original_press": true,
+    "cancel_discards_pending_retry": true,
+    "late_capture_rejected": true
   },
   "interface": {
     "languages": ["system", "zh_CN", "en_US"],
@@ -113,6 +118,8 @@
   },
   "timing_ms": {
     "candidate_debounce": 60,
+    "capture_retry_interval": 80,
+    "capture_release_deadline": 1200,
     "anchor_p95_target": 300,
     "menu_p95_target": 150,
     "warm_first_token_p95_target": 3000,

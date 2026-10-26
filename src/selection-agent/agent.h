@@ -27,6 +27,7 @@ private:
     void invalidate(const QString &reason);
     void drainXEvents();
     void finishSelection(const QJsonObject &result);
+    void rejectSelection(const QString &code);
     quint32 property(quint32 window, quint32 atom) const;
     bool pointerIsOurs() const;
     bool windowIsOurs(quint32 window) const;
@@ -44,6 +45,7 @@ private:
     QString session_;
     Foreground pressed_;
     qint64 pressedAt_ = 0;
+    qint64 captureDeadline_ = 0;
     int horizontal_ = 0;
     int vertical_ = 0;
     bool enabled_ = false;

@@ -2,6 +2,7 @@
 #include "accessibility.h"
 #include "domain/contracts.h"
 #include "domain/processidentity.h"
+#include "diagnostics/logging.h"
 #include <QFile>
 #include <QFileInfo>
 #include <QUuid>
@@ -27,6 +28,7 @@ struct Accessibility::Backend {
     {
         auto *backend = static_cast<Backend *>(data);
         if (backend->enabled) {
+            Log::write(Log::Level::Debug, "capture.atspi.selection");
             backend->resetSource();
             backend->source = event->source ? ATSPI_ACCESSIBLE(g_object_ref(event->source)) : nullptr;
             backend->selectedAt = Accessibility::monotonicMs();
@@ -257,12 +259,13 @@ struct Accessibility::Backend {
         return result;
     }
 #ifdef SELECTION_TEST_PROBE
-    AtspiAccessible *find(AtspiAccessible *node, const QString &control, int &budget, qint64 deadline)
+    AtspiAccessible *find(AtspiAccessible *node, const QString &control, int &budget, qint64 deadline, bool passwordPoint)
     {
         if (!node || --budget < 0 || Accessibility::monotonicMs() > deadline) return nullptr;
         GError *error = nullptr;
-        gchar *name = atspi_accessible_get_name(node, &error);
-        const bool matches = !error && name && QString::fromUtf8(name) == control;
+        gchar *name = passwordPoint ? nullptr : atspi_accessible_get_name(node, &error);
+        const bool matches = passwordPoint ? atspi_accessible_get_role(node, &error) == ATSPI_ROLE_PASSWORD_TEXT
+            : !error && name && QString::fromUtf8(name) == control;
         g_free(name);
         if (error) { g_error_free(error); return nullptr; }
         if (matches) return ATSPI_ACCESSIBLE(g_object_ref(node));
@@ -271,7 +274,7 @@ struct Accessibility::Backend {
         for (int index = 0; index < children && budget > 0; ++index) {
             auto *child = atspi_accessible_get_child_at_index(node, index, &error);
             if (error) { g_error_free(error); error = nullptr; continue; }
-            auto *found = find(child, control, budget, deadline);
+            auto *found = find(child, control, budget, deadline, passwordPoint);
             if (child) g_object_unref(child);
             if (found) return found;
         }
@@ -339,6 +342,9 @@ void Accessibility::capture(qint64 pid, qint64 since, const QString &candidate, 
     if (!ready_) { emit captured(candidate, {{"error", "A11Y_UNAVAILABLE"}}); return; }
     enqueue(backend_->context, [this, pid, since, candidate, horizontal, vertical, primaryFresh] {
         auto *backend = backend_;
+        Log::write(Log::Level::Debug, "capture.atspi.freshness", {{"available", backend->source != nullptr},
+            {"success", backend->selectedAt >= since && monotonicMs() - backend->selectedAt <= 1500},
+            {"elapsed_ms", backend->selectedAt ? monotonicMs() - backend->selectedAt : -1}});
         auto result = backend->enabled && backend->selectedAt >= since && monotonicMs() - backend->selectedAt <= 1500
             ? backend->read(backend->source, pid) : QJsonObject{{"error", "SELECTION_NOT_FRESH"}};
         const auto code = result.value("error").toString();
@@ -356,10 +362,10 @@ void Accessibility::probePoint(qint64 pid, int horizontal, int vertical)
         emit captured("probe", result);
     });
 }
-void Accessibility::probe(qint64 pid, const QString &control)
+void Accessibility::probe(qint64 pid, const QString &control, bool passwordPoint)
 {
     if (!ready_) { emit captured("probe", {{"error", "A11Y_UNAVAILABLE"}}); return; }
-    enqueue(backend_->context, [this, pid, control] {
+    enqueue(backend_->context, [this, pid, control, passwordPoint] {
         auto *desktop = atspi_get_desktop(0);
         GError *error = nullptr;
         AtspiAccessible *target = nullptr;
@@ -370,12 +376,22 @@ void Accessibility::probe(qint64 pid, const QString &control)
             if (error) { g_error_free(error); error = nullptr; continue; }
             if (application && atspi_accessible_get_process_id(application, &error) == pid && !error) {
                 int budget = 256;
-                target = backend_->find(application, control, budget, monotonicMs() + 2000);
+                target = backend_->find(application, control, budget, monotonicMs() + 2000, passwordPoint);
             }
             if (error) { g_error_free(error); error = nullptr; }
             if (application) g_object_unref(application);
         }
-        const auto result = backend_->read(target, pid);
+        QJsonObject result;
+        if (passwordPoint) {
+            auto *component = target ? atspi_accessible_get_component_iface(target) : nullptr;
+            auto *rect = component ? atspi_component_get_extents(component, ATSPI_COORD_TYPE_SCREEN, &error) : nullptr;
+            if (!error && rect && rect->width > 0 && rect->height > 0)
+                result = {{"x", rect->x + rect->width / 2}, {"y", rect->y + rect->height / 2}};
+            else result = {{"error", "SELECT_UNAVAILABLE"}};
+            if (rect) g_boxed_free(ATSPI_TYPE_RECT, rect);
+            if (component) g_object_unref(component);
+            if (error) g_error_free(error);
+        } else result = backend_->read(target, pid);
         if (target) g_object_unref(target);
         if (desktop) g_object_unref(desktop);
         emit captured("probe", result);
