@@ -12,6 +12,21 @@ static QString agentExecutable;
 class IpcTests : public QObject {
     Q_OBJECT
 private slots:
+    void closeWithPendingWriteDoesNotReenterDestroyedBuffer()
+    {
+        int failures = 0;
+        for (int attempt = 0; attempt < 50; ++attempt) {
+            int descriptors[2];
+            QVERIFY(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) == 0);
+            {
+                Channel sender(descriptors[0]);
+                connect(&sender, &Channel::failed, this, [&](const QString &) { ++failures; });
+                QVERIFY(sender.send(envelope("Pending", "synthetic", {{"text", QString(4096, 'a')}})));
+            }
+            close(descriptors[1]);
+        }
+        QCOMPARE(failures, 0);
+    }
     void fragmentedFrame()
     {
         int descriptors[2];

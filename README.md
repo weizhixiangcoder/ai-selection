@@ -1,7 +1,13 @@
-# AI 划词 · 0.1.9 开发基线
+# AI 划词 · 0.1.10 开发基线
 
-C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11，与输入法无关。
-默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。交互基线含PRD6.1四项横向菜单、更多分组、拖拽提示、结果面板与多轮追问；本轮按第8/9/10章补齐配置与交互。**替换/插入仍缺认证宿主事务，6.1及第8/9/10章尚未全部完成**；自动端云回退、加密历史、混合DPI和五类真实应用认证也未完成，不是完整首版。
+C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11。取词独立于输入法；按用户最新要求，新增可选Fcitx5桥接兼容写回。
+默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。交互基线含PRD6.1四项横向菜单、更多分组、拖拽提示、结果面板与多轮追问。**Fcitx兼容提交不等于认证原子替换，也不提供独立插入；6.1及第8/9/10章尚未全部完成**；自动端云回退、加密历史、混合DPI和五类真实应用认证也未完成，不是完整首版。
+
+## Fcitx兼容写回
+
+0.1.10随包提供原生Fcitx5桥接插件，不依赖AI随航的安装或`/uosai`接口。安装新包后，退出旧AI划词后台，并通过输入法菜单重启Fcitx5或重新登录，再运行`ai-selection --settings`。程序不会自动重启或切换输入法。
+
+在通过Fcitx5输入模块连接的可编辑输入框中重新选中文字，生成完整结果后，符合条件时出现“写回 / 替换（Fcitx兼容）”。点击后默认“不”确认；接受才向捕获时的原输入上下文提交一次正文。宿主可能替换仍有效的选区或插入文本，提交后请检查结果；不保证原子事务、不自动重试。插件缺失、目标受限/只读/失效、程序名或可用选区不匹配时不提供按钮，仍可复制。设置可关闭“启用Fcitx5兼容写回”。详见[实现及边界](docs/design/14-fcitx-compatible-writeback.md)。
 
 ## 当前划词改进
 
@@ -15,13 +21,13 @@ C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11
 
 编辑器、默认Firefox、显式强制无障碍Firefox和Deepin Terminal的双击/拖选已通过隔离完整入口验证；合成密码手势不显示入口，Qt密码目标即使发布新PRIMARY仍明确拒绝。WPS验证仍阻塞于临时配置的首次许可/隐私弹窗；PDF等剩余结果见12章。不能承诺所有应用、所有密码控件或所有可见文字均可取词。09/10/11章保留历史证据，当前以12章为准。
 
-安装本轮包请明确选择 `ai-selection_0.1.9_amd64.deb`，不要用通配符误装历史高版本号旧包；退出旧后台再执行 `ai-selection --settings --debug`。
+安装本轮包请明确选择 `ai-selection_0.1.10_amd64.deb`，不要用通配符误装历史高版本号旧包；退出旧后台再执行 `ai-selection --settings --debug`。
 
 ## 快速使用与 API Key
 
 安装后从托盘退出旧进程，再执行 `ai-selection --settings`。在云端模式填写你自己的 API Key，点击“保存模型配置”；成功后点击“测试已保存的云端配置”，再用鼠标重新选择文本，点击 AI 入口和技能。
 
-保留0.1.5的浏览器异步选区修复：释放后同一候选最多等待1200ms，仍需本次新鲜选区和来源/策略检查。DDE原生监听兼容源与编辑器视口修复保留；请明确安装`ai-selection_0.1.9_amd64.deb`，退出旧后台后重启。历史浏览器故障见[浏览器故障记录](docs/design/08-browser-selection-verification.md)，早期错包与编辑器问题见[划词故障验证记录](docs/design/07-selection-capture-verification.md)。历史0.2.4代码更旧但数字更高，不按通配符选包。
+保留0.1.5的浏览器异步选区修复：释放后同一候选最多等待1200ms，仍需本次新鲜选区和来源/策略检查。DDE原生监听兼容源与编辑器视口修复保留；请明确安装`ai-selection_0.1.10_amd64.deb`，退出旧后台后重启。历史浏览器故障见[浏览器故障记录](docs/design/08-browser-selection-verification.md)，早期错包与编辑器问题见[划词故障验证记录](docs/design/07-selection-capture-verification.md)。历史0.2.4代码更旧但数字更高，不按通配符选包。
 
 点击 AI 入口后默认横向显示“解释 / 翻译 / 总结 / 扩写”，更多菜单提供“润色 / 问 AI / 对此应用隐藏 / 更多设置”。最左侧手柄可拖动，悬停提示“拖拽移动划词窗口”。结果完成后可复制、重新生成或继续问 AI；输入问题后点击发送或 Ctrl+Enter，不自动发送建议问题。追问携带当前选区会话已完成问答；重新生成替换最近一轮，不累积旧版本。新选区或关闭面板即清空临时会话。
 
@@ -44,6 +50,8 @@ API Key 按用户要求保存为 `~/.config/ai-selection/credentials.json`（遵
 ## 构建与验证
 
 当前环境需 CMake、Ninja、GCC、Qt6 6.8、DTK6、AT-SPI2/GIO、XCB/XFixes/XRes、Xlib/XTest/XFixes 开发包（新增 `libx11-dev`、`libxtst-dev`、`libxfixes-dev`）及 Qt LinguistTools（`qt6-l10n-tools`、`qt6-tools-dev`），无libsecret依赖。
+
+0.1.10还需`libfcitx5core-dev (>=5.1.12)`（及其config/utils开发依赖）构建随包插件；运行兼容写回需要Fcitx5。无需安装AI随航或修改系统无障碍设置。
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug

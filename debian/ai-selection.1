@@ -1,4 +1,4 @@
-.TH AI-SELECTION 1 "2026-10-27" "AI Selection 0.1.9" "User Commands"
+.TH AI-SELECTION 1 "2026-10-27" "AI Selection 0.1.10" "User Commands"
 .SH NAME
 ai-selection \- AI text-selection assistant for a DDE/X11 user session
 .SH SYNOPSIS
@@ -23,6 +23,14 @@ The current baseline defaults to cloud GPT via Responses and can also use a
 separately configured local Ollama service.
 It does not yet implement automatic cloud fallback, encrypted history, or certified
 text replacement and insertion.
+.PP
+Optional compatible writeback uses the bundled Fcitx5 addon. After installation,
+restart Fcitx5 yourself or log in again; the package never restarts input methods.
+After a complete result, eligible input fields offer Write back / Replace (Fcitx).
+Confirmation defaults to No. A one-shot commit targets the captured input context;
+the host may replace a remaining selection or insert text. Submission is not an
+acknowledgement of a successful edit or an atomic replacement. Verify the result.
+No automatic retry, simulated typing, clipboard paste or independent insert is used.
 The package enables desktop autostart, configurable in settings, but does not
 install a model or change system-wide accessibility settings.
 .PP

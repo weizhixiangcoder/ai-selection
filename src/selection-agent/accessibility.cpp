@@ -69,6 +69,7 @@ struct Accessibility::Backend {
         if (!relatedProcess(pid, expectedPid) || pid == getpid() || pid == getppid()) return reject("IDENTITY_MISMATCH");
         AtspiAccessible *ancestor = ATSPI_ACCESSIBLE(g_object_ref(target));
         bool safe = false;
+        bool readOnly = true;
         const auto deadline = Accessibility::monotonicMs() + 800;
         for (int depth = 0; ancestor && depth < 64 && Accessibility::monotonicMs() < deadline; ++depth) {
             const auto role = atspi_accessible_get_role(ancestor, &error);
@@ -78,6 +79,8 @@ struct Accessibility::Backend {
                 return reject("POLICY_BLOCKED");
             }
             auto *states = atspi_accessible_get_state_set(ancestor);
+            if (depth == 0 && states) readOnly = atspi_state_set_contains(states, ATSPI_STATE_READ_ONLY)
+                || !atspi_state_set_contains(states, ATSPI_STATE_EDITABLE);
             if (!states || atspi_state_set_contains(states, ATSPI_STATE_DEFUNCT)) {
                 if (states) g_object_unref(states);
                 g_object_unref(ancestor);
@@ -101,7 +104,7 @@ struct Accessibility::Backend {
         if (error) { g_error_free(error); g_object_unref(text); return reject("POLICY_BLOCKED"); }
         if (primaryOnly) {
             g_object_unref(text);
-            return primaryRole && allowPrimary ? QJsonObject{{"primary_safe", true}} : reject("POLICY_BLOCKED");
+            return primaryRole && allowPrimary ? QJsonObject{{"primary_safe", true}, {"read_only", readOnly}} : reject("POLICY_BLOCKED");
         }
         const int count = atspi_text_get_n_selections(text, &error);
         if (error || count != 1) {
@@ -110,7 +113,7 @@ struct Accessibility::Backend {
             if (error) g_error_free(error);
             g_object_unref(text);
             if (emptyBaseline) return saveBaseline(target, -1, -1);
-            if (primarySafe) return {{"primary_safe", true}};
+            if (primarySafe) return {{"primary_safe", true}, {"read_only", readOnly}};
             return reject("SELECTION_RANGE_UNSUPPORTED");
         }
         auto *range = atspi_text_get_selection(text, 0, &error);
@@ -149,6 +152,7 @@ struct Accessibility::Backend {
         g_object_unref(text);
         if (!unchanged) return reject("SELECTION_CHANGED");
         return {{"selection_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}, {"text", selected},
+            {"read_only", readOnly},
             {"pid", qint64(pid)}, {"start", start}, {"end", end}, {"capture_method", "atspi"},
             {"privacy", classify(selected) == Privacy::Normal ? "Normal" : "LocalOnly"},
             {"write_capability", "unsupported"}, {"offset_encoding", "atspi-native-unverified"}};

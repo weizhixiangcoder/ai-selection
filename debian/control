@@ -6,10 +6,12 @@ Rules-Requires-Root: no
 Build-Depends:
  debhelper-compat (= 13),
  cmake (>= 3.25),
+ dbus-daemon <!nocheck>,
  desktop-file-utils <!nocheck>,
  libatspi2.0-dev,
  libdtk6widget-dev,
  libglib2.0-dev,
+ libfcitx5core-dev (>= 5.1.12),
  libx11-dev,
  libxcb1-dev,
  libxcb-res0-dev,
@@ -32,11 +34,13 @@ Depends:
  at-spi2-core,
  ca-certificates,
  dbus-user-session,
+ fcitx5 (>= 5.1.12),
  qt6-qpa-plugins,
  qt6-translations-l10n
 Description: system-wide AI text-selection assistant for DDE/X11
  AI Selection is a desktop application that offers AI actions for explicitly
- selected text in a DDE/X11 user session. It is independent of input methods.
+ selected text in a DDE/X11 user session. Capture is independent of input
+ methods; optional compatible writeback uses the included Fcitx5 addon.
  .
  This development baseline defaults to a configured cloud GPT service and can
  also use local Ollama. API keys are stored in a private user configuration

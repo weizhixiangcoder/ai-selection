@@ -7,6 +7,7 @@ class Channel : public QObject {
     Q_OBJECT
 public:
     explicit Channel(qintptr descriptor, QObject *parent = nullptr);
+    ~Channel() override;
     bool send(const QJsonObject &message);
     bool isOpen() const;
 signals:

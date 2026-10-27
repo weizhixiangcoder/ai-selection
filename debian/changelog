@@ -1,3 +1,21 @@
+ai-selection (0.1.10) UNRELEASED; urgency=medium
+
+  * Add an independently implemented Fcitx5 addon and optional compatible
+    writeback, following the user-approved input-context commit approach.
+  * Bind a short-lived one-shot lease to the original context and caller;
+    reject protected/terminal targets and changed verified selections, pin
+    the service owner, restore only the original source, and never auto-retry.
+  * Add bilingual full-result writeback and default-No confirmation, settings,
+    cancellation and honest sent/unknown outcomes without clipboard pasting.
+  * Add isolated bridge and UI regressions; synchronize the input-method
+    exception, design contract, acceptance plan and packaging dependencies.
+    Keep native atomic replacement and independent insertion uncertified.
+    Declare dbus-daemon for private-session test builds.
+  * Disconnect socket callbacks before Channel members are destroyed to
+    avoid a teardown use-after-free exposed by pending-write integration tests.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Tue, 27 Oct 2026 21:25:00 +0800
+
 ai-selection (0.1.9) UNRELEASED; urgency=medium
 
   * Audit the local UOS AI Xorg capture and Fcitx writeback paths; document

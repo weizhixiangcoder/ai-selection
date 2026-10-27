@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ai-selection VERSION 0.1.9 LANGUAGES CXX)
+project(ai-selection VERSION 0.1.10 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -11,6 +11,15 @@ find_package(PkgConfig REQUIRED)
 pkg_check_modules(ATSPI REQUIRED IMPORTED_TARGET atspi-2 gio-2.0)
 pkg_check_modules(X11_HOOK REQUIRED IMPORTED_TARGET x11 xtst xfixes)
 pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-xfixes xcb-res)
+find_package(Fcitx5Core 5.1.12 REQUIRED)
+include(GNUInstallDirs)
+add_library(selection-fcitx-bridge STATIC src/fcitx-bridge/bridge.cpp src/fcitx-bridge/bridge.h)
+set_target_properties(selection-fcitx-bridge PROPERTIES AUTOMOC OFF POSITION_INDEPENDENT_CODE ON)
+target_link_libraries(selection-fcitx-bridge PUBLIC Fcitx5::Core)
+target_include_directories(selection-fcitx-bridge PUBLIC src)
+add_library(ai-selection-fcitx MODULE src/fcitx-bridge/factory.cpp)
+set_target_properties(ai-selection-fcitx PROPERTIES AUTOMOC OFF)
+target_link_libraries(ai-selection-fcitx PRIVATE selection-fcitx-bridge)
 add_library(selection-core STATIC
     src/diagnostics/logging.cpp src/diagnostics/logging.h
     src/domain/contracts.cpp src/domain/contracts.h
@@ -26,6 +35,7 @@ target_link_libraries(selection-ai PUBLIC selection-core)
 add_library(selection-accessibility STATIC src/selection-agent/accessibility.cpp src/selection-agent/accessibility.h)
 target_link_libraries(selection-accessibility PUBLIC selection-core PkgConfig::ATSPI)
 add_executable(ai-selection-agent src/selection-agent/main.cpp
+    src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h
     src/selection-agent/primaryselection.cpp src/selection-agent/primaryselection.h
     src/selection-agent/agent.cpp src/selection-agent/agent.h
     src/selection-agent/x11gesture.cpp src/selection-agent/x11gesture.h)
@@ -46,6 +56,21 @@ include(CTest)
 option(SELECTION_ENABLE_DESKTOP_TESTS "Run synthetic desktop checks with Xephyr and a private D-Bus" OFF)
 if(BUILD_TESTING)
     find_package(Qt6 REQUIRED COMPONENTS Test)
+    find_program(DBUS_RUN_SESSION_PROGRAM dbus-run-session REQUIRED)
+    add_executable(fcitx-bridge-fixture tests/integration/fcitx_bridge_fixture.cpp)
+    set_target_properties(fcitx-bridge-fixture PROPERTIES AUTOMOC OFF)
+    target_link_libraries(fcitx-bridge-fixture PRIVATE selection-fcitx-bridge)
+    add_executable(fcitx-writeback-tests tests/integration/fcitx_writeback_tests.cpp
+        src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h)
+    target_include_directories(fcitx-writeback-tests PRIVATE src)
+    target_link_libraries(fcitx-writeback-tests PRIVATE Qt6::DBus Qt6::Test)
+    add_test(NAME fcitx-writeback COMMAND ${DBUS_RUN_SESSION_PROGRAM} --
+        $<TARGET_FILE:fcitx-writeback-tests> $<TARGET_FILE:fcitx-bridge-fixture>)
+    set_tests_properties(fcitx-writeback PROPERTIES TIMEOUT 40)
+    add_executable(fcitx-host-tests tests/integration/fcitx_host_tests.cpp
+        src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h)
+    target_include_directories(fcitx-host-tests PRIVATE src)
+    target_link_libraries(fcitx-host-tests PRIVATE Qt6::Widgets Qt6::DBus Qt6::Test)
     add_executable(feature-preferences-tests tests/unit/feature_preferences_tests.cpp)
     target_link_libraries(feature-preferences-tests PRIVATE selection-core Qt6::Test)
     add_test(NAME feature-preferences COMMAND feature-preferences-tests)
@@ -114,5 +139,6 @@ if(BUILD_TESTING)
 endif()
 install(TARGETS ai-selection ai-selection-agent RUNTIME DESTINATION bin)
 
-# Agent CLI（skill 分支）：状态/设置/诊断入口，不触及选区与对话内容
 add_subdirectory(cli)
+install(TARGETS ai-selection-fcitx LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}/fcitx5)
+install(FILES src/fcitx-bridge/ai-selection-bridge.conf DESTINATION share/fcitx5/addon)

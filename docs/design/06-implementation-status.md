@@ -1,6 +1,28 @@
 # 06 实现状态与 AI 接手指南
 
-## 2026-10-27 研究与设计补充（运行实现未变）
+## 当前迭代：0.1.10 Fcitx5兼容写回
+
+- 用户最新批准参考AI随航的输入法提交机制；D16/ADR-027/[14章](14-fcitx-compatible-writeback.md)覆盖旧绝对不接入输入法的约束。取词仍独立于输入法；独立实现并随包交付Fcitx5 addon，不依赖`/uosai`，不复制UOS源码。
+- `FcitxBridge`绑定原IC UUID、调用者、5分钟一次性token与可用选区；`FcitxWriter`固定服务owner且异步限时；agent重验来源PID/窗口/启动时间、锁屏/隐藏，并受控恢复原窗口，不从第三应用抢焦点。敏感/终端及已知只读拒绝，关闭/重选等撤销权限，不模拟按键或粘贴。
+- 完整、未截断结果才开放单独“写回 / 替换（Fcitx兼容）”，默认No确认；可在设置关闭。COMMIT_SENT明确只表示输入法调用，不是宿主编辑ACK；超时/中断不自动重试。无surroundingText时选区不可核实，宿主可能替换或插入，不能冒充原子替换，独立插入仍未实现。
+- 新增真实桥类+合成IC的私有总线测试，以及实际Fcitx5加载addon→Qt输入框的隔离提交、焦点往返、撤销/密码/剪贴板测试；控制器另测确认/取消/失效及一次IPC。代表WPS/浏览器的完整取词→模型→写回尚未验收，不能沿用0.1.9默认Firefox取词通过来宣称写回兼容。
+- 新的带待发送数据的IPC关闭用例暴露`Channel`成员析构时socket信号可能回调已销毁buffer，已增加显式断开/关闭及50轮回归；不是通过绕过回写守卫规避崩溃。
+- 当前系统只有Fcitx5运行库、无开发包且无免密sudo；开发使用临时目录解包的Debian 5.1.12-2 SDK链接系统同版本库，未安装依赖、未重启用户输入法/应用。正常Debian构建须先安装`libfcitx5core-dev`，不能把临时SDK构建称为原命令包构建通过。
+
+### 本轮实际验证（2026-10-27）
+
+| 项目 | 执行结果与边界 |
+| --- | --- |
+| Debug构建 | 临时SDK前缀下`cmake --build build -j8`通过；Qt6.8.2、系统Fcitx5.1.12；没有修改系统SDK或安装新包 |
+| 非桌面回归 | `ctest --test-dir build -E isolated-desktop --output-on-failure` **10/10 PASS**；含桥接一次性/调用者/焦点/选区/敏感与终端/取消/失联、UI双语及IPC析构回归 |
+| 定向实际输入模块 | `python3 tests/integration/run_desktop_checks.py --build build --fcitx-only`通过；私有总线/显示中运行真实Fcitx5并加载本次addon，Qt输入框完成原文替换、焦点往返、一次提交、Undo、密码拒绝与CLIPBOARD不变；控制器默认No/取消/失效/单次IPC通过 |
+| 完整桌面回归 | **未通过**。多轮执行出现AT-SPI基线准备/新鲜度或SelectionReady不稳定失败；最后一次AT-SPI、UI、实际Fcitx模块及前两轮锁屏生命周期通过，第三轮`desktop_guard_tests.cpp`兼容取词预期被`POLICY_BLOCKED`拒绝。根因尚未定位，不能断言仅为环境问题，也不能宣称完整11/11通过；未放宽隐私或新鲜度守卫 |
+| CMake安装暂存 | `/usr/bin/ai-selection`、`/usr/bin/ai-selection-agent`、`/usr/lib/x86_64-linux-gnu/fcitx5/libai-selection-fcitx.so`与addon配置四项正确；插件链接系统Fcitx库、无临时SDK RPATH，无测试程序安装；不等于Debian完整打包/安装验收 |
+| 静态一致性 | 设计 **36/36 PASS**，翻译175项/0未完成，两个desktop文件、Python语法、changelog解析与`git diff --check`通过 |
+
+尚未执行用户WPS/浏览器可编辑文档的完整取词→模型→确认→agent恢复焦点→写回验收；分层测试不能代替该验收，尤其不能用Qt合成宿主结果外推WPS/Chromium。旧0.1.9取词通过记录仍是历史证据。
+
+## 历史设计补充：2026-10-27，0.1.9（仅研究）
 
 - 完成本地`uos-ai@7d3d6af0cc1b2ca0bd656df8762ac173db8e96cd`的[取词源码审查](../research/uos-ai-selection-audit.md)与[写回/替换审查](../research/uos-ai-writeback-audit.md)。原仓库未修改，未编译/运行UOS AI、未操作真实桌面或输入法，未新增宿主实测。
 - [13章增强方案](13-uos-ai-technical-enhancement.md)/D15/ADR-026/T31补充按候选的信号汇合、来源证据、有界PRIMARY目标协商、对象分类及宿主条件事务桥验证。上述新增模块/用例**尚未实现/执行**，运行仍为下述0.1.9，不因研究提高兼容等级。
@@ -8,7 +30,7 @@
 - 下一步先补无正文诊断、WPS初始化后取词证据，并尽早验证指定编辑器/办公软件的宿主事务可行性；不要先假定通用EditableText可认证。默认Firefox的既有通过与WPS/PDF未完成仍以下述历史实证及12章为准。
 - 本轮验证：设计一致性 **35/35 PASS**（含31组验收计划的引用校验，不代表31组运行测试通过）、校验脚本语法及`git diff --check`通过，changelog可解析且版本仍为0.1.9；未重新运行CTest或构建包，未改变运行代码。
 
-## 当前迭代：0.1.9 Crow启发的独立PRIMARY兼容
+## 历史迭代：0.1.9 Crow启发的独立PRIMARY兼容
 
 - 已修复默认Firefox的共同AT-SPI资格门禁：保持AT-SPI优先，接口缺失白名单允许独立读取本次同源新鲜PRIMARY；不复制Crow源码、不模拟Ctrl+C、不读CLIPBOARD。`Agent::requestPrimary`统一返回守卫；`contracts.*`共享白名单，明确密码/未知/失效拒绝不降级。
 - 兼容快照`capture_method=primary-compat/privacy_verified=false`，仍只读。新增默认启用、可关闭的`capture/primaryCompatibility`；兼容引用发送本地或云端模型前须默认No确认，仅本次选区有效，失效/取消不请求。不能把文本`Normal`误当控件隐私验证；严格隐私部署应关闭兼容取词。详见D14/ADR-025/T30。

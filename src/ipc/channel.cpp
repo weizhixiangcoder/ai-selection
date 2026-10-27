@@ -17,6 +17,11 @@ Channel::Channel(qintptr descriptor, QObject *parent) : QObject(parent)
     if (!socket_.setSocketDescriptor(descriptor))
         QMetaObject::invokeMethod(this, [this] { fail("IPC_DESCRIPTOR_INVALID"); }, Qt::QueuedConnection);
 }
+Channel::~Channel()
+{
+    disconnect(&socket_, nullptr, this, nullptr);
+    socket_.abort();
+}
 bool Channel::isOpen() const { return !failed_ && socket_.state() == QLocalSocket::ConnectedState; }
 void Channel::fail(const QString &code)
 {

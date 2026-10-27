@@ -17,6 +17,32 @@ using namespace Selection;
 class ScopeUiTests : public QObject {
     Q_OBJECT
 private slots:
+    void fcitxWritebackOnlyUsesCompleteResult()
+    {
+        ResultPanel panel(QStringLiteral("翻译"), "original");
+        auto *writeback = panel.findChild<QPushButton *>("fcitxWriteback");
+        QVERIFY(writeback->isHidden());
+        panel.setWritebackAvailable(true);
+        QVERIFY(!writeback->isEnabled());
+        panel.begin({}, "busy");
+        panel.updateText("partial");
+        QSignalSpy requested(&panel, &ResultPanel::writebackRequested);
+        writeback->click();
+        QCOMPARE(requested.size(), 0);
+        const QString complete = QStringLiteral("  中文🙂\n    spacing  ");
+        panel.finish(complete, "done");
+        writeback->click();
+        QCOMPARE(requested.size(), 1);
+        QCOMPARE(requested.first().first().toString(), complete);
+        panel.setWritebackPending(true);
+        QVERIFY(!writeback->isEnabled());
+        QVERIFY(!panel.findChild<QPushButton *>("regenerateResult")->isEnabled());
+        panel.writebackFinished("COMMIT_SENT");
+        QVERIFY(writeback->isHidden());
+        panel.setWritebackAvailable(true);
+        panel.fail("failed", true);
+        QVERIFY(!writeback->isEnabled());
+    }
     void featureSettingsEditReorderAndReset()
     {
         FeatureSettings settings(FeaturePreferences{});

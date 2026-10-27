@@ -246,6 +246,10 @@ private slots:
         const auto selected = find("SelectionReady").value("payload").toObject();
         QCOMPARE(selected.value("text").toString(), QStringLiteral("  SAFE 中文🙂 tail  "));
         QCOMPARE(selected.value("write_capability").toString(), "unsupported");
+        QVERIFY(channel.send(envelope("FcitxCommit", generation, {{"session_generation", "unlocked"},
+            {"selection_id", "stale-selection"}, {"transaction_id", "synthetic-stale-write"}, {"text", "must-not-write"}})));
+        QTRY_VERIFY(!find("FcitxOutcome").isEmpty());
+        QCOMPARE(find("FcitxOutcome").value("payload").toObject().value("code").toString(), "WRITE_REJECTED");
         QCOMPARE(selected.value("candidate_id").toString(), find("Candidate").value("payload").toObject().value("candidate_id").toString());
         messages.clear();
         monitor.KeyPress("a", 500, 500, "0123456789abcdef0123456789abcdef");

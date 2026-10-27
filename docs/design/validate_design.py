@@ -131,7 +131,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 31, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 32, f"{len(acceptance_ids)} test groups")
 
 uos_review = contract["uos_ai_review"]
 check(
@@ -149,7 +149,6 @@ check(
         "candidate_signal_join", "bounded_source_evidence", "bounded_primary_targets",
         "object_only_classification", "certified_host_bridge",
     }
-    and not contract["scope"]["input_method_integration"]
     and "D15." in design["02-detailed-design.md"]
     and "ADR-026" in design["05-decisions-and-risks.md"] and "T31" in acceptance_ids
     and all(path.exists() for path in (
@@ -188,12 +187,12 @@ check(
         "result_panel", "copy_replace_insert_regenerate_followup", "more_settings"
     }
     and "copy_regenerate_followup" in scope_6_1["implemented_interactions"]
-    and scope_6_1["writeback_status"] == "blocked_uncertified_host_transaction"
+    and scope_6_1["writeback_status"] == "fcitx_compatible_available_native_uncertified"
     and not scope_6_1["writeback_controls_for_unsupported_host"]
     and scope_6_1["session_turn_limit"] == contract["limits"]["conversation_turns"]
     and scope_6_1["session_input_limit_bytes"] == 65536
     and not scope_6_1["persistent_conversation_history"],
-    "PRD 6.1 tracked item-by-item; copy/followup implemented, uncertified writeback stays explicit blocker",
+    "PRD 6.1: separate compatible Fcitx submission; certified replacement/independent insertion remain blocked",
 )
 
 credentials = contract["api_credentials"]
@@ -263,8 +262,33 @@ check(
     "no_wayland_no_global_shortcut",
     not contract["scope"]["wayland"]
     and not contract["scope"]["global_activation_shortcut"]
-    and not contract["scope"]["input_method_integration"],
-    "DDE/X11, no global activation shortcut, no IM integration",
+    and contract["scope"]["input_method_integration"] and not contract["scope"]["input_method_capture"],
+    "DDE/X11, no global activation shortcut; capture independent of optional IM writeback",
+)
+
+fcitx_writeback = contract["fcitx_compatible_writeback"]
+check(
+    "fcitx_compatible_submission_not_native_edit_transaction",
+    fcitx_writeback["version"] == "0.1.10" and fcitx_writeback["enabled_by_default"]
+    and fcitx_writeback["configuration_key"] == "writeback/fcitxEnabled"
+    and fcitx_writeback["backend"] == "bundled_fcitx5_addon"
+    and fcitx_writeback["service"] == "org.deepin.AISelection.FcitxBridge1"
+    and fcitx_writeback["confirmation_default"] == "No"
+    and all(fcitx_writeback[field] for field in (
+        "capture_independent_of_input_method", "original_context_uuid_required", "source_identity_revalidated",
+        "service_owner_pinned", "caller_bound_one_shot_token", "surrounding_selection_checked_when_valid",
+        "unverified_selection_is_compatibility_only", "protected_terminal_denied", "complete_untransformed_result_only",
+    ))
+    and not any(fcitx_writeback[field] for field in (
+        "third_application_focus_steal", "automatic_retry", "clipboard_paste", "simulated_input",
+        "native_atomic_replace_certified", "independent_insert_supported", "commit_sent_is_host_ack",
+    ))
+    and fcitx_writeback["lease_ttl_ms"] == 300000 and fcitx_writeback["maximum_leases"] == 64
+    and fcitx_writeback["focus_restore_deadline_ms"] == 1500 and fcitx_writeback["ui_deadline_ms"] == 4000
+    and set(fcitx_writeback["terminal_outcomes"]) == {"CommitSent", "RejectedNoChange", "OutcomeUnknown"}
+    and "D16." in design["02-detailed-design.md"] and "ADR-027" in design["05-decisions-and-risks.md"]
+    and "T32" in acceptance_ids and (ROOT / "14-fcitx-compatible-writeback.md").exists(),
+    "user-approved Fcitx exception: original one-shot context, default-No confirmation, honest sent/unknown, no paste or atomic claim",
 )
 
 known_sections = set()

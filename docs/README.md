@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新0.1.10：[Fcitx5兼容写回](design/14-fcitx-compatible-writeback.md)已按用户批准接入。取词仍独立于输入法，兼容提交与认证事务替换/独立插入分开；旧UOS研究结论按当时基线保留，不覆盖本轮限定例外。
+
 所有持续维护的设计文档均在本项目内；代码、设计及实现状态应作为同一变更一并交付，不维护源码外的另一套设计。
 
 ## 阅读顺序
@@ -23,6 +25,7 @@ UOS AI研究：[Xorg取词源码](research/uos-ai-selection-audit.md)、[写回/
 13. [PRD 8–10章核对](design/11-prd-chapters-8-10-audit.md)：逐项研发完成度、新设置与交互、保留的真实宿主/回写/质量阻塞。
 14. [PRIMARY兼容修复](design/12-crow-primary-compatibility.md)：独立兼容通道、严格模式与隐私确认、默认Firefox实际入口及剩余阻塞。
 15. [UOS AI技术方案增强](design/13-uos-ai-technical-enhancement.md)：按候选事件汇合、来源交叉校验、有界文本传输与宿主条件事务；待实现与验证。
+16. [Fcitx5兼容写回](design/14-fcitx-compatible-writeback.md)：0.1.10原IC桥接、一次性提交、确认和部署；不冒充原子替换/独立插入。
 
 ## 维护规则
 

@@ -1,5 +1,13 @@
 # Debian 打包说明
 
+## 20. 0.1.10 Fcitx5兼容写回
+
+- 增加Build-Depends `libfcitx5core-dev (>=5.1.12)`及运行依赖`fcitx5`；其config/utils开发依赖由包管理器解析。命令仍为`dpkg-buildpackage -us -uc -j8`，缺少开发包应先安装依赖，不忽略依赖检查。
+- 私有总线回归增加测试构建依赖`dbus-daemon <!nocheck>`，用于提供`dbus-run-session`；不能假定最小构建环境已有桌面会话总线工具。
+- 主包新增`usr/lib/<multiarch>/fcitx5/libai-selection-fcitx.so`及`usr/share/fcitx5/addon/ai-selection-bridge.conf`，产品程序仍为GUI/agent；测试IC、探针及host测试均不安装。原生addon不依赖Qt5。
+- 不安装用户配置/凭据，不自动重启输入法；安装后用户通过输入法菜单重启Fcitx5或重新登录，再退出旧AI划词后台重启。无插件/无匹配IC时仅复制，默认No确认及非原子提交提示不可省略。
+- 本轮构建/测试/暂存清单证据见[实现状态](design/06-implementation-status.md)；不将SDK暂存构建视为原命令Debian全构建通过，不将合成输入框提交视为WPS/浏览器认证。既有源码归档/许可证风险保持。
+
 ## 19. 0.1.9 PRIMARY兼容取词
 
 - 不新增产品依赖，不复制Crow源码；版本、应用和手册统一0.1.9。兼容开关保存在原用户配置，不安装用户设置或凭据。主包仍仅两个产品程序。

@@ -14,12 +14,16 @@ public:
     void updateText(const QString &text);
     void finish(const QString &text, const QString &status);
     void fail(const QString &status, bool canRegenerate);
+    void setWritebackAvailable(bool available);
+    void setWritebackPending(bool pending);
+    void writebackFinished(const QString &status);
 signals:
     void questionRequested(const QString &question);
     void regenerateRequested();
     void stopRequested();
     void settingsRequested();
     void dismissRequested();
+    void writebackRequested(const QString &text);
 protected:
     bool eventFilter(QObject *object, QEvent *event) override;
 private:
@@ -34,6 +38,9 @@ private:
     QPushButton *copy_ = nullptr;
     QPushButton *regenerate_ = nullptr;
     QPushButton *stop_ = nullptr;
+    QPushButton *writeback_ = nullptr;
+    bool writebackAvailable_ = false;
+    bool writebackPending_ = false;
     bool busy_ = false;
     QString completedText_;
 };

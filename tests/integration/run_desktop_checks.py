@@ -90,7 +90,41 @@ def logging_checks(build):
             terminate(process)
 
 
+def fcitx_host_checks(build):
+    process = None
+    with tempfile.TemporaryDirectory(prefix="ai-selection-fcitx-") as directory:
+        addon = Path(directory) / "fcitx5" / "addon"
+        addon.mkdir(parents=True)
+        shutil.copyfile(Path(__file__).resolve().parents[2] / "src/fcitx-bridge/ai-selection-bridge.conf",
+                        addon / "ai-selection-bridge.conf")
+        environment = os.environ.copy()
+        system_addons = [str(folder) for folder in Path("/usr/lib").glob("*/fcitx5")]
+        system_addons.append("/usr/lib/fcitx5")
+        environment.update(FCITX_ADDON_DIRS=":".join([str(build), *system_addons]), QT_IM_MODULE="fcitx",
+                           XDG_DATA_DIRS=f"{directory}:/usr/local/share:/usr/share")
+        try:
+            with tempfile.TemporaryFile() as logs:
+                process = subprocess.Popen(["fcitx5", "--disable=all",
+                    "--enable=dbus,dbusfrontend,keyboard,ai-selection-bridge"], env=environment,
+                    stdout=logs, stderr=logs)
+                time.sleep(1)
+                result = subprocess.run([str(build / "fcitx-host-tests")], env=environment,
+                                        capture_output=True, timeout=30)
+                if result.returncode:
+                    logs.seek(0)
+                    raise RuntimeError(f"Fcitx Qt host failed: {result.stdout.decode(errors='replace')} "
+                                       f"{result.stderr.decode(errors='replace')} {logs.read().decode(errors='replace')}")
+                print("PASS actual Fcitx5 addon / synthetic Qt replacement / undo / password / CLIPBOARD unchanged", flush=True)
+        finally:
+            terminate(process)
+
+
 def inside(build):
+    if os.environ.get("AI_SELECTION_FCITX_ONLY") == "1":
+        subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation"],
+                       check=True, timeout=15)
+        fcitx_host_checks(build)
+        return
     if os.environ.get("AI_SELECTION_HOSTS_ONLY") == "1":
         from real_host_checks import check_real_hosts
         check_real_hosts(build)
@@ -151,6 +185,7 @@ def inside(build):
         subprocess.run([str(build / "x11-gesture-tests")], check=True, timeout=30)
         terminate(fixture)
         fixture = None
+        fcitx_host_checks(build)
         if os.environ.get("AI_SELECTION_REAL_HOST_CHECKS") == "1":
             from real_host_checks import check_real_hosts
             check_real_hosts(build)
@@ -167,6 +202,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--inside", action="store_true")
+    parser.add_argument("--fcitx-only", action="store_true", help="Only check the actual Fcitx5 addon with a synthetic Qt host")
     parser.add_argument("--real-hosts", action="store_true", help="Also check installed Deepin Editor, Firefox and Deepin Terminal using synthetic documents")
     parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal", "wps", "pdf"),
                         help="Limit optional real-host checks; repeat to select several")
@@ -209,6 +245,7 @@ def main():
                                XDG_CURRENT_DESKTOP="", QT_QPA_PLATFORMTHEME="generic", QT_STYLE_OVERRIDE="Fusion",
                                GIO_USE_VFS="local", GTK_USE_PORTAL="0")
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
+            environment["AI_SELECTION_FCITX_ONLY"] = "1" if arguments.fcitx_only else "0"
             environment["AI_SELECTION_REAL_HOSTS"] = ",".join(arguments.host or ("editor", "browser", "terminal"))
             environment["AI_SELECTION_HOSTS_ONLY"] = "1" if arguments.hosts_only else "0"
             environment["AI_SELECTION_BROWSER_A11Y"] = arguments.browser_a11y

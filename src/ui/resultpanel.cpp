@@ -61,6 +61,16 @@ ResultPanel::ResultPanel(const QString &skill, const QString &selection)
     stop_->setEnabled(false);
     actions->addWidget(stop_);
     layout->addLayout(actions);
+    writeback_ = new QPushButton(tr("写回 / 替换（Fcitx兼容）"), this);
+    writeback_->setObjectName("fcitxWriteback");
+    writeback_->setToolTip(tr("需Fcitx5桥接插件和原输入框；由应用决定替换选区或插入，不保证原子替换。"));
+    writeback_->hide();
+    writeback_->setEnabled(false);
+    layout->addWidget(writeback_);
+    connect(writeback_, &QPushButton::clicked, this, [this] {
+        if (!busy_ && !writebackPending_ && writebackAvailable_ && !completedText_.isEmpty())
+            emit writebackRequested(completedText_);
+    });
     composer_ = new QWidget(this);
     auto *composerLayout = new QVBoxLayout(composer_);
     composerLayout->setContentsMargins(0, 0, 0, 0);
@@ -120,6 +130,7 @@ void ResultPanel::begin(const QString &history, const QString &status, const QSt
         setWindowTitle(tr("AI 划词 · %1").arg(skillLabel(skill)));
     }
     busy_ = true;
+    writeback_->setEnabled(false);
     completedText_.clear();
     history_->setPlainText(history);
     history_->setVisible(!history.isEmpty());
@@ -138,7 +149,8 @@ void ResultPanel::finish(const QString &text, const QString &status)
     busy_ = false;
     completedText_ = text;
     output_->setPlainText(text);
-    status_->setText(status + tr(" · 未认证目标仅复制"));
+    status_->setText(status + (writebackAvailable_ ? tr(" · 可使用Fcitx兼容写回") : tr(" · 未认证目标仅复制")));
+    writeback_->setEnabled(writebackAvailable_ && !writebackPending_ && !text.isEmpty());
     copy_->show();
     copy_->setEnabled(true);
     regenerate_->setText(tr("重新生成"));
@@ -150,6 +162,7 @@ void ResultPanel::fail(const QString &status, bool canRegenerate)
 {
     busy_ = false;
     completedText_.clear();
+    writeback_->setEnabled(false);
     status_->setText(status);
     copy_->setEnabled(false);
     copy_->hide();
@@ -157,6 +170,26 @@ void ResultPanel::fail(const QString &status, bool canRegenerate)
     regenerate_->setEnabled(canRegenerate);
     send_->setEnabled(true);
     stop_->setEnabled(false);
+}
+void ResultPanel::setWritebackAvailable(bool available)
+{
+    writebackAvailable_ = available;
+    writeback_->setVisible(available);
+    writeback_->setEnabled(available && !busy_ && !writebackPending_ && !completedText_.isEmpty());
+}
+void ResultPanel::setWritebackPending(bool pending)
+{
+    writebackPending_ = pending;
+    writeback_->setEnabled(!pending && writebackAvailable_ && !busy_ && !completedText_.isEmpty());
+    regenerate_->setEnabled(!pending && !busy_ && !completedText_.isEmpty());
+    send_->setEnabled(!pending && !busy_);
+    if (pending) status_->setText(tr("正在恢复原输入框并提交，请勿切换应用…"));
+}
+void ResultPanel::writebackFinished(const QString &status)
+{
+    setWritebackAvailable(false);
+    setWritebackPending(false);
+    status_->setText(status);
 }
 bool ResultPanel::eventFilter(QObject *object, QEvent *event)
 {

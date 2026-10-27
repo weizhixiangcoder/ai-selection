@@ -3,6 +3,7 @@
 #include "accessibility.h"
 #include "primaryselection.h"
 #include "x11gesture.h"
+#include "fcitxwriter.h"
 #include <QTimer>
 #include <QSet>
 #include <xcb/xcb.h>
@@ -31,10 +32,16 @@ private:
     void invalidate(const QString &reason);
     void drainXEvents();
     void finishSelection(const QJsonObject &result);
-    void requestPrimary(const QString &candidate, bool privacyVerified);
+    void requestPrimary(const QString &candidate, bool privacyVerified, bool readOnly = false);
     void beginSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, quint32 timestamp = 0, qint64 observedAt = 0);
     void endSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, qint64 observedAt = 0);
     void rejectSelection(const QString &code);
+    void captureWriteTarget(const QJsonObject &snapshot);
+    void commitFcitx(const QJsonObject &payload);
+    void pollFcitx();
+    void finishFcitx(const QString &status);
+    void cancelFcitx();
+    bool writeSourceAlive() const;
     quint32 property(quint32 window, quint32 atom) const;
     bool pointerIsOurs() const;
     bool windowIsOurs(quint32 window) const;
@@ -52,6 +59,14 @@ private:
     QString candidate_;
     QString session_;
     Foreground pressed_;
+    FcitxWriter fcitxWriter_;
+    Foreground writeSource_;
+    QString writeSelection_;
+    QString writeTransaction_;
+    QString writeText_;
+    qint64 writeDeadline_ = 0;
+    bool fcitxEnabled_ = true;
+    bool fcitxDispatched_ = false;
     qint64 pressedAt_ = 0;
     qint64 captureDeadline_ = 0;
     int horizontal_ = 0;

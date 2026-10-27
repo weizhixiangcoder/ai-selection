@@ -1,5 +1,34 @@
 {
   "schema_version": 1,
+  "fcitx_compatible_writeback": {
+    "version": "0.1.10",
+    "enabled_by_default": true,
+    "configuration_key": "writeback/fcitxEnabled",
+    "backend": "bundled_fcitx5_addon",
+    "service": "org.deepin.AISelection.FcitxBridge1",
+    "capture_independent_of_input_method": true,
+    "confirmation_default": "No",
+    "original_context_uuid_required": true,
+    "source_identity_revalidated": true,
+    "service_owner_pinned": true,
+    "caller_bound_one_shot_token": true,
+    "lease_ttl_ms": 300000,
+    "maximum_leases": 64,
+    "surrounding_selection_checked_when_valid": true,
+    "unverified_selection_is_compatibility_only": true,
+    "protected_terminal_denied": true,
+    "complete_untransformed_result_only": true,
+    "focus_restore_deadline_ms": 1500,
+    "ui_deadline_ms": 4000,
+    "third_application_focus_steal": false,
+    "automatic_retry": false,
+    "clipboard_paste": false,
+    "simulated_input": false,
+    "native_atomic_replace_certified": false,
+    "independent_insert_supported": false,
+    "commit_sent_is_host_ack": false,
+    "terminal_outcomes": ["CommitSent", "RejectedNoChange", "OutcomeUnknown"]
+  },
   "uos_ai_review": {
     "source_commit": "7d3d6af0cc1b2ca0bd656df8762ac173db8e96cd",
     "status": "design_only",
@@ -110,7 +139,8 @@
   "scope": {
     "platform": "DDE/X11",
     "user_session_only": true,
-    "input_method_integration": false,
+    "input_method_integration": true,
+    "input_method_capture": false,
     "global_activation_shortcut": false,
     "wayland": false,
     "executable_plugins": false,
@@ -127,7 +157,7 @@
       "selection_window", "default_four_skills", "more_four_actions",
       "drag_handle", "drag_tooltip", "result_panel", "copy_regenerate_followup", "more_settings"
     ],
-    "writeback_status": "blocked_uncertified_host_transaction",
+    "writeback_status": "fcitx_compatible_available_native_uncertified",
     "writeback_controls_for_unsupported_host": false,
     "session_turn_limit": 20,
     "session_input_limit_bytes": 65536,
@@ -151,7 +181,7 @@
     "ordinary_keys_discarded": true,
     "per_turn_instruction_preserved": true,
     "hide_scope": "application",
-    "writeback_status": "blocked_uncertified_host_transaction"
+    "writeback_status": "fcitx_compatible_available_native_uncertified"
   },
   "content_contract": {
     "raw_response_immutable": true,

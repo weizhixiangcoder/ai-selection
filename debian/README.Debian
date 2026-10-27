@@ -1,6 +1,16 @@
 AI Selection development baseline
 =================================
 
+Version 0.1.10 adds optional compatible Fcitx5 writeback using an included addon.
+Restart Fcitx5 yourself or log in again after installation, then restart AI
+Selection. Neither the application nor maintainer scripts restart input methods.
+Capture remains input-method independent. Complete results from eligible fields
+offer Write back / Replace (Fcitx), with default-No confirmation and one-shot
+original-context binding. Host behavior may replace a selection or insert text;
+submission is not a host edit acknowledgement or certified atomic replacement.
+No clipboard paste, simulated typing or independent insert is provided.
+Disable compatible writeback in settings if it is not needed.
+
 This package targets a logged-in DDE/X11 user session. Wayland is not supported.
 Start AI Selection from the application launcher or run ai-selection --settings.
 The package starts in the background on desktop login; disable this in settings.
@@ -16,7 +26,7 @@ Use --selection-backend=dde for diagnosis after exiting the tray instance.
 Legacy proxy replies must contain valid area IDs; errors never mean readiness.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.9 code.
+background process. Historical package 0.2.4 predates the current 0.1.10 code.
 
 Version 0.1.9 adds independent fresh same-source PRIMARY compatibility capture
 when accessibility text interfaces are unavailable. It does not copy Crow code.

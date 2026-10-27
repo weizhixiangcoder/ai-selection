@@ -13,6 +13,7 @@
 #include <QTcpSocket>
 #include <QtTest>
 #include <memory>
+#include <sys/socket.h>
 
 namespace Selection {
 class ScopeTests : public QObject {
@@ -53,6 +54,75 @@ private:
         return nullptr;
     }
 private slots:
+    void fcitxConfirmationOneShotAndInvalidation()
+    {
+        Controller controller(false);
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = snapshot();
+        selection.insert("selection_id", "synthetic-selection");
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.fcitxAvailable_ = true;
+        controller.result_->finish("synthetic-result", "done");
+        int confirmations = 0;
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            QCOMPARE(dialog->defaultButton(), dialog->button(QMessageBox::No));
+            ++confirmations;
+            dialog->button(confirmations == 1 ? QMessageBox::No : QMessageBox::Yes)->click();
+        });
+        response.start(10);
+        controller.writeback("synthetic-result");
+        QVERIFY(controller.writeTransaction_.isEmpty());
+        controller.writeback("synthetic-result");
+        const auto transaction = controller.writeTransaction_;
+        QVERIFY(!transaction.isEmpty());
+        auto countCommits = [&] {
+            int count = 0;
+            for (const auto &row : messages)
+                if (row.first().toJsonObject().value("type") == "FcitxCommit") ++count;
+            return count;
+        };
+        QTRY_COMPARE(countCommits(), 1);
+        int commits = 0;
+        for (const auto &row : messages) {
+            const auto message = row.first().toJsonObject();
+            if (message.value("type") == "FcitxCommit") {
+                ++commits;
+                QCOMPARE(message.value("payload").toObject().value("text").toString(), "synthetic-result");
+            }
+        }
+        QCOMPARE(commits, 1);
+        controller.writeback("must-not-repeat");
+        QCOMPARE(confirmations, 2);
+        controller.message(envelope("FcitxOutcome", controller.generation_, {{"transaction_id", transaction}, {"code", "COMMIT_SENT"}}));
+        QVERIFY(!controller.fcitxAvailable_ && controller.writeTransaction_.isEmpty());
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("不代表编辑成功确认")));
+        controller.writeback("must-not-repeat");
+        QCOMPARE(confirmations, 2);
+        response.stop();
+        controller.fcitxAvailable_ = true;
+        QTimer invalidate;
+        connect(&invalidate, &QTimer::timeout, this, [&] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            invalidate.stop();
+            controller.fcitxAvailable_ = false;
+            dialog->done(QMessageBox::Yes);
+        });
+        invalidate.start(10);
+        controller.writeback("must-not-submit");
+        QVERIFY(controller.writeTransaction_.isEmpty());
+    }
     void compatibilityConfirmationAndLifetime()
     {
         Controller controller(false);

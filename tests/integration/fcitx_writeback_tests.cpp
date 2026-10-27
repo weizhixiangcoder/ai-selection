@@ -1,0 +1,153 @@
+#include "selection-agent/fcitxwriter.h"
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusReply>
+#include <QProcess>
+#include <QTemporaryDir>
+#include <QTest>
+
+using namespace Selection;
+static QString fixturePath;
+static const QString Original = QStringLiteral("  原文🙂  ");
+class FcitxTests final : public QObject {
+    Q_OBJECT
+    QProcess fixture_;
+    QTemporaryDir temporary_;
+    QVariant control(const QString &method, const QVariantList &arguments = {})
+    {
+        auto message = QDBusMessage::createMethodCall("org.deepin.AISelection.BridgeFixture", "/fixture",
+            "org.deepin.AISelection.BridgeFixture", method);
+        message.setArguments(arguments);
+        const auto reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 1000);
+        if (reply.type() == QDBusMessage::ErrorMessage) qFatal("Synthetic control failed");
+        return reply.arguments().isEmpty() ? QVariant{} : reply.arguments().front();
+    }
+    QString bridge(const QString &method, const QVariantList &arguments, const QDBusConnection &bus = QDBusConnection::sessionBus())
+    {
+        auto message = QDBusMessage::createMethodCall("org.deepin.AISelection.FcitxBridge1",
+            "/org/deepin/AISelection/FcitxBridge1", "org.deepin.AISelection.FcitxBridge1", method);
+        message.setArguments(arguments);
+        const QDBusReply<QString> reply = bus.call(message, QDBus::Block, 1000);
+        return reply.isValid() ? reply.value() : QString{};
+    }
+private slots:
+    void initTestCase()
+    {
+        QVERIFY(temporary_.isValid());
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.remove("DISPLAY");
+        environment.remove("WAYLAND_DISPLAY");
+        environment.insert("XDG_CONFIG_HOME", temporary_.path());
+        environment.insert("XDG_DATA_HOME", temporary_.path());
+        fixture_.setProcessEnvironment(environment);
+        fixture_.start(fixturePath, {"--disable=all"});
+        QVERIFY(fixture_.waitForStarted());
+        QVERIFY2(fixture_.waitForReadyRead(), fixture_.readAllStandardError().constData());
+        QVERIFY(fixture_.readAllStandardOutput().contains("READY"));
+    }
+    void init() { control("Reset"); }
+    void captureCommitAndOneShot()
+    {
+        FcitxWriter writer;
+        bool captured = false;
+        writer.capture(Original, "synthetic-editor", [&](bool available) { captured = available; });
+        QTRY_VERIFY(captured);
+        QString status;
+        writer.check([&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "READY");
+        const auto output = QStringLiteral("  中文🙂\n    retained indentation  ");
+        writer.commit(output, [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "COMMIT_SENT");
+        QCOMPARE(control("Output").toString(), output);
+        QCOMPARE(control("Count").toUInt(), 1u);
+        writer.commit(output, [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void contextAndSelectionChanges()
+    {
+        const auto token = bridge("Capture", {Original, "synthetic-editor"});
+        QVERIFY(!token.isEmpty());
+        control("Focus", {false});
+        QCOMPARE(bridge("Check", {token}), "TARGET_NOT_FOCUSED");
+        QCOMPARE(bridge("Commit", {token, "output"}), "TARGET_NOT_FOCUSED");
+        QCOMPARE(control("Count").toUInt(), 0u);
+        control("Focus", {true});
+        QCOMPARE(bridge("Commit", {token, "output"}), "LEASE_INVALID");
+        const auto next = bridge("Capture", {Original, "synthetic-editor"});
+        control("Change", {"changed", true});
+        QCOMPARE(bridge("Commit", {next, "output"}), "SELECTION_CHANGED");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void protectedAndWrongProgram()
+    {
+        QVERIFY(bridge("Capture", {Original, "other-app"}).isEmpty());
+        for (uint kind : {1u, 2u, 3u}) {
+            control("Reset");
+            const auto token = bridge("Capture", {Original, "synthetic-editor"});
+            control("Protect", {kind});
+            QCOMPARE(bridge("Commit", {token, "output"}), "TARGET_BLOCKED");
+            QVERIFY(bridge("Capture", {Original, "synthetic-editor"}).isEmpty());
+            QCOMPARE(control("Count").toUInt(), 0u);
+        }
+    }
+    void invalidOutputAndCallerBinding()
+    {
+        const auto token = bridge("Capture", {Original, "synthetic-editor"});
+        auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "other-writer");
+        QCOMPARE(bridge("Commit", {token, "output"}, other), "LEASE_INVALID");
+        QDBusConnection::disconnectFromBus("other-writer");
+        QCOMPARE(bridge("Commit", {token, QString(128 * 1024 + 1, 'a')}), "OUTPUT_INVALID");
+        QCOMPARE(bridge("Commit", {token, "output"}), "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void unverifiedSurroundingAndCancellation()
+    {
+        control("Change", {"", false});
+        auto token = bridge("Capture", {Original, "synthetic-editor"});
+        QVERIFY(!token.isEmpty());
+        QCOMPARE(bridge("Commit", {token, "output"}), "COMMIT_SENT");
+        FcitxWriter writer;
+        bool done = false;
+        writer.capture(Original, "synthetic-editor", [&](bool available) { done = available; });
+        QTRY_VERIFY(done);
+        writer.cancel();
+        QString status;
+        writer.check([&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void lostReplyIsUnknownAndNoRetry()
+    {
+        FcitxWriter writer;
+        bool captured = false;
+        writer.capture(Original, "synthetic-editor", [&](bool available) { captured = available; });
+        QTRY_VERIFY(captured);
+        control("DropReply");
+        QString status;
+        writer.commit("synthetic-commit", [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "OUTCOME_UNKNOWN");
+        writer.commit("must-not-repeat", [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        QVERIFY(fixture_.state() == QProcess::NotRunning || fixture_.waitForFinished());
+        bool done = false;
+        writer.capture(Original, "synthetic-editor", [&](bool available) { QVERIFY(!available); done = true; });
+        QTRY_VERIFY(done);
+    }
+    void cleanupTestCase()
+    {
+        if (fixture_.state() == QProcess::NotRunning) return;
+        control("Quit");
+        QVERIFY(fixture_.waitForFinished());
+    }
+};
+int main(int argc, char **argv)
+{
+    QCoreApplication application(argc, argv);
+    fixturePath = application.arguments().value(1);
+    FcitxTests tests;
+    return QTest::qExec(&tests);
+}
+#include "fcitx_writeback_tests.moc"

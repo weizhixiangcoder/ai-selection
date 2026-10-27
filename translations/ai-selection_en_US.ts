@@ -4,6 +4,40 @@
 <context>
     <name>Selection::Controller</name>
     <message>
+        <source>登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。
+只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。
+当前仅支持 DDE/X11，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。</source>
+        <translation>Runs in the background after login, using cloud GPT by default; local Ollama is also available.
+Selections and questions are sent only when you select a skill or send a question. Follow-ups include completed turns from this session. Cloud requests may incur API charges.
+DDE/X11 only. No persistent history. Compatible Fcitx writeback requires the bridge addon and does not guarantee atomic replacement. Independent insertion is not implemented.</translation>
+    </message>
+    <message>
+        <source>启用Fcitx5兼容写回（需插件，提交前确认）</source>
+        <translation>Enable compatible Fcitx5 writeback (addon and confirmation required)</translation>
+    </message>
+    <message>
+        <source>确认Fcitx兼容写回</source>
+        <translation>Confirm compatible Fcitx writeback</translation>
+    </message>
+    <message>
+        <source>将向捕获时的原输入框提交当前完整回答。若原选区仍有效，应用通常会替换选区；否则可能插入文本。
+此方式没有宿主原子事务或编辑成功确认，不提供独立插入。请确认原文位置，提交后检查结果；不会自动重试。是否继续？</source>
+        <translation>The complete answer will be submitted to the original input context. The application usually replaces a selection if it remains active; otherwise it may insert text.
+This has no conditional host transaction or acknowledgement of a successful edit and is not an independent insert operation. Check the original location and verify the result afterwards. No automatic retry. Continue?</translation>
+    </message>
+    <message>
+        <source>写回结果无法确认，请检查原应用；不会自动重试。</source>
+        <translation>The writeback outcome is unknown. Check the source application; no automatic retry will occur.</translation>
+    </message>
+    <message>
+        <source>已通过Fcitx提交，请检查原输入框；应用可能替换选区或插入，不代表编辑成功确认。</source>
+        <translation>Submitted through Fcitx. Check the original input field: the application may replace the selection or insert text. This is not confirmation of a successful edit.</translation>
+    </message>
+    <message>
+        <source>未提交写回（%1），请重新划词或复制结果。</source>
+        <translation>Writeback was not submitted (%1). Select text again or copy the result.</translation>
+    </message>
+    <message>
         <source>兼容取词已关闭，请重新选择文本。</source>
         <translation>Compatibility capture is disabled. Please select the text again.</translation>
     </message>
@@ -533,6 +567,22 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
 </context>
 <context>
     <name>Selection::ResultPanel</name>
+    <message>
+        <source>写回 / 替换（Fcitx兼容）</source>
+        <translation>Write back / Replace (Fcitx)</translation>
+    </message>
+    <message>
+        <source>需Fcitx5桥接插件和原输入框；由应用决定替换选区或插入，不保证原子替换。</source>
+        <translation>Requires the Fcitx5 bridge addon and the original input field. The application decides whether to replace or insert; atomic replacement is not guaranteed.</translation>
+    </message>
+    <message>
+        <source> · 可使用Fcitx兼容写回</source>
+        <translation> · Compatible Fcitx writeback available</translation>
+    </message>
+    <message>
+        <source>正在恢复原输入框并提交，请勿切换应用…</source>
+        <translation>Restoring the original input context and submitting. Do not switch applications…</translation>
+    </message>
     <message>
         <location filename="../src/ui/resultpanel.cpp" line="18"/>
         <location filename="../src/ui/resultpanel.cpp" line="120"/>

@@ -57,7 +57,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     window_.resize(680, 780);
     auto *central = new QWidget(&window_);
     auto *layout = new QVBoxLayout(central);
-    auto *notice = new QLabel(tr("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅支持 DDE/X11，不保存历史；未经认证的宿主不开放替换或插入。"));
+    auto *notice = new QLabel(tr("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅支持 DDE/X11，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。"));
     notice->setWordWrap(true);
     layout->addWidget(notice);
     auto *autostart = new QCheckBox(tr("登录桌面时自动启动，常驻后台"));
@@ -75,6 +75,23 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     enabled_->setChecked(!diagnosticOnly_ && settings_.value("capture/enabled", true).toBool());
     enabled_->setEnabled(!diagnosticOnly_ && qEnvironmentVariable("XDG_SESSION_TYPE") == "x11");
     layout->addWidget(enabled_);
+    fcitxWriteback_ = new QCheckBox(tr("启用Fcitx5兼容写回（需插件，提交前确认）"));
+    fcitxWriteback_->setObjectName("fcitxWritebackEnabled");
+    fcitxWriteback_->setChecked(settings_.value("writeback/fcitxEnabled", true).toBool());
+    fcitxWriteback_->setEnabled(!diagnosticOnly_);
+    layout->addWidget(fcitxWriteback_);
+    connect(fcitxWriteback_, &QCheckBox::toggled, this, [this](bool enabled) {
+        settings_.setValue("writeback/fcitxEnabled", enabled);
+        settings_.sync();
+        updatePolicy();
+    });
+    writeTimeout_.setSingleShot(true);
+    connect(&writeTimeout_, &QTimer::timeout, this, [this] {
+        if (writeTransaction_.isEmpty()) return;
+        writeTransaction_.clear();
+        fcitxAvailable_ = false;
+        if (result_) result_->writebackFinished(tr("写回结果无法确认，请检查原应用；不会自动重试。"));
+    });
     auto *form = new QFormLayout;
     auto *language = new QComboBox;
     language->setObjectName("interfaceLanguage");
@@ -419,6 +436,8 @@ void Controller::message(const QJsonObject &message)
     if (type == "Candidate") {
         Log::write(Log::Level::Debug, "selection.candidate");
         if (payload.value("session_generation").toString() == session_) {
+            fcitxAvailable_ = false;
+            if (result_) result_->setWritebackAvailable(false);
             if (!result_) dismiss(false);
             pendingCandidate_ = payload.value("candidate_id").toString();
         }
@@ -430,6 +449,25 @@ void Controller::message(const QJsonObject &message)
         }
         anchor(payload);
         Log::write(Log::Level::Debug, "selection.ready");
+    } else if (type == "FcitxCapability") {
+        if (payload.value("session_generation").toString() == session_
+            && payload.value("selection_id") == snapshot_.value("selection_id")) {
+            fcitxAvailable_ = payload.value("available").toBool() && fcitxWriteback_->isChecked();
+            if (result_) result_->setWritebackAvailable(fcitxAvailable_ && (effectiveSelection_.isEmpty()
+                || effectiveSelection_ == snapshot_.value("text").toString()));
+        }
+    } else if (type == "FcitxOutcome") {
+        if (!writeTransaction_.isEmpty() && payload.value("transaction_id").toString() == writeTransaction_) {
+            writeTimeout_.stop();
+            writeTransaction_.clear();
+            fcitxAvailable_ = false;
+            const auto code = payload.value("code").toString();
+            Log::write(Log::Level::Info, "writeback.result", {{"code", code}});
+            if (result_) result_->writebackFinished(code == "COMMIT_SENT"
+                ? tr("已通过Fcitx提交，请检查原输入框；应用可能替换选区或插入，不代表编辑成功确认。")
+                : code == "OUTCOME_UNKNOWN" ? tr("写回结果无法确认，请检查原应用；不会自动重试。")
+                : tr("未提交写回（%1），请重新划词或复制结果。").arg(code));
+        }
     } else if (type == "SelectionRejected") {
         if (payload.value("session_generation").toString() == session_ && payload.value("candidate_id").toString() == pendingCandidate_) {
             Log::write(Log::Level::Debug, "selection.rejected", {{"code", payload.value("error")}});
@@ -465,6 +503,8 @@ void Controller::message(const QJsonObject &message)
         }
     } else if (type == "TargetInvalidated" || type == "OutsideClick") {
         if (payload.value("session_generation").toString() == session_) {
+            fcitxAvailable_ = false;
+            if (result_) result_->setWritebackAvailable(false);
             pendingCandidate_.clear();
             if (!result_) dismiss(false);
         }
@@ -481,10 +521,17 @@ void Controller::updatePolicy()
     session_ = newId();
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("PolicyUpdate", generation_, {
         {"enabled", enabled_->isChecked()}, {"primary_compatibility", preferences_.primaryCompatibility},
+        {"fcitx_writeback", fcitxWriteback_->isChecked()},
         {"hidden_executables", QJsonArray::fromStringList(hidden_)}, {"session_generation", session_}}));
 }
 void Controller::dismiss(bool cancelCapture)
 {
+    if (channel_ && !generation_.isEmpty() && !snapshot_.isEmpty())
+        channel_->send(envelope("CancelFcitx", generation_, {{"session_generation", session_},
+            {"selection_id", snapshot_.value("selection_id")}}));
+    writeTimeout_.stop();
+    writeTransaction_.clear();
+    fcitxAvailable_ = false;
     if (cancelCapture && channel_ && !generation_.isEmpty() && !pendingCandidate_.isEmpty())
         channel_->send(envelope("CancelRead", generation_, {{"candidate_id", pendingCandidate_}, {"session_generation", session_}}));
     pendingCandidate_.clear();
@@ -555,6 +602,8 @@ void Controller::generate(const QString &skill)
     result_ = nullptr;
     auto *panel = new ResultPanel(skill, snapshot_.value("text").toString());
     result_ = panel;
+    panel->setWritebackAvailable(fcitxAvailable_);
+    connect(panel, &ResultPanel::writebackRequested, this, &Controller::writeback);
     connect(panel, &ResultPanel::questionRequested, this, [this](const QString &question) { request(QStringLiteral("问 AI"), question); });
     connect(panel, &ResultPanel::regenerateRequested, this, [this, skill] { request(skill, {}, conversation_.canRegenerate()); });
     connect(panel, &ResultPanel::stopRequested, this, [this] {
@@ -571,7 +620,7 @@ void Controller::generate(const QString &skill)
 }
 void Controller::request(const QString &skill, const QString &question, bool regenerate)
 {
-    if (!result_ || conversation_.active()) return;
+    if (!result_ || conversation_.active() || !writeTransaction_.isEmpty()) return;
     if (diagnosticOnly_) { result_->fail(tr("诊断模式禁止模型请求。"), false); return; }
     if (snapshot_.value("capture_method").toString() == "primary-compat" && !compatibilityConfirmed_) {
         if (!preferences_.primaryCompatibility) {
@@ -637,10 +686,36 @@ void Controller::request(const QString &skill, const QString &question, bool reg
             return;
         }
     }
+    result_->setWritebackAvailable(fcitxAvailable_ && effectiveSelection_ == original);
     result_->begin(conversation_.historyText(skillLabel), cloudMode ? tr("正在请求云端模型 · 部分结果不可复制…") : tr("正在请求本地模型 · 部分结果不可复制…"), conversation_.skill());
     if (cloudMode) cloud_.start(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()),
         settings_.value("cloud/model", "gpt-5-mini").toString(), cloudKey_, conversation_.messages());
     else provider_.start(QUrl(settings_.value("local/endpoint", "http://127.0.0.1:11434/api/chat").toString()), settings_.value("local/model").toString(), conversation_.messages());
+}
+void Controller::writeback(const QString &text)
+{
+    if (!result_ || diagnosticOnly_ || !fcitxAvailable_ || !fcitxWriteback_->isChecked()
+        || !writeTransaction_.isEmpty() || conversation_.active() || !channel_ || generation_.isEmpty()
+        || text.isEmpty() || text.toUtf8().size() > MaximumOutputBytes
+        || effectiveSelection_ != snapshot_.value("text").toString()) return;
+    const QPointer<ResultPanel> panel = result_;
+    const auto selection = snapshot_.value("selection_id");
+    const auto session = session_;
+    const auto answer = QMessageBox::question(panel, tr("确认Fcitx兼容写回"),
+        tr("将向捕获时的原输入框提交当前完整回答。若原选区仍有效，应用通常会替换选区；否则可能插入文本。\n此方式没有宿主原子事务或编辑成功确认，不提供独立插入。请确认原文位置，提交后检查结果；不会自动重试。是否继续？"),
+        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+    if (answer != QMessageBox::Yes || !panel || panel != result_ || !fcitxAvailable_
+        || session != session_ || snapshot_.value("selection_id") != selection || !writeTransaction_.isEmpty()) return;
+    writeTransaction_ = newId();
+    panel->setWritebackPending(true);
+    if (!channel_->send(envelope("FcitxCommit", generation_, {{"transaction_id", writeTransaction_},
+        {"session_generation", session_}, {"selection_id", selection}, {"text", text}}))) {
+        writeTransaction_.clear();
+        fcitxAvailable_ = false;
+        panel->writebackFinished(tr("写回结果无法确认，请检查原应用；不会自动重试。"));
+        return;
+    }
+    writeTimeout_.start(4000);
 }
 void Controller::save()
 {

@@ -1,0 +1,22 @@
+#pragma once
+#include <QObject>
+#include <QVariant>
+#include <functional>
+
+namespace Selection {
+class FcitxWriter final : public QObject {
+    Q_OBJECT
+public:
+    explicit FcitxWriter(QObject *parent = nullptr);
+    void capture(const QString &selection, const QString &program, std::function<void(bool)> callback);
+    void check(std::function<void(const QString &)> callback);
+    void commit(const QString &text, std::function<void(const QString &)> callback);
+    void cancel();
+private:
+    void call(const QString &destination, const QString &method, const QVariantList &arguments,
+              std::function<void(const QString &, bool)> callback);
+    QString owner_;
+    QString token_;
+    quint64 epoch_ = 0;
+};
+}

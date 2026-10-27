@@ -56,6 +56,7 @@ private slots:
         QCOMPARE(skill.first().first().toString(), QStringLiteral("翻译"));
         ResultPanel panel(QStringLiteral("翻译"), QStringLiteral("【翻译】User text"));
         QCOMPARE(panel.findChild<QPushButton *>("copyResult")->text(), "Copy");
+        QCOMPARE(panel.findChild<QPushButton *>("fcitxWriteback")->text(), "Write back / Replace (Fcitx)");
         QCOMPARE(panel.findChild<QPlainTextEdit *>("selectionReference")->toPlainText(), QStringLiteral("【翻译】User text"));
         Conversation conversation;
         conversation.reset("Synthetic material");

@@ -46,11 +46,13 @@ private:
     void addHiddenApplication(const QString &executable);
     void syncInternalWindows();
     void restoreResult();
+    void writeback(const QString &text);
     bool eventFilter(QObject *object, QEvent *event) override;
     QSettings settings_;
     FeaturePreferences preferences_;
     Dtk::Widget::DMainWindow window_;
     QCheckBox *enabled_ = nullptr;
+    QCheckBox *fcitxWriteback_ = nullptr;
     QLineEdit *endpoint_ = nullptr;
     QLineEdit *model_ = nullptr;
     QComboBox *mode_ = nullptr;
@@ -85,6 +87,9 @@ private:
     QString effectiveSelection_;
     bool selectionConfirmed_ = false;
     bool compatibilityConfirmed_ = false;
+    bool fcitxAvailable_ = false;
+    QString writeTransaction_;
+    QTimer writeTimeout_;
     bool diagnosticOnly_ = false;
     QString selectionBackend_ = "x11";
     bool stopping_ = false;

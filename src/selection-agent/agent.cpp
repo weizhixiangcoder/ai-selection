@@ -44,6 +44,12 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
             for (const auto &window : windows) if (window.toDouble() > 0 && internalWindows_.size() < 128) internalWindows_.insert(quint32(window.toDouble()));
         }
         else if (type == "PolicyUpdate") policy(message);
+        else if (type == "FcitxCommit") commitFcitx(message.value("payload").toObject());
+        else if (type == "CancelFcitx") {
+            const auto payload = message.value("payload").toObject();
+            if (payload.value("session_generation").toString() == session_
+                && payload.value("selection_id").toString() == writeSelection_) cancelFcitx();
+        }
         else if (type == "CancelRead") {
             const auto payload = message.value("payload").toObject();
             if (payload.value("candidate_id").toString() == candidate_ && payload.value("session_generation").toString() == session_) {
@@ -53,6 +59,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                 if (primarySelection_) primarySelection_->cancel();
                 candidate_.clear();
                 pressed_ = {};
+                cancelFcitx();
             }
         }
         else if (type == "Shutdown") QCoreApplication::quit();
@@ -85,7 +92,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         if (pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) return;
         if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         if (result.value("primary_safe").toBool()) {
-            requestPrimary(candidate, true);
+            requestPrimary(candidate, true, result.value("read_only").toBool(true));
             return;
         }
         if (result.contains("error")) {
@@ -178,6 +185,121 @@ void Agent::finishSelection(const QJsonObject &captured)
     xcb_change_window_attributes(x11_, sourceWindow_, XCB_CW_EVENT_MASK, &mask);
     xcb_flush(x11_);
     send("SelectionReady", result);
+    captureWriteTarget(result);
+}
+void Agent::captureWriteTarget(const QJsonObject &snapshot)
+{
+    cancelFcitx();
+    if (!fcitxEnabled_ || snapshot.value("read_only").toBool()
+        || pressed_.executable.contains("terminal", Qt::CaseInsensitive)) return;
+    writeSource_ = pressed_;
+    writeSelection_ = snapshot.value("selection_id").toString();
+    const auto selection = writeSelection_;
+    const auto session = session_;
+    fcitxWriter_.capture(snapshot.value("text").toString(), QFileInfo(pressed_.executable).fileName(),
+        [this, selection, session](bool available) {
+            if (writeSelection_ != selection || session_ != session || !enabled_) return;
+            drainXEvents();
+            if (writeSelection_ != selection || !writeSourceAlive()) return;
+            send("FcitxCapability", {{"selection_id", selection}, {"session_generation", session}, {"available", available}});
+            Log::write(Log::Level::Debug, "writeback.capability", {{"available", available}});
+        });
+}
+bool Agent::writeSourceAlive() const
+{
+    if (!enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
+        || hidden_.contains(writeSource_.executable) || !x11_ || xcb_connection_has_error(x11_)
+        || property(writeSource_.window, pidAtom_) != writeSource_.pid
+        || QFileInfo(QString("/proc/%1/exe").arg(writeSource_.pid)).symLinkTarget() != writeSource_.executable) return false;
+    QFile stat(QString("/proc/%1/stat").arg(writeSource_.pid));
+    if (!stat.open(QIODevice::ReadOnly)) return false;
+    const auto bytes = stat.readAll();
+    const auto fields = bytes.mid(bytes.lastIndexOf(')') + 2).split(' ');
+    return fields.size() > 19 && QString::fromLatin1(fields.at(19)) == writeSource_.startTime;
+}
+void Agent::commitFcitx(const QJsonObject &payload)
+{
+    const auto transaction = payload.value("transaction_id").toString();
+    const auto text = payload.value("text").toString();
+    if (!writeTransaction_.isEmpty()) return;
+    if (transaction.isEmpty() || transaction.size() > 64) return;
+    if (payload.value("session_generation").toString() != session_
+        || payload.value("selection_id").toString() != writeSelection_ || !writeSourceAlive()
+        || text.isEmpty() || text.contains(QChar::Null) || text.toUtf8().size() > MaximumOutputBytes) {
+        send("FcitxOutcome", {{"transaction_id", transaction}, {"code", "WRITE_REJECTED"}});
+        return;
+    }
+    drainXEvents();
+    const auto active = property(root_, activeAtom_);
+    if (!writeSourceAlive() || (active != writeSource_.window && !windowIsOurs(active))) {
+        send("FcitxOutcome", {{"transaction_id", transaction}, {"code", "TARGET_CHANGED"}});
+        cancelFcitx();
+        return;
+    }
+    writeTransaction_ = transaction;
+    writeText_ = text;
+    writeDeadline_ = Accessibility::monotonicMs() + 1500;
+    if (active != writeSource_.window) {
+        xcb_client_message_event_t event{};
+        event.response_type = XCB_CLIENT_MESSAGE;
+        event.format = 32;
+        event.window = writeSource_.window;
+        event.type = activeAtom_;
+        event.data.data32[0] = 1;
+        event.data.data32[1] = XCB_CURRENT_TIME;
+        event.data.data32[2] = active;
+        xcb_send_event(x11_, false, root_, XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY,
+            reinterpret_cast<const char *>(&event));
+        xcb_flush(x11_);
+    }
+    pollFcitx();
+}
+void Agent::pollFcitx()
+{
+    if (writeTransaction_.isEmpty()) return;
+    drainXEvents();
+    if (writeTransaction_.isEmpty()) return;
+    if (!writeSourceAlive()) { finishFcitx("TARGET_CHANGED"); return; }
+    if (Accessibility::monotonicMs() >= writeDeadline_) { finishFcitx("FOCUS_TIMEOUT"); return; }
+    const auto active = property(root_, activeAtom_);
+    if (active != writeSource_.window) {
+        if (!windowIsOurs(active)) { finishFcitx("TARGET_CHANGED"); return; }
+        QTimer::singleShot(50, this, &Agent::pollFcitx);
+        return;
+    }
+    const auto transaction = writeTransaction_;
+    fcitxWriter_.check([this, transaction](const QString &status) {
+        if (writeTransaction_ != transaction) return;
+        if (status == "TARGET_NOT_FOCUSED") { QTimer::singleShot(50, this, &Agent::pollFcitx); return; }
+        drainXEvents();
+        if (writeTransaction_ != transaction) return;
+        if (status != "READY") { finishFcitx(status); return; }
+        if (!writeSourceAlive() || property(root_, activeAtom_) != writeSource_.window
+            || Accessibility::monotonicMs() >= writeDeadline_) { finishFcitx("TARGET_CHANGED"); return; }
+        fcitxDispatched_ = true;
+        fcitxWriter_.commit(writeText_, [this, transaction](const QString &outcome) {
+            if (writeTransaction_ == transaction) finishFcitx(outcome);
+        });
+    });
+}
+void Agent::finishFcitx(const QString &status)
+{
+    if (writeTransaction_.isEmpty()) return;
+    Log::write(Log::Level::Info, "writeback.finished", {{"code", status}});
+    send("FcitxOutcome", {{"transaction_id", writeTransaction_}, {"code", status}});
+    writeTransaction_.clear();
+    writeText_.clear();
+    fcitxDispatched_ = false;
+    fcitxWriter_.cancel();
+    writeSelection_.clear();
+    writeSource_ = {};
+}
+void Agent::cancelFcitx()
+{
+    if (!writeTransaction_.isEmpty()) finishFcitx(fcitxDispatched_ ? "OUTCOME_UNKNOWN" : "WRITE_CANCELLED");
+    fcitxWriter_.cancel();
+    writeSelection_.clear();
+    writeSource_ = {};
 }
 void Agent::send(const QString &type, const QJsonObject &payload)
 {
@@ -185,6 +307,7 @@ void Agent::send(const QString &type, const QJsonObject &payload)
 }
 void Agent::policy(const QJsonObject &message)
 {
+    cancelFcitx();
     primaryTimeout_.stop();
     if (primarySelection_) primarySelection_->cancel();
     debounce_.stop();
@@ -192,6 +315,7 @@ void Agent::policy(const QJsonObject &message)
     pressed_ = {};
     sourceWindow_ = XCB_WINDOW_NONE;
     const auto payload = message.value("payload").toObject();
+    fcitxEnabled_ = payload.value("fcitx_writeback").toBool(true);
     primaryCompatibility_ = payload.value("primary_compatibility").toBool(true);
     session_ = payload.value("session_generation").toString();
     hidden_.clear();
@@ -202,9 +326,9 @@ void Agent::policy(const QJsonObject &message)
     if (enabled_ && selectionBackend_ == "dde") registerMonitor(); else unregisterMonitor();
     send("PolicyAck", {{"session_generation", session_}, {"enabled", enabled_}, {"atspi", available_}, {"lock_known", lockKnown_}, {"locked", locked_}});
 }
-void Agent::requestPrimary(const QString &candidate, bool privacyVerified)
+void Agent::requestPrimary(const QString &candidate, bool privacyVerified, bool readOnly)
 {
-    if (!primarySelection_ || !primarySelection_->request(pressed_.pid, pressedAt_, [this, candidate, privacyVerified](const QString &text) {
+    if (!primarySelection_ || !primarySelection_->request(pressed_.pid, pressedAt_, [this, candidate, privacyVerified, readOnly](const QString &text) {
         primaryTimeout_.stop();
         if (!enabled_ || candidate_ != candidate) return;
         const auto latest = foreground();
@@ -215,6 +339,7 @@ void Agent::requestPrimary(const QString &candidate, bool privacyVerified)
         }
         if (!validSelection(text)) { rejectSelection(selectionError(text)); return; }
         finishSelection({{"selection_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}, {"text", text},
+            {"read_only", readOnly},
             {"pid", pressed_.pid}, {"start", -1}, {"end", -1}, {"capture_method", privacyVerified ? "primary" : "primary-compat"},
             {"privacy_verified", privacyVerified}, {"privacy", classify(text) == Privacy::Normal ? "Normal" : "LocalOnly"},
             {"write_capability", "unsupported"}, {"offset_encoding", "selection-owner-opaque"}});
@@ -319,6 +444,7 @@ bool Agent::windowIsOurs(quint32 window) const
 }
 void Agent::invalidate(const QString &reason)
 {
+    cancelFcitx();
     accessibility_.cancelCapture();
     primaryTimeout_.stop();
     if (primarySelection_) primarySelection_->cancel();
