@@ -131,7 +131,34 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 30, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 31, f"{len(acceptance_ids)} test groups")
+
+uos_review = contract["uos_ai_review"]
+check(
+    "uos_ai_review_preserves_runtime_and_write_guards",
+    uos_review["source_commit"] == "7d3d6af0cc1b2ca0bd656df8762ac173db8e96cd"
+    and uos_review["status"] == "design_only" and uos_review["runtime_baseline"] == "0.1.9"
+    and not any(uos_review[field] for field in (
+        "runtime_changed", "new_host_validation_performed", "input_method_writeback_allowed",
+        "simulated_host_writeback_allowed", "clipboard_paste_writeback_allowed",
+        "atspi_delete_insert_certifies_replace", "im_commit_certifies_write", "any_host_write_certified",
+    ))
+    and uos_review["explicit_result_copy_unchanged"]
+    and uos_review["write_strategy"] == "certified_host_conditional_transaction"
+    and set(uos_review["planned_improvements"]) == {
+        "candidate_signal_join", "bounded_source_evidence", "bounded_primary_targets",
+        "object_only_classification", "certified_host_bridge",
+    }
+    and not contract["scope"]["input_method_integration"]
+    and "D15." in design["02-detailed-design.md"]
+    and "ADR-026" in design["05-decisions-and-risks.md"] and "T31" in acceptance_ids
+    and all(path.exists() for path in (
+        ROOT / "13-uos-ai-technical-enhancement.md",
+        ROOT.parent / "research/uos-ai-selection-audit.md",
+        ROOT.parent / "research/uos-ai-writeback-audit.md",
+    )),
+    "design-only review; no new host certification, input-method/simulated/paste writes; explicit Copy preserved",
+)
 
 chapters = contract["prd_chapters_8_10"]
 check(

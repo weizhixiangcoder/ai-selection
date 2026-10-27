@@ -38,6 +38,7 @@ API Key 按用户要求保存为 `~/.config/ai-selection/credentials.json`（遵
 - [文档总览与维护规则](docs/README.md)：后续开发者与 AI 的统一入口。
 - [整体架构与详细设计](docs/design/README.md)：需求矩阵、设计约束、验收及风险。
 - [实现状态与接手指南](docs/design/06-implementation-status.md)：当前真实完成范围、偏差和后续任务。
+- [UOS AI源码研究与方案增强](docs/design/13-uos-ai-technical-enhancement.md)：取词/写回/替换机制与待验证改进，未改变运行行为或启用回写。
 - [原始需求与交互原型](docs/reference/README.md)：随源码保存的输入基线。
 
 ## 构建与验证

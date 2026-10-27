@@ -1,5 +1,21 @@
 {
   "schema_version": 1,
+  "uos_ai_review": {
+    "source_commit": "7d3d6af0cc1b2ca0bd656df8762ac173db8e96cd",
+    "status": "design_only",
+    "runtime_baseline": "0.1.9",
+    "runtime_changed": false,
+    "new_host_validation_performed": false,
+    "planned_improvements": ["candidate_signal_join", "bounded_source_evidence", "bounded_primary_targets", "object_only_classification", "certified_host_bridge"],
+    "input_method_writeback_allowed": false,
+    "simulated_host_writeback_allowed": false,
+    "clipboard_paste_writeback_allowed": false,
+    "explicit_result_copy_unchanged": true,
+    "atspi_delete_insert_certifies_replace": false,
+    "im_commit_certifies_write": false,
+    "any_host_write_certified": false,
+    "write_strategy": "certified_host_conditional_transaction"
+  },
   "selection_capture": {
     "preferred": "atspi",
     "fallback": "fresh_primary_utf8",

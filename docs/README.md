@@ -6,6 +6,8 @@
 
 专项研究：[Crow Translate取词源码与隔离对照](research/crow-translate-selection-analysis.md)；[授权及依赖侧项](research/crow-translate-reuse-notes.md)。研究保留历史证据；当前修复与剩余限制以[PRIMARY兼容修复](design/12-crow-primary-compatibility.md)为准，不将局部通过当作全应用修复。
 
+UOS AI研究：[Xorg取词源码](research/uos-ai-selection-audit.md)、[写回/替换源码](research/uos-ai-writeback-audit.md)与[技术方案增强](design/13-uos-ai-technical-enhancement.md)。本轮为静态分析/设计同步，未改变0.1.9运行代码，未新增宿主验收或认证回写。
+
 1. [项目说明](../README.md)与[开发约定](../AGENTS.md)：平台、安全边界和构建入口。
 2. [设计基线](design/README.md)：用户确认决策、原始需求冲突处理和文档导航。
 3. [实现状态与 AI 接手指南](design/06-implementation-status.md)：已实现范围、偏差、验证证据和下一步。
@@ -20,6 +22,7 @@
 12. [Xorg 主动取词](design/10-xorg-active-selection.md)：缺事件时的安全范围基线、PRIMARY诊断、默认/强制无障碍浏览器测试与兼容限制。
 13. [PRD 8–10章核对](design/11-prd-chapters-8-10-audit.md)：逐项研发完成度、新设置与交互、保留的真实宿主/回写/质量阻塞。
 14. [PRIMARY兼容修复](design/12-crow-primary-compatibility.md)：独立兼容通道、严格模式与隐私确认、默认Firefox实际入口及剩余阻塞。
+15. [UOS AI技术方案增强](design/13-uos-ai-technical-enhancement.md)：按候选事件汇合、来源交叉校验、有界文本传输与宿主条件事务；待实现与验证。
 
 ## 维护规则
 

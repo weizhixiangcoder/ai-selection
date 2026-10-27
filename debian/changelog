@@ -1,5 +1,12 @@
 ai-selection (0.1.9) UNRELEASED; urgency=medium
 
+  * Audit the local UOS AI Xorg capture and Fcitx writeback paths; document
+    candidate signal joining, bounded source/target evidence and object-only
+    filtering proposals without copying upstream code or changing runtime.
+  * Extend D15/ADR-026/T31, requirement links and the design contract; preserve
+    non-input-method conditional host transactions and explicit uncertified
+    replace/insert blockers. Add a design-only consistency check.
+
   * Fix the shared accessibility gate that prevented default Firefox PRIMARY
     selections from reaching the AI entry. Reuse the independent bounded XCB
     reader, inspired by Crow's Linux approach without copying Crow source.

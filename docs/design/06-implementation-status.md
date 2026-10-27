@@ -1,5 +1,13 @@
 # 06 实现状态与 AI 接手指南
 
+## 2026-10-27 研究与设计补充（运行实现未变）
+
+- 完成本地`uos-ai@7d3d6af0cc1b2ca0bd656df8762ac173db8e96cd`的[取词源码审查](../research/uos-ai-selection-audit.md)与[写回/替换审查](../research/uos-ai-writeback-audit.md)。原仓库未修改，未编译/运行UOS AI、未操作真实桌面或输入法，未新增宿主实测。
+- [13章增强方案](13-uos-ai-technical-enhancement.md)/D15/ADR-026/T31补充按候选的信号汇合、来源证据、有界PRIMARY目标协商、对象分类及宿主条件事务桥验证。上述新增模块/用例**尚未实现/执行**，运行仍为下述0.1.9，不因研究提高兼容等级。
+- UOS实际写回依赖Fcitx当前输入上下文；独立替换/插入入口为空，另有未见外部调用的AT-SPI分步写实现。不可直接用于本项目非输入法的安全回写；`ADAPTER_NOT_CERTIFIED`和首版替换/插入发布阻塞保持。
+- 下一步先补无正文诊断、WPS初始化后取词证据，并尽早验证指定编辑器/办公软件的宿主事务可行性；不要先假定通用EditableText可认证。默认Firefox的既有通过与WPS/PDF未完成仍以下述历史实证及12章为准。
+- 本轮验证：设计一致性 **35/35 PASS**（含31组验收计划的引用校验，不代表31组运行测试通过）、校验脚本语法及`git diff --check`通过，changelog可解析且版本仍为0.1.9；未重新运行CTest或构建包，未改变运行代码。
+
 ## 当前迭代：0.1.9 Crow启发的独立PRIMARY兼容
 
 - 已修复默认Firefox的共同AT-SPI资格门禁：保持AT-SPI优先，接口缺失白名单允许独立读取本次同源新鲜PRIMARY；不复制Crow源码、不模拟Ctrl+C、不读CLIPBOARD。`Agent::requestPrimary`统一返回守卫；`contracts.*`共享白名单，明确密码/未知/失效拒绝不降级。
