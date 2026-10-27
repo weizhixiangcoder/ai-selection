@@ -72,6 +72,8 @@ PRIMARY 读取使用独立 InputOnly 请求窗口、1秒超时、160KiB上限（
 
 ### 2.3 新鲜度与失效
 
+0.1.7仅继续 Xorg：按下时异步点命中同源安全 Text 对象，建立对象引用、candidate、原始按下单调时间和选区范围基线（无选区记为-1/-1），不读取基线正文。释放后优先新鲜 AT-SPI 事件；无事件且有新鲜PRIMARY时维持既有安全命中/读取路径；两者均无时，只允许命中同一对象且范围较基线变化后读取该单一范围，前后再次核对范围。基线准备可能晚于应用更新，无法获取基线、相同范围重新选择、跨控件选择均可能失败关闭；不以无条件主动读取旧选区补覆盖率。取消、完成、开关/策略变更和线程退出释放基线；安全拒绝（含defunct）不得触发后备绕行。范围证据不提供宿主事务或回写认证。完整约束与测试见 `10-xorg-active-selection.md`。
+
 0.1.6 XRecord 路径同时要求 `PRIMARY revision > press baseline` 和 `qint32(ownerTimestamp - pressTimestamp) >= 0`，owner时间戳为CurrentTime则拒绝；使用X11同一服务器时间域及32位回绕比较，不能仅用时间戳放过按下前已有owner。在按下处理开始、同步查询鼠标/前台与排空XCB事件之前建立PRIMARY基线，否则终端的同次owner更新可能被提前消费并误记为旧revision。DDE路径仍用revision及单调时间。AT-SPI读取期间范围变化返回 `SELECTION_CHANGED`，纳入原1200ms截止内重试；defunct对象独立返回 `ACCESSIBLE_DEFUNCT` 并失败关闭，来源/会话失效仍终止，不把失效对象当新鲜文本。
 
 0.1.5处理浏览器异步选区通知：释放后60ms仍立即尝试；仅`SELECTION_NOT_FRESH`、`SELECT_UNAVAILABLE`、`SELECTION_RANGE_UNSUPPORTED`在原候选上每80ms重读，固定截止为本次释放后1200ms，不因重试延长。每次读取前、异步返回后仍复核启用状态、候选代次、前台窗口/PID/进程起始时间；保留最初按下时间及PRIMARY revision基线，不把旧选区重新标新。密码/隐私阻断、身份不匹配、目标失效等不进入重试；超时返回`CAPTURE_TIMEOUT`，迟到结果不得显示。PRIMARY传输仍最多1秒且不得越过本次捕获截止。新鼠标按下、取消、锁屏、策略变更、来源失效清除候选并停止计时器。没有等待到安全选区时不显示入口，不因模型可用而绕过。此1200ms是兼容等待上限，不能将其写成300ms入口P95达标。

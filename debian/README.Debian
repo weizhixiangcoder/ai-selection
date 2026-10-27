@@ -16,7 +16,12 @@ Use --selection-backend=dde for diagnosis after exiting the tray instance.
 Legacy proxy replies must contain valid area IDs; errors never mean readiness.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.6 code.
+background process. Historical package 0.2.4 predates the current 0.1.7 code.
+
+Version 0.1.7 also compares safe text-object selection ranges with a per-gesture
+metadata baseline when no fresh accessibility event or PRIMARY owner exists.
+Unchanged ranges and unmatched controls are rejected. This cannot enable
+accessibility interfaces that a browser or office application does not expose.
 
 Browser selection notifications may arrive after the first read. Version 0.1.5
 waits up to 1200 ms after release, without accepting stale selections or

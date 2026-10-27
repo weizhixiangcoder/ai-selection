@@ -73,6 +73,11 @@ public slots:
         edit_->deselect();
         QApplication::clipboard()->setText(QStringLiteral("SAFE_PRIMARY 中文 terminal/browser synthetic text"), QClipboard::Selection);
     }
+    void SelectRange(const QString &name, int start, int length)
+    {
+        for (auto *control : controls_) if (control->accessibleName() == name && start >= 0 && length > 0
+            && start + length <= control->text().size()) control->setSelection(start, length);
+    }
     QVariantMap PrimaryPoint() const
     {
         const auto point = edit_->mapToGlobal(edit_->rect().center());

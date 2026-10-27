@@ -13,6 +13,7 @@ public:
     void arm(xcb_timestamp_t timestamp = XCB_CURRENT_TIME);
     void cancel();
     bool freshFor(qint64 pid, qint64 since) const;
+    QString freshnessStatus(qint64 pid, qint64 since) const;
     bool handle(const xcb_generic_event_t *event);
     bool request(qint64 pid, qint64 since, std::function<void(const QString &)> callback);
 private:

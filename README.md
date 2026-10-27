@@ -1,27 +1,29 @@
-# AI 划词 · 0.1.6 开发基线
+# AI 划词 · 0.1.7 开发基线
 
 C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11，与输入法无关。
 默认云端 GPT，本地 Ollama 可切换，登录桌面后台常驻。本次按 PRD 6.1 补齐四项横向菜单、更多分组、拖拽提示、结果面板与多轮追问。**替换/插入仍缺认证宿主事务，6.1 尚未全部完成**；自动端云回退、加密历史、混合 DPI 和五类真实应用认证也未完成，不是完整首版。
 
 ## 当前划词改进
 
+当前只处理 Xorg/X11。0.1.7 在鼠标按下时异步建立安全文本控件的范围基线；没有新鲜 AT-SPI 事件/PRIMARY 时，释放后只有同一控件范围发生变化才读取选中文字。不读取基线正文、不接受旧选区、不模拟 Ctrl+C。没有无障碍接口的应用仍无法通过此路径取词，不能据此承诺所有应用。实现与当前证据见 `docs/design/10-xorg-active-selection.md`。
+
 0.1.6 采用 selection-hook 的 X11 原生路线：默认 XRecord 监听鼠标，Qt/DTK 展示入口，不引入 Electron/Node.js。XRecord 不可用时回退 DDE；`--selection-backend=dde` 可用于对照诊断，切换前须退出旧托盘进程。AI 入口不依赖模型或 API Key，但必须实际读到安全的新鲜选区，不会因普通点击伪造入口。
 
-编辑器、Firefox和Deepin Terminal的双击/拖选已通过隔离完整入口验证，密码框仍拒绝；WPS 验证阻塞于临时配置的首次许可/隐私弹窗，Deepin Reader合成PDF返回安全目标不可用。不能承诺所有应用或所有可见文字均可取词。实现、依据和复测命令见 `docs/design/09-xrecord-selection-verification.md`。
+编辑器、显式强制无障碍的Firefox和Deepin Terminal的双击/拖选已通过隔离完整入口验证，密码框仍拒绝；0.1.7默认Firefox另测返回`A11Y_TARGET_UNAVAILABLE`，尚未解决，不能以强制配置通过替代默认可用。WPS 验证仍阻塞于临时配置的首次许可/隐私弹窗，Deepin Reader合成PDF安全目标不可用。不能承诺所有应用或所有可见文字均可取词。历史原生路线证据见 `docs/design/09-xrecord-selection-verification.md`，当前证据见10章。
 
-安装本轮包请明确选择 `ai-selection_0.1.6_amd64.deb`，不要用通配符误装历史高版本号旧包；退出旧后台再执行 `ai-selection --settings --debug`。
+安装本轮包请明确选择 `ai-selection_0.1.7_amd64.deb`，不要用通配符误装历史高版本号旧包；退出旧后台再执行 `ai-selection --settings --debug`。
 
 ## 快速使用与 API Key
 
 安装后从托盘退出旧进程，再执行 `ai-selection --settings`。在云端模式填写你自己的 API Key，点击“保存模型配置”；成功后点击“测试已保存的云端配置”，再用鼠标重新选择文本，点击 AI 入口和技能。
 
-保留0.1.5的浏览器异步选区修复：释放后同一候选最多等待1200ms，仍需本次新鲜选区和完整来源/隐私检查。DDE原生监听兼容源与编辑器视口修复保留；请明确安装`ai-selection_0.1.6_amd64.deb`，退出旧后台后重启。历史浏览器故障见[浏览器故障记录](docs/design/08-browser-selection-verification.md)，早期错包与编辑器问题见[划词故障验证记录](docs/design/07-selection-capture-verification.md)。历史0.2.4代码更旧但数字更高，不按通配符选包。
+保留0.1.5的浏览器异步选区修复：释放后同一候选最多等待1200ms，仍需本次新鲜选区和完整来源/隐私检查。DDE原生监听兼容源与编辑器视口修复保留；请明确安装`ai-selection_0.1.7_amd64.deb`，退出旧后台后重启。历史浏览器故障见[浏览器故障记录](docs/design/08-browser-selection-verification.md)，早期错包与编辑器问题见[划词故障验证记录](docs/design/07-selection-capture-verification.md)。历史0.2.4代码更旧但数字更高，不按通配符选包。
 
 点击 AI 入口后默认横向显示“解释 / 翻译 / 总结 / 扩写”，更多菜单提供“润色 / 问 AI / 对此应用隐藏 / 更多设置”。最左侧手柄可拖动，悬停提示“拖拽移动划词窗口”。结果完成后可复制、重新生成或继续问 AI；输入问题后点击发送或 Ctrl+Enter，不自动发送建议问题。追问携带当前选区会话已完成问答；重新生成替换最近一轮，不累积旧版本。新选区或关闭面板即清空临时会话。
 
 结果窗可通过原生标题栏拖动、最小化和任务切换；普通外部点击不再销毁当前只读结果。托盘或设置中的“恢复当前结果”可找回被遮挡、最小化或移出屏幕的窗口；显式关闭、新选区确认、锁屏或策略变更后不恢复旧会话。设置支持“跟随系统 / 简体中文 / English”，保存语言后退出并重启生效；隐藏应用列表显示应用名称及可执行路径，按路径逐项恢复。
 
-取词优先 AT-SPI，缺少选区事件时使用受限的 X11 PRIMARY 后备：必须是本次鼠标操作更新的 owner、PID 与前台同进程或子进程、AT-SPI 安全控件/祖先链检查通过；不读 CLIPBOARD、不模拟 Ctrl+C。Deepin Terminal 空坐标控件使用有界、唯一候选的只读适配；未知/密码控件及多候选失败关闭。并非所有终端、浏览器或 PDF 均已认证。
+取词优先 AT-SPI；缺少事件时可用同一安全控件的本次范围变化证据，或受限的 X11 PRIMARY 后备。PRIMARY必须是本次鼠标操作更新的 owner、PID 与前台同进程或子进程、AT-SPI 安全控件/祖先链检查通过；不读 CLIPBOARD、不模拟 Ctrl+C。Deepin Terminal 空坐标控件使用有界、唯一候选的只读适配；未知/密码控件及多候选失败关闭。并非所有终端、浏览器或 PDF 均已认证。
 
 API Key输入框按用户要求明文显示，注意屏幕隐私；成功保存后清空输入框，不自动回显已存Key。云端地址填写完整Responses接口（默认 `https://api.openai.com/v1/responses`），模型名不能为空。仅填首页、`/v1`或`/chat/completions`不能用于当前Responses适配器；失败提示会指出具体字段与原因码，校验失败时尚未请求模型，不能据此判断Key有效性。
 

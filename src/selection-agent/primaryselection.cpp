@@ -102,11 +102,20 @@ bool PrimarySelection::updateOwner(xcb_window_t owner, xcb_timestamp_t timestamp
 }
 bool PrimarySelection::freshFor(qint64 pid, qint64 since) const
 {
-    const bool changed = revision_ > baseline_;
+    return freshnessStatus(pid, since) == "PRIMARY_FRESH";
+}
+QString PrimarySelection::freshnessStatus(qint64 pid, qint64 since) const
+{
+    if (!available()) return "PRIMARY_UNAVAILABLE";
+    if (!owner_) return "PRIMARY_NO_OWNER";
+    if (revision_ <= baseline_) return "PRIMARY_REVISION_UNCHANGED";
     const bool timestampFresh = pressTimestamp_ == XCB_CURRENT_TIME
         ? ownerChangedAt_ >= since
         : ownerTimestamp_ != XCB_CURRENT_TIME && qint32(ownerTimestamp_ - pressTimestamp_) >= 0;
-    return available() && owner_ && changed && timestampFresh && ownerPid_ > 0 && relatedProcess(ownerPid_, pid);
+    if (!timestampFresh) return "PRIMARY_TIMESTAMP_STALE";
+    if (ownerPid_ <= 0) return "PRIMARY_IDENTITY_UNAVAILABLE";
+    if (!relatedProcess(ownerPid_, pid)) return "PRIMARY_IDENTITY_MISMATCH";
+    return "PRIMARY_FRESH";
 }
 bool PrimarySelection::request(qint64 pid, qint64 since, std::function<void(const QString &)> callback)
 {

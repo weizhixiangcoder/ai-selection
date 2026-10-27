@@ -1,6 +1,14 @@
 # 06 实现状态与 AI 接手指南
 
-## 当前迭代：0.1.6 原生 XRecord 划词入口
+## 当前迭代：0.1.7 Xorg 缺事件主动取词
+
+- 当前研发仅Xorg/X11。鼠标仍默认XRecord/DDE后备，新增AT-SPI按下时安全对象/范围元数据基线；没有新事件或新PRIMARY时，只在同candidate/原始按下时间、同安全对象范围变化后读取选区，不读基线正文、不模拟复制。
+- `accessibility.*`负责Baseline/Changed模式、清理和固定诊断；`agent.cpp`接入按下/取消/完成；PRIMARY日志细分revision/时间戳/身份原因，安全目标不存在与AT-SPI应用不可关联分开。原1200ms截止、隐私/来源/锁屏/主进程门禁保留。
+- 最终Debug完整CTest **9/9 PASS**（46.20秒）、设计 **32/32 PASS**；新增无事件/无PRIMARY资格的7个合成主动查询场景，不将其称为真实宿主兼容。Deepin Editor、显式强制无障碍Firefox、Deepin Terminal的双击/拖选可见入口复测通过，Firefox密码框拒绝。默认Firefox临时profile实测`A11Y_TARGET_UNAVAILABLE`；强制基线与默认启动必须分开记录。WPS/PDF仍未解决，Chromium未认证。
+- 完整机制、执行命令和最终证据维护在[10章](10-xorg-active-selection.md)，历史XRecord依据见09章。不能删除隐私守卫换覆盖率；异步基线缺失、同范围重选/跨控件仍可能拒绝。真实浏览器默认失败不能标为已修复。
+- 用户原命令`dpkg-buildpackage -us -uc -j8`退出0，包内CTest **8/8 PASS**、设计 **32/32 PASS**；产物`../ai-selection_0.1.7_amd64.deb`，主包仅两个产品程序。未安装/停止用户旧实例、未请求真实模型；源码归档/许可证风险与其他发布门禁仍保留。
+
+## 历史迭代：0.1.6 原生 XRecord 划词入口
 
 - 本节为当前实现基线；后续0.1.5及更早记录为历史。新增 `src/selection-agent/x11gesture.*`：参考 selection-hook 的 X11 路线，用 Qt QThread + XRecord 监听鼠标 press/release，默认 `x11`，不可用回退 `dde`，支持启动参数显式选源；无 Electron/Node、键盘内容采集或模拟复制。
 - Agent 复用原候选/锁屏/来源/隐藏/异步读取状态机。PRIMARY同时检查新revision与服务器按下时间戳，CurrentTime/旧owner拒绝；范围变化允许在原1200ms截止内重试，defunct仍拒绝。日志只含后端和固定原因码，没有选区、标题、路径或Key。

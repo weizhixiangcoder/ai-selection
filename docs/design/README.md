@@ -1,6 +1,6 @@
 # AI 划词：整体架构与详细设计
 
-当前默认鼠标采集为 Qt 原生 XRecord（0.1.6，参考 selection-hook），DDE 为兼容后备；文本仍 AT-SPI/受限 PRIMARY。接手优先阅读 `06-implementation-status.md` 及 `09-xrecord-selection-verification.md`，不要以旧DDE默认实现或局部探针结果作为当前全应用兼容结论。
+当前默认鼠标采集为 Qt 原生 XRecord（参考 selection-hook），DDE 为兼容后备；0.1.7增加缺事件时同一安全对象范围变化取词，仍仅 Xorg/X11、不模拟复制。接手优先阅读 `06-implementation-status.md`、`10-xorg-active-selection.md` 及历史 `09-xrecord-selection-verification.md`，不要以旧DDE默认实现或局部探针结果作为当前全应用兼容结论。
 
 版本：V1.0 设计基线草案。状态：可用于实现拆解和技术评审，尚非实现完成或兼容性承诺。
 
@@ -18,6 +18,7 @@
 | [实现状态与接手指南](06-implementation-status.md) | 源码映射、开发边界、验证记录和下一步；后续 AI 接手必读 |
 | [划词故障验证记录](07-selection-capture-verification.md) | 当前DDE代理异常、编辑器实际取词与产品浮窗证据、安装版本核对 |
 | [浏览器入口验证](08-browser-selection-verification.md) | 0.1.5异步选区等待、完整Firefox入口、安全终态与复测步骤 |
+| [Xorg 主动取词](10-xorg-active-selection.md) | 0.1.7范围变化证据、缺事件回归及默认浏览器兼容限制 |
 
 最新用户要求以 PRD 6.1 八项功能作为本次迭代范围，逐项状态见验收文档 V08、详细设计 D12。原先从原型扩展出的技能排序/显隐和自定义 Prompt 属于 PRD 6.2，本次不新增；先前用户明确要求的历史/端云能力仍保留为未完成需求，不以此次范围缩窄假称已验收。替换/插入仍属本期且为发布阻塞。
 

@@ -48,6 +48,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
             const auto payload = message.value("payload").toObject();
             if (payload.value("candidate_id").toString() == candidate_ && payload.value("session_generation").toString() == session_) {
                 debounce_.stop();
+                accessibility_.cancelCapture();
                 primaryTimeout_.stop();
                 if (primarySelection_) primarySelection_->cancel();
                 candidate_.clear();
@@ -68,7 +69,8 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         Log::write(Log::Level::Debug, "capture.read.start");
         const bool primaryFresh = primarySelection_ && primarySelection_->freshFor(current.pid, pressedAt_);
-        Log::write(Log::Level::Debug, "capture.primary.freshness", {{"available", primaryFresh}});
+        Log::write(Log::Level::Debug, "capture.primary.freshness", {{"available", primaryFresh},
+            {"code", primarySelection_ ? primarySelection_->freshnessStatus(current.pid, pressedAt_) : "PRIMARY_UNAVAILABLE"}});
         accessibility_.capture(current.pid, pressedAt_, candidate_, horizontal_, vertical_, primaryFresh);
     });
     connect(&accessibility_, &Accessibility::initialized, this, [this](bool available) {
@@ -91,6 +93,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                         || Accessibility::monotonicMs() >= captureDeadline_ || !validSelection(text)) {
                         Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
                         send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
+                        accessibility_.cancelCapture();
                         candidate_.clear();
                         pressed_ = {};
                         return;
@@ -102,6 +105,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                 })) {
                 Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
                 send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
+                accessibility_.cancelCapture();
                 candidate_.clear();
                 pressed_ = {};
             }
@@ -148,6 +152,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         if (primarySelection_) primarySelection_->cancel();
         Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_TIMEOUT"}});
         send("SelectionRejected", {{"error", "PRIMARY_TIMEOUT"}, {"candidate_id", candidate_}, {"session_generation", session_}});
+        accessibility_.cancelCapture();
         candidate_.clear();
         pressed_ = {};
     });
@@ -161,6 +166,7 @@ Agent::~Agent()
 }
 void Agent::rejectSelection(const QString &code)
 {
+    accessibility_.cancelCapture();
     debounce_.stop();
     primaryTimeout_.stop();
     if (primarySelection_) primarySelection_->cancel();
@@ -171,6 +177,7 @@ void Agent::rejectSelection(const QString &code)
 }
 void Agent::finishSelection(const QJsonObject &captured)
 {
+    accessibility_.cancelCapture();
     auto result = captured;
     result.insert("x", horizontal_);
     result.insert("y", vertical_);
@@ -301,6 +308,7 @@ bool Agent::windowIsOurs(quint32 window) const
 }
 void Agent::invalidate(const QString &reason)
 {
+    accessibility_.cancelCapture();
     primaryTimeout_.stop();
     if (primarySelection_) primarySelection_->cancel();
     debounce_.stop();
@@ -453,7 +461,6 @@ void Agent::x11ButtonPress(int button, int horizontal, int vertical, quint32 tim
 void Agent::beginSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, quint32 timestamp, qint64 observedAt)
 {
     if (!enabled_ || (fromDde && (selectionBackend_ != "dde" || area != area_)) || (!fromDde && selectionBackend_ != "x11")) return;
-    Q_UNUSED(horizontal); Q_UNUSED(vertical);
     if (button == 1 && timestamp && primarySelection_) primarySelection_->arm(timestamp);
     internalPress_ = pointerIsOurs();
     if (internalPress_) return;
@@ -472,6 +479,7 @@ void Agent::beginSelection(int button, int horizontal, int vertical, const QStri
         Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_HIDDEN"}}); pressed_ = {};
     }
     if (pressed_.pid <= 0) { Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_UNAVAILABLE"}}); return; }
+    accessibility_.beginCapture(pressed_.pid, pressedAt_, candidate_, horizontal, vertical);
     Log::write(Log::Level::Debug, "capture.gesture.press", {{"code", fromDde ? "DDE" : "XRECORD"}});
     send("Candidate", {{"session_generation", session_}, {"candidate_id", candidate_}});
 }

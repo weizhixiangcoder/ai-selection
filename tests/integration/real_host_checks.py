@@ -49,7 +49,7 @@ def check_anchor(build, window, horizontal, vertical, host="editor"):
             subprocess.run(["xprop", "-root", "-f", "_NET_ACTIVE_WINDOW", "32x", "-set", "_NET_ACTIVE_WINDOW", str(window)],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, timeout=5)
             for gesture in ("double-click", "drag"):
-                xdo("mousemove", "--window", window, 200 if host == "terminal" else 650, vertical + 5)
+                xdo("mousemove", "--window", window, 450 if host == "terminal" else 650, vertical + 5)
                 if host == "terminal":
                     xdo("click", "--repeat", 2, "--delay", 90, 1)
                 else:
@@ -122,17 +122,25 @@ def check_real_hosts(build):
         directory = Path(temporary)
         profile = directory / "firefox-profile"
         profile.mkdir()
-        (profile / "user.js").write_text('user_pref("accessibility.force_disabled", -1);\n'
-            'user_pref("browser.shell.checkDefaultBrowser", false);\n'
+        (profile / "user.js").write_text('user_pref("browser.shell.checkDefaultBrowser", false);\n'
             'user_pref("browser.startup.homepage_override.mstone", "ignore");\n'
             'user_pref("datareporting.policy.dataSubmissionEnabled", false);\n'
             'user_pref("toolkit.telemetry.enabled", false);\n')
+        browser_a11y = os.environ.get("AI_SELECTION_BROWSER_A11Y", "default")
+        if browser_a11y == "forced":
+            with (profile / "user.js").open("a") as preferences:
+                preferences.write('user_pref("accessibility.force_disabled", -1);\n')
         page = directory / "synthetic.html"
         page.write_text('<!doctype html><title>AI_SELECTION_SYNTHETIC_BROWSER</title>'
             '<body style="margin:30px;font:24px monospace"><p>SAFEBROWSERTEXT synthetic material</p>'
             '<input type="password" value="SYNTHETIC_PASSWORD"></body>')
         environment = os.environ.copy()
-        environment.update(MOZ_ACCESSIBILITY_ATSPI_ENABLED="1", MOZ_ENABLE_WAYLAND="0")
+        environment.pop("MOZ_ACCESSIBILITY_ATSPI_ENABLED", None)
+        environment.update(MOZ_ENABLE_WAYLAND="0")
+        if browser_a11y == "forced":
+            environment["MOZ_ACCESSIBILITY_ATSPI_ENABLED"] = "1"
+        if "browser" in hosts:
+            print(f"Firefox synthetic profile accessibility mode: {browser_a11y}", flush=True)
         document = directory / "AI_SELECTION_SYNTHETIC_EDITOR.txt"
         document.write_text("SAFEEDITORTEXT synthetic material\n")
         pdf_document = directory / "AI_SELECTION_SYNTHETIC_PDF.pdf"

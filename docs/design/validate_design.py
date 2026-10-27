@@ -42,6 +42,17 @@ check(
 )
 interface = contract["interface"]
 check(
+    "xorg_active_selection_baseline",
+    capture["active_query_freshness"] == "same_target_changed_range"
+    and not capture["baseline_content_read"]
+    and capture["baseline_original_candidate_and_press_required"]
+    and capture["baseline_cancelled_on_completion_or_invalidation"]
+    and capture["defunct_blocks_fallback"]
+    and capture["browser_test_accessibility_default"] == "unforced"
+    and contract["scope"]["platform"] == "DDE/X11" and not contract["scope"]["wayland"],
+    "same safe object and changed range without baseline text, cancellation, no Wayland or forced-default browser claims",
+)
+check(
     "native_xrecord_gesture_backend",
     capture["gesture_monitor_preferred"] == "x11_record"
     and capture["gesture_monitor_fallback"] == "dde_xevent_monitor"
@@ -107,7 +118,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 27, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 28, f"{len(acceptance_ids)} test groups")
 
 scope_6_1 = contract["scope_6_1"]
 check(

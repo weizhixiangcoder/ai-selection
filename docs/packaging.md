@@ -1,5 +1,12 @@
 # Debian 打包说明
 
+## 17. 0.1.7 Xorg 主动查询
+
+- 不增加运行依赖；版本、应用与手册统一0.1.7。新增active-selection-tests只用于隔离测试，不安装到主包。范围基线不保存正文，不启用模拟复制或Wayland。
+- 仍用`dpkg-buildpackage -us -uc -j8`，最终包与验证记录见`design/10-xorg-active-selection.md`；明确安装`../ai-selection_0.1.7_amd64.deb`，退出旧托盘实例再启动。
+- 默认Firefox未暴露可关联AT-SPI应用的失败不能被包构建通过覆盖。WPS/PDF认证、模型质量和原native源码归档/许可证风险仍未解除；不对外分发源码包。
+- 本轮原命令退出0，默认非桌面CTest **8/8 PASS**、设计 **32/32 PASS**；独立Debug完整CTest **9/9 PASS**。主包Package/Version/Architecture为ai-selection/0.1.7/amd64，`usr/bin`只含ai-selection与ai-selection-agent，无测试程序。没有安装到用户系统，默认Firefox负例仍然失败。
+
 ## 16. 0.1.6 XRecord 原生划词
 
 - 新增构建依赖 `libx11-dev`、`libxtst-dev`、`libxfixes-dev`，运行库由 `${shlibs:Depends}` 自动计算；无Electron/Node，仍仅安装两个产品可执行文件。

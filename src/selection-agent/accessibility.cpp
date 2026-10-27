@@ -19,6 +19,29 @@ struct Accessibility::Backend {
     AtspiAccessible *source = nullptr;
     qint64 selectedAt = 0;
     bool enabled = false;
+    enum class ReadMode { Event, Primary, Baseline, Changed };
+    AtspiAccessible *baselineTarget = nullptr;
+    QString baselineCandidate;
+    qint64 baselineSince = 0;
+    int baselineStart = -1;
+    int baselineEnd = -1;
+    void resetBaseline()
+    {
+        if (baselineTarget) g_object_unref(baselineTarget);
+        baselineTarget = nullptr;
+        baselineCandidate.clear();
+        baselineSince = 0;
+        baselineStart = -1;
+        baselineEnd = -1;
+    }
+    QJsonObject saveBaseline(AtspiAccessible *target, int start, int end)
+    {
+        if (baselineTarget) g_object_unref(baselineTarget);
+        baselineTarget = ATSPI_ACCESSIBLE(g_object_ref(target));
+        baselineStart = start;
+        baselineEnd = end;
+        return {{"baseline", true}};
+    }
     void resetSource()
     {
         if (source) g_object_unref(source);
@@ -35,8 +58,9 @@ struct Accessibility::Backend {
         }
         g_boxed_free(ATSPI_TYPE_EVENT, event);
     }
-    QJsonObject read(AtspiAccessible *target, qint64 expectedPid, bool allowPrimary = false, bool primaryOnly = false)
+    QJsonObject read(AtspiAccessible *target, qint64 expectedPid, ReadMode mode = ReadMode::Event, bool primaryOnly = false)
     {
+        const bool allowPrimary = mode == ReadMode::Primary;
         auto reject = [](const QString &code) { return QJsonObject{{"error", code}}; };
         if (!target) return reject("SELECT_UNAVAILABLE");
         GError *error = nullptr;
@@ -82,8 +106,10 @@ struct Accessibility::Backend {
         const int count = atspi_text_get_n_selections(text, &error);
         if (error || count != 1) {
             const bool primarySafe = !error && count == 0 && allowPrimary && primaryRole;
+            const bool emptyBaseline = !error && count == 0 && mode == ReadMode::Baseline;
             if (error) g_error_free(error);
             g_object_unref(text);
+            if (emptyBaseline) return saveBaseline(target, -1, -1);
             if (primarySafe) return {{"primary_safe", true}};
             return reject("SELECTION_RANGE_UNSUPPORTED");
         }
@@ -98,6 +124,14 @@ struct Accessibility::Backend {
         const int start = range->start_offset;
         const int end = range->end_offset;
         g_boxed_free(ATSPI_TYPE_RANGE, range);
+        if (mode == ReadMode::Baseline) {
+            g_object_unref(text);
+            return saveBaseline(target, start, end);
+        }
+        if (mode == ReadMode::Changed && (target != baselineTarget || (start == baselineStart && end == baselineEnd))) {
+            g_object_unref(text);
+            return reject("SELECTION_NOT_FRESH");
+        }
         gchar *bytes = atspi_text_get_text(text, start, end, &error);
         QString selected;
         if (!error && bytes && g_utf8_validate(bytes, -1, nullptr)) selected = QString::fromUtf8(bytes);
@@ -216,26 +250,27 @@ struct Accessibility::Backend {
             if (child) g_object_unref(child);
         }
     }
-    QJsonObject readAtPoint(qint64 pid, int horizontal, int vertical)
+    QJsonObject readAtPoint(qint64 pid, int horizontal, int vertical, ReadMode mode = ReadMode::Primary)
     {
         auto *desktop = atspi_get_desktop(0);
         if (!desktop) return {{"error", "A11Y_UNAVAILABLE"}};
         GError *error = nullptr;
         const int count = atspi_accessible_get_child_count(desktop, &error);
         if (error) { g_error_free(error); error = nullptr; }
-        QJsonObject result{{"error", "SAFE_TARGET_UNAVAILABLE"}};
+        QJsonObject result{{"error", "A11Y_TARGET_UNAVAILABLE"}};
         const auto deadline = Accessibility::monotonicMs() + 1000;
         for (int index = 0; index < count && Accessibility::monotonicMs() < deadline; ++index) {
             auto *application = atspi_accessible_get_child_at_index(desktop, index, &error);
             if (error) { g_error_free(error); error = nullptr; continue; }
             const auto applicationPid = application ? atspi_accessible_get_process_id(application, &error) : 0;
             if (!error && relatedProcess(applicationPid, pid)) {
+                result = {{"error", "SAFE_TARGET_UNAVAILABLE"}};
                 int budget = 128;
                 bool blocked = false;
                 auto *target = hit(application, horizontal, vertical, budget, deadline, blocked);
                 if (blocked) result = {{"error", "POLICY_BLOCKED"}};
                 bool primaryOnly = false;
-                if (!target && !blocked) {
+                if (!target && !blocked && mode == ReadMode::Primary) {
                     AtspiAccessible *terminal = nullptr;
                     bool ambiguous = false;
                     budget = 128;
@@ -249,11 +284,12 @@ struct Accessibility::Backend {
                     }
                     else if (terminal) g_object_unref(terminal);
                 }
-                if (target) { result = read(target, pid, true, primaryOnly); g_object_unref(target); }
+                if (target) { result = read(target, pid, mode, primaryOnly); g_object_unref(target); }
             }
             if (error) { g_error_free(error); error = nullptr; }
             if (application) g_object_unref(application);
-            if (result.contains("text") || result.contains("primary_safe") || result.value("error") == "POLICY_BLOCKED") break;
+            if (result.contains("text") || result.contains("primary_safe") || result.contains("baseline")
+                || result.value("error") == "POLICY_BLOCKED" || result.value("error") == "ACCESSIBLE_DEFUNCT") break;
         }
         g_object_unref(desktop);
         return result;
@@ -322,6 +358,7 @@ void Accessibility::run()
     ready_ = false;
     atspi_event_listener_deregister(backend.listener, "object:text-selection-changed", nullptr);
     backend.resetSource();
+    backend.resetBaseline();
     g_object_unref(backend.listener);
     atspi_exit();
     g_main_loop_unref(backend.loop);
@@ -335,7 +372,30 @@ void Accessibility::setEnabled(bool enabled)
     enqueue(backend_->context, [this, enabled] {
         backend_->enabled = enabled;
         backend_->resetSource();
+        backend_->resetBaseline();
     });
+}
+void Accessibility::beginCapture(qint64 pid, qint64 since, const QString &candidate, int horizontal, int vertical)
+{
+    if (!ready_) return;
+    enqueue(backend_->context, [this, pid, since, candidate, horizontal, vertical] {
+        auto *backend = backend_;
+        backend->resetBaseline();
+        if (!backend->enabled) return;
+        backend->baselineCandidate = candidate;
+        backend->baselineSince = since;
+        const auto result = backend->readAtPoint(pid, horizontal, vertical, Backend::ReadMode::Baseline);
+        const bool available = result.value("baseline").toBool();
+        Log::write(Log::Level::Debug, "capture.atspi.baseline", {{"available", available},
+            {"code", available ? "BASELINE_READY" : result.value("error").toString()}});
+#ifdef SELECTION_TEST_PROBE
+        emit baselinePrepared(candidate, available);
+#endif
+    });
+}
+void Accessibility::cancelCapture()
+{
+    if (ready_) enqueue(backend_->context, [this] { backend_->resetBaseline(); });
 }
 void Accessibility::capture(qint64 pid, qint64 since, const QString &candidate, int horizontal, int vertical, bool primaryFresh)
 {
@@ -348,12 +408,27 @@ void Accessibility::capture(qint64 pid, qint64 since, const QString &candidate, 
         auto result = backend->enabled && backend->selectedAt >= since && monotonicMs() - backend->selectedAt <= 1500
             ? backend->read(backend->source, pid) : QJsonObject{{"error", "SELECTION_NOT_FRESH"}};
         const auto code = result.value("error").toString();
-        if (backend->enabled && primaryFresh && code != "POLICY_BLOCKED" && code != "TARGET_INVALIDATED" && !result.contains("text"))
-            result = backend->readAtPoint(pid, horizontal, vertical);
+        if (backend->enabled && code != "POLICY_BLOCKED" && code != "TARGET_INVALIDATED" && code != "ACCESSIBLE_DEFUNCT" && !result.contains("text")) {
+            const bool baselineMatches = backend->baselineTarget && backend->baselineCandidate == candidate && backend->baselineSince == since;
+            if (primaryFresh || baselineMatches) {
+                result = backend->readAtPoint(pid, horizontal, vertical,
+                    primaryFresh ? Backend::ReadMode::Primary : Backend::ReadMode::Changed);
+                Log::write(Log::Level::Debug, "capture.atspi.active", {{"success", result.contains("text") || result.contains("primary_safe")},
+                    {"code", result.contains("text") ? "ACTIVE_SELECTION_READY" : result.value("error").toString("PRIMARY_SAFE")}});
+            }
+        }
         emit captured(candidate, result);
     });
 }
 #ifdef SELECTION_TEST_PROBE
+void Accessibility::suppressSelectionEvents()
+{
+    if (ready_) enqueue(backend_->context, [this] {
+        atspi_event_listener_deregister(backend_->listener, "object:text-selection-changed", nullptr);
+        backend_->resetSource();
+        backend_->selectedAt = 0;
+    });
+}
 void Accessibility::probePoint(qint64 pid, int horizontal, int vertical)
 {
     if (!ready_) { emit captured("probe", {{"error", "A11Y_UNAVAILABLE"}}); return; }

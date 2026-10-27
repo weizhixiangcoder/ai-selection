@@ -15,6 +15,7 @@
 9. [划词故障验证记录](design/07-selection-capture-verification.md)：DDE原生/旧代理差异、编辑器完整入口链路、安装错包核对与验证边界。
 10. [浏览器入口验证](design/08-browser-selection-verification.md)：Firefox异步选区通知、固定等待截止、安全终态及完整产品入口回归。
 11. [XRecord 划词验证](design/09-xrecord-selection-verification.md)：selection-hook原生路线、默认后端/回退、三类真实入口证据与WPS/PDF剩余问题。
+12. [Xorg 主动取词](design/10-xorg-active-selection.md)：缺事件时的安全范围基线、PRIMARY诊断、默认/强制无障碍浏览器测试与兼容限制。
 
 ## 维护规则
 

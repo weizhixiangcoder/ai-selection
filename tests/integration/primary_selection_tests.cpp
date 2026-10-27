@@ -110,11 +110,15 @@ private slots:
     {
         takeOwnership();
         QTRY_VERIFY((drain(), primary_->freshFor(getpid(), 0)));
+        QCOMPARE(primary_->freshnessStatus(getpid(), 0), "PRIMARY_FRESH");
         QVERIFY(relatedProcess(getpid(), getppid()));
         QVERIFY(!relatedProcess(getppid(), getpid()));
         QVERIFY(!primary_->freshFor(getppid() + 10000000, 0));
+        QCOMPARE(primary_->freshnessStatus(getppid() + 10000000, 0), "PRIMARY_IDENTITY_MISMATCH");
         QVERIFY(!primary_->freshFor(getpid(), std::numeric_limits<qint64>::max()));
+        QCOMPARE(primary_->freshnessStatus(getpid(), std::numeric_limits<qint64>::max()), "PRIMARY_TIMESTAMP_STALE");
         primary_->arm();
+        QCOMPARE(primary_->freshnessStatus(getpid(), 0), "PRIMARY_REVISION_UNCHANGED");
         QVERIFY(!primary_->freshFor(getpid(), 0));
         QVERIFY(!request());
         QCOMPARE(calls_, 0);

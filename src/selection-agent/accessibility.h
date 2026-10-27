@@ -9,8 +9,11 @@ class Accessibility final : public QThread {
 public:
     explicit Accessibility(QObject *parent = nullptr);
     ~Accessibility() override;
+    void beginCapture(qint64 pid, qint64 since, const QString &candidate, int horizontal, int vertical);
+    void cancelCapture();
     void capture(qint64 pid, qint64 since, const QString &candidate, int horizontal = 0, int vertical = 0, bool primaryFresh = false);
 #ifdef SELECTION_TEST_PROBE
+    void suppressSelectionEvents();
     void probe(qint64 pid, const QString &control, bool passwordPoint = false);
     void probePoint(qint64 pid, int horizontal, int vertical);
 #endif
@@ -19,6 +22,9 @@ public:
 signals:
     void initialized(bool available);
     void captured(const QString &candidate, const QJsonObject &result);
+#ifdef SELECTION_TEST_PROBE
+    void baselinePrepared(const QString &candidate, bool available);
+#endif
 protected:
     void run() override;
 private:

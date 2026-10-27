@@ -1,4 +1,13 @@
-# 运行诊断（0.1.6；含历史日志设计）
+# 运行诊断（0.1.7；含历史日志设计）
+
+## 0.1.7 Xorg 主动查询诊断
+
+- `capture.atspi.baseline/BASELINE_READY`：按下后的异步安全范围基线已建立，只记录是否成功，不记录对象、坐标、范围或正文。
+- `capture.atspi.active/ACTIVE_SELECTION_READY`：主动命中已读到选区；`PRIMARY_SAFE`仅表示可申请受限PRIMARY，仍须实际取回并校验正文才有入口。缺事件且PRIMARY不新鲜时必须同对象范围变化；不变返回`SELECTION_NOT_FRESH`。
+- `A11Y_TARGET_UNAVAILABLE`：遍历预算内未找到可关联的AT-SPI应用；`SAFE_TARGET_UNAVAILABLE`：应用已关联但找不到安全Text表面。二者均不能用旧PRIMARY或模拟复制绕过。
+- `capture.primary.freshness`增加原因码：`PRIMARY_NO_OWNER`、`PRIMARY_REVISION_UNCHANGED`、`PRIMARY_TIMESTAMP_STALE`、`PRIMARY_IDENTITY_UNAVAILABLE`、`PRIMARY_IDENTITY_MISMATCH`、`PRIMARY_UNAVAILABLE`或`PRIMARY_FRESH`。末者也不表示已读到选中文字。
+
+默认Firefox与强制无障碍基线的证据及复测命令分开见`design/10-xorg-active-selection.md`。普通日志仍关闭，不读取用户浏览器profile、选区或凭据进行诊断。
 
 ## 0.1.6 鼠标后端诊断
 

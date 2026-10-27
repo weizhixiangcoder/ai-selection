@@ -101,6 +101,7 @@ def inside(build):
         time.sleep(2)
         if fixture.poll() is not None:
             raise RuntimeError("synthetic fixture did not start")
+        subprocess.run([str(build / "active-selection-tests")], check=True, timeout=30)
         for name, expected in [("safe-editable", "  SAFE 中文🙂 tail  "), ("safe-readonly", "SAFE_READ_ONLY"), ("safe-password", None)]:
             output = subprocess.run([str(build / "selection-probe"), "--pid", str(fixture.pid), "--control", name],
                                     check=True, capture_output=True, text=True, timeout=12)
@@ -170,6 +171,8 @@ def main():
     parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal", "wps", "pdf"),
                         help="Limit optional real-host checks; repeat to select several")
     parser.add_argument("--hosts-only", action="store_true", help="Run optional host checks without the fixture suite")
+    parser.add_argument("--browser-a11y", choices=("default", "forced"), default="default",
+                        help="Default Firefox accessibility settings or explicit compatibility baseline")
     arguments = parser.parse_args()
     if (arguments.host or arguments.hosts_only) and not arguments.real_hosts:
         parser.error("--host and --hosts-only require --real-hosts")
@@ -208,6 +211,7 @@ def main():
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
             environment["AI_SELECTION_REAL_HOSTS"] = ",".join(arguments.host or ("editor", "browser", "terminal"))
             environment["AI_SELECTION_HOSTS_ONLY"] = "1" if arguments.hosts_only else "0"
+            environment["AI_SELECTION_BROWSER_A11Y"] = arguments.browser_a11y
             for variable, suffix in [("XDG_RUNTIME_DIR", "runtime"), ("XDG_CONFIG_HOME", "config"),
                                      ("XDG_CACHE_HOME", "cache"), ("XDG_DATA_HOME", "data")]:
                 folder = Path(directory) / suffix
