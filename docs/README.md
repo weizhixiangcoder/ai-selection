@@ -4,6 +4,8 @@
 
 ## 阅读顺序
 
+专项研究：[Crow Translate取词源码与隔离对照](research/crow-translate-selection-analysis.md)；[授权及依赖侧项](research/crow-translate-reuse-notes.md)。研究发现不等同产品已修复。
+
 1. [项目说明](../README.md)与[开发约定](../AGENTS.md)：平台、安全边界和构建入口。
 2. [设计基线](design/README.md)：用户确认决策、原始需求冲突处理和文档导航。
 3. [实现状态与 AI 接手指南](design/06-implementation-status.md)：已实现范围、偏差、验证证据和下一步。
