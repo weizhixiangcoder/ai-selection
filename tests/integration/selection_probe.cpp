@@ -1,5 +1,6 @@
 #include "selection-agent/accessibility.h"
 #include "selection-agent/primaryselection.h"
+#include "domain/contracts.h"
 #include <QCommandLineParser>
 #include <QCoreApplication>
 #include <QDBusConnection>
@@ -90,8 +91,9 @@ int main(int argc, char **argv)
     });
     QObject::connect(&accessibility, &Selection::Accessibility::captured, &application, [&](const QString &, const QJsonObject &result) {
         const auto code = result.value("error").toString();
+        const bool compatibility = primary && Selection::mayUsePrimaryCompatibility(code);
         if (parser.isSet("capture-fd") && gestureReadiness.isValid() && gestureReadiness.elapsed() < 1200
-            && (code == "SELECTION_RANGE_UNSUPPORTED" || code == "SELECT_UNAVAILABLE" || code == "SAFE_TARGET_UNAVAILABLE")) {
+            && (code == "SELECTION_RANGE_UNSUPPORTED" || (compatibility && !primary->freshFor(pid, since)))) {
             QTimer::singleShot(80, &application, pointCapture);
             return;
         }
@@ -99,9 +101,10 @@ int main(int argc, char **argv)
             QTimer::singleShot(100, &application, [&] { accessibility.probe(pid, parser.value("control"), parser.isSet("password-point")); });
             return;
         }
-        if (primary && result.value("primary_safe").toBool()) {
-            if (primary->request(pid, since, [&](const QString &text) {
-                QTextStream(stdout) << QJsonDocument(QJsonObject{{"text", text}, {"capture_method", "primary"}}).toJson(QJsonDocument::Compact) << Qt::endl;
+        if (primary && (result.value("primary_safe").toBool() || compatibility)) {
+            if (primary->request(pid, since, [&, compatibility](const QString &text) {
+                QTextStream(stdout) << QJsonDocument(QJsonObject{{"text", text}, {"capture_method", compatibility ? "primary-compat" : "primary"},
+                    {"privacy_verified", !compatibility}}).toJson(QJsonDocument::Compact) << Qt::endl;
                 application.exit(text.isEmpty() ? 5 : 0);
             })) return;
             if (parser.isSet("capture-fd") && gestureReadiness.isValid() && gestureReadiness.elapsed() < 1200) {

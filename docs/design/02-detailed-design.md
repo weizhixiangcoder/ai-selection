@@ -55,7 +55,7 @@
 3. 先检查总开关、应用隐藏、系统禁用、锁屏和应用身份，再读取焦点/命中对象的角色；密码或受限角色立即退出，不取文本。
 4. 在限定调用预算内读取选区范围、选中文字、caret、目标身份和可见几何；多次跨进程调用之间再次比对目标/代次。读取期间目标变化则丢弃。
 5. 优先 AT-SPI Text；多重不连续选区首版不合并，提示当前范围不支持，防止拼接后回写错误。
-6. AT-SPI 未取得文本时，仅在确认是非受保护文本场景、PRIMARY owner 与来源身份关联可信、内容具有本次选区变化证据时尝试 PRIMARY。仅“owner 没变且以前有内容”不是新鲜度证据；拿不到证据就不显示。
+6. AT-SPI未取得文本时，安全表面确认后的PRIMARY后备保留；0.1.9接口缺失错误可进入D14的受控兼容路径，不把隐私未核实标为安全。两种路径均要求PRIMARY owner与来源关联、具有本次变化证据；仅“以前有内容”不是证据。明确密码/未知角色/失效拒绝不得进入兼容路径。
 7. X11 读取设置超时、数据长度和 INCR 传输上限；超时、owner 变化、编码不支持时终止，不切换读取 CLIPBOARD，不调用模拟复制。
 8. 校验文本内容、大小和隐私标签，生成不可变快照。仅标点/空白/控制字符不展示；文字、数字、有效符号（如 emoji）可以展示。不能对代码进行简单“非汉字即无效”的判断。
 9. 主进程最后确认候选仍属于当前源应用；显示入口。过期代理消息即使文本非空也丢弃。
@@ -467,8 +467,19 @@ ai-selection/
 
 ## D13. PRD 8–10章补齐（0.1.8）
 
+本节描述0.1.8基线；0.1.9接口缺失时的PRIMARY兼容取词及隐私不确定性由D14补充覆盖，不能再把默认Firefox的历史失败当成当前结论。
+
 - `FeaturePreferences`是受限声明式设置：6个稳定技能ID中恰好4个默认标签（可排序），其余可在更多菜单显隐；管理入口始终保留。非法数量/重复ID/未知ID拒绝保存。`FeatureSettings`提供编辑、恢复和明确反馈；模型配置仍独立保存。
 - 每技能模板1–4000 Unicode标量；翻译目标auto/zh_CN/en_US，润色语气preserve/formal/concise/casual/business/academic。模板不是程序，不新增模型工具、全文读取或写入权限。Conversation逐轮保存实际instruction，追问历史和重生成复用原值，受64KiB消息上限；系统语言/不可信选区隔离仍保留。
 - 隐私项：允许云端上传默认true；逐次云端确认默认false；可选择疑似密钥禁止所有模型（默认仍可本地但始终禁云端）。密码/未知/受保护控件不能通过设置解禁。保存后取消旧会话；可选确认默认No，嵌套事件循环返回必须重验面板与请求有效性。日志等级仅当前运行，GUI/CLI同步，不输出正文/模板/凭据。
 - `SelectionAnchor`保持40×40不激活，160ms绘制淡入及0.88→1缩放，不移动宿主。>20000字符或范围超过安全读取上限返回`SELECTION_TOO_LONG`，控制器显示无正文提示；5001–20000仍显式确认截断到前5000，截断结果不可回写。
 - 第8/9/10章不是全部完成：默认浏览器/WPS/PDF取词、认证Replace/Insert、真实模型质量与混合DPI/屏幕阅读器验收仍阻塞或未测。完整逐项状态、测试归属与旧范围覆盖见11章；不能将只读目标按钮隐藏当作可编辑宿主写回已实现。
+
+## D14. Crow启发的独立PRIMARY兼容取词（0.1.9）
+
+- 借鉴Crow Linux的PRIMARY路线，不引入Crow依赖、不复制GPL实现；复用本项目独立的异步XCB读取器。优先AT-SPI及现有安全PRIMARY路径；仅`A11Y_UNAVAILABLE/A11Y_TARGET_UNAVAILABLE/SAFE_TARGET_UNAVAILABLE/SELECT_UNAVAILABLE`允许兼容后备。明确`POLICY_BLOCKED/ACCESSIBLE_DEFUNCT/TARGET_INVALIDATED`、超长/非法范围等错误不得据此绕过。已识别的未知角色仍拒绝；接口不存在不等于已识别未知角色。
+- `capture/primaryCompatibility`默认true，设置“启用PRIMARY兼容取词”可关闭为严格模式，保存发`PolicyUpdate.primary_compatibility`并取消旧会话。所有路径仍要求已知未锁屏、未隐藏、同candidate和session、同前台窗口/PID/进程起始时间，本次PRIMARY revision及时间戳新鲜、owner同进程或子进程、UTF8_STRING有效且≤160KiB、不支持INCR；不读CLIPBOARD、不模拟复制。缺失接口/选区尚未发布可80ms重试，但不延长原释放后1200ms截止。
+- `Agent::requestPrimary(candidate, privacyVerified)`复用传输和返回守卫；验证路线输出`capture_method=primary/privacy_verified=true`，兼容路线输出`primary-compat/false`。`privacy=Normal|LocalOnly`仅是原有文本敏感分类，不代表控件隐私已核实。两种路线`write_capability=unsupported`，不能用于替换或插入。
+- 兼容引用在本地结果面板显示；发送本地或云端模型前，`Controller::request`弹出无法核实控件隐私的明确警告，默认No。接受仅绑定当前选区，多轮无需重复；重选、关闭、锁屏、策略变更清除许可。嵌套事件循环返回重验QPointer、同面板、selection_id及session，失效/取消无请求。兼容确认不替代云上传开关、云端密钥扫描、严格敏感策略或可选云端逐次确认。
+- 风险边界：没有AT-SPI时无法证明控件不是密码/受保护区域；PRIMARY来源关联只能证明进程而非控件。不能宣称“所有密码控件都能识别”。保留显式拒绝、逐选区确认、严格模式及普通日志无正文；要求绝对控件隐私保证的部署必须关闭兼容模式。没有新鲜PRIMARY的WPS/PDF不会因本改造自动可用。
+- 回归与真实宿主证据见T30及[12章](12-crow-primary-compatibility.md)。严格区分默认Firefox、强制无障碍基线、Qt合成夹具、WPS初始化阻塞和PDF实际结果，不把探针通过等同产品入口通过。

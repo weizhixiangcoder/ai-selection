@@ -53,6 +53,89 @@ private:
         return nullptr;
     }
 private slots:
+    void compatibilityConfirmationAndLifetime()
+    {
+        Controller controller(false);
+        auto selection = snapshot();
+        selection.insert("selection_id", "synthetic-compatibility");
+        selection.insert("capture_method", "primary-compat");
+        selection.insert("privacy_verified", false);
+        controller.anchor(selection);
+        int confirmations = 0;
+        bool defaultNo = false;
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            ++confirmations;
+            defaultNo = dialog->defaultButton() == dialog->button(QMessageBox::No);
+            dialog->button(confirmations == 1 ? QMessageBox::No : QMessageBox::Yes)->click();
+        });
+        response.start(10);
+        controller.generate("解释");
+        QCOMPARE(confirmations, 1);
+        QVERIFY(defaultNo && requests_.isEmpty() && !controller.compatibilityConfirmed_);
+        controller.request("解释");
+        QTRY_COMPARE(requests_.size(), 1);
+        QTRY_VERIFY(!controller.conversation_.active());
+        QVERIFY(controller.compatibilityConfirmed_);
+        controller.request("问 AI", "Synthetic followup");
+        QTRY_COMPARE(requests_.size(), 2);
+        QTRY_VERIFY(!controller.conversation_.active());
+        QCOMPARE(confirmations, 2);
+        controller.anchor(selection);
+        QVERIFY(!controller.compatibilityConfirmed_);
+        controller.generate("解释");
+        QTRY_COMPARE(requests_.size(), 3);
+        QTRY_VERIFY(!controller.conversation_.active());
+        QCOMPARE(confirmations, 3);
+        response.stop();
+    }
+    void compatibilityModalInvalidationAndStrictMode()
+    {
+        Controller controller(false);
+        auto selection = snapshot();
+        selection.insert("capture_method", "primary-compat");
+        controller.anchor(selection);
+        bool invalidated = false;
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (!dialog) return;
+            response.stop();
+            invalidated = true;
+            controller.dismiss();
+            dialog->done(QMessageBox::Yes);
+        });
+        response.start(10);
+        controller.generate("解释");
+        QVERIFY(invalidated && requests_.isEmpty() && !controller.compatibilityConfirmed_);
+        controller.preferences_.primaryCompatibility = false;
+        controller.anchor(selection);
+        controller.generate("解释");
+        QVERIFY(requests_.isEmpty() && !controller.compatibilityConfirmed_);
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("兼容取词已关闭")));
+    }
+    void compatibilityConfirmationDoesNotOverrideSensitivePolicy()
+    {
+        Controller controller(false);
+        controller.preferences_.blockSensitive = true;
+        auto selection = snapshot("sk-12345678901234567890");
+        selection.insert("capture_method", "primary-compat");
+        selection.insert("privacy", "LocalOnly");
+        controller.anchor(selection);
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (dialog) dialog->button(QMessageBox::Yes)->click();
+        });
+        response.start(10);
+        controller.generate("解释");
+        response.stop();
+        QVERIFY(controller.compatibilityConfirmed_ && requests_.isEmpty());
+        QVERIFY(!controller.conversation_.active());
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私设置禁止")));
+    }
     void optionalCloudConfirmationCancelsWithoutRequest()
     {
         Controller controller(false);

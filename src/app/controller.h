@@ -84,6 +84,7 @@ private:
     Conversation conversation_;
     QString effectiveSelection_;
     bool selectionConfirmed_ = false;
+    bool compatibilityConfirmed_ = false;
     bool diagnosticOnly_ = false;
     QString selectionBackend_ = "x11";
     bool stopping_ = false;

@@ -32,13 +32,26 @@ check(
     capture["preferred"] == "atspi" and capture["fallback"] == "fresh_primary_utf8"
     and not capture["clipboard_read"] and not capture["simulated_copy"]
     and capture["owner_pid"] == "same_or_descendant"
-    and capture["new_owner_revision_required"] and capture["safe_atspi_ancestry_required"]
-    and capture["unknown_and_password_rejected"]
+    and capture["new_owner_revision_required"] and capture["safe_atspi_ancestry_required"] == "verified_routes_only"
+    and capture["recognized_unknown_and_password_rejected"]
     and capture["terminal_surface"] == "unique_safe_in_source_window"
     and capture["terminal_text_role_exception"] == "/usr/bin/deepin-terminal"
     and capture["fallback_bytes"] == 163840 and capture["fallback_timeout_ms"] == 1000
     and not capture["incr_supported"] and capture["fallback_write_capability"] == "unsupported",
-    "fresh same-source PRIMARY only, bounded safe surface, no CLIPBOARD/simulated copy/writeback",
+    "fresh same-source PRIMARY only, verified-route ancestry, recognized denials preserved, no CLIPBOARD/copy/writeback",
+)
+compatibility = capture["primary_compatibility"]
+check(
+    "primary_compatibility_safety",
+    compatibility["default_enabled"] and compatibility["configuration_key"] == "capture/primaryCompatibility"
+    and set(compatibility["eligible_errors"]) == {"A11Y_UNAVAILABLE", "A11Y_TARGET_UNAVAILABLE", "SAFE_TARGET_UNAVAILABLE", "SELECT_UNAVAILABLE"}
+    and compatibility["explicit_denial_blocks"] and compatibility["capture_method"] == "primary-compat"
+    and not compatibility["privacy_verified"] and compatibility["confirmation_before_any_model"]
+    and compatibility["confirmation_default"] == "No" and compatibility["confirmation_scope"] == "current_selection"
+    and compatibility["modal_revalidates_panel_selection_session"] and compatibility["sensitive_and_cloud_policy_unchanged"]
+    and compatibility["write_capability"] == "unsupported" and "D14." in design["02-detailed-design.md"]
+    and "ADR-025" in design["05-decisions-and-risks.md"] and "T30." in design["03-verification-and-delivery.md"],
+    "missing-interface allowlist only, explicit privacy uncertainty, opt-out, per-selection default-No confirmation before any model",
 )
 interface = contract["interface"]
 check(
@@ -118,7 +131,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 29, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 30, f"{len(acceptance_ids)} test groups")
 
 chapters = contract["prd_chapters_8_10"]
 check(
@@ -129,7 +142,7 @@ check(
     and chapters["translation_targets"] == ["auto", "zh_CN", "en_US"]
     and chapters["polish_tones"] == ["preserve", "formal", "concise", "casual", "business", "academic"]
     and chapters["cloud_uploads_default"] and not chapters["cloud_confirmation_default"]
-    and not chapters["strict_sensitive_default"] and chapters["privacy_guards_not_configurable"]
+    and not chapters["strict_sensitive_default"] and chapters["explicit_privacy_denials_not_configurable"]
     and chapters["runtime_logging_only"] and chapters["anchor_animation_ms"] == 160
     and chapters["oversized_error"] == "SELECTION_TOO_LONG"
     and chapters["escape_observe_only"] and chapters["ordinary_keys_discarded"]

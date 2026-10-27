@@ -480,7 +480,8 @@ void Controller::updatePolicy()
     dismiss();
     session_ = newId();
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("PolicyUpdate", generation_, {
-        {"enabled", enabled_->isChecked()}, {"hidden_executables", QJsonArray::fromStringList(hidden_)}, {"session_generation", session_}}));
+        {"enabled", enabled_->isChecked()}, {"primary_compatibility", preferences_.primaryCompatibility},
+        {"hidden_executables", QJsonArray::fromStringList(hidden_)}, {"session_generation", session_}}));
 }
 void Controller::dismiss(bool cancelCapture)
 {
@@ -499,6 +500,7 @@ void Controller::dismiss(bool cancelCapture)
     conversation_.reset();
     effectiveSelection_.clear();
     selectionConfirmed_ = false;
+    compatibilityConfirmed_ = false;
 }
 void Controller::anchor(const QJsonObject &snapshot)
 {
@@ -571,6 +573,21 @@ void Controller::request(const QString &skill, const QString &question, bool reg
 {
     if (!result_ || conversation_.active()) return;
     if (diagnosticOnly_) { result_->fail(tr("诊断模式禁止模型请求。"), false); return; }
+    if (snapshot_.value("capture_method").toString() == "primary-compat" && !compatibilityConfirmed_) {
+        if (!preferences_.primaryCompatibility) {
+            result_->fail(tr("兼容取词已关闭，请重新选择文本。"), false);
+            return;
+        }
+        const QPointer<ResultPanel> panel = result_;
+        const auto selectionId = snapshot_.value("selection_id");
+        const auto session = session_;
+        const auto answer = QMessageBox::question(result_, tr("确认兼容取词内容"),
+            tr("来源应用未提供可用的无障碍文本接口，无法核实选区是否来自敏感控件。请检查面板中的引用内容，确认不含密码或其他敏感信息后，再发送给当前配置的模型。是否继续？"),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (!panel || result_ != panel || snapshot_.value("selection_id") != selectionId || session_ != session) return;
+        if (answer != QMessageBox::Yes) { result_->fail(tr("未发送请求；请检查选区或关闭兼容取词。"), true); return; }
+        compatibilityConfirmed_ = true;
+    }
     const auto original = snapshot_.value("text").toString();
     if (!selectionConfirmed_) {
         effectiveSelection_ = original;

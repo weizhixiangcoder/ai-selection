@@ -7,6 +7,14 @@ using namespace Selection;
 class CoreTests : public QObject {
     Q_OBJECT
 private slots:
+    void primaryCompatibilityEligibility()
+    {
+        for (const auto &error : {"A11Y_UNAVAILABLE", "A11Y_TARGET_UNAVAILABLE", "SAFE_TARGET_UNAVAILABLE", "SELECT_UNAVAILABLE"})
+            QVERIFY(mayUsePrimaryCompatibility(error));
+        for (const auto &error : {"", "POLICY_BLOCKED", "ACCESSIBLE_DEFUNCT", "TARGET_INVALIDATED", "IDENTITY_MISMATCH",
+            "SELECTION_TOO_LONG", "SELECTION_NOT_FRESH", "SELECTION_CHANGED", "SELECTION_RANGE_UNSUPPORTED", "UNKNOWN"})
+            QVERIFY(!mayUsePrimaryCompatibility(error));
+    }
     void cloudEndpointValidation()
     {
         QVERIFY(validCloudEndpoint(QUrl("https://api.openai.com/v1/responses")));

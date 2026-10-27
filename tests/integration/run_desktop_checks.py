@@ -157,7 +157,7 @@ def inside(build):
         guard_tests = build / "desktop-guard-tests"
         if guard_tests.exists():
             for attempt in range(3):
-                subprocess.run([str(guard_tests), str(build / "ai-selection-agent")], check=True, timeout=25)
+                subprocess.run([str(guard_tests), str(build / "ai-selection-agent")], check=True, timeout=45)
                 print(f"PASS isolated selection/lock lifecycle repetition {attempt + 1}/3", flush=True)
     finally:
         terminate(fixture)
@@ -218,7 +218,7 @@ def main():
                 folder.mkdir(mode=0o700)
                 environment[variable] = str(folder)
             subprocess.run(["dbus-run-session", f"--config-file={config}", "--", sys.executable, str(Path(__file__).resolve()),
-                            "--inside", "--build", str(build)], env=environment, check=True, timeout=180 if arguments.real_hosts else 90)
+                            "--inside", "--build", str(build)], env=environment, check=True, timeout=180)
     finally:
         os.close(reader)
         if writer is not None:

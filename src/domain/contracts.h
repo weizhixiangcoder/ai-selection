@@ -26,6 +26,7 @@ struct FallbackContext {
     QString error;
 };
 bool mayFallback(const FallbackContext &context);
+bool mayUsePrimaryCompatibility(const QString &error);
 bool mayTransition(State source, State target, bool fallbackAllowed = false);
 bool validSelection(const QString &text);
 QString selectionError(const QString &text);

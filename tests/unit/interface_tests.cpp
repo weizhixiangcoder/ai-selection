@@ -11,6 +11,7 @@
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QComboBox>
+#include <QCheckBox>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -41,6 +42,8 @@ private slots:
         FeatureSettings features(FeaturePreferences{});
         QCOMPARE(features.findChild<QPushButton *>("saveFeatureSettings")->text(), "Save selection feature settings");
         QCOMPARE(features.findChild<QComboBox *>("translationTarget")->itemText(2), "English");
+        QVERIFY(features.findChild<QCheckBox *>("primaryCompatibility")->text().startsWith("Enable PRIMARY"));
+        QCOMPARE(QCoreApplication::translate("Selection::Controller", "确认兼容取词内容"), "Review compatibility selection");
         SelectionAnchor anchor;
         QCOMPARE(anchor.accessibleName(), "Open AI selection menu");
         SelectionMenu menu;

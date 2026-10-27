@@ -51,7 +51,7 @@ QByteArray encode(Level severity, const char *event, const QJsonObject &fields)
         else if (field.key() == "code" && field.value().isString())
             record.insert(field.key(), codePattern.match(field.value().toString()).hasMatch() ? field.value().toString() : "REDACTED");
         else if (field.key() == "mode" && (field.value() == "local" || field.value() == "cloud")) record.insert(field.key(), field.value());
-        else if (field.key() == "method" && (field.value() == "atspi" || field.value() == "primary")) record.insert(field.key(), field.value());
+        else if (field.key() == "method" && (field.value() == "atspi" || field.value() == "primary" || field.value() == "primary-compat")) record.insert(field.key(), field.value());
     }
     return QJsonDocument(record).toJson(QJsonDocument::Compact) + char(10);
 }

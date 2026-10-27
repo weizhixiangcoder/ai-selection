@@ -1,5 +1,7 @@
 # Crow Translate 本地源码复用核查
 
+后续0.1.9只借鉴Linux PRIMARY路线，复用本产品独立XCB读取器，未复制Crow实现或引入其依赖。当前修复及边界见[12章](../design/12-crow-primary-compatibility.md)；本文件的授权静态证据保留。
+
 本文件是授权/依赖静态侧项。取词算法、Qt6最小类编译及隔离真实宿主对照，见[取词分析与实证](crow-translate-selection-analysis.md)；主链路已经完成原始Selection类的Qt6编译和部分运行验证，不等同整个Crow或产品集成完成。
 
 ## 1. 范围、基线与结论

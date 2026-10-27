@@ -4,7 +4,7 @@
 
 ## 阅读顺序
 
-专项研究：[Crow Translate取词源码与隔离对照](research/crow-translate-selection-analysis.md)；[授权及依赖侧项](research/crow-translate-reuse-notes.md)。研究发现不等同产品已修复。
+专项研究：[Crow Translate取词源码与隔离对照](research/crow-translate-selection-analysis.md)；[授权及依赖侧项](research/crow-translate-reuse-notes.md)。研究保留历史证据；当前修复与剩余限制以[PRIMARY兼容修复](design/12-crow-primary-compatibility.md)为准，不将局部通过当作全应用修复。
 
 1. [项目说明](../README.md)与[开发约定](../AGENTS.md)：平台、安全边界和构建入口。
 2. [设计基线](design/README.md)：用户确认决策、原始需求冲突处理和文档导航。
@@ -19,6 +19,7 @@
 11. [XRecord 划词验证](design/09-xrecord-selection-verification.md)：selection-hook原生路线、默认后端/回退、三类真实入口证据与WPS/PDF剩余问题。
 12. [Xorg 主动取词](design/10-xorg-active-selection.md)：缺事件时的安全范围基线、PRIMARY诊断、默认/强制无障碍浏览器测试与兼容限制。
 13. [PRD 8–10章核对](design/11-prd-chapters-8-10-audit.md)：逐项研发完成度、新设置与交互、保留的真实宿主/回写/质量阻塞。
+14. [PRIMARY兼容修复](design/12-crow-primary-compatibility.md)：独立兼容通道、严格模式与隐私确认、默认Firefox实际入口及剩余阻塞。
 
 ## 维护规则
 

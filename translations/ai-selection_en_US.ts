@@ -4,6 +4,22 @@
 <context>
     <name>Selection::Controller</name>
     <message>
+        <source>兼容取词已关闭，请重新选择文本。</source>
+        <translation>Compatibility capture is disabled. Please select the text again.</translation>
+    </message>
+    <message>
+        <source>确认兼容取词内容</source>
+        <translation>Review compatibility selection</translation>
+    </message>
+    <message>
+        <source>来源应用未提供可用的无障碍文本接口，无法核实选区是否来自敏感控件。请检查面板中的引用内容，确认不含密码或其他敏感信息后，再发送给当前配置的模型。是否继续？</source>
+        <translation>The source application has no usable accessibility text interface, so we cannot verify whether this selection comes from a sensitive control. Review the quoted text in the panel and ensure it contains no passwords or other sensitive information before sending it to the configured model. Continue?</translation>
+    </message>
+    <message>
+        <source>未发送请求；请检查选区或关闭兼容取词。</source>
+        <translation>No request sent. Review the selection or disable compatibility capture.</translation>
+    </message>
+    <message>
         <source>未保存划词设置（%1）：默认菜单须恰好 4 项且不重复；模板须为 1–4000 字符。</source>
         <translation>Selection settings not saved (%1): choose exactly four distinct default skills; templates must contain 1–4,000 characters.</translation>
     </message>
@@ -774,8 +790,12 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
         <translation>Block all model processing when a possible secret is detected (cloud uploads remain blocked when off)</translation>
     </message>
     <message>
-        <source>密码及受保护控件始终拒绝；不读取全文、不保存选区历史。模板请勿填写密钥；日志仅含固定状态码，不含正文或凭据。</source>
-        <translation>Password and protected controls are always blocked. No full-document reads or saved selection history. Do not put secrets in templates. Logs contain fixed status codes, not content or credentials.</translation>
+        <source>已识别的密码及受保护控件始终拒绝。兼容取词无法核实控件隐私属性，请检查选区；关闭兼容取词可使用严格模式。不读取全文、不保存选区历史；模板请勿填写密钥。</source>
+        <translation>Recognized password and protected controls are always blocked. Compatibility capture cannot verify control privacy; review the selection or disable it for strict mode. No full-document reads or saved selection history. Do not put secrets in templates.</translation>
+    </message>
+    <message>
+        <source>启用 PRIMARY 兼容取词（无障碍接口缺失时；发送模型前需确认）</source>
+        <translation>Enable PRIMARY compatibility capture (when accessibility is unavailable; confirmation required before model requests)</translation>
     </message>
     <message>
         <source>保存划词功能设置</source>

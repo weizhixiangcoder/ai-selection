@@ -1,6 +1,15 @@
 # 06 实现状态与 AI 接手指南
 
-## 当前迭代：0.1.8 PRD第8/9/10章核对与补齐
+## 当前迭代：0.1.9 Crow启发的独立PRIMARY兼容
+
+- 已修复默认Firefox的共同AT-SPI资格门禁：保持AT-SPI优先，接口缺失白名单允许独立读取本次同源新鲜PRIMARY；不复制Crow源码、不模拟Ctrl+C、不读CLIPBOARD。`Agent::requestPrimary`统一返回守卫；`contracts.*`共享白名单，明确密码/未知/失效拒绝不降级。
+- 兼容快照`capture_method=primary-compat/privacy_verified=false`，仍只读。新增默认启用、可关闭的`capture/primaryCompatibility`；兼容引用发送本地或云端模型前须默认No确认，仅本次选区有效，失效/取消不请求。不能把文本`Normal`误当控件隐私验证；严格隐私部署应关闭兼容取词。详见D14/ADR-025/T30。
+- Debug完整CTest **10/10 PASS**；默认Firefox、强制无障碍Firefox、Deepin Editor、Deepin Terminal均在私有显示与合成材料完成双击/拖选→真实产品入口及Esc关闭。Qt密码控件即使发布新PRIMARY仍明确拒绝；兼容确认取消、重选、弹窗失效及严格模式均回归通过。当前记录与打包结果统一维护在[12章](12-crow-primary-compatibility.md)。
+- **仍未完成**：WPS临时HOME被首次许可/隐私弹窗阻塞，未同意协议、未进入文档取词；Deepin Reader合成PDF未获得有效新鲜选区。没有验证用户实际WPS环境或Chromium，不宣称所有应用兼容。认证回写、自动端云回退、历史、真实模型质量及既有发行门禁不变。
+- 接手先读12章与D14，再看`agent.* / primaryselection.* / controller.* / featurepreferences.*`及T30对应测试；09/10/11章中的默认Firefox失败均是历史版本，不覆盖本轮默认启动通过证据。
+- 原命令Debian构建退出0、包内非桌面 **9/9 PASS**、设计 **34/34 PASS**；主包仅两个产品程序，包内GUI/agent解包后的默认Firefox完整入口另测通过。英文164条无unfinished；未自动安装或调用真实模型，既有源码归档/许可证风险保留。
+
+## 历史迭代：0.1.8 PRD第8/9/10章核对与补齐
 
 - 后续Crow源码研究新增诊断证据：默认Firefox的相同测试选区可被Crow原始类和本项目现有原生PRIMARY读取器读到，但安全取词仍因AT-SPI资格不足拒绝。证明存在共享前置门禁问题，**尚未修改生产策略或修复默认浏览器/WPS**；实证、风险和待决策方案见[Crow取词分析](../research/crow-translate-selection-analysis.md)。
 

@@ -27,6 +27,7 @@ private:
     QCheckBox *uploads_ = nullptr;
     QCheckBox *confirmation_ = nullptr;
     QCheckBox *sensitive_ = nullptr;
+    QCheckBox *primaryCompatibility_ = nullptr;
     FeaturePreferences value_;
     QString editingSkill_;
     QLabel *feedback_ = nullptr;

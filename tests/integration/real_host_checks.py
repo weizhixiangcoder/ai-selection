@@ -84,16 +84,18 @@ def check_anchor(build, window, horizontal, vertical, host="editor"):
                     raise RuntimeError(f"{host}: global Escape did not dismiss the AI anchor")
                 print(f"PASS isolated installed {host}: global Escape closes non-focused AI anchor", flush=True)
             if host == "browser":
-                blocked_codes = ("POLICY_BLOCKED", "CAPTURE_TIMEOUT")
+                blocked_codes = ("POLICY_BLOCKED", "CAPTURE_TIMEOUT", "SELECTION_INVALID")
                 previous = sum(event["event"] == "capture.rejected" and event.get("code") in blocked_codes for event in events())
                 ready = sum(event["event"] == "selection.ready" for event in events())
                 point_result = subprocess.run([str(build / "selection-probe"), "--pid", xdo("getwindowpid", window), "--password-point"],
                                               check=True, capture_output=True, text=True, timeout=10)
                 point = json.loads(point_result.stdout)
-                if "x" not in point or "y" not in point:
-                    raise RuntimeError("Browser synthetic password geometry unavailable")
-                password_horizontal, password_vertical = point["x"], point["y"]
-                xdo("mousemove", password_horizontal, password_vertical)
+                if "x" in point and "y" in point:
+                    xdo("mousemove", point["x"], point["y"])
+                elif os.environ.get("AI_SELECTION_BROWSER_A11Y", "default") == "default":
+                    xdo("mousemove", "--window", window, 90, vertical + 60)
+                else:
+                    raise RuntimeError("Forced-accessibility browser synthetic password geometry unavailable")
                 xdo("click", "--repeat", 2, "--delay", 90, 1)
                 wait_for(lambda: sum(event["event"] == "capture.rejected" and event.get("code") in blocked_codes for event in events()) > previous)
                 if sum(event["event"] == "selection.ready" for event in events()) != ready:
@@ -102,7 +104,7 @@ def check_anchor(build, window, horizontal, vertical, host="editor"):
                 geometries = [xdo("getwindowgeometry", "--shell", item) for item in visible.stdout.splitlines()]
                 if any("WIDTH=40\nHEIGHT=40" in geometry for geometry in geometries):
                     raise RuntimeError("Browser password selection exposed an AI anchor")
-                print("PASS isolated installed browser: password selection blocked, no AI anchor", flush=True)
+                print("PASS isolated installed browser: synthetic password gesture blocked, no stale PRIMARY/AI anchor", flush=True)
         finally:
             for process in (application, desktop):
                 if process is not None and process.poll() is None:
@@ -141,8 +143,9 @@ def check_real_hosts(build):
                 preferences.write('user_pref("accessibility.force_disabled", -1);\n')
         page = directory / "synthetic.html"
         page.write_text('<!doctype html><title>AI_SELECTION_SYNTHETIC_BROWSER</title>'
-            '<body style="margin:30px;font:24px monospace"><p>SAFEBROWSERTEXT synthetic material</p>'
-            '<input type="password" value="SYNTHETIC_PASSWORD"></body>')
+            '<body style="margin:30px;font:24px monospace"><p style="margin:0;height:60px">SAFEBROWSERTEXT synthetic material</p>'
+            '<input style="box-sizing:border-box;width:360px;height:40px;font:24px monospace" '
+            'type="password" value="SYNTHETIC_PASSWORD"></body>')
         environment = os.environ.copy()
         environment.pop("MOZ_ACCESSIBILITY_ATSPI_ENABLED", None)
         environment.update(MOZ_ENABLE_WAYLAND="0")

@@ -1,4 +1,10 @@
-# 运行诊断（0.1.8；含历史日志设计）
+# 运行诊断（0.1.9；含历史日志设计）
+
+## 0.1.9 PRIMARY兼容诊断
+
+- `capture.primary.compatibility`仅记录接口缺失固定原因码；`capture.ready.method=primary-compat`说明取词成功但控件隐私未核实，不意味着安全认证。原`atspi/primary`方式保留，日志不含正文。
+- `A11Y_UNAVAILABLE/A11Y_TARGET_UNAVAILABLE/SAFE_TARGET_UNAVAILABLE/SELECT_UNAVAILABLE`在兼容开关启用且PRIMARY新鲜同源时可降级；`POLICY_BLOCKED/ACCESSIBLE_DEFUNCT/TARGET_INVALIDATED`等明确拒绝不降级。`SELECTION_INVALID`也可能是密码遮罩/标点等无效内容，不能凭它推断密码识别已完成。
+- 兼容引用发送任何模型前默认No确认；“未发送请求”可能是用户取消或严格模式关闭，不是模型配置按钮失效。`capture/primaryCompatibility=false`关闭独立兼容通道；原安全PRIMARY不受影响。实际机制/风险/验证见`docs/design/12-crow-primary-compatibility.md`。
 
 ## 0.1.8 设置与浮层诊断
 
@@ -77,8 +83,8 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 - `SELECTION_NOT_FRESH`：没有本次新鲜AT-SPI选区；若有同源新PRIMARY会尝试安全后备。
 - `capture.atspi.selection`记录选区事件到达；`capture.atspi.freshness`仅记录来源是否存在、新鲜度布尔值和事件年龄，`capture.primary.freshness`仅记录本次安全PRIMARY是否可用。`capture.read.wait`表示尚在固定1200ms等待窗；不输出事件源名称、网页、坐标或选区。
 - `CAPTURE_TIMEOUT`：本次释放后1200ms仍未得到安全新鲜选区，候选终止。浏览器通知异步到达时，首次`SELECTION_NOT_FRESH`本身不再立刻拒绝；仍不可放宽隐私/来源检查。修复及证据见`docs/design/08-browser-selection-verification.md`。
-- `SAFE_TARGET_UNAVAILABLE`、`POLICY_BLOCKED`：无法确认安全表面/祖先链，或密码/未知角色被阻断，不可通过关闭隐私检查绕过。
-- `PRIMARY_UNAVAILABLE`、`PRIMARY_TIMEOUT`：后备能力/新owner/来源或文本不满足契约，或1秒未完成；`capture.ready`的`method=atspi|primary`只记录方式，不记录选区。
+- `SAFE_TARGET_UNAVAILABLE`：未找到安全AT-SPI文本目标，0.1.9可走隐私未核实兼容路径；`POLICY_BLOCKED`是明确密码/未知角色等拒绝，不能绕过。二者不再等价。
+- `PRIMARY_UNAVAILABLE`、`PRIMARY_TIMEOUT`：后备能力/新owner/来源或文本不满足契约，或1秒未完成；`capture.ready`的`method=atspi|primary|primary-compat`只记录方式，不记录选区。
 - `DDE_MONITOR_UNAVAILABLE`、`DDE_MONITOR_INVALID_AREA`：DBus调用失败或返回值不是有效32位区域ID；旧兼容代理可能把重复注册错误作为普通字符串返回，不能因此报告ready。0.1.4优先原生接口，`capture.monitor.ready`的固定代码`DDE_MONITOR_NATIVE|DDE_MONITOR_LEGACY`标识后端，不输出原始回复。
 
 编辑器无浮窗时先核对`dpkg-query -W ai-selection`和`ai-selection --version`，再从托盘退出旧实例重启；这些版本命令只反映磁盘安装，不证明旧后台映像已换新。现场历史0.2.4不含0.1.4修复，数字排序不代表代码新旧。复现与安全验证见`docs/design/07-selection-capture-verification.md`；无需修改Key排查入口阶段故障。

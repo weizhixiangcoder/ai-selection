@@ -31,6 +31,7 @@ private:
     void invalidate(const QString &reason);
     void drainXEvents();
     void finishSelection(const QJsonObject &result);
+    void requestPrimary(const QString &candidate, bool privacyVerified);
     void beginSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, quint32 timestamp = 0, qint64 observedAt = 0);
     void endSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, qint64 observedAt = 0);
     void rejectSelection(const QString &code);
@@ -56,6 +57,7 @@ private:
     int horizontal_ = 0;
     int vertical_ = 0;
     bool enabled_ = false;
+    bool primaryCompatibility_ = true;
     bool available_ = false;
     bool diagnosticOnly_ = false;
     QString selectionBackend_ = "x11";

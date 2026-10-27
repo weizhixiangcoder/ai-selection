@@ -85,38 +85,20 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         if (pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) return;
         if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         if (result.value("primary_safe").toBool()) {
-            if (!primarySelection_ || !primarySelection_->request(current.pid, pressedAt_, [this, candidate](const QString &text) {
-                    primaryTimeout_.stop();
-                    const auto latest = foreground();
-                    if (!enabled_ || candidate_ != candidate || latest.pid != pressed_.pid || latest.window != pressed_.window
-                        || latest.startTime != pressed_.startTime || !primarySelection_->freshFor(pressed_.pid, pressedAt_)
-                        || Accessibility::monotonicMs() >= captureDeadline_) {
-                        Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
-                        send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
-                        accessibility_.cancelCapture();
-                        candidate_.clear();
-                        pressed_ = {};
-                        return;
-                    }
-                    if (!validSelection(text)) { rejectSelection(selectionError(text)); return; }
-                    finishSelection({{"selection_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}, {"text", text},
-                        {"pid", pressed_.pid}, {"start", -1}, {"end", -1}, {"capture_method", "primary"},
-                        {"privacy", classify(text) == Privacy::Normal ? "Normal" : "LocalOnly"},
-                        {"write_capability", "unsupported"}, {"offset_encoding", "selection-owner-opaque"}});
-                })) {
-                Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
-                send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
-                accessibility_.cancelCapture();
-                candidate_.clear();
-                pressed_ = {};
-            }
-            if (!candidate_.isEmpty()) primaryTimeout_.start(int(qMin(qint64(1000), qMax(qint64(1), captureDeadline_ - Accessibility::monotonicMs()))));
+            requestPrimary(candidate, true);
             return;
         }
         if (result.contains("error")) {
             const auto code = result.value("error").toString();
+            if (primaryCompatibility_ && mayUsePrimaryCompatibility(code) && primarySelection_
+                && primarySelection_->freshFor(current.pid, pressedAt_)) {
+                Log::write(Log::Level::Debug, "capture.primary.compatibility", {{"code", code}});
+                requestPrimary(candidate, false);
+                return;
+            }
             if ((code == "SELECTION_NOT_FRESH" || code == "SELECT_UNAVAILABLE" || code == "SELECTION_RANGE_UNSUPPORTED" || code == "SELECTION_CHANGED")
-                && Accessibility::monotonicMs() < captureDeadline_) {
+                || (primaryCompatibility_ && mayUsePrimaryCompatibility(code))) {
+                if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
                 Log::write(Log::Level::Debug, "capture.read.wait", {{"code", code}});
                 debounce_.start(80);
                 return;
@@ -210,6 +192,7 @@ void Agent::policy(const QJsonObject &message)
     pressed_ = {};
     sourceWindow_ = XCB_WINDOW_NONE;
     const auto payload = message.value("payload").toObject();
+    primaryCompatibility_ = payload.value("primary_compatibility").toBool(true);
     session_ = payload.value("session_generation").toString();
     hidden_.clear();
     for (const auto &value : payload.value("hidden_executables").toArray()) hidden_.insert(value.toString());
@@ -218,6 +201,28 @@ void Agent::policy(const QJsonObject &message)
     accessibility_.setEnabled(enabled_);
     if (enabled_ && selectionBackend_ == "dde") registerMonitor(); else unregisterMonitor();
     send("PolicyAck", {{"session_generation", session_}, {"enabled", enabled_}, {"atspi", available_}, {"lock_known", lockKnown_}, {"locked", locked_}});
+}
+void Agent::requestPrimary(const QString &candidate, bool privacyVerified)
+{
+    if (!primarySelection_ || !primarySelection_->request(pressed_.pid, pressedAt_, [this, candidate, privacyVerified](const QString &text) {
+        primaryTimeout_.stop();
+        if (!enabled_ || candidate_ != candidate) return;
+        const auto latest = foreground();
+        if (latest.pid != pressed_.pid || latest.window != pressed_.window || latest.startTime != pressed_.startTime
+            || !primarySelection_->freshFor(pressed_.pid, pressedAt_) || Accessibility::monotonicMs() >= captureDeadline_) {
+            rejectSelection("PRIMARY_UNAVAILABLE");
+            return;
+        }
+        if (!validSelection(text)) { rejectSelection(selectionError(text)); return; }
+        finishSelection({{"selection_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}, {"text", text},
+            {"pid", pressed_.pid}, {"start", -1}, {"end", -1}, {"capture_method", privacyVerified ? "primary" : "primary-compat"},
+            {"privacy_verified", privacyVerified}, {"privacy", classify(text) == Privacy::Normal ? "Normal" : "LocalOnly"},
+            {"write_capability", "unsupported"}, {"offset_encoding", "selection-owner-opaque"}});
+    })) {
+        rejectSelection("PRIMARY_UNAVAILABLE");
+        return;
+    }
+    if (!candidate_.isEmpty()) primaryTimeout_.start(int(qMin(qint64(1000), qMax(qint64(1), captureDeadline_ - Accessibility::monotonicMs()))));
 }
 void Agent::registerMonitor()
 {

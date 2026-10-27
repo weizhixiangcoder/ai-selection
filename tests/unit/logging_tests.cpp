@@ -74,6 +74,8 @@ private slots:
         QCOMPARE(record.value("code").toString(), "ENDPOINT_RESPONSES_REQUIRED");
         QCOMPARE(record.value("http_status").toInt(), 401);
         QCOMPARE(record.value("method").toString(), "primary");
+        QCOMPARE(QJsonDocument::fromJson(Log::encode(Log::Level::Debug, "capture.ready", {{"method", "primary-compat"}}))
+            .object().value("method").toString(), "primary-compat");
         QVERIFY(!record.contains("elapsed_ms"));
         const auto injection = Log::encode(Log::Level::Error, "bad\nevent", {{"code", "SECRET\nINJECT"}, {"mode", "synthetic-private"}, {"method", "synthetic-private"}});
         const auto invalid = QJsonDocument::fromJson(injection).object();

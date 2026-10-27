@@ -16,7 +16,15 @@ Use --selection-backend=dde for diagnosis after exiting the tray instance.
 Legacy proxy replies must contain valid area IDs; errors never mean readiness.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.8 code.
+background process. Historical package 0.2.4 predates the current 0.1.9 code.
+
+Version 0.1.9 adds independent fresh same-source PRIMARY compatibility capture
+when accessibility text interfaces are unavailable. It does not copy Crow code.
+Recognized password/protected/defunct targets still block capture. Control
+privacy cannot be verified without accessibility, so requests to any model
+require a default-No confirmation for each selection. Disable PRIMARY
+compatibility in selection feature settings for strict mode. Clipboard reads,
+simulated copy and writeback remain disabled; all-app compatibility is unproven.
 
 Version 0.1.8 adds editable four-item default menus, optional More skills,
 per-skill prompt templates, translation targets, polishing tones and cloud

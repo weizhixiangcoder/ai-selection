@@ -4,6 +4,11 @@
 #include <QUrl>
 
 namespace Selection {
+bool mayUsePrimaryCompatibility(const QString &error)
+{
+    return error == "A11Y_UNAVAILABLE" || error == "A11Y_TARGET_UNAVAILABLE"
+        || error == "SAFE_TARGET_UNAVAILABLE" || error == "SELECT_UNAVAILABLE";
+}
 bool mayFallback(const FallbackContext &context)
 {
     static const QSet<QString> eligible = {"LOCAL_NOT_INSTALLED", "CONNECTION_REFUSED", "MODEL_NOT_FOUND", "MODEL_LOAD_FAILED", "OUT_OF_MEMORY", "SERVICE_5XX", "FIRST_TOKEN_TIMEOUT", "STREAM_INTERRUPTED", "TASK_CAPACITY_UNAVAILABLE"};

@@ -14,6 +14,8 @@ private slots:
         auto value = FeaturePreferences::load(settings);
         QCOMPARE(value.defaultSkills, QStringList({"解释", "翻译", "总结", "扩写"}));
         QVERIFY(value.cloudUploads && !value.confirmCloud && !value.blockSensitive);
+        QVERIFY(value.primaryCompatibility);
+        value.primaryCompatibility = false;
         value.defaultSkills = {"问 AI", "解释", "翻译", "润色"};
         value.moreSkills = {"总结"};
         value.templates.insert("解释", "Synthetic custom instruction");
@@ -31,6 +33,7 @@ private slots:
         QCOMPARE(restored.translationTarget, "en_US");
         QCOMPARE(restored.polishTone, "academic");
         QVERIFY(!restored.cloudUploads && restored.confirmCloud && restored.blockSensitive);
+        QVERIFY(!restored.primaryCompatibility);
     }
     void invalidValuesNeverSave()
     {
@@ -58,9 +61,11 @@ private slots:
         settings.setValue("features/defaultSkills", QStringList{"unknown"});
         settings.setValue("privacy/cloudUploads", false);
         settings.setValue("privacy/blockSensitive", true);
+        settings.setValue("capture/primaryCompatibility", false);
         const auto value = FeaturePreferences::load(settings);
         QCOMPARE(value.defaultSkills.size(), 4);
         QVERIFY(!value.cloudUploads && value.blockSensitive);
+        QVERIFY(!value.primaryCompatibility);
     }
     void instructionsAndLengthBoundaries()
     {

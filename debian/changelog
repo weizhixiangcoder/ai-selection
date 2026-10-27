@@ -1,3 +1,22 @@
+ai-selection (0.1.9) UNRELEASED; urgency=medium
+
+  * Fix the shared accessibility gate that prevented default Firefox PRIMARY
+    selections from reaching the AI entry. Reuse the independent bounded XCB
+    reader, inspired by Crow's Linux approach without copying Crow source.
+  * Permit only missing-interface errors to use fresh same-source PRIMARY;
+    preserve explicit password/protected/defunct denials, owner/process and
+    gesture freshness, cancellation, lock state and capture deadline guards.
+  * Mark compatibility control privacy as unverified, add a persistent strict
+    opt-out, and require default-No per-selection confirmation before either
+    local or cloud model requests, without relaxing sensitive/upload policies.
+  * Add controller, proxy, preference, localization and real-host regressions;
+    synchronize the design, requirements matrix, diagnostics and manuals.
+  * Verify default/forced-accessibility Firefox, editor and terminal entries,
+    10 Debug test groups, 34 design checks and the Debian build. Keep WPS
+    first-run agreement and PDF fresh-selection failures explicitly unresolved.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Tue, 27 Oct 2026 14:30:00 +0800
+
 ai-selection (0.1.8) UNRELEASED; urgency=medium
 
   * Audit PRD chapters 8, 9 and 10 against source, preserving the confirmed
