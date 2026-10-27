@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ai-selection VERSION 0.1.7 LANGUAGES CXX)
+project(ai-selection VERSION 0.1.8 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -14,6 +14,7 @@ pkg_check_modules(XCB REQUIRED IMPORTED_TARGET xcb xcb-xfixes xcb-res)
 add_library(selection-core STATIC
     src/diagnostics/logging.cpp src/diagnostics/logging.h
     src/domain/contracts.cpp src/domain/contracts.h
+    src/domain/featurepreferences.cpp src/domain/featurepreferences.h
     src/domain/processidentity.cpp src/domain/processidentity.h
     src/ipc/channel.cpp src/ipc/channel.h)
 target_include_directories(selection-core PUBLIC src)
@@ -30,6 +31,7 @@ add_executable(ai-selection-agent src/selection-agent/main.cpp
     src/selection-agent/x11gesture.cpp src/selection-agent/x11gesture.h)
 target_link_libraries(ai-selection-agent PRIVATE selection-core selection-accessibility Qt6::DBus PkgConfig::XCB PkgConfig::X11_HOOK)
 add_library(selection-ui STATIC src/ui/selectionmenu.cpp src/ui/selectionmenu.h
+    src/ui/featuresettings.cpp src/ui/featuresettings.h src/ui/selectionanchor.cpp src/ui/selectionanchor.h
     src/ui/resultpanel.cpp src/ui/resultpanel.h src/ui/applicationinit.cpp src/ui/applicationinit.h)
 target_link_libraries(selection-ui PUBLIC selection-core Qt6::Widgets)
 qt_add_translation(translation_files translations/ai-selection_en_US.ts)
@@ -44,6 +46,9 @@ include(CTest)
 option(SELECTION_ENABLE_DESKTOP_TESTS "Run synthetic desktop checks with Xephyr and a private D-Bus" OFF)
 if(BUILD_TESTING)
     find_package(Qt6 REQUIRED COMPONENTS Test)
+    add_executable(feature-preferences-tests tests/unit/feature_preferences_tests.cpp)
+    target_link_libraries(feature-preferences-tests PRIVATE selection-core Qt6::Test)
+    add_test(NAME feature-preferences COMMAND feature-preferences-tests)
     add_executable(logging-tests tests/unit/logging_tests.cpp)
     target_link_libraries(logging-tests PRIVATE selection-ai Qt6::Test)
     add_test(NAME runtime-logging COMMAND logging-tests)

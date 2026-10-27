@@ -1,13 +1,14 @@
 #pragma once
 #include <QPointer>
 #include <QWidget>
+#include "domain/featurepreferences.h"
 
 class QPushButton;
 namespace Selection {
 class SelectionMenu : public QWidget {
     Q_OBJECT
 public:
-    explicit SelectionMenu(QWidget *parent = nullptr);
+    explicit SelectionMenu(QWidget *parent = nullptr, const FeaturePreferences &preferences = {});
     ~SelectionMenu() override;
     void openAt(const QPoint &position, const QRect &screenBounds, const QRect &sourceBounds = {});
     static QPoint boundedPosition(const QPoint &position, const QSize &size, const QRect &bounds);

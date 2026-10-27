@@ -3,11 +3,14 @@
 #include "ui/applicationinit.h"
 #include "ui/resultpanel.h"
 #include "ui/selectionmenu.h"
+#include "ui/featuresettings.h"
+#include "ui/selectionanchor.h"
 #include <QApplication>
 #include <QDir>
 #include <QFile>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QComboBox>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -35,6 +38,11 @@ private slots:
         QCOMPARE(interfaceLanguage("zh_CN"), "zh_CN");
         QCOMPARE(interfaceLanguage("en_US"), "en_US");
         QVERIFY(loadInterfaceTranslations(*qApp, "en_US"));
+        FeatureSettings features(FeaturePreferences{});
+        QCOMPARE(features.findChild<QPushButton *>("saveFeatureSettings")->text(), "Save selection feature settings");
+        QCOMPARE(features.findChild<QComboBox *>("translationTarget")->itemText(2), "English");
+        SelectionAnchor anchor;
+        QCOMPARE(anchor.accessibleName(), "Open AI selection menu");
         SelectionMenu menu;
         QCOMPARE(menu.findChild<QPushButton *>("moreButton")->text(), "More");
         QStringList labels;

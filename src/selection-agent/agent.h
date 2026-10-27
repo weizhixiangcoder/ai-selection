@@ -15,6 +15,7 @@ public:
     Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBackend = "x11", QObject *parent = nullptr);
     ~Agent() override;
 private slots:
+    void keyPress(const QString &key, int horizontal, int vertical, const QString &area);
     void buttonPress(int button, int horizontal, int vertical, const QString &area);
     void buttonRelease(int button, int horizontal, int vertical, const QString &area);
     void x11ButtonPress(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);

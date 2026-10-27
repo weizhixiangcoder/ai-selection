@@ -28,6 +28,7 @@ struct FallbackContext {
 bool mayFallback(const FallbackContext &context);
 bool mayTransition(State source, State target, bool fallbackAllowed = false);
 bool validSelection(const QString &text);
+QString selectionError(const QString &text);
 Privacy classify(const QString &text);
 bool validLoopbackEndpoint(const QUrl &url);
 QString skillPrompt(const QString &skill);

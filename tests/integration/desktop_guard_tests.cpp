@@ -40,6 +40,7 @@ public slots:
 signals:
     void ButtonPress(int button, int horizontal, int vertical, const QString &area);
     void ButtonRelease(int button, int horizontal, int vertical, const QString &area);
+    void KeyPress(const QString &key, int horizontal, int vertical, const QString &area);
 };
 class LegacyMonitor : public QObject {
     Q_OBJECT
@@ -246,6 +247,21 @@ private slots:
         QCOMPARE(selected.value("text").toString(), QStringLiteral("  SAFE 中文🙂 tail  "));
         QCOMPARE(selected.value("write_capability").toString(), "unsupported");
         QCOMPARE(selected.value("candidate_id").toString(), find("Candidate").value("payload").toObject().value("candidate_id").toString());
+        messages.clear();
+        monitor.KeyPress("a", 500, 500, "0123456789abcdef0123456789abcdef");
+        monitor.KeyPress("Escape", 500, 500, "wrong-area");
+        QTest::qWait(50);
+        QVERIFY(find("OverlayDismissed").isEmpty());
+        monitor.KeyPress("Escape", 500, 500, "0123456789abcdef0123456789abcdef");
+        QTRY_VERIFY(!find("OverlayDismissed").isEmpty());
+        messages.clear();
+        select();
+        QTRY_VERIFY(!find("SelectionReady").isEmpty());
+        monitor.ButtonPress(4, 500, 500, "0123456789abcdef0123456789abcdef");
+        QTRY_VERIFY(!find("OutsideClick").isEmpty());
+        messages.clear();
+        select();
+        QTRY_VERIFY(!find("SelectionReady").isEmpty());
         xcb_window_t other = root;
         xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &other);
         xcb_flush(connection);

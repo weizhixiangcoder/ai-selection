@@ -12,6 +12,7 @@ public:
     void stopMonitoring();
 signals:
     void monitorReady(bool available);
+    void escapePressed();
     void buttonPress(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);
     void buttonRelease(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);
 protected:

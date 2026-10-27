@@ -3,6 +3,8 @@
 #include "startup.h"
 #include "appidentity.h"
 #include "ui/applicationinit.h"
+#include "ui/featuresettings.h"
+#include "ui/selectionanchor.h"
 #include <QApplication>
 #include <QCheckBox>
 #include <QComboBox>
@@ -50,6 +52,7 @@ static void place(QWidget *widget, const QPoint &point)
 Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &selectionBackend)
     : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly), selectionBackend_(selectionBackend)
 {
+    preferences_ = FeaturePreferences::load(settings_);
     window_.setWindowTitle(tr("AI 划词 · 设置"));
     window_.resize(680, 780);
     auto *central = new QWidget(&window_);
@@ -218,6 +221,35 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         updatePolicy();
     });
     layout->addWidget(restore);
+    auto *features = new FeatureSettings(preferences_, central);
+    features->setEnabled(!diagnosticOnly_);
+    layout->addWidget(features);
+    connect(features, &FeatureSettings::saveRequested, this, [this, features] {
+        const auto next = features->preferences();
+        const auto error = next.validate();
+        if (!error.isEmpty()) {
+            status_->setText(tr("未保存划词设置（%1）：默认菜单须恰好 4 项且不重复；模板须为 1–4000 字符。").arg(error));
+            features->showFeedback(status_->text());
+            return;
+        }
+        dismiss();
+        if (!next.save(settings_)) { status_->setText(tr("保存划词功能设置失败。")); features->showFeedback(status_->text()); return; }
+        preferences_ = next;
+        updatePolicy();
+        status_->setText(tr("划词功能设置已保存，下次划词生效。"));
+        features->showFeedback(status_->text());
+    });
+    auto *logLevel = new QComboBox(central);
+    logLevel->setObjectName("diagnosticLogLevel");
+    for (const auto &level : {QStringLiteral("off"), QStringLiteral("error"), QStringLiteral("info"), QStringLiteral("debug")})
+        logLevel->addItem(level, level);
+    logLevel->setCurrentIndex(logLevel->findData(Log::levelName(Log::level())));
+    layout->addWidget(new QLabel(tr("诊断日志等级（仅本次运行，不保存正文或凭据）"), central));
+    layout->addWidget(logLevel);
+    connect(logLevel, &QComboBox::currentIndexChanged, this, [this, logLevel] {
+        Log::Level level;
+        if (Log::parseLevel(logLevel->currentData().toString(), level)) setLogLevel(level);
+    });
     status_ = new QLabel(tr("正在启动私有选区代理…"));
     status_->setWordWrap(true);
     layout->addWidget(status_);
@@ -320,6 +352,10 @@ void Controller::syncInternalWindows()
 }
 void Controller::setLogLevel(Log::Level level)
 {
+    if (auto *control = window_.findChild<QComboBox *>("diagnosticLogLevel")) {
+        const QSignalBlocker blocker(control);
+        control->setCurrentIndex(control->findData(Log::levelName(level)));
+    }
     if (level == Log::Level::Off) Log::write(Log::Level::Info, "logging.disabled");
     Log::setLevel(level);
     Log::write(Log::Level::Info, "logging.enabled");
@@ -399,6 +435,8 @@ void Controller::message(const QJsonObject &message)
             Log::write(Log::Level::Debug, "selection.rejected", {{"code", payload.value("error")}});
             pendingCandidate_.clear();
             status_->setText(tr("本次未获得安全可读选区（%1）").arg(payload.value("error").toString()));
+            if (payload.value("error").toString() == "SELECTION_TOO_LONG")
+                QToolTip::showText(QCursor::pos(), tr("选区超过 20000 字符或安全读取上限，请缩小选区。"), nullptr, {}, 3500);
         }
     } else if (type == "LockState") {
         Log::write(Log::Level::Debug, "session.lock", {{"known", payload.value("known").toBool()}, {"locked", payload.value("locked").toBool(true)}});
@@ -420,6 +458,11 @@ void Controller::message(const QJsonObject &message)
         }
     } else if (type == "SessionLocked") {
         if (payload.value("session_generation").toString() == session_) dismiss(false);
+    } else if (type == "OverlayDismissed") {
+        if (payload.value("session_generation").toString() == session_) {
+            Log::write(Log::Level::Debug, "selection.overlay.dismissed");
+            dismiss(false);
+        }
     } else if (type == "TargetInvalidated" || type == "OutsideClick") {
         if (payload.value("session_generation").toString() == session_) {
             pendingCandidate_.clear();
@@ -461,13 +504,12 @@ void Controller::anchor(const QJsonObject &snapshot)
 {
     dismiss(false);
     snapshot_ = snapshot;
-    auto *button = new QPushButton("AI");
+    auto *button = new SelectionAnchor;
     button->setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
     button->setAttribute(Qt::WA_ShowWithoutActivating);
     button->setFocusPolicy(Qt::NoFocus);
     button->setAccessibleName(tr("打开 AI 划词菜单"));
     button->setFixedSize(40, 40);
-    button->setStyleSheet(QStringLiteral("QPushButton { border-radius: 20px; }"));
     anchor_ = button;
     connect(button, &QPushButton::clicked, this, &Controller::menu);
     place(button, QCursor::pos() + QPoint(10, 12));
@@ -476,7 +518,7 @@ void Controller::anchor(const QJsonObject &snapshot)
 void Controller::menu()
 {
     if (menu_) return;
-    auto *panel = new SelectionMenu;
+    auto *panel = new SelectionMenu(nullptr, preferences_);
     menu_ = panel;
     connect(panel, &SelectionMenu::skillRequested, this, &Controller::generate);
     connect(panel, &SelectionMenu::hideSourceRequested, this, &Controller::hideSource);
@@ -542,13 +584,19 @@ void Controller::request(const QString &skill, const QString &question, bool reg
         conversation_.reset(effectiveSelection_);
         selectionConfirmed_ = true;
     }
-    const auto error = conversation_.prepare(skill, question, regenerate);
+    const auto error = conversation_.prepare(skill, question, regenerate, preferences_.instruction(skill));
     if (!error.isEmpty()) {
         Log::write(Log::Level::Error, "conversation.rejected", {{"code", error}});
         result_->fail(tr("未发送请求（%1）：问题须为 1–2000 字符；会话最多 20 轮、请求上下文最多 64 KiB，达到上限请重新划词。").arg(error), conversation_.canRegenerate());
         return;
     }
     const bool cloudMode = settings_.value("ai/mode", "cloud").toString() != "local";
+    if ((cloudMode && !preferences_.cloudUploads) || (preferences_.blockSensitive
+        && (snapshot_.value("privacy").toString() != "Normal" || !conversation_.cloudAllowed()))) {
+        conversation_.cancel();
+        result_->fail(tr("隐私设置禁止本次模型请求；可在更多设置中调整上传或敏感文本策略。"), true);
+        return;
+    }
     if (cloudMode && (snapshot_.value("privacy").toString() == "LocalOnly"
         || !cloudTextAllowed(original, question) || !conversation_.cloudAllowed())) {
         conversation_.cancel();
@@ -559,6 +607,18 @@ void Controller::request(const QString &skill, const QString &question, bool reg
         conversation_.cancel();
         result_->fail(tr("尚未配置云端 API Key；请在模型设置填写并保存。"), true);
         return;
+    }
+    if (cloudMode && preferences_.confirmCloud) {
+        const QPointer<ResultPanel> panel = result_;
+        const auto answer = QMessageBox::question(result_, tr("确认云端上传"),
+            tr("本次将向已配置的云端模型发送选区、问题、技能模板和本次会话问答，可能产生费用。是否继续？"),
+            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        if (!panel || result_ != panel || !conversation_.active()) return;
+        if (answer != QMessageBox::Yes) {
+            conversation_.cancel();
+            result_->fail(tr("已取消云端上传，未发送请求。"), true);
+            return;
+        }
     }
     result_->begin(conversation_.historyText(skillLabel), cloudMode ? tr("正在请求云端模型 · 部分结果不可复制…") : tr("正在请求本地模型 · 部分结果不可复制…"), conversation_.skill());
     if (cloudMode) cloud_.start(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()),

@@ -57,7 +57,7 @@ check(
     capture["gesture_monitor_preferred"] == "x11_record"
     and capture["gesture_monitor_fallback"] == "dde_xevent_monitor"
     and capture["x11_gesture_backend"] == "XRecord_ButtonPress_ButtonRelease",
-    "native mouse-only XRecord by default, compatible DDE fallback, no Electron/Node dependency",
+    "native mouse XRecord by default with separate observe-only Escape, DDE fallback, no Electron/Node dependency",
 )
 check(
     "bounded_async_selection_wait",
@@ -118,7 +118,27 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 28, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 29, f"{len(acceptance_ids)} test groups")
+
+chapters = contract["prd_chapters_8_10"]
+check(
+    "prd_chapters_8_10_preferences_and_blockers",
+    not chapters["fully_completed"]
+    and chapters["default_skill_count"] == 4 and chapters["builtin_skill_count"] == 6
+    and chapters["prompt_max_unicode_scalars"] == 4000
+    and chapters["translation_targets"] == ["auto", "zh_CN", "en_US"]
+    and chapters["polish_tones"] == ["preserve", "formal", "concise", "casual", "business", "academic"]
+    and chapters["cloud_uploads_default"] and not chapters["cloud_confirmation_default"]
+    and not chapters["strict_sensitive_default"] and chapters["privacy_guards_not_configurable"]
+    and chapters["runtime_logging_only"] and chapters["anchor_animation_ms"] == 160
+    and chapters["oversized_error"] == "SELECTION_TOO_LONG"
+    and chapters["escape_observe_only"] and chapters["ordinary_keys_discarded"]
+    and chapters["per_turn_instruction_preserved"] and chapters["hide_scope"] == "application"
+    and chapters["writeback_status"] == contract["scope_6_1"]["writeback_status"]
+    and "D13." in design["02-detailed-design.md"] and "T29." in design["03-verification-and-delivery.md"]
+    and (ROOT / "11-prd-chapters-8-10-audit.md").exists(),
+    "chapter settings preserve immutable privacy and per-turn prompts; certified writeback remains blocked",
+)
 
 scope_6_1 = contract["scope_6_1"]
 check(

@@ -7,6 +7,7 @@
 #include "diagnostics/logging.h"
 #include "ui/selectionmenu.h"
 #include "ui/resultpanel.h"
+#include "domain/featurepreferences.h"
 #include <QProcess>
 #include <QJsonObject>
 #include <QSettings>
@@ -47,6 +48,7 @@ private:
     void restoreResult();
     bool eventFilter(QObject *object, QEvent *event) override;
     QSettings settings_;
+    FeaturePreferences preferences_;
     Dtk::Widget::DMainWindow window_;
     QCheckBox *enabled_ = nullptr;
     QLineEdit *endpoint_ = nullptr;

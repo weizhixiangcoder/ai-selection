@@ -1,18 +1,57 @@
 #include "ui/selectionmenu.h"
 #include "ui/resultpanel.h"
 #include "ui/applicationinit.h"
+#include "ui/featuresettings.h"
+#include "ui/selectionanchor.h"
 #include <QApplication>
 #include <QClipboard>
 #include <QHBoxLayout>
 #include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QComboBox>
+#include <QListWidget>
 #include <QtTest>
 
 using namespace Selection;
 class ScopeUiTests : public QObject {
     Q_OBJECT
 private slots:
+    void featureSettingsEditReorderAndReset()
+    {
+        FeatureSettings settings(FeaturePreferences{});
+        auto *defaults = settings.findChild<QListWidget *>("defaultSkills");
+        defaults->setCurrentRow(0);
+        settings.findChild<QPushButton *>("moveSkillDown")->click();
+        QCOMPARE(settings.preferences().defaultSkills.first(), QStringLiteral("翻译"));
+        auto *prompt = settings.findChild<QPlainTextEdit *>("promptTemplate");
+        prompt->setPlainText("Synthetic custom template");
+        auto *skill = settings.findChild<QComboBox *>("promptSkill");
+        skill->setCurrentIndex(1);
+        skill->setCurrentIndex(0);
+        QCOMPARE(prompt->toPlainText(), "Synthetic custom template");
+        settings.findChild<QPushButton *>("resetPrompt")->click();
+        QVERIFY(!settings.preferences().templates.contains("解释"));
+        defaults->item(0)->setCheckState(Qt::Unchecked);
+        QCOMPARE(settings.preferences().validate(), "DEFAULT_SKILLS_COUNT");
+    }
+    void configuredMenusAndAnimatedAnchor()
+    {
+        FeaturePreferences configuration;
+        configuration.defaultSkills = {"问 AI", "解释", "翻译", "润色"};
+        configuration.moreSkills = {"总结"};
+        SelectionMenu menu(nullptr, configuration);
+        QStringList labels;
+        for (auto *button : menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly)) labels << button->text();
+        QCOMPARE(labels.mid(1, 4), configuration.defaultSkills);
+        auto *more = menu.findChild<QWidget *>("selectionMoreMenu");
+        QCOMPARE(more->findChildren<QPushButton *>().size(), 3);
+        SelectionAnchor anchor;
+        anchor.show();
+        QCOMPARE(anchor.size(), QSize(40, 40));
+        QTRY_VERIFY(anchor.reveal() >= 0.99);
+        QVERIFY(anchor.windowFlags() & Qt::WindowDoesNotAcceptFocus);
+    }
     void menuHasExactlyFourDefaultSkills()
     {
         SelectionMenu menu;

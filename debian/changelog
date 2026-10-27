@@ -1,3 +1,22 @@
+ai-selection (0.1.8) UNRELEASED; urgency=medium
+
+  * Audit PRD chapters 8, 9 and 10 against source, preserving the confirmed
+    per-application hiding semantics and explicit uncertified-writeback blocker.
+  * Add validated, persistent four-item default menus, optional More skills,
+    editable/resettable skill templates, translation targets and polishing tones.
+  * Preserve the exact per-turn instructions for conversation history and
+    regeneration without granting model tools or additional context access.
+  * Add cloud upload controls, optional request confirmation and stricter
+    sensitive-text handling; keep cloud confirmation off by default and never
+    relax password or cloud-secret guards. Expose content-free runtime logging.
+  * Animate the circular entry, observe Escape through XRecord or DDE without
+    consuming it, and report oversized selections without logging their text.
+  * Add preference, UI, privacy, retry, Escape and length-limit regressions;
+    keep synthetic keyboard tests isolated and cloud test traffic loopback-only.
+  * Add English translations and an itemized implementation/acceptance audit.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Tue, 27 Oct 2026 11:15:00 +0800
+
 ai-selection (0.1.7) UNRELEASED; urgency=medium
 
   * Add Xorg active AT-SPI selection lookup using a per-gesture, metadata-only

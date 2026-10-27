@@ -103,6 +103,26 @@
     "session_input_limit_bytes": 65536,
     "persistent_conversation_history": false
   },
+  "prd_chapters_8_10": {
+    "fully_completed": false,
+    "default_skill_count": 4,
+    "builtin_skill_count": 6,
+    "prompt_max_unicode_scalars": 4000,
+    "translation_targets": ["auto", "zh_CN", "en_US"],
+    "polish_tones": ["preserve", "formal", "concise", "casual", "business", "academic"],
+    "cloud_uploads_default": true,
+    "cloud_confirmation_default": false,
+    "strict_sensitive_default": false,
+    "privacy_guards_not_configurable": true,
+    "runtime_logging_only": true,
+    "anchor_animation_ms": 160,
+    "oversized_error": "SELECTION_TOO_LONG",
+    "escape_observe_only": true,
+    "ordinary_keys_discarded": true,
+    "per_turn_instruction_preserved": true,
+    "hide_scope": "application",
+    "writeback_status": "blocked_uncertified_host_transaction"
+  },
   "content_contract": {
     "raw_response_immutable": true,
     "default_copy_field": "plain_text",

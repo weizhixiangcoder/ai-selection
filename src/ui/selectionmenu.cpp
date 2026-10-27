@@ -9,9 +9,10 @@
 #include <QVBoxLayout>
 
 namespace Selection {
-SelectionMenu::SelectionMenu(QWidget *parent)
+SelectionMenu::SelectionMenu(QWidget *parent, const FeaturePreferences &preferences)
     : QWidget(parent, Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus)
 {
+    const auto configuration = preferences.validate().isEmpty() ? preferences : FeaturePreferences{};
     setObjectName("selectionMenu");
     setAttribute(Qt::WA_ShowWithoutActivating);
     auto *row = new QHBoxLayout(this);
@@ -26,7 +27,7 @@ SelectionMenu::SelectionMenu(QWidget *parent)
     handle_->setAccessibleName(tr("拖拽移动划词窗口"));
     handle_->installEventFilter(this);
     row->addWidget(handle_);
-    for (const auto &skill : {QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写")}) {
+    for (const auto &skill : configuration.defaultSkills) {
         auto *button = new QPushButton(skillLabel(skill), this);
         button->setFocusPolicy(Qt::NoFocus);
         button->setAccessibleName(skillLabel(skill));
@@ -43,7 +44,7 @@ SelectionMenu::SelectionMenu(QWidget *parent)
     more_->setObjectName("selectionMoreMenu");
     more_->setAttribute(Qt::WA_ShowWithoutActivating);
     auto *column = new QVBoxLayout(more_);
-    for (const auto &skill : {QStringLiteral("润色"), QStringLiteral("问 AI")}) {
+    for (const auto &skill : configuration.moreSkills) {
         auto *button = new QPushButton(skillLabel(skill), more_);
         button->setFocusPolicy(Qt::NoFocus);
         button->setAccessibleName(skillLabel(skill));

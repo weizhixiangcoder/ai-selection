@@ -114,8 +114,7 @@ struct Accessibility::Backend {
             return reject("SELECTION_RANGE_UNSUPPORTED");
         }
         auto *range = atspi_text_get_selection(text, 0, &error);
-        if (error || !range || range->start_offset < 0 || range->end_offset <= range->start_offset
-            || range->end_offset - range->start_offset > 40000) {
+        if (error || !range || range->start_offset < 0 || range->end_offset <= range->start_offset) {
             if (error) g_error_free(error);
             if (range) g_boxed_free(ATSPI_TYPE_RANGE, range);
             g_object_unref(text);
@@ -124,6 +123,7 @@ struct Accessibility::Backend {
         const int start = range->start_offset;
         const int end = range->end_offset;
         g_boxed_free(ATSPI_TYPE_RANGE, range);
+        if (end - start > 40000) { g_object_unref(text); return reject("SELECTION_TOO_LONG"); }
         if (mode == ReadMode::Baseline) {
             g_object_unref(text);
             return saveBaseline(target, start, end);
@@ -137,9 +137,10 @@ struct Accessibility::Backend {
         if (!error && bytes && g_utf8_validate(bytes, -1, nullptr)) selected = QString::fromUtf8(bytes);
         g_free(bytes);
         if (error || !validSelection(selected)) {
+            const auto code = error ? QStringLiteral("SELECTION_INVALID") : selectionError(selected);
             if (error) g_error_free(error);
             g_object_unref(text);
-            return reject("SELECTION_INVALID");
+            return reject(code);
         }
         auto *check = atspi_text_get_selection(text, 0, &error);
         const bool unchanged = !error && check && check->start_offset == start && check->end_offset == end;

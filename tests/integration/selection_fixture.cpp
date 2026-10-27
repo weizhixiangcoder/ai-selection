@@ -73,6 +73,12 @@ public slots:
         edit_->deselect();
         QApplication::clipboard()->setText(QStringLiteral("SAFE_PRIMARY 中文 terminal/browser synthetic text"), QClipboard::Selection);
     }
+    void SetSelectionLength(int characters)
+    {
+        if (characters < 0 || characters > 60000) return;
+        edit_->setText(characters ? QString(characters, QChar('a')) : QStringLiteral("  SAFE 中文🙂 tail  "));
+        if (characters) edit_->selectAll(); else edit_->deselect();
+    }
     void SelectRange(const QString &name, int start, int length)
     {
         for (auto *control : controls_) if (control->accessibleName() == name && start >= 0 && length > 0

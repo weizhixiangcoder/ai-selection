@@ -1,6 +1,7 @@
 #include "x11gesture.h"
 #include <X11/Xlib.h>
 #include <X11/Xproto.h>
+#include <X11/keysym.h>
 #include <X11/extensions/record.h>
 #include <chrono>
 #include <cstring>
@@ -13,6 +14,7 @@ struct X11GestureSource::Backend {
     X11GestureSource *source;
     bool ready = false;
     bool ended = false;
+    unsigned int escapeKey = 0;
     static void callback(XPointer closure, XRecordInterceptData *data)
     {
         auto *backend = reinterpret_cast<Backend *>(closure);
@@ -36,6 +38,7 @@ struct X11GestureSource::Backend {
             std::memcpy(&event, data->data + offset, sizeof(event));
             if (event.u.u.type & 0x80) continue;
             const auto type = event.u.u.type;
+            if (type == KeyPress && escapeKey && event.u.u.detail == escapeKey) { emit source->escapePressed(); continue; }
             if (type != ButtonPress && type != ButtonRelease) continue;
             const int button = event.u.u.detail;
             const auto observedAt = std::chrono::duration_cast<std::chrono::milliseconds>(
@@ -62,6 +65,7 @@ void X11GestureSource::run()
     Display *controlDisplay = XOpenDisplay(nullptr);
     XRecordContext context = 0;
     XRecordRange *range = nullptr;
+    XRecordRange *escapeRange = nullptr;
     Backend backend{this};
     bool initialized = false;
     if (recordDisplay && controlDisplay) {
@@ -72,8 +76,15 @@ void X11GestureSource::run()
             if (range) {
                 range->device_events.first = ButtonPress;
                 range->device_events.last = ButtonRelease;
+                backend.escapeKey = XKeysymToKeycode(controlDisplay, XK_Escape);
+                escapeRange = backend.escapeKey ? XRecordAllocRange() : nullptr;
+                if (escapeRange) {
+                    escapeRange->device_events.first = KeyPress;
+                    escapeRange->device_events.last = KeyPress;
+                }
+                XRecordRange *ranges[] = {range, escapeRange};
                 XRecordClientSpec clients = XRecordAllClients;
-                context = XRecordCreateContext(controlDisplay, 0, &clients, 1, &range, 1);
+                context = XRecordCreateContext(controlDisplay, 0, &clients, 1, ranges, escapeRange ? 2 : 1);
                 XSync(controlDisplay, False);
                 initialized = context && !stopping_.load()
                     && XRecordEnableContextAsync(recordDisplay, context, Backend::callback, reinterpret_cast<XPointer>(&backend));
@@ -94,6 +105,7 @@ void X11GestureSource::run()
     if (!backend.ready || !stopping_.load()) emit monitorReady(false);
     if (controlDisplay && context) XRecordFreeContext(controlDisplay, context);
     if (range) XFree(range);
+    if (escapeRange) XFree(escapeRange);
     if (recordDisplay) XCloseDisplay(recordDisplay);
     if (controlDisplay) XCloseDisplay(controlDisplay);
 }

@@ -6,6 +6,21 @@ using namespace Selection;
 class ConversationTests : public QObject {
     Q_OBJECT
 private slots:
+    void customInstructionsSurviveRegenerationAndHistory()
+    {
+        Conversation conversation;
+        conversation.reset("Synthetic selection");
+        QVERIFY(conversation.prepare("解释", {}, false, "Synthetic first template").isEmpty());
+        const auto original = conversation.messages();
+        QVERIFY(conversation.complete("Synthetic answer"));
+        QVERIFY(conversation.prepare({}, {}, true, "Changed template must not affect retry").isEmpty());
+        QCOMPARE(conversation.messages(), original);
+        QVERIFY(conversation.complete("Replacement answer"));
+        QVERIFY(conversation.prepare("问 AI", "Followup", false, "Synthetic second template").isEmpty());
+        QVERIFY(conversation.messages().at(2).toObject().value("content").toString().contains("Synthetic first template"));
+        QVERIFY(conversation.messages().last().toObject().value("content").toString().contains("Synthetic second template"));
+        QVERIFY(conversation.messages().first().toObject().value("content").toString().contains(QStringLiteral("不调用工具")));
+    }
     void allSixSkillsHaveARequest()
     {
         for (const auto &skill : {QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写"), QStringLiteral("润色"), QStringLiteral("问 AI")}) {

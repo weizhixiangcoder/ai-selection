@@ -90,7 +90,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                     const auto latest = foreground();
                     if (!enabled_ || candidate_ != candidate || latest.pid != pressed_.pid || latest.window != pressed_.window
                         || latest.startTime != pressed_.startTime || !primarySelection_->freshFor(pressed_.pid, pressedAt_)
-                        || Accessibility::monotonicMs() >= captureDeadline_ || !validSelection(text)) {
+                        || Accessibility::monotonicMs() >= captureDeadline_) {
                         Log::write(Log::Level::Debug, "capture.rejected", {{"code", "PRIMARY_UNAVAILABLE"}});
                         send("SelectionRejected", {{"error", "PRIMARY_UNAVAILABLE"}, {"candidate_id", candidate_}, {"session_generation", session_}});
                         accessibility_.cancelCapture();
@@ -98,6 +98,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                         pressed_ = {};
                         return;
                     }
+                    if (!validSelection(text)) { rejectSelection(selectionError(text)); return; }
                     finishSelection({{"selection_id", QUuid::createUuid().toString(QUuid::WithoutBraces)}, {"text", text},
                         {"pid", pressed_.pid}, {"start", -1}, {"end", -1}, {"capture_method", "primary"},
                         {"privacy", classify(text) == Privacy::Normal ? "Normal" : "LocalOnly"},
@@ -144,6 +145,9 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
             });
             connect(x11Gesture_.get(), &X11GestureSource::buttonPress, this, &Agent::x11ButtonPress, Qt::QueuedConnection);
             connect(x11Gesture_.get(), &X11GestureSource::buttonRelease, this, &Agent::x11ButtonRelease, Qt::QueuedConnection);
+            connect(x11Gesture_.get(), &X11GestureSource::escapePressed, this, [this] {
+                if (enabled_) invalidate("OverlayDismissed");
+            }, Qt::QueuedConnection);
             x11Gesture_->start();
         }
     }
@@ -237,6 +241,7 @@ void Agent::registerMonitor()
         auto bus = QDBusConnection::sessionBus();
         bus.connect(monitorService_, monitorPath_, monitorService_, "ButtonPress", this, SLOT(buttonPress(int,int,int,QString)));
         bus.connect(monitorService_, monitorPath_, monitorService_, "ButtonRelease", this, SLOT(buttonRelease(int,int,int,QString)));
+        bus.connect(monitorService_, monitorPath_, monitorService_, "KeyPress", this, SLOT(keyPress(QString,int,int,QString)));
         send("Capabilities", {{"dde_mouse", true}});
         Log::write(Log::Level::Info, "capture.monitor.ready", {{"code", monitorService_ == Service ? "DDE_MONITOR_LEGACY" : "DDE_MONITOR_NATIVE"}});
     });
@@ -247,6 +252,7 @@ void Agent::unregisterMonitor()
     auto bus = QDBusConnection::sessionBus();
     bus.disconnect(monitorService_, monitorPath_, monitorService_, "ButtonPress", this, SLOT(buttonPress(int,int,int,QString)));
     bus.disconnect(monitorService_, monitorPath_, monitorService_, "ButtonRelease", this, SLOT(buttonRelease(int,int,int,QString)));
+    bus.disconnect(monitorService_, monitorPath_, monitorService_, "KeyPress", this, SLOT(keyPress(QString,int,int,QString)));
     auto message = QDBusMessage::createMethodCall(monitorService_, monitorPath_, monitorService_, "UnregisterArea");
     message << area_;
     bus.asyncCall(message, 1000);
@@ -453,6 +459,11 @@ void Agent::drainXEvents()
 void Agent::buttonPress(int button, int horizontal, int vertical, const QString &area)
 {
     beginSelection(button, horizontal, vertical, area, true);
+}
+void Agent::keyPress(const QString &key, int, int, const QString &area)
+{
+    if (enabled_ && selectionBackend_ == "dde" && area == area_
+        && (key == "Escape" || key == "Esc" || key == QString(QChar(0x1b)))) invalidate("OverlayDismissed");
 }
 void Agent::x11ButtonPress(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt)
 {

@@ -1,9 +1,11 @@
 #include "app/controller.h"
 #include "ui/applicationinit.h"
+#include "ui/featuresettings.h"
 #include <DApplication>
 #include <QCheckBox>
 #include <QJsonDocument>
 #include <QLabel>
+#include <QMessageBox>
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -51,6 +53,69 @@ private:
         return nullptr;
     }
 private slots:
+    void optionalCloudConfirmationCancelsWithoutRequest()
+    {
+        Controller controller(false);
+        controller.settings_.setValue("ai/mode", "cloud");
+        controller.settings_.setValue("cloud/endpoint", "https://127.0.0.1:1/responses");
+        controller.cloudKey_ = "synthetic-confirmation-key";
+        controller.preferences_.confirmCloud = true;
+        bool answered = false;
+        QTimer reject;
+        reject.setSingleShot(true);
+        connect(&reject, &QTimer::timeout, this, [&] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (dialog) { answered = true; dialog->done(QMessageBox::No); }
+        });
+        controller.anchor(snapshot());
+        reject.start(0);
+        controller.generate("解释");
+        reject.stop();
+        QVERIFY(answered);
+        QVERIFY(!controller.conversation_.active());
+        QVERIFY(requests_.isEmpty());
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("未发送请求")));
+    }
+    void featureSettingsSaveAndPrivacyGates()
+    {
+        Controller controller(false);
+        auto *features = controller.window_.findChild<FeatureSettings *>("featureSettings");
+        QVERIFY(features);
+        features->findChild<QPlainTextEdit *>("promptTemplate")->setPlainText("Synthetic saved template");
+        features->findChild<QPushButton *>("saveFeatureSettings")->click();
+        QCOMPARE(controller.preferences_.templates.value("解释"), "Synthetic saved template");
+        QCOMPARE(FeaturePreferences::load(controller.settings_).templates, controller.preferences_.templates);
+        controller.preferences_.blockSensitive = true;
+        controller.anchor(snapshot("sk-12345678901234567890"));
+        controller.generate("解释");
+        QVERIFY(!controller.conversation_.active());
+        QVERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isHidden());
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私")));
+        QVERIFY(requests_.isEmpty());
+        controller.dismiss();
+        controller.settings_.setValue("ai/mode", "cloud");
+        controller.settings_.setValue("cloud/endpoint", "https://127.0.0.1:1/responses");
+        controller.cloudKey_ = "synthetic-upload-policy-key";
+        controller.preferences_.cloudUploads = false;
+        controller.anchor(snapshot());
+        controller.generate("解释");
+        QVERIFY(!controller.conversation_.active());
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私")));
+        QVERIFY(requests_.isEmpty());
+    }
+    void configuredPromptReachesProviderAndGlobalDismisses()
+    {
+        Controller controller(false);
+        controller.preferences_.templates.insert("解释", "Synthetic provider template");
+        controller.anchor(snapshot());
+        controller.generate("解释");
+        QTRY_COMPARE(requests_.size(), 1);
+        QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
+        QVERIFY(requests_.first().value("messages").toArray().last().toObject().value("content").toString().contains("Synthetic provider template"));
+        controller.generation_ = "synthetic-agent";
+        controller.message(envelope("OverlayDismissed", controller.generation_, {{"session_generation", controller.session_}}));
+        QVERIFY(!controller.result_ && controller.snapshot_.isEmpty());
+    }
     void initTestCase()
     {
         QVERIFY(server_.listen(QHostAddress::LocalHost));

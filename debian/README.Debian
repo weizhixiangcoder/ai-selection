@@ -16,7 +16,14 @@ Use --selection-backend=dde for diagnosis after exiting the tray instance.
 Legacy proxy replies must contain valid area IDs; errors never mean readiness.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.7 code.
+background process. Historical package 0.2.4 predates the current 0.1.8 code.
+
+Version 0.1.8 adds editable four-item default menus, optional More skills,
+per-skill prompt templates, translation targets, polishing tones and cloud
+upload/privacy preferences. Save these separately from model configuration.
+Cloud confirmation is opt-in and off by default. Escape is observed without
+grabbing the key; ordinary key events are discarded and never forwarded.
+Replacement and insertion still require a certified host transaction adapter.
 
 Version 0.1.7 also compares safe text-object selection ranges with a per-gesture
 metadata baseline when no fresh accessibility event or PRIMARY owner exists.

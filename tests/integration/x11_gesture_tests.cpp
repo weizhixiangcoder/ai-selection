@@ -6,6 +6,25 @@ using namespace Selection;
 class X11GestureTests : public QObject {
     Q_OBJECT
 private slots:
+    void escapeOnlyAndNoOrdinaryKeySignal()
+    {
+        QCOMPARE(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION"), QString("1"));
+        X11GestureSource source;
+        QSignalSpy ready(&source, &X11GestureSource::monitorReady);
+        QSignalSpy escapes(&source, &X11GestureSource::escapePressed);
+        QSignalSpy presses(&source, &X11GestureSource::buttonPress);
+        source.start();
+        QTRY_VERIFY(!ready.isEmpty());
+        QVERIFY(ready.first().first().toBool());
+        QCOMPARE(QProcess::execute("xdotool", {"key", "a", "Return", "Escape"}), 0);
+        QTRY_COMPARE(escapes.size(), 1);
+        QCOMPARE(presses.size(), 0);
+        source.stopMonitoring();
+        QVERIFY(source.wait(2000));
+        QCOMPARE(QProcess::execute("xdotool", {"key", "Escape"}), 0);
+        QTest::qWait(50);
+        QCOMPARE(escapes.size(), 1);
+    }
     void lifecycleAndActualButtons()
     {
         QCOMPARE(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION"), QString("1"));

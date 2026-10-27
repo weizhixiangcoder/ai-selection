@@ -74,6 +74,15 @@ def check_anchor(build, window, horizontal, vertical, host="editor"):
                 if not any("WIDTH=40\nHEIGHT=40" in geometry for geometry in geometries):
                     raise RuntimeError(f"{host}: selection reached controller but no visible AI anchor")
                 print(f"PASS isolated installed {host}: {gesture}, actual XRecord/product agent/controller and visible AI anchor (synthetic lock service)", flush=True)
+                dismissed = sum(event["event"] == "selection.overlay.dismissed" for event in events())
+                xdo("key", "Escape")
+                wait_for(lambda: sum(event["event"] == "selection.overlay.dismissed" for event in events()) > dismissed)
+                visible = subprocess.run(["xdotool", "search", "--onlyvisible", "--pid", str(application.pid)],
+                                         capture_output=True, text=True, timeout=5)
+                geometries = [xdo("getwindowgeometry", "--shell", item) for item in visible.stdout.splitlines()]
+                if any("WIDTH=40\nHEIGHT=40" in geometry for geometry in geometries):
+                    raise RuntimeError(f"{host}: global Escape did not dismiss the AI anchor")
+                print(f"PASS isolated installed {host}: global Escape closes non-focused AI anchor", flush=True)
             if host == "browser":
                 blocked_codes = ("POLICY_BLOCKED", "CAPTURE_TIMEOUT")
                 previous = sum(event["event"] == "capture.rejected" and event.get("code") in blocked_codes for event in events())

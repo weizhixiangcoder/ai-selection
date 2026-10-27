@@ -83,6 +83,17 @@ private slots:
         call("SelectRange", {"safe-readonly", 2, 4});
         QCOMPARE(capture("safe-readonly").value("text").toString(), "FE_R");
     }
+    void overlongSelectionsReturnContentFreeReason()
+    {
+        for (int characters : {20001, 40001}) {
+            prepare("safe-editable");
+            call("SetSelectionLength", {characters});
+            const auto result = capture("safe-editable");
+            QCOMPARE(result.value("error").toString(), "SELECTION_TOO_LONG");
+            QVERIFY(!result.contains("text"));
+            call("SetSelectionLength", {0});
+        }
+    }
     void unchangedOldSelectionRejected()
     {
         call("SelectControl", {"safe-editable"});

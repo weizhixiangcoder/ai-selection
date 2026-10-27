@@ -4,6 +4,42 @@
 <context>
     <name>Selection::Controller</name>
     <message>
+        <source>未保存划词设置（%1）：默认菜单须恰好 4 项且不重复；模板须为 1–4000 字符。</source>
+        <translation>Selection settings not saved (%1): choose exactly four distinct default skills; templates must contain 1–4,000 characters.</translation>
+    </message>
+    <message>
+        <source>保存划词功能设置失败。</source>
+        <translation>Failed to save selection feature settings.</translation>
+    </message>
+    <message>
+        <source>划词功能设置已保存，下次划词生效。</source>
+        <translation>Selection feature settings saved. They apply to the next selection.</translation>
+    </message>
+    <message>
+        <source>诊断日志等级（仅本次运行，不保存正文或凭据）</source>
+        <translation>Diagnostic log level (this run only; no content or credentials)</translation>
+    </message>
+    <message>
+        <source>选区超过 20000 字符或安全读取上限，请缩小选区。</source>
+        <translation>The selection exceeds 20,000 characters or the safe read limit. Select less text.</translation>
+    </message>
+    <message>
+        <source>隐私设置禁止本次模型请求；可在更多设置中调整上传或敏感文本策略。</source>
+        <translation>Privacy settings block this request. Adjust upload or sensitive-text policies in More settings.</translation>
+    </message>
+    <message>
+        <source>确认云端上传</source>
+        <translation>Confirm cloud upload</translation>
+    </message>
+    <message>
+        <source>本次将向已配置的云端模型发送选区、问题、技能模板和本次会话问答，可能产生费用。是否继续？</source>
+        <translation>The selection, question, skill template and this session history will be sent to the configured cloud model. Charges may apply. Continue?</translation>
+    </message>
+    <message>
+        <source>已取消云端上传，未发送请求。</source>
+        <translation>Cloud upload cancelled. No request was sent.</translation>
+    </message>
+    <message>
         <location filename="../src/app/controller.cpp" line="53"/>
         <source>AI 划词 · 设置</source>
         <translation>AI Selection · Settings</translation>
@@ -645,6 +681,112 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
         <location filename="../src/ui/applicationinit.cpp" line="51"/>
         <source>问 AI</source>
         <translation>Ask AI</translation>
+    </message>
+</context>
+<context>
+    <name>Selection::FeatureSettings</name>
+    <message>
+        <source>默认菜单须选中 4 项，可调整顺序；其余技能可放入更多菜单。管理项始终保留。</source>
+        <translation>Select exactly four default skills and adjust their order. Other skills can appear under More. Management actions are always available.</translation>
+    </message>
+    <message>
+        <source>默认四项菜单及顺序</source>
+        <translation>Four default skills and their order</translation>
+    </message>
+    <message>
+        <source>上移</source>
+        <translation>Move up</translation>
+    </message>
+    <message>
+        <source>下移</source>
+        <translation>Move down</translation>
+    </message>
+    <message>
+        <source>更多菜单中的技能</source>
+        <translation>Skills in the More menu</translation>
+    </message>
+    <message>
+        <source>自动：中文译英文，外文译中文</source>
+        <translation>Automatic: Chinese to English, other languages to Chinese</translation>
+    </message>
+    <message>
+        <source>简体中文</source>
+        <translation>Simplified Chinese</translation>
+    </message>
+    <message>
+        <source>英语</source>
+        <translation>English</translation>
+    </message>
+    <message>
+        <source>翻译目标语言</source>
+        <translation>Translation target language</translation>
+    </message>
+    <message>
+        <source>保持原文语气</source>
+        <translation>Preserve original tone</translation>
+    </message>
+    <message>
+        <source>正式</source>
+        <translation>Formal</translation>
+    </message>
+    <message>
+        <source>简洁</source>
+        <translation>Concise</translation>
+    </message>
+    <message>
+        <source>口语</source>
+        <translation>Conversational</translation>
+    </message>
+    <message>
+        <source>商务</source>
+        <translation>Business</translation>
+    </message>
+    <message>
+        <source>学术</source>
+        <translation>Academic</translation>
+    </message>
+    <message>
+        <source>润色语气</source>
+        <translation>Polishing tone</translation>
+    </message>
+    <message>
+        <source>Prompt 模板</source>
+        <translation>Prompt template</translation>
+    </message>
+    <message>
+        <source>技能提示词模板，最多 4000 字符</source>
+        <translation>Skill prompt template, up to 4,000 characters</translation>
+    </message>
+    <message>
+        <source>恢复当前技能的默认模板</source>
+        <translation>Restore the default template for this skill</translation>
+    </message>
+    <message>
+        <source>允许云端上传选区、问题及本次会话历史</source>
+        <translation>Allow cloud uploads of selections, questions and this session history</translation>
+    </message>
+    <message>
+        <source>每次云端请求前提示确认（默认关闭）</source>
+        <translation>Ask for confirmation before each cloud request (off by default)</translation>
+    </message>
+    <message>
+        <source>检测到疑似密钥时禁止所有模型处理（关闭时仍禁止上传云端）</source>
+        <translation>Block all model processing when a possible secret is detected (cloud uploads remain blocked when off)</translation>
+    </message>
+    <message>
+        <source>密码及受保护控件始终拒绝；不读取全文、不保存选区历史。模板请勿填写密钥；日志仅含固定状态码，不含正文或凭据。</source>
+        <translation>Password and protected controls are always blocked. No full-document reads or saved selection history. Do not put secrets in templates. Logs contain fixed status codes, not content or credentials.</translation>
+    </message>
+    <message>
+        <source>保存划词功能设置</source>
+        <translation>Save selection feature settings</translation>
+    </message>
+</context>
+<context>
+    <name>Selection::SelectionAnchor</name>
+    <message>
+        <source>打开 AI 划词菜单</source>
+        <translation>Open AI selection menu</translation>
     </message>
 </context>
 </TS>

@@ -9,7 +9,7 @@
 | 主语言 | C++17 | 与 Qt6/DTK 原生接口一致；使用 RAII、明确所有权和异步信号；不因使用 C++ 而宣称不存在内存风险。 |
 | UI | Qt Widgets + DtkWidget / DtkGui | 首版统一原生界面，不同时引入 QML/WebView；入口、菜单、面板、设置均为 Qt UI。 |
 | 会话通信 | Qt DBus | DDE 事件接口、单实例激活和系统会话状态接入。 |
-| 鼠标候选 | XRecord / Qt QThread；DDE 兼容源 | 0.1.6 默认参考 selection-hook 的原生 X11 路线，不引入 Electron/Node.js；仅鼠标 press/release，无键盘内容采集。 |
+| 鼠标候选与关闭观察 | XRecord / Qt QThread；DDE 兼容源 | 原生X11鼠标press/release；0.1.8增加Esc观察，非Esc KeyPress元数据立即丢弃，不转换/记录/转发普通按键，不引入Electron或Node.js。 |
 | 选区读取 | libatspi + XCB/XFixes/XRes | 语义化读选区为主；同源新owner及安全AT-SPI表面确认后的PRIMARY为后备。浏览器子进程与Deepin Terminal空几何只读适配见D02。 |
 | AI 请求 | Qt Network / JSON | 主进程统一连接、超时、取消、TLS、流解析和错误映射；网络不在选区代理内实现。 |
 | 本地推理 | 独立本机推理服务 | 首个适配器面向 Ollama HTTP API；引擎与模型权重不嵌入 GUI，不把 Python 作为产品必需运行时。 |
