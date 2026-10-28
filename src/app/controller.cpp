@@ -547,7 +547,6 @@ void Controller::dismiss(bool cancelCapture)
     conversation_.reset();
     effectiveSelection_.clear();
     selectionConfirmed_ = false;
-    compatibilityConfirmed_ = false;
 }
 void Controller::anchor(const QJsonObject &snapshot)
 {
@@ -602,6 +601,7 @@ void Controller::generate(const QString &skill)
     result_ = nullptr;
     auto *panel = new ResultPanel(skill, snapshot_.value("text").toString());
     result_ = panel;
+    panel->setCompatibilityNotice(snapshot_.value("capture_method").toString() == "primary-compat");
     panel->setWritebackAvailable(fcitxAvailable_);
     connect(panel, &ResultPanel::writebackRequested, this, &Controller::writeback);
     connect(panel, &ResultPanel::questionRequested, this, [this](const QString &question) { request(QStringLiteral("问 AI"), question); });
@@ -622,20 +622,30 @@ void Controller::request(const QString &skill, const QString &question, bool reg
 {
     if (!result_ || conversation_.active() || !writeTransaction_.isEmpty()) return;
     if (diagnosticOnly_) { result_->fail(tr("诊断模式禁止模型请求。"), false); return; }
-    if (snapshot_.value("capture_method").toString() == "primary-compat" && !compatibilityConfirmed_) {
+    if (snapshot_.value("capture_method").toString() == "primary-compat") {
         if (!preferences_.primaryCompatibility) {
             result_->fail(tr("兼容取词已关闭，请重新选择文本。"), false);
             return;
         }
-        const QPointer<ResultPanel> panel = result_;
-        const auto selectionId = snapshot_.value("selection_id");
-        const auto session = session_;
-        const auto answer = QMessageBox::question(result_, tr("确认兼容取词内容"),
-            tr("来源应用未提供可用的无障碍文本接口，无法核实选区是否来自敏感控件。请检查面板中的引用内容，确认不含密码或其他敏感信息后，再发送给当前配置的模型。是否继续？"),
-            QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
-        if (!panel || result_ != panel || snapshot_.value("selection_id") != selectionId || session_ != session) return;
-        if (answer != QMessageBox::Yes) { result_->fail(tr("未发送请求；请检查选区或关闭兼容取词。"), true); return; }
-        compatibilityConfirmed_ = true;
+        if (!preferences_.primaryCompatibilityAcknowledged) {
+            const QPointer<ResultPanel> panel = result_;
+            const auto selectionId = snapshot_.value("selection_id");
+            const auto session = session_;
+            const auto answer = QMessageBox::question(result_, tr("首次使用兼容取词"),
+                tr("兼容取词无法核实来源控件是否敏感，请勿处理密码或敏感信息。点击“是”将记住你的同意，今后点击AI功能会直接将选中文字发送给当前配置的本地或云端模型，不再逐次弹窗。可在划词功能设置中撤回同意或关闭兼容取词。是否同意？"),
+                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+            if (!panel || result_ != panel || snapshot_.value("selection_id") != selectionId || session_ != session) return;
+            if (answer != QMessageBox::Yes) { result_->fail(tr("未发送请求；请检查选区或关闭兼容取词。"), true); return; }
+            settings_.setValue("capture/primaryCompatibilityAcknowledged", true);
+            settings_.sync();
+            if (settings_.status() != QSettings::NoError) {
+                settings_.setValue("capture/primaryCompatibilityAcknowledged", false);
+                result_->fail(tr("无法保存兼容取词确认，请检查配置文件权限后重试。"), true);
+                return;
+            }
+            preferences_.primaryCompatibilityAcknowledged = true;
+            if (auto *features = window_.findChild<FeatureSettings *>()) features->setCompatibilityAcknowledged(true);
+        }
     }
     const auto original = snapshot_.value("text").toString();
     if (!selectionConfirmed_) {

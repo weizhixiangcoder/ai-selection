@@ -4,6 +4,18 @@
 <context>
     <name>Selection::Controller</name>
     <message>
+        <source>首次使用兼容取词</source>
+        <translation>First use of compatibility capture</translation>
+    </message>
+    <message>
+        <source>兼容取词无法核实来源控件是否敏感，请勿处理密码或敏感信息。点击“是”将记住你的同意，今后点击AI功能会直接将选中文字发送给当前配置的本地或云端模型，不再逐次弹窗。可在划词功能设置中撤回同意或关闭兼容取词。是否同意？</source>
+        <translation>Compatibility capture cannot verify whether the source control is sensitive. Do not process passwords or sensitive information. Choosing Yes remembers your consent: future AI actions send selected text directly to the configured local or cloud model without repeated prompts. You can revoke consent or disable compatibility capture in selection feature settings. Do you agree?</translation>
+    </message>
+    <message>
+        <source>无法保存兼容取词确认，请检查配置文件权限后重试。</source>
+        <translation>Could not save compatibility capture consent. Check configuration file permissions and try again.</translation>
+    </message>
+    <message>
         <source>登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。
 只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。
 当前仅支持 DDE/X11，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。</source>
@@ -568,6 +580,10 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
 <context>
     <name>Selection::ResultPanel</name>
     <message>
+        <source>兼容取词：来源控件隐私未核实，请勿处理密码或敏感内容；可在划词功能设置中撤回同意或关闭兼容取词。</source>
+        <translation>Compatibility capture: source control privacy is unverified. Do not process passwords or sensitive content. Revoke consent or disable compatibility capture in selection feature settings.</translation>
+    </message>
+    <message>
         <source>写回 / 替换（Fcitx兼容）</source>
         <translation>Write back / Replace (Fcitx)</translation>
     </message>
@@ -751,6 +767,14 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
 </context>
 <context>
     <name>Selection::FeatureSettings</name>
+    <message>
+        <source>启用 PRIMARY 兼容取词（无障碍接口缺失时）</source>
+        <translation>Enable PRIMARY compatibility capture (when accessibility is unavailable)</translation>
+    </message>
+    <message>
+        <source>已了解兼容取词风险，允许发送给当前本地/云端模型且不再逐次确认（取消勾选可撤回）</source>
+        <translation>I understand compatibility capture risks and allow sending to the current local/cloud model without repeated prompts (uncheck to revoke)</translation>
+    </message>
     <message>
         <source>默认菜单须选中 4 项，可调整顺序；其余技能可放入更多菜单。管理项始终保留。</source>
         <translation>Select exactly four default skills and adjust their order. Other skills can appear under More. Management actions are always available.</translation>

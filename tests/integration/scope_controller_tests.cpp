@@ -3,12 +3,16 @@
 #include "ui/featuresettings.h"
 #include <DApplication>
 #include <QCheckBox>
+#include <QDir>
+#include <QFile>
+#include <QFileInfo>
 #include <QJsonDocument>
 #include <QLabel>
 #include <QMessageBox>
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QScopeGuard>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QtTest>
@@ -123,7 +127,7 @@ private slots:
         controller.writeback("must-not-submit");
         QVERIFY(controller.writeTransaction_.isEmpty());
     }
-    void compatibilityConfirmationAndLifetime()
+    void compatibilityConsentPersistsAndCanBeRevoked()
     {
         Controller controller(false);
         auto selection = snapshot();
@@ -144,20 +148,42 @@ private slots:
         response.start(10);
         controller.generate("解释");
         QCOMPARE(confirmations, 1);
-        QVERIFY(defaultNo && requests_.isEmpty() && !controller.compatibilityConfirmed_);
+        QVERIFY(defaultNo && requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
+        QVERIFY(!controller.settings_.value("capture/primaryCompatibilityAcknowledged", false).toBool());
         controller.request("解释");
         QTRY_COMPARE(requests_.size(), 1);
         QTRY_VERIFY(!controller.conversation_.active());
-        QVERIFY(controller.compatibilityConfirmed_);
+        QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
+        QVERIFY(controller.settings_.value("capture/primaryCompatibilityAcknowledged").toBool());
+        QVERIFY(controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->isChecked());
+        QVERIFY(!controller.result_->findChild<QLabel *>("compatibilityNotice")->isHidden());
         controller.request("问 AI", "Synthetic followup");
         QTRY_COMPARE(requests_.size(), 2);
         QTRY_VERIFY(!controller.conversation_.active());
         QCOMPARE(confirmations, 2);
+        selection.insert("selection_id", "synthetic-compatibility-new-selection");
         controller.anchor(selection);
-        QVERIFY(!controller.compatibilityConfirmed_);
+        QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
         controller.generate("解释");
         QTRY_COMPARE(requests_.size(), 3);
         QTRY_VERIFY(!controller.conversation_.active());
+        QCOMPARE(confirmations, 2);
+        controller.dismiss();
+        Controller restarted(false);
+        QVERIFY(restarted.preferences_.primaryCompatibilityAcknowledged);
+        restarted.anchor(selection);
+        restarted.generate("解释");
+        QTRY_COMPARE(requests_.size(), 4);
+        QTRY_VERIFY(!restarted.conversation_.active());
+        QCOMPARE(confirmations, 2);
+        restarted.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->setChecked(false);
+        restarted.window_.findChild<QPushButton *>("saveFeatureSettings")->click();
+        QVERIFY(!restarted.preferences_.primaryCompatibilityAcknowledged);
+        QVERIFY(!restarted.settings_.value("capture/primaryCompatibilityAcknowledged").toBool());
+        restarted.anchor(selection);
+        restarted.generate("解释");
+        QTRY_COMPARE(requests_.size(), 5);
+        QTRY_VERIFY(!restarted.conversation_.active());
         QCOMPARE(confirmations, 3);
         response.stop();
     }
@@ -179,11 +205,12 @@ private slots:
         });
         response.start(10);
         controller.generate("解释");
-        QVERIFY(invalidated && requests_.isEmpty() && !controller.compatibilityConfirmed_);
+        QVERIFY(invalidated && requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
+        QVERIFY(!controller.settings_.value("capture/primaryCompatibilityAcknowledged", false).toBool());
         controller.preferences_.primaryCompatibility = false;
         controller.anchor(selection);
         controller.generate("解释");
-        QVERIFY(requests_.isEmpty() && !controller.compatibilityConfirmed_);
+        QVERIFY(requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("兼容取词已关闭")));
     }
     void compatibilityConfirmationDoesNotOverrideSensitivePolicy()
@@ -202,8 +229,76 @@ private slots:
         response.start(10);
         controller.generate("解释");
         response.stop();
-        QVERIFY(controller.compatibilityConfirmed_ && requests_.isEmpty());
+        QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged && requests_.isEmpty());
         QVERIFY(!controller.conversation_.active());
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私设置禁止")));
+    }
+    void compatibilityConsentSaveFailureDoesNotSend()
+    {
+        Controller controller(false);
+        const auto filename = controller.settings_.fileName();
+        QVERIFY(!controller.preferences_.primaryCompatibilityAcknowledged);
+        const auto directory = QFileInfo(filename).absolutePath();
+        const auto filePermissions = QFile::permissions(filename);
+        const auto directoryPermissions = QFile::permissions(directory);
+        const auto cleanup = qScopeGuard([&] {
+            QFile::setPermissions(directory, directoryPermissions);
+            QFile::setPermissions(filename, filePermissions);
+        });
+        QVERIFY(QFile::setPermissions(filename, QFileDevice::ReadOwner));
+        QVERIFY(QFile::setPermissions(directory, QFileDevice::ReadOwner | QFileDevice::ExeOwner));
+        QVERIFY(!QFileInfo(filename).isWritable());
+        auto selection = snapshot();
+        selection.insert("capture_method", "primary-compat");
+        controller.anchor(selection);
+        QTimer accept;
+        int confirmations = 0;
+        connect(&accept, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->button(QMessageBox::Yes)->click();
+            }
+        });
+        accept.start(10);
+        controller.generate("解释");
+        QCOMPARE(confirmations, 1);
+        QVERIFY2(controller.settings_.status() == QSettings::AccessError,
+            qPrintable(controller.result_->findChild<QLabel *>("resultStatus")->text()));
+        QVERIFY(requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
+        QVERIFY(!controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->isChecked());
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("无法保存兼容取词确认")));
+    }
+    void rememberedConsentDoesNotOverridePrivacy_data()
+    {
+        QTest::addColumn<bool>("cloudBlocked");
+        QTest::newRow("cloud-uploads-disabled") << true;
+        QTest::newRow("strict-sensitive-local") << false;
+    }
+    void rememberedConsentDoesNotOverridePrivacy()
+    {
+        QFETCH(bool, cloudBlocked);
+        Controller controller(false);
+        controller.preferences_.primaryCompatibilityAcknowledged = true;
+        controller.preferences_.cloudUploads = !cloudBlocked;
+        controller.preferences_.blockSensitive = !cloudBlocked;
+        controller.settings_.setValue("ai/mode", cloudBlocked ? "cloud" : "local");
+        auto selection = snapshot();
+        selection.insert("capture_method", "primary-compat");
+        if (!cloudBlocked) selection.insert("privacy", "LocalOnly");
+        controller.anchor(selection);
+        int confirmations = 0;
+        QTimer reject;
+        connect(&reject, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
+        });
+        reject.start(10);
+        controller.generate("解释");
+        QVERIFY(requests_.isEmpty());
+        QVERIFY(!controller.conversation_.active());
+        QCOMPARE(confirmations, 0);
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私设置禁止")));
     }
     void optionalCloudConfirmationCancelsWithoutRequest()

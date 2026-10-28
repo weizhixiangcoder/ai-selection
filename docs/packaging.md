@@ -1,5 +1,11 @@
 # Debian 打包说明
 
+## 21. 0.1.11 连续兼容取词
+
+- 依赖不变；首次风险同意只存用户配置`capture/primaryCompatibilityAcknowledged`，不安装配置或将旧版单选区同意迁移为长期许可；关闭兼容或在设置撤回会清除同意。
+- 构建仍用`dpkg-buildpackage -us -uc -j8`，目标包`ai-selection_0.1.11_amd64.deb`。安装后退出旧后台重启；本轮仅取词交互变更，无须因此重启Fcitx。0.1.10插件尚未加载时仍按其说明操作。
+- 暂存SDK构建、定向隔离与完整回归结果以06当前迭代为准，不把构建等同包安装或真实宿主认证。
+
 ## 20. 0.1.10 Fcitx5兼容写回
 
 - 增加Build-Depends `libfcitx5core-dev (>=5.1.12)`及运行依赖`fcitx5`；其config/utils开发依赖由包管理器解析。命令仍为`dpkg-buildpackage -us -uc -j8`，缺少开发包应先安装依赖，不忽略依赖检查。

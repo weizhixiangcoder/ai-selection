@@ -120,6 +120,10 @@ def fcitx_host_checks(build):
 
 
 def inside(build):
+    if os.environ.get("AI_SELECTION_CONTROLLER_ONLY") == "1":
+        subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=30)
+        subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
+        return
     if os.environ.get("AI_SELECTION_FCITX_ONLY") == "1":
         subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation"],
                        check=True, timeout=15)
@@ -203,6 +207,7 @@ def main():
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--inside", action="store_true")
     parser.add_argument("--fcitx-only", action="store_true", help="Only check the actual Fcitx5 addon with a synthetic Qt host")
+    parser.add_argument("--controller-only", action="store_true", help="Only check controller and bilingual UI with synthetic model responses")
     parser.add_argument("--real-hosts", action="store_true", help="Also check installed Deepin Editor, Firefox and Deepin Terminal using synthetic documents")
     parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal", "wps", "pdf"),
                         help="Limit optional real-host checks; repeat to select several")
@@ -246,6 +251,7 @@ def main():
                                GIO_USE_VFS="local", GTK_USE_PORTAL="0")
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
             environment["AI_SELECTION_FCITX_ONLY"] = "1" if arguments.fcitx_only else "0"
+            environment["AI_SELECTION_CONTROLLER_ONLY"] = "1" if arguments.controller_only else "0"
             environment["AI_SELECTION_REAL_HOSTS"] = ",".join(arguments.host or ("editor", "browser", "terminal"))
             environment["AI_SELECTION_HOSTS_ONLY"] = "1" if arguments.hosts_only else "0"
             environment["AI_SELECTION_BROWSER_A11Y"] = arguments.browser_a11y

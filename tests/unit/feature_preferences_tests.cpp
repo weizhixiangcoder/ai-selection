@@ -15,6 +15,7 @@ private slots:
         QCOMPARE(value.defaultSkills, QStringList({"解释", "翻译", "总结", "扩写"}));
         QVERIFY(value.cloudUploads && !value.confirmCloud && !value.blockSensitive);
         QVERIFY(value.primaryCompatibility);
+        QVERIFY(!value.primaryCompatibilityAcknowledged);
         value.primaryCompatibility = false;
         value.defaultSkills = {"问 AI", "解释", "翻译", "润色"};
         value.moreSkills = {"总结"};
@@ -34,6 +35,24 @@ private slots:
         QCOMPARE(restored.polishTone, "academic");
         QVERIFY(!restored.cloudUploads && restored.confirmCloud && restored.blockSensitive);
         QVERIFY(!restored.primaryCompatibility);
+        QVERIFY(!restored.primaryCompatibilityAcknowledged);
+    }
+    void compatibilityConsentRoundTripAndDisable()
+    {
+        QTemporaryDir directory;
+        QSettings settings(directory.filePath("features.ini"), QSettings::IniFormat);
+        auto value = FeaturePreferences::load(settings);
+        value.primaryCompatibilityAcknowledged = true;
+        QVERIFY(value.save(settings));
+        QSettings reloaded(directory.filePath("features.ini"), QSettings::IniFormat);
+        QVERIFY(FeaturePreferences::load(reloaded).primaryCompatibilityAcknowledged);
+        value.primaryCompatibility = false;
+        QVERIFY(value.save(settings));
+        QVERIFY(!settings.value("capture/primaryCompatibilityAcknowledged").toBool());
+        value.primaryCompatibility = true;
+        value.primaryCompatibilityAcknowledged = false;
+        QVERIFY(value.save(settings));
+        QVERIFY(!FeaturePreferences::load(settings).primaryCompatibilityAcknowledged);
     }
     void invalidValuesNeverSave()
     {

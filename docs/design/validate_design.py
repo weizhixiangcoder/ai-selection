@@ -47,11 +47,17 @@ check(
     and set(compatibility["eligible_errors"]) == {"A11Y_UNAVAILABLE", "A11Y_TARGET_UNAVAILABLE", "SAFE_TARGET_UNAVAILABLE", "SELECT_UNAVAILABLE"}
     and compatibility["explicit_denial_blocks"] and compatibility["capture_method"] == "primary-compat"
     and not compatibility["privacy_verified"] and compatibility["confirmation_before_any_model"]
-    and compatibility["confirmation_default"] == "No" and compatibility["confirmation_scope"] == "current_selection"
+    and compatibility["confirmation_default"] == "No" and compatibility["confirmation_scope"] == "persistent_user_consent"
+    and compatibility["consent_configuration_key"] == "capture/primaryCompatibilityAcknowledged"
+    and not compatibility["consent_default"] and compatibility["revoke_in_settings"]
+    and compatibility["disable_clears_consent"] and compatibility["nonblocking_result_notice"]
+    and compatibility["consent_save_failure_blocks_request"]
     and compatibility["modal_revalidates_panel_selection_session"] and compatibility["sensitive_and_cloud_policy_unchanged"]
     and compatibility["write_capability"] == "unsupported" and "D14." in design["02-detailed-design.md"]
+    and "D17." in design["02-detailed-design.md"] and "ADR-028" in design["05-decisions-and-risks.md"]
+    and "T33." in design["03-verification-and-delivery.md"] and (ROOT / "15-continuous-compatibility-capture.md").exists()
     and "ADR-025" in design["05-decisions-and-risks.md"] and "T30." in design["03-verification-and-delivery.md"],
-    "missing-interface allowlist only, explicit privacy uncertainty, opt-out, per-selection default-No confirmation before any model",
+    "missing-interface allowlist, explicit privacy uncertainty, persistent first-use default-No consent with revocation; no per-selection modal",
 )
 interface = contract["interface"]
 check(
@@ -131,7 +137,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 32, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 33, f"{len(acceptance_ids)} test groups")
 
 uos_review = contract["uos_ai_review"]
 check(

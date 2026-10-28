@@ -14,7 +14,7 @@
 | UI | Qt Widgets + DtkWidget / DtkGui | 首版统一原生界面，不同时引入 QML/WebView；入口、菜单、面板、设置均为 Qt UI。 |
 | 会话通信 | Qt DBus | DDE 事件接口、单实例激活和系统会话状态接入。 |
 | 鼠标候选与关闭观察 | XRecord / Qt QThread；DDE 兼容源 | 原生X11鼠标press/release；0.1.8增加Esc观察，非Esc KeyPress元数据立即丢弃，不转换/记录/转发普通按键，不引入Electron或Node.js。 |
-| 选区读取 | libatspi + XCB/XFixes/XRes | 语义化读选区优先；安全表面确认后的PRIMARY后备保留。0.1.9另设接口缺失时的同源新鲜PRIMARY兼容路径，标记隐私未核实，发送任何模型前默认拒绝确认，可关闭；明确安全拒绝不可绕过。见D02/D14。 |
+| 选区读取 | libatspi + XCB/XFixes/XRes | 语义化读选区优先；安全表面确认后的PRIMARY后备保留。0.1.9另设接口缺失时的同源新鲜PRIMARY兼容路径，标记隐私未核实，0.1.11改为首次默认拒绝风险同意并持久化，可撤回/关闭，后续非阻塞提示；明确安全拒绝不可绕过。见D02/D14。 |
 | AI 请求 | Qt Network / JSON | 主进程统一连接、超时、取消、TLS、流解析和错误映射；网络不在选区代理内实现。 |
 | 本地推理 | 独立本机推理服务 | 首个适配器面向 Ollama HTTP API；引擎与模型权重不嵌入 GUI，不把 Python 作为产品必需运行时。 |
 | 云端推理 | 显式配置的对话接口 Provider | 首个协议适配器为常见 messages/SSE 对话协议；不是宣称任意厂商都无需适配。 |

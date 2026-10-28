@@ -11,12 +11,36 @@
 #include <QPushButton>
 #include <QComboBox>
 #include <QListWidget>
+#include <QCheckBox>
+#include <QLabel>
 #include <QtTest>
 
 using namespace Selection;
 class ScopeUiTests : public QObject {
     Q_OBJECT
 private slots:
+    void compatibilityNoticeAndConsentRevocation()
+    {
+        ResultPanel panel("解释", "synthetic");
+        auto *notice = panel.findChild<QLabel *>("compatibilityNotice");
+        QVERIFY(notice->isHidden());
+        panel.setCompatibilityNotice(true);
+        panel.begin({}, "busy");
+        panel.finish("complete", "done");
+        QVERIFY(!notice->isHidden());
+        panel.fail("failed", true);
+        QVERIFY(!notice->isHidden());
+        FeaturePreferences value;
+        value.primaryCompatibilityAcknowledged = true;
+        FeatureSettings settings(value);
+        auto *enabled = settings.findChild<QCheckBox *>("primaryCompatibility");
+        auto *consent = settings.findChild<QCheckBox *>("primaryCompatibilityAcknowledged");
+        QVERIFY(consent->isChecked());
+        enabled->setChecked(false);
+        QVERIFY(!consent->isChecked() && !consent->isEnabled());
+        enabled->setChecked(true);
+        QVERIFY(consent->isEnabled() && !settings.preferences().primaryCompatibilityAcknowledged);
+    }
     void fcitxWritebackOnlyUsesCompleteResult()
     {
         ResultPanel panel(QStringLiteral("翻译"), "original");

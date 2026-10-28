@@ -1,5 +1,9 @@
 # 02 详细设计
 
+## D17. PRIMARY兼容取词的连续使用（0.1.11）
+
+用户批准接近UOS AI连续交互，覆盖D14的逐选区确认；完整约束见[15章](15-continuous-compatibility-capture.md)。首次模型处理前默认No确认，显式同意成功持久化后跨选区/关闭/重启复用；设置可撤回，关闭兼容同时清除同意。升级不推断旧内存许可。面板保留双语非阻塞风险标记，弹窗返回仍校验面板/选区/session，保存失败不请求。隐私未核实状态、密码/来源/新鲜度/锁屏/隐藏及敏感/云上传策略不变；Fcitx写回确认独立保留。ADR-028/T33为本轮决策与验证。
+
 最新约束：0.1.10用户批准可选Fcitx5兼容提交，参见D16；旧“不使用输入法”的绝对限制在该后端内例外。D07原生事务替换/独立插入与D16兼容写回是不同能力，不得混称已认证。
 
 ## D01. 统一配置、接口与数据契约
@@ -482,7 +486,7 @@ ai-selection/
 - 借鉴Crow Linux的PRIMARY路线，不引入Crow依赖、不复制GPL实现；复用本项目独立的异步XCB读取器。优先AT-SPI及现有安全PRIMARY路径；仅`A11Y_UNAVAILABLE/A11Y_TARGET_UNAVAILABLE/SAFE_TARGET_UNAVAILABLE/SELECT_UNAVAILABLE`允许兼容后备。明确`POLICY_BLOCKED/ACCESSIBLE_DEFUNCT/TARGET_INVALIDATED`、超长/非法范围等错误不得据此绕过。已识别的未知角色仍拒绝；接口不存在不等于已识别未知角色。
 - `capture/primaryCompatibility`默认true，设置“启用PRIMARY兼容取词”可关闭为严格模式，保存发`PolicyUpdate.primary_compatibility`并取消旧会话。所有路径仍要求已知未锁屏、未隐藏、同candidate和session、同前台窗口/PID/进程起始时间，本次PRIMARY revision及时间戳新鲜、owner同进程或子进程、UTF8_STRING有效且≤160KiB、不支持INCR；不读CLIPBOARD、不模拟复制。缺失接口/选区尚未发布可80ms重试，但不延长原释放后1200ms截止。
 - `Agent::requestPrimary(candidate, privacyVerified)`复用传输和返回守卫；验证路线输出`capture_method=primary/privacy_verified=true`，兼容路线输出`primary-compat/false`。`privacy=Normal|LocalOnly`仅是原有文本敏感分类，不代表控件隐私已核实。两种路线`write_capability=unsupported`，不能用于替换或插入。
-- 兼容引用在本地结果面板显示；发送本地或云端模型前，`Controller::request`弹出无法核实控件隐私的明确警告，默认No。接受仅绑定当前选区，多轮无需重复；重选、关闭、锁屏、策略变更清除许可。嵌套事件循环返回重验QPointer、同面板、selection_id及session，失效/取消无请求。兼容确认不替代云上传开关、云端密钥扫描、严格敏感策略或可选云端逐次确认。
+- 兼容引用在本地结果面板显示；0.1.11按用户连续使用要求调整为首次模型处理前默认No风险同意，写入`capture/primaryCompatibilityAcknowledged`，不再按选区重复确认。关闭/重选/锁屏不清除全局同意，但继续清除活写入权限；设置可撤回，关闭兼容取词自动清除同意。面板常驻非阻塞风险说明。嵌套事件循环返回仍重验QPointer、同面板、selection_id及session，取消/失效/配置保存失败无请求。该同意不替代云上传开关、云端密钥扫描、严格敏感策略或可选云端逐次确认，详见D17。
 - 风险边界：没有AT-SPI时无法证明控件不是密码/受保护区域；PRIMARY来源关联只能证明进程而非控件。不能宣称“所有密码控件都能识别”。保留显式拒绝、逐选区确认、严格模式及普通日志无正文；要求绝对控件隐私保证的部署必须关闭兼容模式。没有新鲜PRIMARY的WPS/PDF不会因本改造自动可用。
 - 回归与真实宿主证据见T30及[12章](12-crow-primary-compatibility.md)。严格区分默认Firefox、强制无障碍基线、Qt合成夹具、WPS初始化阻塞和PDF实际结果，不把探针通过等同产品入口通过。
 

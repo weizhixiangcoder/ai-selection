@@ -12,6 +12,7 @@
 #include <QPushButton>
 #include <QComboBox>
 #include <QCheckBox>
+#include <QLabel>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -43,7 +44,8 @@ private slots:
         QCOMPARE(features.findChild<QPushButton *>("saveFeatureSettings")->text(), "Save selection feature settings");
         QCOMPARE(features.findChild<QComboBox *>("translationTarget")->itemText(2), "English");
         QVERIFY(features.findChild<QCheckBox *>("primaryCompatibility")->text().startsWith("Enable PRIMARY"));
-        QCOMPARE(QCoreApplication::translate("Selection::Controller", "确认兼容取词内容"), "Review compatibility selection");
+        QCOMPARE(QCoreApplication::translate("Selection::Controller", "首次使用兼容取词"), "First use of compatibility capture");
+        QVERIFY(features.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->text().startsWith("I understand"));
         SelectionAnchor anchor;
         QCOMPARE(anchor.accessibleName(), "Open AI selection menu");
         SelectionMenu menu;
@@ -55,6 +57,7 @@ private slots:
         menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly).at(2)->click();
         QCOMPARE(skill.first().first().toString(), QStringLiteral("翻译"));
         ResultPanel panel(QStringLiteral("翻译"), QStringLiteral("【翻译】User text"));
+        QVERIFY(panel.findChild<QLabel *>("compatibilityNotice")->text().startsWith("Compatibility capture:"));
         QCOMPARE(panel.findChild<QPushButton *>("copyResult")->text(), "Copy");
         QCOMPARE(panel.findChild<QPushButton *>("fcitxWriteback")->text(), "Write back / Replace (Fcitx)");
         QCOMPARE(panel.findChild<QPlainTextEdit *>("selectionReference")->toPlainText(), QStringLiteral("【翻译】User text"));

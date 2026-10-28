@@ -114,10 +114,19 @@ FeatureSettings::FeatureSettings(const FeaturePreferences &preferences, QWidget 
     sensitive_ = new QCheckBox(tr("检测到疑似密钥时禁止所有模型处理（关闭时仍禁止上传云端）"), this);
     sensitive_->setObjectName("blockSensitive");
     sensitive_->setChecked(value_.blockSensitive);
-    primaryCompatibility_ = new QCheckBox(tr("启用 PRIMARY 兼容取词（无障碍接口缺失时；发送模型前需确认）"), this);
+    primaryCompatibility_ = new QCheckBox(tr("启用 PRIMARY 兼容取词（无障碍接口缺失时）"), this);
     primaryCompatibility_->setObjectName("primaryCompatibility");
     primaryCompatibility_->setChecked(value_.primaryCompatibility);
     for (auto *control : {uploads_, confirmation_, sensitive_, primaryCompatibility_}) layout->addWidget(control);
+    primaryCompatibilityAcknowledged_ = new QCheckBox(tr("已了解兼容取词风险，允许发送给当前本地/云端模型且不再逐次确认（取消勾选可撤回）"), this);
+    primaryCompatibilityAcknowledged_->setObjectName("primaryCompatibilityAcknowledged");
+    primaryCompatibilityAcknowledged_->setChecked(value_.primaryCompatibility && value_.primaryCompatibilityAcknowledged);
+    primaryCompatibilityAcknowledged_->setEnabled(value_.primaryCompatibility);
+    layout->addWidget(primaryCompatibilityAcknowledged_);
+    connect(primaryCompatibility_, &QCheckBox::toggled, this, [this](bool enabled) {
+        primaryCompatibilityAcknowledged_->setEnabled(enabled);
+        if (!enabled) primaryCompatibilityAcknowledged_->setChecked(false);
+    });
     auto *privacy = new QLabel(tr("已识别的密码及受保护控件始终拒绝。兼容取词无法核实控件隐私属性，请检查选区；关闭兼容取词可使用严格模式。不读取全文、不保存选区历史；模板请勿填写密钥。"), this);
     privacy->setWordWrap(true);
     layout->addWidget(privacy);
@@ -131,6 +140,10 @@ FeatureSettings::FeatureSettings(const FeaturePreferences &preferences, QWidget 
     layout->addWidget(feedback_);
 }
 void FeatureSettings::showFeedback(const QString &text) { feedback_->setText(text); }
+void FeatureSettings::setCompatibilityAcknowledged(bool acknowledged)
+{
+    primaryCompatibilityAcknowledged_->setChecked(primaryCompatibility_->isChecked() && acknowledged);
+}
 void FeatureSettings::storeTemplate()
 {
     const auto text = prompt_->toPlainText();
@@ -157,6 +170,7 @@ FeaturePreferences FeatureSettings::preferences()
     value_.confirmCloud = confirmation_->isChecked();
     value_.blockSensitive = sensitive_->isChecked();
     value_.primaryCompatibility = primaryCompatibility_->isChecked();
+    value_.primaryCompatibilityAcknowledged = value_.primaryCompatibility && primaryCompatibilityAcknowledged_->isChecked();
     return value_;
 }
 }

@@ -86,7 +86,6 @@ private:
     Conversation conversation_;
     QString effectiveSelection_;
     bool selectionConfirmed_ = false;
-    bool compatibilityConfirmed_ = false;
     bool fcitxAvailable_ = false;
     QString writeTransaction_;
     QTimer writeTimeout_;

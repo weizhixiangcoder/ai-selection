@@ -17,6 +17,7 @@ public:
     void setWritebackAvailable(bool available);
     void setWritebackPending(bool pending);
     void writebackFinished(const QString &status);
+    void setCompatibilityNotice(bool visible);
 signals:
     void questionRequested(const QString &question);
     void regenerateRequested();
@@ -30,6 +31,7 @@ private:
     void submit();
     QLabel *title_ = nullptr;
     QLabel *status_ = nullptr;
+    QLabel *compatibilityNotice_ = nullptr;
     QPlainTextEdit *output_ = nullptr;
     QPlainTextEdit *history_ = nullptr;
     QPlainTextEdit *question_ = nullptr;

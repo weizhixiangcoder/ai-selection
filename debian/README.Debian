@@ -1,6 +1,12 @@
 AI Selection development baseline
 =================================
 
+Version 0.1.11 remembers explicit first-use compatibility capture risk consent
+across selections and restarts. Revoke it in selection feature settings;
+disabling compatibility capture also clears it. A nonblocking risk notice stays
+next to quoted text. This does not authorize Fcitx writes or bypass model privacy
+policies, protected controls, source checks or lock guards.
+
 Version 0.1.10 adds optional compatible Fcitx5 writeback using an included addon.
 Restart Fcitx5 yourself or log in again after installation, then restart AI
 Selection. Neither the application nor maintainer scripts restart input methods.
@@ -26,13 +32,15 @@ Use --selection-backend=dde for diagnosis after exiting the tray instance.
 Legacy proxy replies must contain valid area IDs; errors never mean readiness.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.10 code.
+background process. Historical package 0.2.4 predates the current 0.1.11 code.
 
 Version 0.1.9 adds independent fresh same-source PRIMARY compatibility capture
 when accessibility text interfaces are unavailable. It does not copy Crow code.
 Recognized password/protected/defunct targets still block capture. Control
-privacy cannot be verified without accessibility, so requests to any model
-require a default-No confirmation for each selection. Disable PRIMARY
+privacy cannot be verified without accessibility. Since 0.1.11, explicit
+default-No first-use consent is remembered across selections and restarts;
+a nonblocking result notice remains. Revoke consent in feature settings;
+disabling compatibility also clears consent. Disable PRIMARY
 compatibility in selection feature settings for strict mode. Clipboard reads,
 simulated copy and writeback remain disabled; all-app compatibility is unproven.
 

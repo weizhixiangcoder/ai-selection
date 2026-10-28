@@ -28,6 +28,11 @@ ResultPanel::ResultPanel(const QString &skill, const QString &selection)
     reference->setPlainText(selection);
     reference->setMaximumHeight(100);
     layout->addWidget(reference);
+    compatibilityNotice_ = new QLabel(tr("兼容取词：来源控件隐私未核实，请勿处理密码或敏感内容；可在划词功能设置中撤回同意或关闭兼容取词。"), this);
+    compatibilityNotice_->setObjectName("compatibilityNotice");
+    compatibilityNotice_->setWordWrap(true);
+    compatibilityNotice_->hide();
+    layout->addWidget(compatibilityNotice_);
     status_ = new QLabel(tr("当前目标未经回写认证，仅支持复制；不保存历史。"), this);
     status_->setObjectName("resultStatus");
     status_->setWordWrap(true);
@@ -170,6 +175,10 @@ void ResultPanel::fail(const QString &status, bool canRegenerate)
     regenerate_->setEnabled(canRegenerate);
     send_->setEnabled(true);
     stop_->setEnabled(false);
+}
+void ResultPanel::setCompatibilityNotice(bool visible)
+{
+    compatibilityNotice_->setVisible(visible);
 }
 void ResultPanel::setWritebackAvailable(bool available)
 {

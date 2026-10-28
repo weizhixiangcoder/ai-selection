@@ -1,4 +1,4 @@
-.TH AI-SELECTION 1 "2026-10-27" "AI Selection 0.1.10" "User Commands"
+.TH AI-SELECTION 1 "2026-10-28" "AI Selection 0.1.11" "User Commands"
 .SH NAME
 ai-selection \- AI text-selection assistant for a DDE/X11 user session
 .SH SYNOPSIS
@@ -13,8 +13,10 @@ Automatic text capture is enabled by default and pauses while locked or unknown.
 .PP
 When accessibility text interfaces are unavailable, fresh same-source PRIMARY
 can be captured in compatibility mode (enabled by default). Its control privacy
-is unverified. Review the quoted selection and confirm before sending it to
-any model; the default answer is No. Disable PRIMARY compatibility capture in
+is unverified. First use requires explicit risk consent (default No), saved
+across selections and restarts. Results retain a nonblocking risk notice.
+Revoke consent in selection feature settings, or disable compatibility capture
+to clear consent. Disable PRIMARY compatibility capture in
 selection feature settings for strict accessibility-only privacy checks.
 Recognized password/protected controls remain blocked. No CLIPBOARD reads or
 simulated copy are used. This does not guarantee support for all applications.

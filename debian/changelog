@@ -1,3 +1,18 @@
+ai-selection (0.1.11) UNRELEASED; urgency=medium
+
+  * Replace per-selection compatibility capture prompts with explicit,
+    persistent first-use risk consent for continuous AI interactions.
+    Add settings revocation and clear consent when compatibility is disabled.
+  * Keep an unobtrusive bilingual risk notice next to the selected text;
+    retain protected-control, source/freshness, lock and model privacy guards.
+    Leave Fcitx writeback confirmation and one-shot target checks unchanged.
+  * Cover refusal, acceptance, new selections, restart, revocation, modal
+    invalidation, unwritable configuration and settings persistence with
+    isolated regressions. Pass the complete 11-group CTest suite.
+    Synchronize the design contract, requirement links and usage documents.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Wed, 28 Oct 2026 14:26:00 +0800
+
 ai-selection (0.1.10) UNRELEASED; urgency=medium
 
   * Add an independently implemented Fcitx5 addon and optional compatible

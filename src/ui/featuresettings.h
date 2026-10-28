@@ -14,6 +14,7 @@ public:
     explicit FeatureSettings(const FeaturePreferences &preferences, QWidget *parent = nullptr);
     FeaturePreferences preferences();
     void showFeedback(const QString &text);
+    void setCompatibilityAcknowledged(bool acknowledged);
 signals:
     void saveRequested();
 private:
@@ -28,6 +29,7 @@ private:
     QCheckBox *confirmation_ = nullptr;
     QCheckBox *sensitive_ = nullptr;
     QCheckBox *primaryCompatibility_ = nullptr;
+    QCheckBox *primaryCompatibilityAcknowledged_ = nullptr;
     FeaturePreferences value_;
     QString editingSkill_;
     QLabel *feedback_ = nullptr;
