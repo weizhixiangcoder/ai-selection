@@ -1,5 +1,9 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Document the post-install PDF/WPS capture investigation without changing
+    runtime behavior: confirm visible synthetic Reader selection without
+    PRIMARY/Text exposure; keep WPS first-run consent as an unverified blocker.
+    Do not claim a compatibility fix or enable simulated copy/OCR.
   * Replace per-selection compatibility capture prompts with explicit,
     persistent first-use risk consent for continuous AI interactions.
     Add settings revocation and clear consent when compatibility is disabled.

@@ -1,5 +1,11 @@
 # 06 实现状态与 AI 接手指南
 
+## 0.1.11 安装后PDF/WPS故障复核（2026-10-28）
+
+- 用户确认重启后TXT恢复；现场debug存在成功快照，也有无新PRIMARY/无安全AT-SPI选区最终超时，不能判为模型或全局代理故障。
+- Deepin Reader 6.5.56在隔离合成文字层PDF中已确认真实拖选高亮，但PRIMARY无owner，正文AT-SPI为Form无Text；对应版本源码与之相符。在禁止模拟复制/OCR的当前约束下，不能靠延长重试或换模型修复这个宿主接口缺口。
+- WPS在隔离PID/IPC/显示/配置中启动后受首次许可弹窗阻挡，未自动同意，未进入正文；不声称其根因与PDF相同。本轮不改运行代码、不把调查记录称为修复；证据、宿主适配及待批准复制后备见[专项复核](../research/pdf-wps-capture-followup.md)。
+
 ## 当前迭代：0.1.11 连续兼容取词
 
 - 用户要求接近UOS AI连续使用体验；D17/ADR-028/T33/[15章](15-continuous-compatibility-capture.md)覆盖旧D14逐选区风险确认。首次发送任何模型前默认No，明确同意后保存`capture/primaryCompatibilityAcknowledged`，新选区、关闭结果和应用重启不重复弹窗。旧版内存同意不迁移为长期许可。
