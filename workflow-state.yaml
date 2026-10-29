@@ -1,9 +1,9 @@
 parent_jira_key: null
-mode: bugfix
+mode: design
 current_role: Coordinator
-completed_stage: primary_ordering_fix_and_installed_host_recheck
+completed_stage: linux_wps_selection_research_and_proposal
 status: ready_for_review
-baseline_commit: b48c95e
+baseline_commit: 43fb340
 runtime_version: 0.1.11
 verification:
   build: passed
@@ -24,14 +24,18 @@ verification:
   live_test_executable: /usr/bin/ai-selection
   debian_full_source_build_run: false
 date: 2026-10-29
-next_role: Coordinator
+next_role: Architect_after_user_review
 reviewed_artifacts:
+  - docs/research/wps-linux-selection-plan-review.md
+  - docs/research/wps-linux-github-evidence.md
   - docs/research/wps-primary-event-ordering.md
   - docs/research/uos-ai-pdf-wps-capture-audit.md
   - docs/research/live-pdf-wps-primary-comparison.md
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/wps-linux-selection-plan-review.md
+  - docs/research/wps-linux-github-evidence.md
   - docs/research/wps-primary-event-ordering.md
   - src/selection-agent/primaryselection.cpp
   - tests/integration/primary_selection_tests.cpp
@@ -42,6 +46,10 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - User requires research and design confirmation before any further production code modification.
+  - This iteration only documents source evidence and candidate approaches; runtime, tests, configuration and JSON contract are unchanged.
+  - Proposed PRIMARY event capture and read-only snapshot lifecycle separation are pending approval, not implemented safety exceptions.
+  - WPS JS add-ins require current-version deployment and document-binding verification; RPC attachment to already-open instances is unproven.
   - Live tests are authorized only in the already-open PDF and WPS applications.
   - Timestamped preobserved PRIMARY revisions require a newer press and a revision after the previous arm; cancellation preserves replay protection.
   - The prior source slice separates managed host and embedded document using event coordinates, real ancestry and XRes PID verification.
@@ -51,11 +59,14 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - Await user review of the proposed immutable read-only snapshot display policy before implementing or installing anything new.
+  - First establish whether capture can complete while the original source is valid; if not, evaluate an approved host bridge instead of relaxing acquisition guards.
   - Final full regressions failed at different isolated desktop checks; preserve the logs and diagnose without weakening assertions or claiming all tests green.
   - Establish a verifiable WPS document-selection-toolbar relationship and bounded event timing; same PID or leader is insufficient.
   - Reader still needs a supported selected-text interface or separately approved fallback; extending PRIMARY timeout cannot create that interface.
   - A read-only snapshot lifecycle across focus changes is an alternative requiring separate design review, not an implemented exception.
 prohibited_actions:
+  - Do not modify production code, tests, runtime configuration or capture contracts until the user has reviewed the research-first proposal.
   - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
   - Do not change or save live documents, accept agreements, or restart user applications or services.
   - Do not log selected text, content hashes, document titles, credentials, or model bodies.

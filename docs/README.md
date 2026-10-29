@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新只读调查：[Linux/Xorg WPS取词方案评审](research/wps-linux-selection-plan-review.md)及[GitHub源码证据](research/wps-linux-github-evidence.md)。先调查、后评审、再验证开发；推荐PRIMARY事件驱动与只读快照/实时目标分离，宿主JS桥为备选增强，均未实施，不改变当前守卫和运行合同。
+
 最新[PRIMARY时序与系统安装验证](research/wps-primary-event-ordering.md)：修复XFixes先于排队鼠标按下的revision误拒绝，区分包构建、系统安装和真实入口验收；不把该竞态等同于所有WPS失败。
 
 本轮来源修复：[X11宿主/嵌入正文双来源绑定](design/16-x11-embedded-source-binding.md)，对应D18/ADR-029/T34。读取来源已实现，保留未关联浮窗拒绝及嵌入写回禁用；WPS/PDF完整兼容状态见[06章](design/06-implementation-status.md)，不以绑定成功替代入口验收。

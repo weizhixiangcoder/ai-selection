@@ -1,5 +1,10 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Document a research-first Linux WPS selection proposal using pinned GitHub
+    implementations and official WPS APIs. Separate PRIMARY capture, read-only
+    snapshots, host add-ins and RPC attachment limits; require user review and
+    feasibility evidence before implementation. No runtime or guard changes.
+
   * Fix PRIMARY freshness when XFixes ownership is dispatched before the queued
     XRecord press. Use original server timestamps and previously armed revisions
     without accepting replay, unknown timestamps or unrelated owners. Add
