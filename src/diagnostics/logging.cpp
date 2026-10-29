@@ -5,6 +5,7 @@
 #include <QRegularExpression>
 #include <QSet>
 #include <atomic>
+#include <chrono>
 #include <cstdio>
 #include <mutex>
 
@@ -40,9 +41,12 @@ QByteArray encode(Level severity, const char *event, const QJsonObject &fields)
 {
     static const QRegularExpression eventPattern("\\A[a-z][a-z0-9_.]{0,79}\\z");
     static const QRegularExpression codePattern("\\A[A-Z][A-Z0-9_]{0,63}\\z");
-    static const QSet<QString> numbers = {"request_id", "elapsed_ms", "http_status", "network_error", "exit_code", "exit_status"};
+    static const QSet<QString> numbers = {"request_id", "elapsed_ms", "http_status", "network_error", "exit_code", "exit_status",
+        "x11_timestamp", "selection_timestamp", "observed_ms"};
     static const QSet<QString> flags = {"enabled", "known", "locked", "available", "diagnostic", "success", "key_present"};
-    QJsonObject record{{"timestamp", QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)},
+    const auto monotonic = std::chrono::duration_cast<std::chrono::milliseconds>(
+        std::chrono::steady_clock::now().time_since_epoch()).count();
+    QJsonObject record{{"timestamp", QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)}, {"monotonic_ms", double(monotonic)},
         {"pid", double(QCoreApplication::applicationPid())}, {"component", agentProcess.load() ? "agent" : "app"},
         {"level", levelName(severity)}, {"event", eventPattern.match(QString::fromLatin1(event)).hasMatch() ? event : "invalid_event"}};
     for (auto field = fields.begin(); field != fields.end(); ++field) {

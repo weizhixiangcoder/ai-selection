@@ -1,19 +1,20 @@
 parent_jira_key: null
-mode: design
+mode: test
 current_role: Coordinator
-completed_stage: linux_wps_selection_research_and_proposal
+completed_stage: minimal_wps_v1_timing_diagnostics_and_installed_trials
 status: ready_for_review
-baseline_commit: 43fb340
+baseline_commit: 791ada4
 runtime_version: 0.1.11
 verification:
   build: passed
-  ctest: latest_10_of_11_isolated_desktop_failed
+  ctest: this_slice_11_of_11_passed_76_64_seconds
+  prior_ctest_failure: 10_of_11_isolated_desktop_failed_not_claimed_fixed
   earlier_ctest: 11_of_11_passed_72.75_seconds
   primary_qtest_report: 19_passed_including_init_and_cleanup
   source_boundary_cases: 15_of_15_passed
   agent_guard_cases: 7_of_7_passed
   design_contract: 38_of_38_passed
-  independent_static_review: no_remaining_blocker_in_ordering_slice
+  independent_static_review: timing_only_no_guard_changes_observation_limits_documented
   real_wps_visible_anchor: not_passed
   real_reader_retested: true
   real_reader_visible_anchor: not_passed
@@ -22,9 +23,17 @@ verification:
   system_installation: passed_version_0.1.11
   installed_gui_and_agent_match_deb: true
   live_test_executable: /usr/bin/ai-selection
+  live_test_agent: /usr/bin/ai-selection-agent
+  real_wps_drag_trials: 20
+  real_wps_drag_gui_ready: 1
+  real_wps_double_click_attempts: 20
+  real_wps_double_click_highlight_positive: 10
+  real_wps_double_click_gui_ready: 0
+  real_wps_anchor_at_two_seconds: 0
+  real_reader_this_slice: not_retested
   debian_full_source_build_run: false
 date: 2026-10-29
-next_role: Architect_after_user_review
+next_role: Architect_for_one_minimal_event_driven_experiment
 reviewed_artifacts:
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md
@@ -34,6 +43,8 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/wps-minimal-feasibility-validation.md
+  - docs/research/wps-minimal-trials-2026-10-29.jsonl
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md
   - docs/research/wps-primary-event-ordering.md
@@ -47,8 +58,11 @@ artifacts:
   - docs/design/design-contract.json
 decisions:
   - User requires research and design confirmation before any further production code modification.
-  - This iteration only documents source evidence and candidate approaches; runtime, tests, configuration and JSON contract are unchanged.
-  - Proposed PRIMARY event capture and read-only snapshot lifecycle separation are pending approval, not implemented safety exceptions.
+  - User approved minimal feasibility validation before comprehensive changes; begin with V1 safe acquisition timing only.
+  - This slice only adds opt-in redacted timing diagnostics and tests; no capture ordering, source guard, snapshot retention or writeback behavior changes.
+  - Read-only snapshot lifecycle separation remains unimplemented; require stable V1 evidence before expanding implementation.
+  - Installed timing-only baseline failed stable acquisition; it does not disprove an unimplemented event-driven approach. Do not expand to snapshot or comprehensive changes.
+  - WPS twenty drag trials produced one accepted selection revoked after active-host change; twenty double-click attempts produced zero acceptance and only ten highlight-positive trials. No two-second anchor or click acceptance.
   - WPS JS add-ins require current-version deployment and document-binding verification; RPC attachment to already-open instances is unproven.
   - Live tests are authorized only in the already-open PDF and WPS applications.
   - Timestamped preobserved PRIMARY revisions require a newer press and a revision after the previous arm; cancellation preserves replay protection.
@@ -59,14 +73,14 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
-  - Await user review of the proposed immutable read-only snapshot display policy before implementing or installing anything new.
+  - Minimal V1 timing diagnostics and authenticated deb installation are approved; full read-only snapshot lifecycle implementation is not part of this slice.
   - First establish whether capture can complete while the original source is valid; if not, evaluate an approved host bridge instead of relaxing acquisition guards.
-  - Final full regressions failed at different isolated desktop checks; preserve the logs and diagnose without weakening assertions or claiming all tests green.
+  - This slice full regressions passed once; prior isolated desktop failures remain historical risks, not fixed by timing diagnostics.
   - Establish a verifiable WPS document-selection-toolbar relationship and bounded event timing; same PID or leader is insufficient.
   - Reader still needs a supported selected-text interface or separately approved fallback; extending PRIMARY timeout cannot create that interface.
   - A read-only snapshot lifecycle across focus changes is an alternative requiring separate design review, not an implemented exception.
 prohibited_actions:
-  - Do not modify production code, tests, runtime configuration or capture contracts until the user has reviewed the research-first proposal.
+  - Do not expand beyond V1 timing diagnostics or alter capture contracts before safe acquisition feasibility is established and implementation scope reviewed.
   - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
   - Do not change or save live documents, accept agreements, or restart user applications or services.
   - Do not log selected text, content hashes, document titles, credentials, or model bodies.

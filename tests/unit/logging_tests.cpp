@@ -43,6 +43,28 @@ protected:
 class LoggingTests : public QObject {
     Q_OBJECT
 private slots:
+    void selectionTimelineMetadata()
+    {
+        const auto first = QJsonDocument::fromJson(Log::encode(Log::Level::Debug, "capture.x11.release", {
+            {"monotonic_ms", -1}, {"x11_timestamp", 4294967295.0},
+            {"selection_timestamp", 1234}, {"observed_ms", 5678},
+            {"text", "synthetic-private-text"}, {"window", 123}, {"key", "synthetic-private-key"}})).object();
+        QVERIFY(first.value("monotonic_ms").isDouble());
+        QVERIFY(first.value("monotonic_ms").toInteger() >= 0);
+        QCOMPARE(first.value("x11_timestamp").toInteger(), qint64(4294967295LL));
+        QCOMPARE(first.value("selection_timestamp").toInteger(), qint64(1234));
+        QCOMPARE(first.value("observed_ms").toInteger(), qint64(5678));
+        QVERIFY(!first.contains("text"));
+        QVERIFY(!first.contains("window"));
+        QVERIFY(!first.contains("key"));
+        const auto second = QJsonDocument::fromJson(Log::encode(Log::Level::Debug, "capture.primary.owner", {
+            {"x11_timestamp", "synthetic-private-time"}, {"selection_timestamp", "synthetic-private-time"},
+            {"observed_ms", "synthetic-private-time"}})).object();
+        QVERIFY(second.value("monotonic_ms").toInteger() >= first.value("monotonic_ms").toInteger());
+        QVERIFY(!second.contains("x11_timestamp"));
+        QVERIFY(!second.contains("selection_timestamp"));
+        QVERIFY(!second.contains("observed_ms"));
+    }
     void levels()
     {
         QCOMPARE(Log::level(), Log::Level::Off);

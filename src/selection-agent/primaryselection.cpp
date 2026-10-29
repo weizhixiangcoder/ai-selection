@@ -139,6 +139,7 @@ bool PrimarySelection::request(qint64 pid, qint64 since, std::function<void(cons
     xcb_delete_property(connection_, requestWindow_, property_);
     xcb_convert_selection(connection_, requestWindow_, primary_, utf8_, property_, XCB_CURRENT_TIME);
     xcb_flush(connection_);
+    Log::write(Log::Level::Debug, "capture.primary.convert.request");
     return true;
 }
 bool PrimarySelection::handle(const xcb_generic_event_t *event)
@@ -150,8 +151,11 @@ bool PrimarySelection::handle(const xcb_generic_event_t *event)
         const auto *selection = reinterpret_cast<const xcb_xfixes_selection_notify_event_t *>(event);
         if (selection->selection == primary_ && (selection->subtype == XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER
                 || selection->subtype == XCB_XFIXES_SELECTION_EVENT_SELECTION_WINDOW_DESTROY
-                || selection->subtype == XCB_XFIXES_SELECTION_EVENT_SELECTION_CLIENT_CLOSE))
-            updateOwner(selection->owner, selection->selection_timestamp, monotonicNow());
+                || selection->subtype == XCB_XFIXES_SELECTION_EVENT_SELECTION_CLIENT_CLOSE)) {
+            const bool changed = updateOwner(selection->owner, selection->selection_timestamp, monotonicNow());
+            Log::write(Log::Level::Debug, "capture.primary.owner", {{"x11_timestamp", double(selection->timestamp)},
+                {"selection_timestamp", double(selection->selection_timestamp)}, {"success", changed}});
+        }
         return true;
     }
     if (type != XCB_SELECTION_NOTIFY) return false;
@@ -175,6 +179,7 @@ bool PrimarySelection::handle(const xcb_generic_event_t *event)
     pendingPid_ = 0;
     pendingSince_ = 0;
     xcb_delete_property(connection_, requestWindow_, property_);
+    Log::write(Log::Level::Debug, "capture.primary.convert.reply", {{"success", !result.isEmpty()}});
     callback(result);
     return true;
 }

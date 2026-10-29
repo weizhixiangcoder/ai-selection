@@ -611,7 +611,8 @@ void Agent::drainXEvents()
             if (change->window == root_ && change->atom == activeAtom_) {
                 const auto active = property(root_, activeAtom_);
                 if (active != watched && !windowIsOurs(active)) {
-                    Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "ACTIVE_HOST_CHANGED"}});
+                    Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "ACTIVE_HOST_CHANGED"},
+                        {"x11_timestamp", double(change->time)}});
                     invalidate("TargetInvalidated");
                 }
             }
@@ -630,6 +631,8 @@ void Agent::keyPress(const QString &key, int, int, const QString &area)
 }
 void Agent::x11ButtonPress(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt)
 {
+    if (enabled_ && button == 1)
+        Log::write(Log::Level::Debug, "capture.x11.press", {{"x11_timestamp", double(timestamp)}, {"observed_ms", double(observedAt)}});
     beginSelection(button, horizontal, vertical, {}, false, timestamp, observedAt);
 }
 void Agent::beginSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, quint32 timestamp, qint64 observedAt)
@@ -680,7 +683,8 @@ void Agent::buttonRelease(int button, int horizontal, int vertical, const QStrin
 }
 void Agent::x11ButtonRelease(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt)
 {
-    Q_UNUSED(timestamp);
+    if (enabled_ && button == 1)
+        Log::write(Log::Level::Debug, "capture.x11.release", {{"x11_timestamp", double(timestamp)}, {"observed_ms", double(observedAt)}});
     endSelection(button, horizontal, vertical, {}, false, observedAt);
 }
 void Agent::endSelection(int button, int horizontal, int vertical, const QString &area, bool fromDde, qint64 observedAt)

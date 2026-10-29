@@ -1,5 +1,10 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Add opt-in redacted monotonic/X11 timing diagnostics and privacy regressions
+    for the approved minimal WPS feasibility gate. Observe PRIMARY publication,
+    conversion and focus invalidation without changing capture order, guards,
+    snapshot retention or writeback; record installed-package test evidence.
+
   * Document a research-first Linux WPS selection proposal using pinned GitHub
     implementations and official WPS APIs. Separate PRIMARY capture, read-only
     snapshots, host add-ins and RPC attachment limits; require user review and
