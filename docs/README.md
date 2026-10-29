@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新[PRIMARY时序与系统安装验证](research/wps-primary-event-ordering.md)：修复XFixes先于排队鼠标按下的revision误拒绝，区分包构建、系统安装和真实入口验收；不把该竞态等同于所有WPS失败。
+
 本轮来源修复：[X11宿主/嵌入正文双来源绑定](design/16-x11-embedded-source-binding.md)，对应D18/ADR-029/T34。读取来源已实现，保留未关联浮窗拒绝及嵌入写回禁用；WPS/PDF完整兼容状态见[06章](design/06-implementation-status.md)，不以绑定成功替代入口验收。
 
 最新0.1.11：[连续兼容取词](design/15-continuous-compatibility-capture.md)改为首次风险同意持久化，后续非阻塞提示；设置可撤回，关闭兼容清除同意，写回确认独立保留。

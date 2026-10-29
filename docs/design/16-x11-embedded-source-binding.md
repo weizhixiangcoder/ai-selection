@@ -39,3 +39,11 @@ Reader此前已确认高亮不发布本次PRIMARY且正文无可用AT-SPI Text�
 - 未提供可验证文档关联的WPS临时浮窗仍触发失效；不能用相同PID/leader或唯一可见正文猜测代替关联，也不延长/重启旧候选来接收之后的选区。
 - 实际WPS绑定成功与产品可见入口成功必须分别记录；没有`SelectionReady`和可见入口时不得标记已恢复。
 - Reader接口不足、端侧/云端质量和认证写回不属于本修复已完成能力。本章仅实现D15来源解析的一片，事件协调器、TARGETS协商、对象分类和宿主事务仍保留各自未完成状态。
+
+## 6. PRIMARY先于鼠标队列的顺序修正
+
+XRecord在线程中接收按下事件，再排队交给agent；XFixes由另一个XCB事件通道处理。应用可先发布本次新PRIMARY，agent却先处理XFixes、后处理较早的鼠标按下。旧`arm()`把当前revision直接记为基线，导致本次新revision被自己覆盖，持续报`PRIMARY_REVISION_UNCHANGED`。这与WPS未关联浮窗激活是两个独立问题，不能把全部现场失败都归给时序。
+
+修正只针对带真实X11时间戳的新按下：若最近owner时间不早于原始按下、该revision在前次arm之后才观察到且按下时间前进，则允许将这个已观察revision纳入本次手势。重复arm、重复owner通知、旧时间/未知时间、错误PID仍拒绝；X11时间回绕用有符号差比较。无时间戳的DDE路线保持严格处理顺序基线，不借同一补偿读取旧选区。异步回包仍要求固定revision、原owner、原身份和原截止，不缓存正文或重启预算。
+
+`PrimarySelection::armedRevision_`只记录前次arm已见revision，不在cancel时归零，防止取消后无新事件就重用；诊断仅输出`PRIMARY_PREOBSERVED_REVISION`固定状态码。`primary_selection_tests.cpp`新增先通知后按下、等时间、旧时间、未知时间及回绕六组，用既有先按下后通知和重复arm负例对照；其中三组先失败后修正。本片不改变浮窗授权、不降低Fcitx限制，不宣称Reader接口已补足。

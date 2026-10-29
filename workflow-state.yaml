@@ -1,28 +1,41 @@
 parent_jira_key: null
 mode: bugfix
 current_role: Coordinator
-completed_stage: embedded_source_implementation_and_live_recheck
+completed_stage: primary_ordering_fix_and_installed_host_recheck
 status: ready_for_review
-baseline_commit: 78c340c
+baseline_commit: b48c95e
 runtime_version: 0.1.11
 verification:
   build: passed
-  ctest: 11_of_11_passed
+  ctest: latest_10_of_11_isolated_desktop_failed
+  earlier_ctest: 11_of_11_passed_72.75_seconds
+  primary_qtest_report: 19_passed_including_init_and_cleanup
   source_boundary_cases: 15_of_15_passed
   agent_guard_cases: 7_of_7_passed
-  design_contract: 37_of_37_passed
-  independent_static_review: no_remaining_blocker_in_source_slice
+  design_contract: 38_of_38_passed
+  independent_static_review: no_remaining_blocker_in_ordering_slice
   real_wps_visible_anchor: not_passed
-  real_reader_retested: false
-  debian_full_build_run: false
+  real_reader_retested: true
+  real_reader_visible_anchor: not_passed
+  debian_binary_build: passed
+  debian_package_ctest: 10_of_10_passed
+  system_installation: passed_version_0.1.11
+  installed_gui_and_agent_match_deb: true
+  live_test_executable: /usr/bin/ai-selection
+  debian_full_source_build_run: false
 date: 2026-10-29
 next_role: Coordinator
 reviewed_artifacts:
+  - docs/research/wps-primary-event-ordering.md
   - docs/research/uos-ai-pdf-wps-capture-audit.md
   - docs/research/live-pdf-wps-primary-comparison.md
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/wps-primary-event-ordering.md
+  - src/selection-agent/primaryselection.cpp
+  - tests/integration/primary_selection_tests.cpp
+  - debian/changelog
   - docs/research/live-pdf-wps-primary-comparison.md
   - docs/design/06-implementation-status.md
   - src/selection-agent/x11selectionsource.cpp
@@ -30,14 +43,18 @@ artifacts:
   - docs/design/design-contract.json
 decisions:
   - Live tests are authorized only in the already-open PDF and WPS applications.
-  - The approved source slice now separates managed host and embedded document using event coordinates, real ancestry and XRes PID verification.
+  - Timestamped preobserved PRIMARY revisions require a newer press and a revision after the previous arm; cancellation preserves replay protection.
+  - The prior source slice separates managed host and embedded document using event coordinates, real ancestry and XRes PID verification.
   - Embedded sources do not acquire Fcitx leases; unbound same-PID popups remain rejected.
-  - Source binding passes live WPS checks, but intended selection gestures have not passed the stable visible-anchor acceptance.
-  - Reader highlighting does not publish a fresh PRIMARY; stale WPS data must remain unread.
-  - Design D18, ADR-029, T34 and the contract record the approved implementation and remaining limits.
+  - Installed WPS drag reached fresh selection.ready once but was revoked after toolbar activation; drag and double-click still fail stable visible-anchor acceptance.
+  - Installed Reader shows actual highlight but publishes no fresh PRIMARY and times out; stale WPS data remains unread.
+  - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
+  - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - Final full regressions failed at different isolated desktop checks; preserve the logs and diagnose without weakening assertions or claiming all tests green.
   - Establish a verifiable WPS document-selection-toolbar relationship and bounded event timing; same PID or leader is insufficient.
-  - Reader still needs a supported selection interface or separately approved fallback.
+  - Reader still needs a supported selected-text interface or separately approved fallback; extending PRIMARY timeout cannot create that interface.
+  - A read-only snapshot lifecycle across focus changes is an alternative requiring separate design review, not an implemented exception.
 prohibited_actions:
   - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
   - Do not change or save live documents, accept agreements, or restart user applications or services.

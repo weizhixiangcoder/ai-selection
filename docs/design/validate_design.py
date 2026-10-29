@@ -28,6 +28,17 @@ def check(name, condition, detail):
 requirement_ids = {row["id"] for row in requirements}
 capture = contract["selection_capture"]
 embedded = capture["embedded_source"]
+ordering = capture["timestamped_primary_ordering"]
+check(
+    "timestamped_primary_dispatch_order",
+    all(ordering[field] for field in (
+        "preobserved_revision_allowed", "original_server_press_required",
+        "ownership_not_before_press_required", "revision_after_previous_arm_required", "newer_press_required"))
+    and not any(ordering[field] for field in (
+        "unknown_timestamp_compensation", "repeat_arm_reuses_revision", "cancel_resets_revision_guard"))
+    and "T35." in design["03-verification-and-delivery.md"],
+    "preobserved PRIMARY uses original server press, a new revision and replay guards; DDE unchanged",
+)
 check(
     "embedded_source_read_only_guards",
     embedded["implemented"] and embedded["maximum_hit_depth"] == 32
@@ -156,7 +167,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 34, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 35, f"{len(acceptance_ids)} test groups")
 
 uos_review = contract["uos_ai_review"]
 check(

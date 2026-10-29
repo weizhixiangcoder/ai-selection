@@ -46,6 +46,16 @@
     "write_strategy": "certified_host_conditional_transaction"
   },
   "selection_capture": {
+    "timestamped_primary_ordering": {
+      "preobserved_revision_allowed": true,
+      "original_server_press_required": true,
+      "ownership_not_before_press_required": true,
+      "revision_after_previous_arm_required": true,
+      "newer_press_required": true,
+      "unknown_timestamp_compensation": false,
+      "repeat_arm_reuses_revision": false,
+      "cancel_resets_revision_guard": false
+    },
     "embedded_source": {
       "implemented": true,
       "host_identity": "managed_window_xres_pid_executable_start_time",

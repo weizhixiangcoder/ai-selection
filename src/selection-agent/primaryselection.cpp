@@ -1,5 +1,6 @@
 #include "primaryselection.h"
 #include "domain/processidentity.h"
+#include "diagnostics/logging.h"
 #include <chrono>
 #include <cstdlib>
 #include <cstring>
@@ -58,7 +59,18 @@ PrimarySelection::~PrimarySelection()
     if (connection_ && requestWindow_) xcb_destroy_window(connection_, requestWindow_);
 }
 bool PrimarySelection::available() const { return requestWindow_ && primary_ && utf8_ && property_; }
-void PrimarySelection::arm(xcb_timestamp_t timestamp) { baseline_ = revision_; pressTimestamp_ = timestamp; }
+void PrimarySelection::arm(xcb_timestamp_t timestamp)
+{
+    baseline_ = revision_;
+    const bool newerPress = pressTimestamp_ == XCB_CURRENT_TIME || qint32(timestamp - pressTimestamp_) > 0;
+    if (timestamp != XCB_CURRENT_TIME && ownerTimestamp_ != XCB_CURRENT_TIME && newerPress
+        && revision_ > armedRevision_ && qint32(ownerTimestamp_ - timestamp) >= 0) {
+        baseline_ = revision_ - 1;
+        Log::write(Log::Level::Debug, "capture.primary.ordered", {{"code", "PRIMARY_PREOBSERVED_REVISION"}});
+    }
+    armedRevision_ = revision_;
+    pressTimestamp_ = timestamp;
+}
 void PrimarySelection::cancel()
 {
     pendingCallback_ = {};

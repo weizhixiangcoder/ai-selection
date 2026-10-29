@@ -11,6 +11,8 @@ C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11
 
 ## 当前划词改进
 
+0.1.11补充PRIMARY通知早于排队鼠标按下时的顺序修正，保留原始X11时间、新revision及重复/取消重放保护；已构建并系统安装deb，GUI/agent与包成员一致。安装版WPS可出现新鲜读取后因浮窗激活撤销，Reader有高亮但无新PRIMARY，二者稳定入口仍未通过，见[本轮验证与下一步](docs/research/wps-primary-event-ordering.md)。此修正不等于已解决WPS未关联浮窗或Reader选区接口缺口。
+
 0.1.11新增[X11宿主/嵌入正文双来源绑定](docs/design/16-x11-embedded-source-binding.md)，按原手势坐标、真实父链及XRes验证WPS外壳/正文不同进程，保留来源与隐私守卫，嵌入来源不授予Fcitx写回。隔离回归与真实产品现场结果分开记录，**WPS稳定可见入口和Reader取词仍未通过验收**，详见[当前状态](docs/design/06-implementation-status.md)。不引入模拟复制、CLIPBOARD读取或OCR。
 
 0.1.9借鉴Crow的Linux PRIMARY取词路线，修复“浏览器有选区但无AT-SPI目标就完全拒绝”的共同门禁。保持AT-SPI优先，接口缺失时独立读取本次同源新鲜PRIMARY，不引入Crow依赖或复制其源码。默认Firefox双击/拖选已通过产品代理→控制器→40×40可见入口验证。详细机制及验证见[PRIMARY兼容修复](docs/design/12-crow-primary-compatibility.md)。

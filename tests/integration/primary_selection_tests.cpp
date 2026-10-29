@@ -162,6 +162,41 @@ private slots:
         for (const auto *mode : {"valid", "wrong-target", "wrong-type", "incr", "refused", "invalid-utf8", "oversized"})
             QTest::newRow(mode) << QString::fromLatin1(mode);
     }
+    void notificationBeforeQueuedPress_data()
+    {
+        QTest::addColumn<quint32>("press");
+        QTest::addColumn<quint32>("ownership");
+        QTest::addColumn<bool>("fresh");
+        QTest::newRow("after-press") << quint32(100) << quint32(110) << true;
+        QTest::newRow("equal-press") << quint32(100) << quint32(100) << true;
+        QTest::newRow("before-press") << quint32(100) << quint32(90) << false;
+        QTest::newRow("unknown-time") << quint32(100) << quint32(XCB_CURRENT_TIME) << false;
+        QTest::newRow("wrap-after") << quint32(0xfffffff0) << quint32(20) << true;
+        QTest::newRow("wrap-before") << quint32(20) << quint32(0xfffffff0) << false;
+    }
+    void notificationBeforeQueuedPress()
+    {
+        QFETCH(quint32, press);
+        QFETCH(quint32, ownership);
+        QFETCH(bool, fresh);
+        const auto root = xcb_setup_roots_iterator(xcb_get_setup(reader_)).data->root;
+        primary_ = std::make_unique<PrimarySelection>(reader_, root);
+        const auto *extension = xcb_get_extension_data(reader_, &xcb_xfixes_id);
+        xcb_xfixes_selection_notify_event_t event{};
+        event.response_type = extension->first_event + XCB_XFIXES_SELECTION_NOTIFY;
+        event.subtype = XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER;
+        event.selection = XCB_ATOM_PRIMARY;
+        event.owner = window_;
+        event.selection_timestamp = ownership;
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        primary_->arm(press);
+        QCOMPARE(primary_->freshFor(getpid(), 0), fresh);
+        QVERIFY(!primary_->freshFor(std::numeric_limits<qint64>::max(), 0));
+        primary_->arm(press);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+    }
     void responses()
     {
         QFETCH(QString, mode);
@@ -177,6 +212,31 @@ private slots:
         auto *clipboard = xcb_get_selection_owner_reply(owner_, xcb_get_selection_owner(owner_, clipboard_), nullptr);
         QVERIFY(clipboard && clipboard->owner == window_);
         std::free(clipboard);
+    }
+    void previousArmAndCancelPreserveOrderingWatermark()
+    {
+        const auto root = xcb_setup_roots_iterator(xcb_get_setup(reader_)).data->root;
+        primary_ = std::make_unique<PrimarySelection>(reader_, root);
+        const auto *extension = xcb_get_extension_data(reader_, &xcb_xfixes_id);
+        xcb_xfixes_selection_notify_event_t event{};
+        event.response_type = extension->first_event + XCB_XFIXES_SELECTION_NOTIFY;
+        event.subtype = XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER;
+        event.selection = XCB_ATOM_PRIMARY;
+        event.owner = window_;
+        event.selection_timestamp = 110;
+        primary_->arm(80);
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        primary_->arm(100);
+        QVERIFY(primary_->freshFor(getpid(), 0));
+        primary_->arm(100);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+        primary_->cancel();
+        primary_->arm(105);
+        QVERIFY(!primary_->freshFor(getpid(), 0));
+        event.selection_timestamp = 120;
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        primary_->arm(115);
+        QVERIFY(primary_->freshFor(getpid(), 0));
     }
     void cancelledAndChangedOwnersCannotComplete()
     {

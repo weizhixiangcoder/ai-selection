@@ -1,5 +1,12 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Fix PRIMARY freshness when XFixes ownership is dispatched before the queued
+    XRecord press. Use original server timestamps and previously armed revisions
+    without accepting replay, unknown timestamps or unrelated owners. Add
+    ordering regressions and synchronize the design and verification contract.
+    Build and install the deb; verify installed binaries and record live WPS/PDF
+    failures separately from passing regressions, without claiming a full fix.
+
   * Bind X11 managed hosts and embedded document clients through event-coordinate
     hit chains and XRes identities; revalidate visible ancestry and release hits,
     terminate on structural changes, and deny embedded Fcitx write leases.

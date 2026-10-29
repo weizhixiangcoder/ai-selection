@@ -1,5 +1,7 @@
 # AI 划词：整体架构与详细设计
 
+2026-10-29补充PRIMARY跨通道顺序修正及[系统安装版复测](../research/wps-primary-event-ordering.md)：已构建/安装0.1.11并核对运行代码，WPS/PDF稳定入口仍未通过。接手先看该记录第4–5节的真实失败及下一步准入条件，不把安装成功或19条PRIMARY测试报告记为全应用验收通过。
+
 2026-10-29用户批准后实现[X11宿主/正文来源绑定](16-x11-embedded-source-binding.md)：以真实父链/XRes及原手势坐标分离两种身份，嵌入来源只读、未关联浮窗仍拒绝。[现场对照与修复续篇](../research/live-pdf-wps-primary-comparison.md)区分历史故障及当前产品复测；不标记WPS/Reader全量兼容通过，最新事实与后续工作见06章及项目根`workflow-state.yaml`。
 
 **最新0.1.11**：[连续兼容取词](15-continuous-compatibility-capture.md)/D17/ADR-028/T33。首次明确风险同意持久保存，设置可撤回，关闭兼容即清除，后续非阻塞提示；覆盖旧D14/ADR-025逐选区确认。所有取词/请求守卫及Fcitx写回确认保持。
