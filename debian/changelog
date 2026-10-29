@@ -1,5 +1,8 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Audit UOS AI PDF/WPS paths: distinguish PRIMARY-based selection from
+    explicit image OCR, document parsing and Fcitx writeback. Record source
+    evidence and reusable mechanisms without claiming a runtime fix.
   * Document the post-install PDF/WPS capture investigation without changing
     runtime behavior: confirm visible synthetic Reader selection without
     PRIMARY/Text exposure; keep WPS first-run consent as an unverified blocker.

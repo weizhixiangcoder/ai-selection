@@ -1,5 +1,11 @@
 # 06 实现状态与 AI 接手指南
 
+## 0.1.11 UOS AI的PDF/WPS专项审查（2026-10-29）
+
+- 固定参考提交`7d3d6af0`的Xorg自动入口仍为XRecord+Qt PRIMARY+100ms事件汇合，未见Reader/WPS通用高亮正文接口；WPS图片哨兵、输入法地址兼容和应用图标表均不等于正文取词认证。
+- 源码确有接受imagePath的DOcr子进程入口及DocParser PDF/Office整文解析，二者是独立输入能力，不是普通选区失败时的自动后备。可借鉴事件汇合、指针来源和有界目标协商，但不能为无PRIMARY/无Text的Reader制造正文；WPS仍须同次手势对照验证。
+- 本轮只补充[带源码位置的专项审查](../research/uos-ai-pdf-wps-capture-audit.md)，不修改运行代码或隐私合同，不启动参考应用，不新增宿主验收；旧研究及上一轮动态证据保留各自基线。
+
 ## 0.1.11 安装后PDF/WPS故障复核（2026-10-28）
 
 - 用户确认重启后TXT恢复；现场debug存在成功快照，也有无新PRIMARY/无安全AT-SPI选区最终超时，不能判为模型或全局代理故障。

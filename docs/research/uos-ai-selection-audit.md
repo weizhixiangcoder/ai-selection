@@ -1,5 +1,7 @@
 # UOS AI 的 Xorg 取词源码审查
 
+2026-10-29补充：[PDF/WPS专项核对](uos-ai-pdf-wps-capture-audit.md)进一步区分PRIMARY自动划词、主动图片OCR、整份文档解析以及Fcitx写回；不据辅助模块存在认定PDF/WPS自动选区已兼容。
+
 日期：2026-10-27。仅审查本地`/home/wzx/uos-ai`，固定提交`7d3d6af0cc1b2ca0bd656df8762ac173db8e96cd`；开始时工作区干净。不从名称推断上游最新版、发行版本或宿主兼容性。不修改该仓库、不启动应用、不操作用户选区、不调用模型。
 
 本项目运行基线仍为0.1.9、提交`46bef8d`。本文是源码事实及设计推论，不是新一轮宿主验收；取词/写回的方案整合见[设计增强](../design/13-uos-ai-technical-enhancement.md)，写回专项见[写回审查](uos-ai-writeback-audit.md)。

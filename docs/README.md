@@ -8,6 +8,8 @@
 
 ## 阅读顺序
 
+UOS AI专项复核：[PDF/WPS自动划词与OCR/文件解析的区别](research/uos-ai-pdf-wps-capture-audit.md)。源码存在不等于目标版本兼容认证；本轮为只读审查，不改变运行能力。
+
 安装后兼容性复核：[PDF/WPS取词失败实证](research/pdf-wps-capture-followup.md)。0.1.11重启后TXT恢复；Deepin Reader已确认可见拖选未发布PRIMARY且正文无AT-SPI Text，WPS隔离正文验证仍受首次许可弹窗阻挡；不把记录当成已修复。
 
 专项研究：[Crow Translate取词源码与隔离对照](research/crow-translate-selection-analysis.md)；[授权及依赖侧项](research/crow-translate-reuse-notes.md)。研究保留历史证据；当前修复与剩余限制以[PRIMARY兼容修复](design/12-crow-primary-compatibility.md)为准，不将局部通过当作全应用修复。
