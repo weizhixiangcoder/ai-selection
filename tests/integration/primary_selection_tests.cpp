@@ -67,6 +67,35 @@ private:
         return primary_->request(getpid(), 0, [this](const QString &value) { ++calls_; result_ = value; });
     }
 private slots:
+    void ownerWakeIsMetadataOnlyAndDeduplicated()
+    {
+        QSignalSpy changes(primary_.get(), &PrimarySelection::ownerChanged);
+        const auto *extension = xcb_get_extension_data(reader_, &xcb_xfixes_id);
+        QVERIFY(extension && extension->present);
+        xcb_xfixes_selection_notify_event_t event{};
+        event.response_type = extension->first_event + XCB_XFIXES_SELECTION_NOTIFY;
+        event.subtype = XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER;
+        event.selection = XCB_ATOM_PRIMARY;
+        event.owner = window_;
+        event.selection_timestamp = 500;
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        QCOMPARE(changes.size(), 1);
+        QVERIFY(changes.first().isEmpty());
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        QCOMPARE(changes.size(), 1);
+        event.selection_timestamp = 501;
+        event.response_type |= 0x80;
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        QCOMPARE(changes.size(), 1);
+        event.response_type &= 0x7f;
+        event.selection = clipboard_;
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        QCOMPARE(changes.size(), 1);
+        event.selection = XCB_ATOM_PRIMARY;
+        QVERIFY(primary_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event)));
+        QCOMPARE(changes.size(), 2);
+        QCOMPARE(calls_, 0);
+    }
     void initTestCase()
     {
         QCOMPARE(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION"), "1");

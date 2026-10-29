@@ -190,6 +190,7 @@ def inside(build):
         subprocess.run([str(build / "x11-gesture-tests")], check=True, timeout=30)
         terminate(fixture)
         fixture = None
+        subprocess.run([str(build / "agent-wake-tests")], check=True, timeout=20)
         fcitx_host_checks(build)
         if os.environ.get("AI_SELECTION_REAL_HOST_CHECKS") == "1":
             from real_host_checks import check_real_hosts

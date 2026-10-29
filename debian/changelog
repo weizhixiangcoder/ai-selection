@@ -1,5 +1,12 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Start the user-authorized UOS-inspired DOCX validation loop. Wake the active,
+    released candidate on fresh PRIMARY revisions through existing guarded
+    capture, serialize reads and retain deadlines. Add event/agent regressions
+    with deterministic scheduling/interleaving and mutation checks. Record the
+    clean deb build and authentication-blocked installation; DOCX acceptance
+    remains pending. Document stale build-stamp avoidance and synchronize design.
+
   * Record the user-confirmed WPS Writer DOC/DOCX selection target, prioritizing
     DOCX. Exclude PDF from this increment's acceptance gate, retain original
     requirements and historical failures, and require format-specific evidence.

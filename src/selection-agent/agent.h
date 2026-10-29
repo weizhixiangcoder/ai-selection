@@ -24,6 +24,8 @@ private slots:
     void x11ButtonRelease(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);
     void lockedChanged(bool locked);
 private:
+    friend class AgentWakeTests;
+    void wakePrimary();
     void policy(const QJsonObject &message);
     void registerMonitor();
     void unregisterMonitor();
@@ -92,6 +94,10 @@ private:
     QSet<QString> hidden_;
     QSet<quint32> internalWindows_;
     bool internalPress_ = false;
+    bool released_ = false;
+    bool readPending_ = false;
+    bool primaryPending_ = false;
+    bool primaryWakePending_ = false;
     QTimer debounce_;
 };
 }

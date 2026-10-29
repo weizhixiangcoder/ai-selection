@@ -1,45 +1,58 @@
 parent_jira_key: null
-mode: design
+mode: implement
 current_role: Coordinator
-completed_stage: user_confirmed_wps_writer_doc_docx_current_scope
-status: approved
-baseline_commit: 791ada4
+completed_stage: e1_implementation_regressions_and_clean_deb_build
+status: blocked
+blocker: normal_administrator_install_authorization_required_for_live_E1_test
+baseline_commit: 5115058
 runtime_version: 0.1.11
 verification:
+  e1_initial_debug_ctest: 11_of_11_passed_72_97_seconds
+  e1_scheduling_proof: four_mutants_killed_sources_restored_agent_23_primary_20_guard_7_passed
+  e1_deb_nc_attempt: invalid_stale_debhelper_stamp_old_agent
+  e1_old_package_install_request: cancelled_before_authentication
+  e1_full_rebuild: passed_clean_build_package_tests_10_of_10
+  e1_debug_idle_ctest: 11_of_11_passed_74_11_seconds
+  e1_debug_parallel_build_ctest: 10_of_11_existing_active_selection_test_timeout
+  e1_design_contract: 39_of_39_passed
+  e1_system_install: twice_denied_pkexec_exit_127_Not_authorized
+  e1_installed_hashes_match_new_deb: false
+  e1_real_docx_acceptance: not_started_requires_normal_admin_install
   build: passed
-  ctest: this_slice_11_of_11_passed_76_64_seconds
+  ctest: this_slice_11_of_11_passed_74_11_seconds
+  prior_timing_only_ctest: 11_of_11_passed_76_64_seconds
   prior_ctest_failure: 10_of_11_isolated_desktop_failed_not_claimed_fixed
   earlier_ctest: 11_of_11_passed_72.75_seconds
-  primary_qtest_report: 19_passed_including_init_and_cleanup
+  primary_qtest_report: 20_passed_including_init_and_cleanup
   source_boundary_cases: 15_of_15_passed
   agent_guard_cases: 7_of_7_passed
-  design_contract: 38_of_38_passed
-  independent_static_review: timing_only_no_guard_changes_observation_limits_documented
+  design_contract: 39_of_39_passed
+  independent_static_review: no_definite_E1_code_blocker_live_and_interleaving_limits_documented
   real_wps_visible_anchor: not_passed
-  real_reader_retested: true
+  prior_real_reader_retested: true
   real_reader_visible_anchor: not_passed
   debian_binary_build: passed
   debian_package_ctest: 10_of_10_passed
-  system_installation: passed_version_0.1.11
-  installed_gui_and_agent_match_deb: true
+  system_installation: E1_not_installed_old_0.1.11_remains
+  installed_gui_and_agent_match_deb: false
   live_test_executable: /usr/bin/ai-selection
   live_test_agent: /usr/bin/ai-selection-agent
-  real_wps_drag_trials: 20
-  real_wps_drag_gui_ready: 1
-  real_wps_double_click_attempts: 20
-  real_wps_double_click_highlight_positive: 10
-  real_wps_double_click_gui_ready: 0
-  real_wps_anchor_at_two_seconds: 0
+  prior_wps_format_drag_trials: 20
+  prior_wps_format_drag_gui_ready: 1
+  prior_wps_format_double_click_attempts: 20
+  prior_wps_format_double_click_highlight_positive: 10
+  prior_wps_format_double_click_gui_ready: 0
+  prior_wps_format_anchor_at_two_seconds: 0
   real_reader_this_slice: not_retested
   debian_full_source_build_run: false
 date: 2026-10-29
-next_role: Architect_for_one_minimal_event_driven_experiment
+next_role: Tester_after_user_authorized_system_install
 current_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
   excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
   preserve_existing_other_application_regressions: true
   full_original_prd_rewritten: false
-  new_runtime_verification_this_scope_update: false
+  new_runtime_verification_this_slice: isolated_only_no_live_E1_docx
 reviewed_artifacts:
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md
@@ -49,6 +62,8 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/uos-wps-docx-long-run.md
+  - docs/superpowers/plans/2026-10-29-wps-primary-event-spike.md
   - docs/research/wps-minimal-feasibility-validation.md
   - docs/research/wps-minimal-trials-2026-10-29.jsonl
   - docs/research/wps-linux-selection-plan-review.md
@@ -63,6 +78,9 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - User explicitly authorized a long-running analyze-minimal-experiment-build-install-verify-reanalyze loop until success within WPS Writer DOCX scope.
+  - E1 first implements owner-event wakeup through existing guarded capture; E2 snapshot lifecycle requires separate design and tests after acquisition evidence.
+  - Generated synthetic DOCX is opened without converting or modifying the user WPS document; previous .wps evidence does not certify DOCX.
   - User reports UOS AI works on deepin WPS DOCX but not PDF; match that current compatibility target, not all document formats.
   - PDF is not a gate for this WPS Writer DOC/DOCX increment; retain original requirements and historical failures without claiming support.
   - Prior WPS gesture evidence did not certify DOC/DOCX format; explicitly verify actual format before counting future DOCX acceptance.
@@ -83,6 +101,7 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - Normal pkexec installation was denied twice; user must authorize installation or run sudo dpkg before E1 live DOCX testing. Do not bypass authentication or count old installed binaries.
   - Minimal V1 timing diagnostics and authenticated deb installation are approved; full read-only snapshot lifecycle implementation is not part of this slice.
   - First establish whether capture can complete while the original source is valid; if not, evaluate an approved host bridge instead of relaxing acquisition guards.
   - This slice full regressions passed once; prior isolated desktop failures remain historical risks, not fixed by timing diagnostics.
@@ -90,7 +109,7 @@ open_questions:
   - Reader/PDF interface gaps remain historical deferred work, not a prerequisite for this WPS Writer DOC/DOCX increment.
   - A read-only snapshot lifecycle across focus changes is an alternative requiring separate design review, not an implemented exception.
 prohibited_actions:
-  - Do not expand beyond V1 timing diagnostics or alter capture contracts before safe acquisition feasibility is established and implementation scope reviewed.
+  - Do not expand beyond a documented minimal experiment, relax safety guards or implement broad lifecycle changes without evidence and regression design.
   - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
   - Do not change or save live documents, accept agreements, or restart user applications or services.
   - Do not log selected text, content hashes, document titles, credentials, or model bodies.

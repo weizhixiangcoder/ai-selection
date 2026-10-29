@@ -155,6 +155,7 @@ bool PrimarySelection::handle(const xcb_generic_event_t *event)
             const bool changed = updateOwner(selection->owner, selection->selection_timestamp, monotonicNow());
             Log::write(Log::Level::Debug, "capture.primary.owner", {{"x11_timestamp", double(selection->timestamp)},
                 {"selection_timestamp", double(selection->selection_timestamp)}, {"success", changed}});
+            if (changed) emit ownerChanged();
         }
         return true;
     }

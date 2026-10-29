@@ -27,6 +27,17 @@ def check(name, condition, detail):
 
 requirement_ids = {row["id"] for row in requirements}
 capture = contract["selection_capture"]
+wakeup = capture["primary_event_wakeup"]
+check(
+    "primary_event_wakeup_preserves_guards",
+    wakeup["notification"] == "metadata_only_new_owner_revision"
+    and all(wakeup[field] for field in (
+        "released_current_candidate_required", "existing_privacy_routes_required", "single_read_in_flight"))
+    and not any(wakeup[field] for field in (
+        "deadline_extension", "snapshot_retention_changed", "docx_real_acceptance_passed"))
+    and "T36." in design["03-verification-and-delivery.md"],
+    "new PRIMARY revision wakes only the released active candidate through existing privacy routes; no host certification",
+)
 embedded = capture["embedded_source"]
 ordering = capture["timestamped_primary_ordering"]
 check(
@@ -167,7 +178,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 35, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 36, f"{len(acceptance_ids)} test groups")
 
 uos_review = contract["uos_ai_review"]
 check(

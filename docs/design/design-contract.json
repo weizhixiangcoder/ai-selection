@@ -46,6 +46,15 @@
     "write_strategy": "certified_host_conditional_transaction"
   },
   "selection_capture": {
+    "primary_event_wakeup": {
+      "notification": "metadata_only_new_owner_revision",
+      "released_current_candidate_required": true,
+      "existing_privacy_routes_required": true,
+      "single_read_in_flight": true,
+      "deadline_extension": false,
+      "snapshot_retention_changed": false,
+      "docx_real_acceptance_passed": false
+    },
     "timestamped_primary_ordering": {
       "preobserved_revision_allowed": true,
       "original_server_press_required": true,

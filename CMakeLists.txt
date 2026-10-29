@@ -123,6 +123,14 @@ if(BUILD_TESTING)
     target_link_libraries(selection-fixture PRIVATE selection-ui Qt6::DBus)
     add_executable(desktop-guard-tests tests/integration/desktop_guard_tests.cpp)
     target_link_libraries(desktop-guard-tests PRIVATE selection-core Qt6::DBus Qt6::Test PkgConfig::XCB)
+    add_executable(agent-wake-tests tests/integration/agent_wake_tests.cpp
+        src/selection-agent/agent.cpp src/selection-agent/agent.h
+        src/selection-agent/primaryselection.cpp src/selection-agent/primaryselection.h
+        src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h
+        src/selection-agent/x11selectionsource.cpp src/selection-agent/x11selectionsource.h
+        src/selection-agent/x11gesture.cpp src/selection-agent/x11gesture.h)
+    target_link_libraries(agent-wake-tests PRIVATE selection-core selection-accessibility Qt6::DBus Qt6::Test PkgConfig::XCB PkgConfig::X11_HOOK)
+    add_dependencies(agent-wake-tests selection-fixture)
     add_executable(x11-gesture-tests tests/integration/x11_gesture_tests.cpp
         src/selection-agent/x11gesture.cpp src/selection-agent/x11gesture.h)
     target_link_libraries(x11-gesture-tests PRIVATE selection-core Qt6::Test PkgConfig::X11_HOOK)

@@ -58,6 +58,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                 primaryTimeout_.stop();
                 if (primarySelection_) primarySelection_->cancel();
                 candidate_.clear();
+                released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
                 pressed_ = {};
                 if (selectionSource_) selectionSource_->clear();
                 cancelFcitx();
@@ -73,12 +74,15 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         if (!enabled_ || candidate_.isEmpty()) {
             Log::write(Log::Level::Debug, "capture.read.ignored", {{"code", "CANDIDATE_STALE"}}); return;
         }
+        if (!released_ || readPending_ || primaryPending_) return;
         if (!readSourceCurrent()) { invalidate("TargetInvalidated"); return; }
         if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         Log::write(Log::Level::Debug, "capture.read.start");
         const bool primaryFresh = primarySelection_ && primarySelection_->freshFor(pressed_.pid, pressedAt_);
         Log::write(Log::Level::Debug, "capture.primary.freshness", {{"available", primaryFresh},
             {"code", primarySelection_ ? primarySelection_->freshnessStatus(pressed_.pid, pressedAt_) : "PRIMARY_UNAVAILABLE"}});
+        readPending_ = true;
+        primaryWakePending_ = false;
         accessibility_.capture(pressed_.pid, pressedAt_, candidate_, horizontal_, vertical_, primaryFresh);
     });
     connect(&accessibility_, &Accessibility::initialized, this, [this](bool available) {
@@ -89,6 +93,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
     });
     connect(&accessibility_, &Accessibility::captured, this, [this](const QString &candidate, QJsonObject result) {
         if (!enabled_ || candidate_.isEmpty() || candidate != candidate_) return;
+        readPending_ = false;
         if (!readSourceCurrent()) { invalidate("TargetInvalidated"); return; }
         if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         if (result.value("primary_safe").toBool()) {
@@ -107,7 +112,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                 || (primaryCompatibility_ && mayUsePrimaryCompatibility(code))) {
                 if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
                 Log::write(Log::Level::Debug, "capture.read.wait", {{"code", code}});
-                debounce_.start(80);
+                debounce_.start(primaryWakePending_ ? 0 : 80);
                 return;
             }
             rejectSelection(code);
@@ -120,6 +125,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         if (x11_ && root_) {
             primarySelection_ = std::make_unique<PrimarySelection>(x11_, root_);
             selectionSource_ = std::make_unique<X11SelectionSource>(x11_, root_);
+            connect(primarySelection_.get(), &PrimarySelection::ownerChanged, this, &Agent::wakePrimary, Qt::QueuedConnection);
         }
         accessibility_.start();
         if (selectionBackend_ == "x11") {
@@ -150,6 +156,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         send("SelectionRejected", {{"error", "PRIMARY_TIMEOUT"}, {"candidate_id", candidate_}, {"session_generation", session_}});
         accessibility_.cancelCapture();
         candidate_.clear();
+        released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
         pressed_ = {};
         if (selectionSource_) selectionSource_->clear();
     });
@@ -162,8 +169,18 @@ Agent::~Agent()
     selectionSource_.reset();
     if (x11_) xcb_disconnect(x11_);
 }
+void Agent::wakePrimary()
+{
+    if (!enabled_ || !released_ || candidate_.isEmpty() || primaryPending_
+        || Accessibility::monotonicMs() >= captureDeadline_
+        || !primarySelection_->freshFor(pressed_.pid, pressedAt_)) return;
+    Log::write(Log::Level::Debug, "capture.primary.wakeup");
+    primaryWakePending_ = true;
+    if (!readPending_) debounce_.start(0);
+}
 void Agent::rejectSelection(const QString &code)
 {
+    released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
     accessibility_.cancelCapture();
     debounce_.stop();
     primaryTimeout_.stop();
@@ -176,6 +193,8 @@ void Agent::rejectSelection(const QString &code)
 }
 void Agent::finishSelection(const QJsonObject &captured)
 {
+    released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
+    debounce_.stop();
     accessibility_.cancelCapture();
     auto result = captured;
     result.insert("x", horizontal_);
@@ -312,6 +331,7 @@ void Agent::send(const QString &type, const QJsonObject &payload)
 }
 void Agent::policy(const QJsonObject &message)
 {
+    released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
     cancelFcitx();
     primaryTimeout_.stop();
     if (primarySelection_) primarySelection_->cancel();
@@ -334,7 +354,9 @@ void Agent::policy(const QJsonObject &message)
 }
 void Agent::requestPrimary(const QString &candidate, bool privacyVerified, bool readOnly)
 {
+    primaryPending_ = true;
     if (!primarySelection_ || !primarySelection_->request(pressed_.pid, pressedAt_, [this, candidate, privacyVerified, readOnly](const QString &text) {
+        primaryPending_ = false;
         primaryTimeout_.stop();
         if (!enabled_ || candidate_ != candidate) return;
         if (!readSourceCurrent()
@@ -458,6 +480,7 @@ bool Agent::windowIsOurs(quint32 window) const
 }
 void Agent::invalidate(const QString &reason)
 {
+    released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
     if (!candidate_.isEmpty() || sourceWindow_)
         Log::write(Log::Level::Debug, "capture.invalidated", {{"code", reason.toUpper()}});
     cancelFcitx();
@@ -700,6 +723,7 @@ void Agent::endSelection(int button, int horizontal, int vertical, const QString
     }
     Log::write(Log::Level::Debug, "capture.gesture.release", {{"code", fromDde ? "DDE" : "XRECORD"}});
     captureDeadline_ = (observedAt ? observedAt : Accessibility::monotonicMs()) + 1200;
+    released_ = true;
     debounce_.start(60);
 }
 }

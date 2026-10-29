@@ -1,0 +1,308 @@
+#include "selection-agent/agent.h"
+#include <QCoreApplication>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QEvent>
+#include <QProcess>
+#include <QtTest>
+#include <cstdlib>
+#include <cstring>
+#include <csignal>
+#include <limits>
+#include <sys/socket.h>
+#include <unistd.h>
+#include <xcb/xfixes.h>
+
+namespace Selection {
+class AgentWakeTests : public QObject {
+    Q_OBJECT
+private:
+    QProcess fixture_;
+    xcb_window_t source_ = 0;
+    xcb_timestamp_t revisionTime_ = 100;
+    std::unique_ptr<Agent> agent_;
+    std::unique_ptr<Channel> peer_;
+    std::unique_ptr<QSignalSpy> messages_;
+    static xcb_atom_t atom(xcb_connection_t *connection, const char *name)
+    {
+        auto *reply = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, false, std::strlen(name), name), nullptr);
+        const auto result = reply ? reply->atom : xcb_atom_t(XCB_ATOM_NONE);
+        std::free(reply);
+        return result;
+    }
+    QDBusMessage call(const QString &method)
+    {
+        return QDBusConnection::sessionBus().call(QDBusMessage::createMethodCall(
+            "internal.SelectionFixture", "/fixture", "internal.SelectionFixture", method));
+    }
+    bool freshRevision()
+    {
+        const auto *extension = xcb_get_extension_data(agent_->x11_, &xcb_xfixes_id);
+        auto *owner = xcb_get_selection_owner_reply(agent_->x11_, xcb_get_selection_owner(agent_->x11_, XCB_ATOM_PRIMARY), nullptr);
+        if (!extension || !extension->present || !owner || !owner->owner) { std::free(owner); return false; }
+        xcb_xfixes_selection_notify_event_t event{};
+        event.response_type = extension->first_event + XCB_XFIXES_SELECTION_NOTIFY;
+        event.subtype = XCB_XFIXES_SELECTION_EVENT_SET_SELECTION_OWNER;
+        event.selection = XCB_ATOM_PRIMARY;
+        event.owner = owner->owner;
+        event.selection_timestamp = ++revisionTime_;
+        std::free(owner);
+        return agent_->primarySelection_->handle(reinterpret_cast<const xcb_generic_event_t *>(&event));
+    }
+    void dispatchWake()
+    {
+        QCoreApplication::sendPostedEvents(agent_.get(), QEvent::MetaCall);
+    }
+    void completeRead(const QString &candidate, const QJsonObject &result)
+    {
+        agent_->accessibility_.blockSignals(false);
+        emit agent_->accessibility_.captured(candidate, result);
+        agent_->accessibility_.blockSignals(true);
+    }
+    int count(const QString &type) const
+    {
+        int total = 0;
+        for (const auto &arguments : *messages_)
+            if (arguments.first().toJsonObject().value("type").toString() == type) ++total;
+        return total;
+    }
+    QJsonObject payload(const QString &type) const
+    {
+        for (const auto &arguments : *messages_) {
+            const auto message = arguments.first().toJsonObject();
+            if (message.value("type").toString() == type) return message.value("payload").toObject();
+        }
+        return {};
+    }
+private slots:
+    void initTestCase()
+    {
+        QCOMPARE(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION"), QStringLiteral("1"));
+        fixture_.start(QCoreApplication::applicationDirPath() + "/selection-fixture", {"--guard-layout"});
+        QVERIFY(fixture_.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(QDBusConnection::sessionBus().interface()->isServiceRegistered("internal.SelectionFixture").value(), 5000);
+        const auto sourceReply = call("SourceWindow");
+        QCOMPARE(sourceReply.type(), QDBusMessage::ReplyMessage);
+        source_ = sourceReply.arguments().first().toULongLong();
+        QVERIFY(source_);
+    }
+    void init()
+    {
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) == 0);
+        agent_ = std::make_unique<Agent>(descriptors[0], true);
+        peer_ = std::make_unique<Channel>(descriptors[1]);
+        messages_ = std::make_unique<QSignalSpy>(peer_.get(), &Channel::messageReceived);
+        agent_->x11_ = xcb_connect(nullptr, nullptr);
+        QVERIFY(!xcb_connection_has_error(agent_->x11_));
+        agent_->root_ = xcb_setup_roots_iterator(xcb_get_setup(agent_->x11_)).data->root;
+        agent_->activeAtom_ = atom(agent_->x11_, "_NET_ACTIVE_WINDOW");
+        agent_->pidAtom_ = atom(agent_->x11_, "_NET_WM_PID");
+        xcb_map_window(agent_->x11_, source_);
+        xcb_change_property(agent_->x11_, XCB_PROP_MODE_REPLACE, agent_->root_, agent_->activeAtom_, XCB_ATOM_WINDOW, 32, 1, &source_);
+        agent_->selectionSource_ = std::make_unique<X11SelectionSource>(agent_->x11_, agent_->root_);
+        QVERIFY(agent_->selectionSource_->bind(source_, 900, 650));
+        agent_->pressed_ = agent_->selectionSource_->document();
+        QCOMPARE(agent_->pressed_.pid, fixture_.processId());
+        agent_->horizontal_ = 900;
+        agent_->vertical_ = 650;
+        agent_->primarySelection_ = std::make_unique<PrimarySelection>(agent_->x11_, agent_->root_);
+        QVERIFY(agent_->primarySelection_->available());
+        QCOMPARE(call("SelectPrimaryControl").type(), QDBusMessage::ReplyMessage);
+        agent_->drainXEvents();
+        agent_->primarySelection_->arm();
+        connect(agent_->primarySelection_.get(), &PrimarySelection::ownerChanged, agent_.get(), &Agent::wakePrimary, Qt::QueuedConnection);
+        agent_->enabled_ = true;
+        agent_->released_ = true;
+        agent_->fcitxEnabled_ = false;
+        agent_->session_ = "wake-session";
+        agent_->candidate_ = "wake-candidate";
+        agent_->pressedAt_ = 0;
+        agent_->captureDeadline_ = Accessibility::monotonicMs() + 1200;
+        agent_->accessibility_.blockSignals(true);
+        QVERIFY(agent_->readSourceCurrent());
+    }
+    void cleanup()
+    {
+        if (fixture_.state() == QProcess::Running) ::kill(fixture_.processId(), SIGCONT);
+        agent_.reset();
+        messages_.reset();
+        peer_.reset();
+    }
+    void schedulingReplacesRetryAndActuallyRuns()
+    {
+        agent_->debounce_.start(1000);
+        QSignalSpy timeouts(&agent_->debounce_, &QTimer::timeout);
+        QVERIFY(freshRevision());
+        dispatchWake();
+        QVERIFY(agent_->primaryWakePending_);
+        QVERIFY(agent_->debounce_.isActive());
+        QCOMPARE(agent_->debounce_.interval(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(agent_->readPending_, 200);
+        QCOMPARE(timeouts.size(), 1);
+        QVERIFY(!agent_->primaryWakePending_);
+    }
+    void freshnessAndPhaseGuards_data()
+    {
+        QTest::addColumn<QString>("guard");
+        for (const auto &guard : {"not-released", "disabled", "no-candidate", "deadline", "wrong-pid", "stale", "primary-pending"})
+            QTest::newRow(guard) << QString::fromLatin1(guard);
+    }
+    void freshnessAndPhaseGuards()
+    {
+        QFETCH(QString, guard);
+        QVERIFY(freshRevision());
+        if (guard == "not-released") agent_->released_ = false;
+        if (guard == "disabled") agent_->enabled_ = false;
+        if (guard == "no-candidate") agent_->candidate_.clear();
+        if (guard == "deadline") agent_->captureDeadline_ = Accessibility::monotonicMs();
+        if (guard == "wrong-pid") agent_->pressed_.pid = std::numeric_limits<qint64>::max();
+        if (guard == "stale") agent_->primarySelection_->arm();
+        if (guard == "primary-pending") agent_->primaryPending_ = true;
+        dispatchWake();
+        QVERIFY(!agent_->primaryWakePending_);
+        QVERIFY(!agent_->debounce_.isActive());
+        QVERIFY(!agent_->readPending_);
+        QCOMPARE(count("SelectionReady"), 0);
+    }
+    void pendingReadCoalescesAndPolicyBlockedIsTerminal_data()
+    {
+        QTest::addColumn<bool>("blocked");
+        QTest::newRow("retry-after-pending") << false;
+        QTest::newRow("policy-blocked") << true;
+    }
+    void pendingReadCoalescesAndPolicyBlockedIsTerminal()
+    {
+        QFETCH(bool, blocked);
+        agent_->debounce_.start(0);
+        QTRY_VERIFY_WITH_TIMEOUT(agent_->readPending_, 200);
+        QSignalSpy timeouts(&agent_->debounce_, &QTimer::timeout);
+        QVERIFY(freshRevision());
+        QVERIFY(freshRevision());
+        dispatchWake();
+        QVERIFY(agent_->readPending_);
+        QVERIFY(agent_->primaryWakePending_);
+        QVERIFY(!agent_->debounce_.isActive());
+        QVERIFY(!agent_->primaryPending_);
+        if (blocked) {
+            completeRead(agent_->candidate_, {{"error", "POLICY_BLOCKED"}});
+            QVERIFY(agent_->candidate_.isEmpty());
+            QVERIFY(!agent_->released_ && !agent_->readPending_ && !agent_->primaryPending_ && !agent_->primaryWakePending_);
+            QVERIFY(!agent_->debounce_.isActive());
+            QTRY_COMPARE(count("SelectionRejected"), 1);
+            QCOMPARE(payload("SelectionRejected").value("error").toString(), QStringLiteral("POLICY_BLOCKED"));
+            dispatchWake();
+            QCOMPARE(timeouts.size(), 0);
+            QCOMPARE(count("SelectionReady"), 0);
+        } else {
+            agent_->primaryCompatibility_ = false;
+            completeRead(agent_->candidate_, {{"error", "SELECTION_NOT_FRESH"}});
+            QCOMPARE(agent_->debounce_.interval(), 0);
+            QTRY_VERIFY_WITH_TIMEOUT(agent_->readPending_, 200);
+            QCOMPARE(timeouts.size(), 1);
+            QVERIFY(!agent_->primaryWakePending_);
+            QCOMPARE(count("SelectionReady"), 0);
+        }
+    }
+    void queuedWakeCannotSurviveInvalidation_data()
+    {
+        QTest::addColumn<QString>("guard");
+        QTest::addColumn<bool>("scheduled");
+        for (const auto &guard : {"cancel", "policy", "source", "lock"}) {
+            QTest::newRow(qPrintable(QString(guard) + "-queued")) << QString::fromLatin1(guard) << false;
+            QTest::newRow(qPrintable(QString(guard) + "-scheduled")) << QString::fromLatin1(guard) << true;
+        }
+    }
+    void queuedWakeCannotSurviveInvalidation()
+    {
+        QFETCH(QString, guard);
+        QFETCH(bool, scheduled);
+        const auto candidate = agent_->candidate_;
+        QVERIFY(freshRevision());
+        if (scheduled) dispatchWake();
+        if (guard == "cancel") {
+            emit agent_->channel_.messageReceived(envelope("CancelRead", agent_->generation_,
+                {{"candidate_id", candidate}, {"session_generation", agent_->session_}}));
+        } else if (guard == "policy") {
+            agent_->policy(envelope("PolicyUpdate", agent_->generation_, {{"enabled", false}, {"session_generation", "next-session"}}));
+        } else if (guard == "lock") {
+            agent_->lockedChanged(true);
+        } else {
+            xcb_unmap_window(agent_->x11_, source_);
+            std::free(xcb_get_input_focus_reply(agent_->x11_, xcb_get_input_focus(agent_->x11_), nullptr));
+            agent_->drainXEvents();
+        }
+        dispatchWake();
+        completeRead(candidate, {{"text", "must-not-revive"}, {"selection_id", "old-selection"}});
+        QCoreApplication::processEvents();
+        QVERIFY(agent_->candidate_.isEmpty());
+        QVERIFY(!agent_->released_ && !agent_->readPending_ && !agent_->primaryPending_ && !agent_->primaryWakePending_);
+        QVERIFY(!agent_->debounce_.isActive());
+        QCOMPARE(count("SelectionReady"), 0);
+    }
+    void completedSelectionDoesNotWakeAgain()
+    {
+        agent_->debounce_.start(0);
+        QTRY_VERIFY_WITH_TIMEOUT(agent_->readPending_, 200);
+        QVERIFY(freshRevision());
+        completeRead(agent_->candidate_, {{"text", "synthetic-ready"}, {"selection_id", "ready-selection"},
+            {"capture_method", "atspi"}, {"privacy_verified", true}, {"read_only", true}});
+        dispatchWake();
+        QTRY_COMPARE(count("SelectionReady"), 1);
+        QVERIFY(freshRevision());
+        dispatchWake();
+        QCoreApplication::processEvents();
+        QCOMPARE(count("SelectionReady"), 1);
+        QCOMPARE(payload("SelectionReady").value("candidate_id").toString(), QStringLiteral("wake-candidate"));
+        QCOMPARE(payload("SelectionReady").value("session_generation").toString(), QStringLiteral("wake-session"));
+        QVERIFY(!agent_->released_ && !agent_->primaryWakePending_ && !agent_->readPending_);
+        QVERIFY(!agent_->debounce_.isActive());
+    }
+    void oldCaptureCannotClearNewReadPending()
+    {
+        const auto oldCandidate = agent_->candidate_;
+        emit agent_->channel_.messageReceived(envelope("CancelRead", agent_->generation_,
+            {{"candidate_id", oldCandidate}, {"session_generation", agent_->session_}}));
+        agent_->candidate_ = "next-candidate";
+        agent_->released_ = true;
+        agent_->readPending_ = true;
+        completeRead(oldCandidate, {{"error", "POLICY_BLOCKED"}});
+        QVERIFY(agent_->readPending_);
+        QCOMPARE(agent_->candidate_, QStringLiteral("next-candidate"));
+        QCOMPARE(count("SelectionRejected"), 0);
+        QCOMPARE(count("SelectionReady"), 0);
+    }
+    void primaryInFlightDoesNotRestartAndOldReplyIsRejected()
+    {
+        QVERIFY(freshRevision());
+        dispatchWake();
+        agent_->debounce_.stop();
+        QCOMPARE(::kill(fixture_.processId(), SIGSTOP), 0);
+        agent_->requestPrimary(agent_->candidate_, false);
+        QVERIFY(agent_->primaryPending_);
+        QVERIFY(agent_->primaryTimeout_.isActive());
+        const auto timerId = agent_->primaryTimeout_.timerId();
+        QVERIFY(freshRevision());
+        dispatchWake();
+        QVERIFY(!agent_->debounce_.isActive());
+        QCOMPARE(agent_->primaryTimeout_.timerId(), timerId);
+        QVERIFY(agent_->primaryPending_);
+        QCOMPARE(::kill(fixture_.processId(), SIGCONT), 0);
+        QTRY_VERIFY_WITH_TIMEOUT((agent_->drainXEvents(), count("SelectionRejected") == 1), 1000);
+        QCOMPARE(count("SelectionReady"), 0);
+        QVERIFY(agent_->candidate_.isEmpty());
+        QVERIFY(!agent_->primaryPending_);
+    }
+    void cleanupTestCase()
+    {
+        if (fixture_.state() == QProcess::Running) {
+            ::kill(fixture_.processId(), SIGCONT);
+            fixture_.terminate();
+            if (!fixture_.waitForFinished(2000)) { fixture_.kill(); fixture_.waitForFinished(2000); }
+        }
+    }
+};
+}
+QTEST_GUILESS_MAIN(Selection::AgentWakeTests)
+#include "agent_wake_tests.moc"

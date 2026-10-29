@@ -1,11 +1,13 @@
 #pragma once
 #include <QByteArray>
 #include <QString>
+#include <QObject>
 #include <xcb/xcb.h>
 #include <functional>
 
 namespace Selection {
-class PrimarySelection {
+class PrimarySelection : public QObject {
+    Q_OBJECT
 public:
     explicit PrimarySelection(xcb_connection_t *connection, xcb_window_t root);
     ~PrimarySelection();
@@ -16,6 +18,8 @@ public:
     QString freshnessStatus(qint64 pid, qint64 since) const;
     bool handle(const xcb_generic_event_t *event);
     bool request(qint64 pid, qint64 since, std::function<void(const QString &)> callback);
+signals:
+    void ownerChanged();
 private:
     bool updateOwner(xcb_window_t owner, xcb_timestamp_t timestamp, qint64 changedAt);
     qint64 ownerPid(xcb_window_t owner) const;
