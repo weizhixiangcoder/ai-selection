@@ -46,6 +46,24 @@
     "write_strategy": "certified_host_conditional_transaction"
   },
   "selection_capture": {
+    "embedded_source": {
+      "implemented": true,
+      "host_identity": "managed_window_xres_pid_executable_start_time",
+      "document_identity": "event_coordinate_hit_chain_xres_pid_executable_start_time",
+      "maximum_hit_depth": 32,
+      "source_window": "managed_host",
+      "capture_window": "bound_document",
+      "both_hidden_policies_required": true,
+      "viewable_parent_chain_required": true,
+      "actual_release_hit_revalidated_before_read_and_reply": true,
+      "owner_return_rejected": true,
+      "unmap_reparent_destroy_terminal": true,
+      "unbound_popup_allowed": false,
+      "sibling_process_exception": false,
+      "fcitx_lease_allowed": false,
+      "wps_full_compatibility_verified": false,
+      "reader_interface_gap_resolved": false
+    },
     "preferred": "atspi",
     "fallback": "fresh_primary_utf8",
     "clipboard_read": false,

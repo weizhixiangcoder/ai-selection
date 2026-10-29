@@ -1,5 +1,11 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Bind X11 managed hosts and embedded document clients through event-coordinate
+    hit chains and XRes identities; revalidate visible ancestry and release hits,
+    terminate on structural changes, and deny embedded Fcitx write leases.
+    Add source/agent regressions and redacted diagnostics; synchronize D18,
+    ADR-029, T34 and the contract without claiming full WPS/PDF compatibility.
+
   * Compare Qt PRIMARY and product XCB reads in user-authorized live WPS/PDF
     windows. Locate WPS embedded-source PID and selection-toolbar invalidation
     failures; confirm Reader highlighting still publishes no fresh PRIMARY.

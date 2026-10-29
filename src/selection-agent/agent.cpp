@@ -59,6 +59,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                 if (primarySelection_) primarySelection_->cancel();
                 candidate_.clear();
                 pressed_ = {};
+                if (selectionSource_) selectionSource_->clear();
                 cancelFcitx();
             }
         }
@@ -69,16 +70,16 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
     debounce_.setInterval(60);
     connect(&debounce_, &QTimer::timeout, this, [this] {
         drainXEvents();
-        const auto current = foreground();
-        if (!enabled_ || candidate_.isEmpty() || pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) {
+        if (!enabled_ || candidate_.isEmpty()) {
             Log::write(Log::Level::Debug, "capture.read.ignored", {{"code", "CANDIDATE_STALE"}}); return;
         }
+        if (!readSourceCurrent()) { invalidate("TargetInvalidated"); return; }
         if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         Log::write(Log::Level::Debug, "capture.read.start");
-        const bool primaryFresh = primarySelection_ && primarySelection_->freshFor(current.pid, pressedAt_);
+        const bool primaryFresh = primarySelection_ && primarySelection_->freshFor(pressed_.pid, pressedAt_);
         Log::write(Log::Level::Debug, "capture.primary.freshness", {{"available", primaryFresh},
-            {"code", primarySelection_ ? primarySelection_->freshnessStatus(current.pid, pressedAt_) : "PRIMARY_UNAVAILABLE"}});
-        accessibility_.capture(current.pid, pressedAt_, candidate_, horizontal_, vertical_, primaryFresh);
+            {"code", primarySelection_ ? primarySelection_->freshnessStatus(pressed_.pid, pressedAt_) : "PRIMARY_UNAVAILABLE"}});
+        accessibility_.capture(pressed_.pid, pressedAt_, candidate_, horizontal_, vertical_, primaryFresh);
     });
     connect(&accessibility_, &Accessibility::initialized, this, [this](bool available) {
         Log::write(available ? Log::Level::Info : Log::Level::Error, "capture.atspi.ready", {{"available", available}});
@@ -88,8 +89,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
     });
     connect(&accessibility_, &Accessibility::captured, this, [this](const QString &candidate, QJsonObject result) {
         if (!enabled_ || candidate_.isEmpty() || candidate != candidate_) return;
-        const auto current = foreground();
-        if (pressed_.pid != current.pid || pressed_.window != current.window || pressed_.startTime != current.startTime) return;
+        if (!readSourceCurrent()) { invalidate("TargetInvalidated"); return; }
         if (Accessibility::monotonicMs() >= captureDeadline_) { rejectSelection("CAPTURE_TIMEOUT"); return; }
         if (result.value("primary_safe").toBool()) {
             requestPrimary(candidate, true, result.value("read_only").toBool(true));
@@ -98,7 +98,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         if (result.contains("error")) {
             const auto code = result.value("error").toString();
             if (primaryCompatibility_ && mayUsePrimaryCompatibility(code) && primarySelection_
-                && primarySelection_->freshFor(current.pid, pressedAt_)) {
+                && primarySelection_->freshFor(pressed_.pid, pressedAt_)) {
                 Log::write(Log::Level::Debug, "capture.primary.compatibility", {{"code", code}});
                 requestPrimary(candidate, false);
                 return;
@@ -117,7 +117,10 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
     });
     if (!diagnosticOnly_) {
         initializeDesktopGuards();
-        if (x11_ && root_) primarySelection_ = std::make_unique<PrimarySelection>(x11_, root_);
+        if (x11_ && root_) {
+            primarySelection_ = std::make_unique<PrimarySelection>(x11_, root_);
+            selectionSource_ = std::make_unique<X11SelectionSource>(x11_, root_);
+        }
         accessibility_.start();
         if (selectionBackend_ == "x11") {
             x11Gesture_ = std::make_unique<X11GestureSource>();
@@ -148,6 +151,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         accessibility_.cancelCapture();
         candidate_.clear();
         pressed_ = {};
+        if (selectionSource_) selectionSource_->clear();
     });
 }
 Agent::~Agent()
@@ -155,6 +159,7 @@ Agent::~Agent()
     if (x11Gesture_) { x11Gesture_->stopMonitoring(); x11Gesture_->wait(); }
     unregisterMonitor();
     primarySelection_.reset();
+    selectionSource_.reset();
     if (x11_) xcb_disconnect(x11_);
 }
 void Agent::rejectSelection(const QString &code)
@@ -167,6 +172,7 @@ void Agent::rejectSelection(const QString &code)
     send("SelectionRejected", {{"error", code}, {"candidate_id", candidate_}, {"session_generation", session_}});
     candidate_.clear();
     pressed_ = {};
+    if (selectionSource_) selectionSource_->clear();
 }
 void Agent::finishSelection(const QJsonObject &captured)
 {
@@ -176,21 +182,20 @@ void Agent::finishSelection(const QJsonObject &captured)
     result.insert("y", vertical_);
     result.insert("executable", pressed_.executable);
     result.insert("pid_start_time", pressed_.startTime);
-    result.insert("source_window", double(pressed_.window));
+    const auto hostWindow = selectionSource_ && selectionSource_->embedded() ? selectionSource_->host().window : pressed_.window;
+    result.insert("source_window", double(hostWindow));
+    result.insert("capture_window", double(pressed_.window));
     result.insert("session_generation", session_);
     result.insert("candidate_id", candidate_);
-    sourceWindow_ = pressed_.window;
+    sourceWindow_ = hostWindow;
     Log::write(Log::Level::Debug, "capture.ready", {{"method", result.value("capture_method").toString()}});
-    const uint32_t mask = XCB_EVENT_MASK_STRUCTURE_NOTIFY;
-    xcb_change_window_attributes(x11_, sourceWindow_, XCB_CW_EVENT_MASK, &mask);
-    xcb_flush(x11_);
     send("SelectionReady", result);
     captureWriteTarget(result);
 }
 void Agent::captureWriteTarget(const QJsonObject &snapshot)
 {
     cancelFcitx();
-    if (!fcitxEnabled_ || snapshot.value("read_only").toBool()
+    if (!fcitxEnabled_ || (selectionSource_ && selectionSource_->embedded()) || snapshot.value("read_only").toBool()
         || pressed_.executable.contains("terminal", Qt::CaseInsensitive)) return;
     writeSource_ = pressed_;
     writeSelection_ = snapshot.value("selection_id").toString();
@@ -313,6 +318,7 @@ void Agent::policy(const QJsonObject &message)
     debounce_.stop();
     candidate_.clear();
     pressed_ = {};
+    if (selectionSource_) selectionSource_->clear();
     sourceWindow_ = XCB_WINDOW_NONE;
     const auto payload = message.value("payload").toObject();
     fcitxEnabled_ = payload.value("fcitx_writeback").toBool(true);
@@ -331,8 +337,7 @@ void Agent::requestPrimary(const QString &candidate, bool privacyVerified, bool 
     if (!primarySelection_ || !primarySelection_->request(pressed_.pid, pressedAt_, [this, candidate, privacyVerified, readOnly](const QString &text) {
         primaryTimeout_.stop();
         if (!enabled_ || candidate_ != candidate) return;
-        const auto latest = foreground();
-        if (latest.pid != pressed_.pid || latest.window != pressed_.window || latest.startTime != pressed_.startTime
+        if (!readSourceCurrent()
             || !primarySelection_->freshFor(pressed_.pid, pressedAt_) || Accessibility::monotonicMs() >= captureDeadline_) {
             rejectSelection("PRIMARY_UNAVAILABLE");
             return;
@@ -404,6 +409,15 @@ Agent::Foreground Agent::foreground() const
     if (result.executable.isEmpty() || result.startTime.isEmpty()) return {};
     return result;
 }
+bool Agent::readSourceCurrent() const
+{
+    if (!selectionSource_ || !selectionSource_->valid()
+        || hidden_.contains(selectionSource_->host().executable) || hidden_.contains(pressed_.executable)) return false;
+    if (selectionSource_->embedded() && !selectionSource_->containsPoint(horizontal_, vertical_)) return false;
+    const auto current = foreground();
+    const auto &host = selectionSource_->host();
+    return current.pid == host.pid && current.window == host.window && current.startTime == host.startTime;
+}
 quint32 Agent::property(quint32 window, quint32 atom) const
 {
     if (!x11_ || !window || !atom) return 0;
@@ -444,6 +458,8 @@ bool Agent::windowIsOurs(quint32 window) const
 }
 void Agent::invalidate(const QString &reason)
 {
+    if (!candidate_.isEmpty() || sourceWindow_)
+        Log::write(Log::Level::Debug, "capture.invalidated", {{"code", reason.toUpper()}});
     cancelFcitx();
     accessibility_.cancelCapture();
     primaryTimeout_.stop();
@@ -451,11 +467,7 @@ void Agent::invalidate(const QString &reason)
     debounce_.stop();
     candidate_.clear();
     pressed_ = {};
-    if (x11_ && sourceWindow_) {
-        const uint32_t mask = 0;
-        xcb_change_window_attributes(x11_, sourceWindow_, XCB_CW_EVENT_MASK, &mask);
-        xcb_flush(x11_);
-    }
+    if (selectionSource_) selectionSource_->clear();
     sourceWindow_ = XCB_WINDOW_NONE;
     send(reason, {{"session_generation", session_}});
 }
@@ -574,14 +586,34 @@ void Agent::drainXEvents()
     while (auto *event = xcb_poll_for_event(x11_)) {
         if (primarySelection_ && primarySelection_->handle(event)) { free(event); continue; }
         const auto type = event->response_type & 0x7f;
-        const auto watched = sourceWindow_ ? sourceWindow_ : pressed_.window;
-        if (type == XCB_DESTROY_NOTIFY && watched && reinterpret_cast<xcb_destroy_notify_event_t *>(event)->window == watched)
+        const auto watched = sourceWindow_ ? sourceWindow_ : selectionSource_ ? selectionSource_->host().window : pressed_.window;
+        if (type == XCB_DESTROY_NOTIFY && watched && (reinterpret_cast<xcb_destroy_notify_event_t *>(event)->window == watched
+            || (selectionSource_ && selectionSource_->watches(reinterpret_cast<xcb_destroy_notify_event_t *>(event)->window)))) {
+            Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "SOURCE_DESTROYED"}});
             invalidate("TargetInvalidated");
+        }
+        if (type == XCB_REPARENT_NOTIFY && watched && selectionSource_
+            && selectionSource_->watches(reinterpret_cast<xcb_reparent_notify_event_t *>(event)->window)) {
+            Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "SOURCE_REPARENTED"}});
+            invalidate("TargetInvalidated");
+        }
+        if (type == XCB_UNMAP_NOTIFY && watched && selectionSource_
+            && selectionSource_->watches(reinterpret_cast<xcb_unmap_notify_event_t *>(event)->window)) {
+            Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "SOURCE_UNMAPPED"}});
+            invalidate("TargetInvalidated");
+        }
         if (type == XCB_PROPERTY_NOTIFY && watched) {
             const auto *change = reinterpret_cast<xcb_property_notify_event_t *>(event);
+            if (selectionSource_ && selectionSource_->watches(change->window) && !selectionSource_->valid()) {
+                Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "SOURCE_IDENTITY_CHANGED"}});
+                invalidate("TargetInvalidated");
+            }
             if (change->window == root_ && change->atom == activeAtom_) {
                 const auto active = property(root_, activeAtom_);
-                if (active != watched && !windowIsOurs(active)) invalidate("TargetInvalidated");
+                if (active != watched && !windowIsOurs(active)) {
+                    Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "ACTIVE_HOST_CHANGED"}});
+                    invalidate("TargetInvalidated");
+                }
             }
         }
         free(event);
@@ -615,12 +647,29 @@ void Agent::beginSelection(int button, int horizontal, int vertical, const QStri
     debounce_.stop();
     candidate_ = QUuid::createUuid().toString(QUuid::WithoutBraces);
     pressed_ = foreground();
+    if (!selectionSource_ || !selectionSource_->bind(pressed_.window, horizontal, vertical)) {
+        Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_BINDING_UNAVAILABLE"}});
+        candidate_.clear();
+        pressed_ = {};
+        return;
+    }
+    pressed_ = selectionSource_->document();
+    if (pressed_.pid == getpid() || pressed_.pid == getppid()) {
+        candidate_.clear(); pressed_ = {}; selectionSource_->clear(); return;
+    }
+    if (selectionSource_->embedded())
+        Log::write(Log::Level::Debug, "capture.source.bound", {{"code", "EMBEDDED_DOCUMENT"}});
     pressedAt_ = observedAt ? observedAt : Accessibility::monotonicMs();
     if (!timestamp && primarySelection_) primarySelection_->arm();
-    if (hidden_.contains(pressed_.executable)) {
+    if (hidden_.contains(pressed_.executable) || hidden_.contains(selectionSource_->host().executable)) {
         Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_HIDDEN"}}); pressed_ = {};
     }
-    if (pressed_.pid <= 0) { Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_UNAVAILABLE"}}); return; }
+    if (pressed_.pid <= 0) {
+        Log::write(Log::Level::Debug, "capture.candidate.ignored", {{"code", "SOURCE_UNAVAILABLE"}});
+        candidate_.clear();
+        selectionSource_->clear();
+        return;
+    }
     accessibility_.beginCapture(pressed_.pid, pressedAt_, candidate_, horizontal, vertical);
     Log::write(Log::Level::Debug, "capture.gesture.press", {{"code", fromDde ? "DDE" : "XRECORD"}});
     send("Candidate", {{"session_generation", session_}, {"candidate_id", candidate_}});
@@ -640,6 +689,11 @@ void Agent::endSelection(int button, int horizontal, int vertical, const QString
     if (!enabled_ || (fromDde && (selectionBackend_ != "dde" || area != area_)) || (!fromDde && selectionBackend_ != "x11") || button != 1 || pressed_.pid <= 0) return;
     horizontal_ = horizontal;
     vertical_ = vertical;
+    if (selectionSource_ && selectionSource_->embedded()
+        && (!readSourceCurrent() || !selectionSource_->containsPoint(horizontal, vertical))) {
+        invalidate("TargetInvalidated");
+        return;
+    }
     Log::write(Log::Level::Debug, "capture.gesture.release", {{"code", fromDde ? "DDE" : "XRECORD"}});
     captureDeadline_ = (observedAt ? observedAt : Accessibility::monotonicMs()) + 1200;
     debounce_.start(60);

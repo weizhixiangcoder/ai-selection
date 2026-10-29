@@ -4,6 +4,7 @@
 #include "primaryselection.h"
 #include "x11gesture.h"
 #include "fcitxwriter.h"
+#include "x11selectionsource.h"
 #include <QTimer>
 #include <QSet>
 #include <xcb/xcb.h>
@@ -42,15 +43,17 @@ private:
     void finishFcitx(const QString &status);
     void cancelFcitx();
     bool writeSourceAlive() const;
+    bool readSourceCurrent() const;
     quint32 property(quint32 window, quint32 atom) const;
     bool pointerIsOurs() const;
     bool windowIsOurs(quint32 window) const;
-    struct Foreground { qint64 pid = 0; quint32 window = 0; QString executable; QString startTime; };
+    using Foreground = X11SourceIdentity;
     Foreground foreground() const;
     Channel channel_;
     Accessibility accessibility_;
     std::unique_ptr<X11GestureSource> x11Gesture_;
     std::unique_ptr<PrimarySelection> primarySelection_;
+    std::unique_ptr<X11SelectionSource> selectionSource_;
     QTimer primaryTimeout_;
     QString generation_;
     QString monitorService_;

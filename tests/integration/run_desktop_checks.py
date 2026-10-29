@@ -186,6 +186,7 @@ def inside(build):
         subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=20)
         subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
         subprocess.run([str(build / "primary-selection-tests")], check=True, timeout=20)
+        subprocess.run([str(build / "x11-source-tests")], check=True, timeout=20)
         subprocess.run([str(build / "x11-gesture-tests")], check=True, timeout=30)
         terminate(fixture)
         fixture = None

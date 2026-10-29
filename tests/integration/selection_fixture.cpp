@@ -5,6 +5,7 @@
 #include <QLineEdit>
 #include <QPlainTextEdit>
 #include <QTimer>
+#include <QTextStream>
 #include <QVBoxLayout>
 #include <QWidget>
 
@@ -36,6 +37,14 @@ public:
     explicit SyntheticControl(QLineEdit *edit, const QList<QLineEdit *> &controls, QPlainTextEdit *viewport)
         : edit_(edit), controls_(controls), viewport_(viewport) { }
 public slots:
+    uint UnboundPopup()
+    {
+        auto *popup = new QWidget;
+        popup->setAttribute(Qt::WA_DeleteOnClose);
+        popup->resize(300, 60);
+        popup->show();
+        return uint(popup->winId());
+    }
     void Select()
     {
         edit_->deselect();
@@ -89,6 +98,7 @@ public slots:
         const auto point = edit_->mapToGlobal(edit_->rect().center());
         return {{"x", point.x()}, {"y", point.y()}};
     }
+    qulonglong SourceWindow() const { return edit_->window()->winId(); }
     QVariantMap ControlPoint(const QString &name) const
     {
         QWidget *target = nullptr;
@@ -108,6 +118,20 @@ int main(int argc, char **argv)
 {
     Selection::configureHighDpi();
     QApplication application(argc, argv);
+    if (application.arguments().contains("--embedded-shell")) {
+        QWidget shell;
+        QWidget sibling;
+        QWidget container(&shell);
+        shell.resize(1100, 800);
+        sibling.resize(1100, 800);
+        container.setGeometry(0, 0, 1100, 800);
+        container.show();
+        shell.show();
+        QTextStream(stdout) << qulonglong(shell.winId()) << Qt::endl;
+        QTextStream(stdout) << qulonglong(sibling.winId()) << Qt::endl;
+        QTextStream(stdout) << qulonglong(container.winId()) << Qt::endl;
+        return application.exec();
+    }
     const bool desktopServices = application.arguments().contains("--desktop-services");
     if (desktopServices && qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1") return 64;
     SyntheticDesktop desktop;
@@ -135,6 +159,11 @@ int main(int argc, char **argv)
     auto *viewport = new QPlainTextEdit("SAFE_VIEWPORT_TEXT");
     viewport->setAccessibleName("safe-viewport");
     layout->addWidget(viewport);
+    if (application.arguments().contains("--guard-layout")) {
+        window.resize(1000, 700);
+        window.move(0, 0);
+        layout->setContentsMargins(11, 11, 350, 170);
+    }
     SyntheticControl control(editable, {editable, readOnly, password}, viewport);
     if (qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1") {
         auto bus = QDBusConnection::sessionBus();

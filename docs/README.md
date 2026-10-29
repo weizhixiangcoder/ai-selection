@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+本轮来源修复：[X11宿主/嵌入正文双来源绑定](design/16-x11-embedded-source-binding.md)，对应D18/ADR-029/T34。读取来源已实现，保留未关联浮窗拒绝及嵌入写回禁用；WPS/PDF完整兼容状态见[06章](design/06-implementation-status.md)，不以绑定成功替代入口验收。
+
 最新0.1.11：[连续兼容取词](design/15-continuous-compatibility-capture.md)改为首次风险同意持久化，后续非阻塞提示；设置可撤回，关闭兼容清除同意，写回确认独立保留。
 
 0.1.10：[Fcitx5兼容写回](design/14-fcitx-compatible-writeback.md)已按用户批准接入。取词仍独立于输入法，兼容提交与认证事务替换/独立插入分开；旧UOS研究结论按当时基线保留，不覆盖本轮限定例外。
@@ -8,7 +10,7 @@
 
 ## 阅读顺序
 
-最新现场对照：[已打开PDF/WPS的Qt PRIMARY/XCB比较](research/live-pdf-wps-primary-comparison.md)。用户授权的同次手势实测已定位WPS外壳/嵌入正文来源及临时浮窗阻断；Reader仍无新PRIMARY。运行代码未修复，下一步来源绑定方案待评审，参见项目根`workflow-state.yaml`。
+最新现场对照：[已打开PDF/WPS的Qt PRIMARY/XCB比较与修复续篇](research/live-pdf-wps-primary-comparison.md)。初始调查定位WPS外壳/正文来源与浮窗失效；获批来源实现见16章，Reader仍无新PRIMARY。历史调查与当前实现分节记录，参见项目根`workflow-state.yaml`。
 
 UOS AI专项复核：[PDF/WPS自动划词与OCR/文件解析的区别](research/uos-ai-pdf-wps-capture-audit.md)。源码存在不等于目标版本兼容认证；本轮为只读审查，不改变运行能力。
 

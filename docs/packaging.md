@@ -1,5 +1,11 @@
 # Debian 打包说明
 
+## 22. 0.1.11 X11嵌入来源修复
+
+- 不新增运行依赖；XRes/XCB沿用已有依赖。新增`x11-source-tests`仅在测试构建中生成，不安装到主包；快照附加capture_window，不改变用户配置和凭据存储。
+- 版本仍0.1.11；本片构建与测试使用现有临时Fcitx SDK前缀，不把它标为`dpkg-buildpackage -us -uc -j8`原命令已通过。本片不自动安装包或重启用户应用；用户安装后需自行退出旧AI划词后台再启动。
+- 来源绑定子集不等于WPS/Reader已恢复，现场限制及验证结果见[实现状态](design/06-implementation-status.md)。不因取词修复启用嵌入来源写回。
+
 ## 21. 0.1.11 连续兼容取词
 
 - 依赖不变；首次风险同意只存用户配置`capture/primaryCompatibilityAcknowledged`，不安装配置或将旧版单选区同意迁移为长期许可；关闭兼容或在设置撤回会清除同意。

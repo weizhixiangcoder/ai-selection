@@ -27,6 +27,25 @@ def check(name, condition, detail):
 
 requirement_ids = {row["id"] for row in requirements}
 capture = contract["selection_capture"]
+embedded = capture["embedded_source"]
+check(
+    "embedded_source_read_only_guards",
+    embedded["implemented"] and embedded["maximum_hit_depth"] == 32
+    and embedded["host_identity"] == "managed_window_xres_pid_executable_start_time"
+    and embedded["document_identity"] == "event_coordinate_hit_chain_xres_pid_executable_start_time"
+    and embedded["source_window"] == "managed_host" and embedded["capture_window"] == "bound_document"
+    and all(embedded[field] for field in (
+        "both_hidden_policies_required", "viewable_parent_chain_required",
+        "actual_release_hit_revalidated_before_read_and_reply", "owner_return_rejected",
+        "unmap_reparent_destroy_terminal"))
+    and not any(embedded[field] for field in (
+        "unbound_popup_allowed", "sibling_process_exception", "fcitx_lease_allowed",
+        "wps_full_compatibility_verified", "reader_interface_gap_resolved"))
+    and "D18." in design["02-detailed-design.md"] and "T34." in design["03-verification-and-delivery.md"]
+    and "ADR-029" in design["05-decisions-and-risks.md"]
+    and (ROOT / "16-x11-embedded-source-binding.md").exists(),
+    "event-coordinate/XRes host-document binding, terminal structural guards, no popup/write or full-host claims",
+)
 check(
     "fresh_primary_safety",
     capture["preferred"] == "atspi" and capture["fallback"] == "fresh_primary_utf8"
@@ -137,7 +156,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 33, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 34, f"{len(acceptance_ids)} test groups")
 
 uos_review = contract["uos_ai_review"]
 check(

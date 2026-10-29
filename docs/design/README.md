@@ -1,6 +1,6 @@
 # AI 划词：整体架构与详细设计
 
-2026-10-29新增[已打开PDF/WPS现场对照](../research/live-pdf-wps-primary-comparison.md)：Qt/XCB均能取得WPS新鲜PRIMARY，产品因外壳/正文身份和临时浮窗失效拒绝；Reader无新选区。运行代码保持0.1.11，修复草案待评审，最新事实与后续工作见06章及项目根`workflow-state.yaml`。
+2026-10-29用户批准后实现[X11宿主/正文来源绑定](16-x11-embedded-source-binding.md)：以真实父链/XRes及原手势坐标分离两种身份，嵌入来源只读、未关联浮窗仍拒绝。[现场对照与修复续篇](../research/live-pdf-wps-primary-comparison.md)区分历史故障及当前产品复测；不标记WPS/Reader全量兼容通过，最新事实与后续工作见06章及项目根`workflow-state.yaml`。
 
 **最新0.1.11**：[连续兼容取词](15-continuous-compatibility-capture.md)/D17/ADR-028/T33。首次明确风险同意持久保存，设置可撤回，关闭兼容即清除，后续非阻塞提示；覆盖旧D14/ADR-025逐选区确认。所有取词/请求守卫及Fcitx写回确认保持。
 
@@ -31,6 +31,7 @@
 | [PRIMARY兼容修复](12-crow-primary-compatibility.md) | 0.1.9独立兼容路径、隐私未核实确认、默认浏览器证据与WPS/PDF剩余阻塞 |
 | [UOS AI源码与方案增强](13-uos-ai-technical-enhancement.md) | 固定基线源码事实、可借鉴机制、非输入法/条件事务限制及后续验证计划；非实现完成声明 |
 | [Fcitx5兼容写回](14-fcitx-compatible-writeback.md) | 最新用户批准例外、随包桥、原上下文提交、使用与验证边界 |
+| [X11嵌入正文来源绑定](16-x11-embedded-source-binding.md) | D18/ADR-029/T34、真实父链与XRes、只读来源、边界回归及剩余宿主阻塞 |
 
 0.1.2时用户以PRD6.1限制范围，记录保留在V08/D12；0.1.8最新要求按第8/9/10章补齐，因此将8.11内置技能菜单排序/显隐、Prompt编辑及隐私设置纳入编码，不新增任意自定义技能或OCR。先前历史/端云能力仍是未完成需求；替换/插入仍属本期发布阻塞，不能以此次调整延期或假称完成。
 

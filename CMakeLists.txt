@@ -37,6 +37,7 @@ target_link_libraries(selection-accessibility PUBLIC selection-core PkgConfig::A
 add_executable(ai-selection-agent src/selection-agent/main.cpp
     src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h
     src/selection-agent/primaryselection.cpp src/selection-agent/primaryselection.h
+    src/selection-agent/x11selectionsource.cpp src/selection-agent/x11selectionsource.h
     src/selection-agent/agent.cpp src/selection-agent/agent.h
     src/selection-agent/x11gesture.cpp src/selection-agent/x11gesture.h)
 target_link_libraries(ai-selection-agent PRIVATE selection-core selection-accessibility Qt6::DBus PkgConfig::XCB PkgConfig::X11_HOOK)
@@ -128,6 +129,10 @@ if(BUILD_TESTING)
     add_executable(primary-selection-tests tests/integration/primary_selection_tests.cpp
         src/selection-agent/primaryselection.cpp src/selection-agent/primaryselection.h)
     target_link_libraries(primary-selection-tests PRIVATE selection-core Qt6::Test PkgConfig::XCB)
+    add_executable(x11-source-tests tests/integration/x11_source_tests.cpp
+        src/selection-agent/x11selectionsource.cpp src/selection-agent/x11selectionsource.h)
+    target_include_directories(x11-source-tests PRIVATE src)
+    target_link_libraries(x11-source-tests PRIVATE Qt6::Test PkgConfig::XCB)
     if(SELECTION_ENABLE_DESKTOP_TESTS)
         find_package(Python3 REQUIRED COMPONENTS Interpreter)
         find_program(XEPHYR_PROGRAM Xephyr REQUIRED)

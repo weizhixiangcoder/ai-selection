@@ -52,6 +52,17 @@ public slots:
     QString RegisterFullScreen() { ++registrations; return area; }
     bool UnregisterArea(const QString &) { return true; }
 };
+class CountingWriteBridge : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.deepin.AISelection.FcitxBridge1")
+public:
+    int captures = 0;
+    int commits = 0;
+public slots:
+    QString Capture(const QString &, const QString &) { ++captures; return QString(32, QChar('a')); }
+    QString Commit(const QString &, const QString &) { ++commits; return "COMMIT_SENT"; }
+    QString Cancel(const QString &) { return "CANCELLED"; }
+};
 class DesktopGuardTests : public QObject {
     Q_OBJECT
 private slots:
@@ -202,7 +213,7 @@ private slots:
         QVERIFY(find("PolicyAck").value("payload").toObject().value("enabled").toBool());
         QTRY_VERIFY_WITH_TIMEOUT(find("Capabilities").value("payload").toObject().value("dde_mouse").toBool(), 5000);
         QProcess fixture;
-        fixture.start(QFileInfo(agentExecutable).dir().filePath("selection-fixture"));
+        fixture.start(QFileInfo(agentExecutable).dir().filePath("selection-fixture"), {"--guard-layout"});
         QVERIFY(fixture.waitForStarted());
         QTRY_VERIFY_WITH_TIMEOUT(bus.interface()->isServiceRegistered("internal.SelectionFixture").value(), 5000);
         QTest::qWait(900);
@@ -215,18 +226,9 @@ private slots:
             free(reply);
             return result;
         };
-        const auto pidAtom = atom("_NET_WM_PID");
-        auto *tree = xcb_query_tree_reply(connection, xcb_query_tree(connection, root), nullptr);
-        QVERIFY(tree);
-        xcb_window_t source = XCB_WINDOW_NONE;
-        for (int index = 0; index < xcb_query_tree_children_length(tree); ++index) {
-            const auto window = xcb_query_tree_children(tree)[index];
-            auto *reply = xcb_get_property_reply(connection, xcb_get_property(connection, false, window, pidAtom, XCB_ATOM_CARDINAL, 0, 1), nullptr);
-            if (reply && reply->format == 32 && xcb_get_property_value_length(reply) == 4
-                && *static_cast<quint32 *>(xcb_get_property_value(reply)) == quint32(fixture.processId())) source = window;
-            free(reply);
-        }
-        free(tree);
+        const auto sourceReply = bus.call(QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "SourceWindow"));
+        QVERIFY(sourceReply.type() == QDBusMessage::ReplyMessage);
+        const xcb_window_t source = sourceReply.arguments().first().toULongLong();
         QVERIFY(source);
         const auto activeAtom = atom("_NET_ACTIVE_WINDOW");
         xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &source);
@@ -336,8 +338,8 @@ private slots:
         const auto pointReply = bus.call(pointCall);
         QVERIFY(pointReply.type() == QDBusMessage::ReplyMessage);
         const auto point = qdbus_cast<QVariantMap>(pointReply.arguments().first());
-        const int horizontal = point.value("x").toInt();
-        const int vertical = point.value("y").toInt();
+        int horizontal = point.value("x").toInt();
+        int vertical = point.value("y").toInt();
         QVERIFY(horizontal > 0 && vertical > 0);
         monitor.ButtonPress(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
         QTest::qWait(40);
@@ -395,6 +397,114 @@ private slots:
         QTest::qWait(40);
         monitor.ButtonRelease(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
         QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty(), 5000);
+        messages.clear();
+        QProcess shell;
+        shell.start(QFileInfo(agentExecutable).dir().filePath("selection-fixture"), {"--embedded-shell"});
+        QVERIFY(shell.waitForStarted());
+        QVERIFY(shell.waitForReadyRead(5000));
+        const auto wrapper = shell.readLine().trimmed().toUInt();
+        QVERIFY(wrapper);
+        if (!shell.canReadLine()) QVERIFY(shell.waitForReadyRead(5000));
+        QVERIFY(shell.readLine().trimmed().toUInt());
+        if (!shell.canReadLine()) QVERIFY(shell.waitForReadyRead(5000));
+        const auto container = shell.readLine().trimmed().toUInt();
+        QVERIFY(container);
+        xcb_map_window(connection, container);
+        xcb_reparent_window(connection, source, container, 0, 0);
+        xcb_map_window(connection, source);
+        xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &wrapper);
+        xcb_flush(connection);
+        QTest::qWait(150);
+        const auto embeddedPointReply = bus.call(pointCall);
+        QVERIFY(embeddedPointReply.type() == QDBusMessage::ReplyMessage);
+        const auto embeddedPoint = qdbus_cast<QVariantMap>(embeddedPointReply.arguments().first());
+        horizontal = embeddedPoint.value("x").toInt();
+        vertical = embeddedPoint.value("y").toInt();
+        process.readAllStandardError();
+        CountingWriteBridge writeBridge;
+        QVERIFY(bus.registerService("org.deepin.AISelection.FcitxBridge1"));
+        QVERIFY(bus.registerObject("/org/deepin/AISelection/FcitxBridge1", &writeBridge, QDBusConnection::ExportAllSlots));
+        messages.clear();
+        monitor.ButtonPress(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTest::qWait(40);
+        QVERIFY(bus.call(primaryCall).type() == QDBusMessage::ReplyMessage);
+        QTest::qWait(40);
+        monitor.ButtonRelease(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTRY_VERIFY2_WITH_TIMEOUT(!find("SelectionReady").isEmpty() || !find("SelectionRejected").isEmpty(),
+            process.readAllStandardError().constData(), 5000);
+        const auto embedded = find("SelectionReady").value("payload").toObject();
+        QVERIFY2(!embedded.isEmpty(), qPrintable(QJsonDocument(find("SelectionRejected")).toJson()));
+        QCOMPARE(embedded.value("pid").toInt(), int(fixture.processId()));
+        QCOMPARE(embedded.value("source_window").toDouble(), double(wrapper));
+        QCOMPARE(embedded.value("capture_window").toDouble(), double(source));
+        QCOMPARE(embedded.value("text").toString(), QStringLiteral("SAFE_PRIMARY 中文 terminal/browser synthetic text"));
+        QTest::qWait(150);
+        QVERIFY(find("FcitxCapability").isEmpty());
+        QCOMPARE(writeBridge.captures, 0);
+        QVERIFY(channel.send(envelope("FcitxCommit", generation, {{"session_generation", "compat"},
+            {"selection_id", embedded.value("selection_id")}, {"transaction_id", "embedded-write-denied"}, {"text", "must-not-write"}})));
+        QTRY_COMPARE(find("FcitxOutcome").value("payload").toObject().value("code").toString(), "WRITE_REJECTED");
+        QCOMPARE(writeBridge.commits, 0);
+        messages.clear();
+        xcb_unmap_window(connection, source);
+        xcb_map_window(connection, source);
+        xcb_flush(connection);
+        QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
+        QTest::qWait(150);
+        QVERIFY(find("SelectionReady").isEmpty());
+        messages.clear();
+        monitor.ButtonPress(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTest::qWait(40);
+        monitor.ButtonRelease(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTest::qWait(20);
+        xcb_unmap_window(connection, container);
+        xcb_map_window(connection, container);
+        xcb_flush(connection);
+        QVERIFY(bus.call(delayedCall).type() == QDBusMessage::ReplyMessage);
+        QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
+        QTest::qWait(600);
+        QVERIFY(find("SelectionReady").isEmpty());
+        messages.clear();
+        monitor.ButtonPress(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTest::qWait(40);
+        QVERIFY(bus.call(primaryCall).type() == QDBusMessage::ReplyMessage);
+        QTest::qWait(40);
+        monitor.ButtonRelease(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty(), 5000);
+        messages.clear();
+        xcb_reparent_window(connection, container, root, 0, 0);
+        xcb_reparent_window(connection, container, wrapper, 0, 0);
+        xcb_map_window(connection, container);
+        xcb_flush(connection);
+        QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
+        QVERIFY(find("SelectionReady").isEmpty());
+        messages.clear();
+        monitor.ButtonPress(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTest::qWait(40);
+        QVERIFY(bus.call(primaryCall).type() == QDBusMessage::ReplyMessage);
+        monitor.ButtonRelease(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
+        QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionReady").isEmpty(), 5000);
+        auto popupCall = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "UnboundPopup");
+        const auto popupReply = bus.call(popupCall);
+        QVERIFY(popupReply.type() == QDBusMessage::ReplyMessage);
+        const auto popup = popupReply.arguments().first().toUInt();
+        QVERIFY(popup);
+        messages.clear();
+        xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &popup);
+        xcb_flush(connection);
+        QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
+        xcb_change_property(connection, XCB_PROP_MODE_REPLACE, root, activeAtom, XCB_ATOM_WINDOW, 32, 1, &wrapper);
+        xcb_flush(connection);
+        QTest::qWait(150);
+        QVERIFY(find("SelectionReady").isEmpty());
+        QCOMPARE(writeBridge.captures, 0);
+        QCOMPARE(writeBridge.commits, 0);
+        bus.unregisterObject("/org/deepin/AISelection/FcitxBridge1");
+        bus.unregisterService("org.deepin.AISelection.FcitxBridge1");
+        xcb_reparent_window(connection, source, root, 0, 0);
+        xcb_flush(connection);
+        shell.terminate();
+        QVERIFY(shell.waitForFinished());
         fixture.terminate();
         QVERIFY(fixture.waitForFinished(2000));
         QTRY_VERIFY(!find("TargetInvalidated").isEmpty());

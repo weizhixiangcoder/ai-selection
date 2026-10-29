@@ -1,27 +1,42 @@
 parent_jira_key: null
-mode: test
+mode: bugfix
 current_role: Coordinator
-completed_stage: live_pdf_wps_primary_comparison
+completed_stage: embedded_source_implementation_and_live_recheck
 status: ready_for_review
-baseline_commit: 40305a0
+baseline_commit: 78c340c
 runtime_version: 0.1.11
+verification:
+  build: passed
+  ctest: 11_of_11_passed
+  source_boundary_cases: 15_of_15_passed
+  agent_guard_cases: 7_of_7_passed
+  design_contract: 37_of_37_passed
+  independent_static_review: no_remaining_blocker_in_source_slice
+  real_wps_visible_anchor: not_passed
+  real_reader_retested: false
+  debian_full_build_run: false
 date: 2026-10-29
-next_role: Architect
+next_role: Coordinator
 reviewed_artifacts:
   - docs/research/uos-ai-pdf-wps-capture-audit.md
   - docs/research/live-pdf-wps-primary-comparison.md
   - docs/design/13-uos-ai-technical-enhancement.md
+  - docs/design/16-x11-embedded-source-binding.md
 artifacts:
   - docs/research/live-pdf-wps-primary-comparison.md
   - docs/design/06-implementation-status.md
+  - src/selection-agent/x11selectionsource.cpp
+  - tests/integration/x11_source_tests.cpp
+  - docs/design/design-contract.json
 decisions:
   - Live tests are authorized only in the already-open PDF and WPS applications.
-  - WPS Qt and XCB read the same fresh PRIMARY; product source guards reject the embedded document.
+  - The approved source slice now separates managed host and embedded document using event coordinates, real ancestry and XRes PID verification.
+  - Embedded sources do not acquire Fcitx leases; unbound same-PID popups remain rejected.
+  - Source binding passes live WPS checks, but intended selection gestures have not passed the stable visible-anchor acceptance.
   - Reader highlighting does not publish a fresh PRIMARY; stale WPS data must remain unread.
-  - Production code and safety contracts remain unchanged pending source-binding design review.
+  - Design D18, ADR-029, T34 and the contract record the approved implementation and remaining limits.
 open_questions:
-  - Review separate managed-host and embedded-document identities with XRes verification.
-  - Establish a verifiable WPS selection-toolbar relationship; same PID or leader is insufficient.
+  - Establish a verifiable WPS document-selection-toolbar relationship and bounded event timing; same PID or leader is insufficient.
   - Reader still needs a supported selection interface or separately approved fallback.
 prohibited_actions:
   - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
