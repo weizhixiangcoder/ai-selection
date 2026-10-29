@@ -1,5 +1,10 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Extend the E1 private-Agent regressions with release-first late PRIMARY
+    revisions in strict privacy mode and password controls. Verify rejection,
+    candidate/session binding and no PRIMARY conversion; no runtime changes
+    or new installed WPS acceptance claim.
+
   * Start the user-authorized UOS-inspired DOCX validation loop. Wake the active,
     released candidate on fresh PRIMARY revisions through existing guarded
     capture, serialize reads and retain deadlines. Add event/agent regressions

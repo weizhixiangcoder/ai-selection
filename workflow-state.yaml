@@ -18,6 +18,10 @@ verification:
   e1_system_install: twice_denied_pkexec_exit_127_Not_authorized
   e1_installed_hashes_match_new_deb: false
   e1_real_docx_acceptance: not_started_requires_normal_admin_install
+  e1_late_privacy_negative_tests: strict_and_password_release_first_wakeup_rejected_without_primary_conversion
+  e1_late_privacy_target: 7_of_7_passed_14_618_seconds
+  e1_late_privacy_ctest: 11_of_11_passed_75_63_seconds
+  e1_late_privacy_product_sources: unchanged_since_8e82fe3_original_deb_preserved
   build: passed
   ctest: this_slice_11_of_11_passed_74_11_seconds
   prior_timing_only_ctest: 11_of_11_passed_76_64_seconds

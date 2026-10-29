@@ -400,6 +400,30 @@ private slots:
         compatibilityGesture();
         QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionRejected").isEmpty(), 5000);
         QVERIFY(find("SelectionReady").isEmpty());
+        auto delayedPrimaryRejected = [&](int pointX, int pointY, const QString &session, const QString &error) {
+            messages.clear();
+            process.readAllStandardError();
+            monitor.ButtonPress(1, pointX, pointY, "0123456789abcdef0123456789abcdef");
+            QTest::qWait(40);
+            monitor.ButtonRelease(1, pointX, pointY, "0123456789abcdef0123456789abcdef");
+            QTest::qWait(90);
+            QVERIFY(find("SelectionReady").isEmpty());
+            QVERIFY(bus.call(primaryCall).type() == QDBusMessage::ReplyMessage);
+            QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionRejected").isEmpty(), 5000);
+            const auto rejection = find("SelectionRejected").value("payload").toObject();
+            const auto candidate = find("Candidate").value("payload").toObject();
+            QVERIFY(!candidate.value("candidate_id").toString().isEmpty());
+            QCOMPARE(rejection.value("candidate_id"), candidate.value("candidate_id"));
+            QCOMPARE(rejection.value("session_generation").toString(), session);
+            QVERIFY(!rejection.value("error").toString().isEmpty());
+            if (!error.isEmpty()) QCOMPARE(rejection.value("error").toString(), error);
+            const auto lateLog = process.readAllStandardError();
+            QVERIFY(lateLog.contains("capture.primary.wakeup"));
+            QVERIFY(!lateLog.contains("capture.primary.convert.request"));
+            QTest::qWait(150);
+            QVERIFY(find("SelectionReady").isEmpty());
+        };
+        delayedPrimaryRejected(900, 650, "strict", {});
         QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"primary_compatibility", true}, {"session_generation", "compat"}})));
         QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "compat");
         auto passwordCall = QDBusMessage::createMethodCall("internal.SelectionFixture", "/fixture", "internal.SelectionFixture", "ControlPoint");
@@ -416,6 +440,7 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!find("SelectionRejected").isEmpty(), 5000);
         QCOMPARE(find("SelectionRejected").value("payload").toObject().value("error").toString(), "POLICY_BLOCKED");
         QVERIFY(find("SelectionReady").isEmpty());
+        delayedPrimaryRejected(passwordPoint.value("x").toInt(), passwordPoint.value("y").toInt(), "compat", "POLICY_BLOCKED");
         messages.clear();
         monitor.ButtonPress(1, horizontal, vertical, "0123456789abcdef0123456789abcdef");
         QTest::qWait(40);

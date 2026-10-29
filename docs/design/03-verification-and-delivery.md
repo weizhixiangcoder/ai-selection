@@ -2,7 +2,7 @@
 
 ### T36. PRIMARY新revision事件唤醒
 
-私有X11中验证owner通知无正文、重复revision去重、伪造SendEvent及CLIPBOARD事件不唤醒；实际私有Agent在释放后延迟PRIMARY到达时产生`capture.primary.wakeup`且只有一次Ready，并核对candidate/session、正文、方法及隐私标记。直接编译Agent的确定性测试验证零延时安排并实际读取、在途合并与拒绝、取消/锁屏/禁用/源unmap、旧回包/新候选和完成终态；四种调度/合并/策略/新鲜度变异均应失败。保留原来严格模式/密码负例，二者释放后迟到revision版本及真实慢AT-SPI取消尚待补，不宣称全交错覆盖。DOCX真实入口必须另经构建、安装及现场验证，不能由夹具推导。详见[长程记录](../research/uos-wps-docx-long-run.md)。
+私有X11中验证owner通知无正文、重复revision去重、伪造SendEvent及CLIPBOARD事件不唤醒；实际私有Agent在释放后延迟PRIMARY到达时产生`capture.primary.wakeup`且只有一次Ready，并核对candidate/session、正文、方法及隐私标记。直接编译Agent的确定性测试验证零延时安排并实际读取、在途合并与拒绝、取消/锁屏/禁用/源unmap、旧回包/新候选和完成终态；四种调度/合并/策略/新鲜度变异均应失败。严格模式与密码控件另测先释放90ms后才发布新revision：确实唤醒但拒绝、不发PRIMARY转换、不发Ready，核对拒绝candidate/session及密码POLICY_BLOCKED；真实慢AT-SPI取消仍未覆盖，不宣称全交错覆盖。DOCX真实入口必须另经构建、安装及现场验证，不能由夹具推导。详见[长程记录](../research/uos-wps-docx-long-run.md)。
 
 ## 当前WPS取词修复验收范围（2026-10-29用户确认）
 
