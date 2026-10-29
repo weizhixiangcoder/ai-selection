@@ -8,6 +8,8 @@
 
 ## 阅读顺序
 
+最新现场对照：[已打开PDF/WPS的Qt PRIMARY/XCB比较](research/live-pdf-wps-primary-comparison.md)。用户授权的同次手势实测已定位WPS外壳/嵌入正文来源及临时浮窗阻断；Reader仍无新PRIMARY。运行代码未修复，下一步来源绑定方案待评审，参见项目根`workflow-state.yaml`。
+
 UOS AI专项复核：[PDF/WPS自动划词与OCR/文件解析的区别](research/uos-ai-pdf-wps-capture-audit.md)。源码存在不等于目标版本兼容认证；本轮为只读审查，不改变运行能力。
 
 安装后兼容性复核：[PDF/WPS取词失败实证](research/pdf-wps-capture-followup.md)。0.1.11重启后TXT恢复；Deepin Reader已确认可见拖选未发布PRIMARY且正文无AT-SPI Text，WPS隔离正文验证仍受首次许可弹窗阻挡；不把记录当成已修复。

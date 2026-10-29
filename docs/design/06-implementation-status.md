@@ -1,5 +1,12 @@
 # 06 实现状态与 AI 接手指南
 
+## 0.1.11 已打开PDF/WPS现场对照（2026-10-29）
+
+- 用户授权后，在已有窗口同次手势运行Qt PRIMARY与产品XCB对照、真实agent私有IPC观察，无模型请求/模拟复制/写回/文档修改。WPS正文发布新鲜PRIMARY，Qt/XCB均非空且内存比较相等；产品却返回`PRIMARY_IDENTITY_MISMATCH`并`TargetInvalidated`，没有`SelectionReady`。
+- 已定位WPS外壳活动窗口属于wpsoffice，实际嵌入正文和PRIMARY属于另一个wps进程；另有选区浮窗改变活动窗口。现有活动窗口单身份与严格同窗守卫分别阻断。不能只扩大PID祖先规则、取消失效或把相同leader当成原文档。
+- 已打开Reader中确认蓝色拖选高亮，但PRIMARY仍为旧WPS owner，无新revision，严格来源探针未读取旧正文；本轮不声称Qt返回空或所有PDF均不支持。正文AT-SPI缺口与前次记录一致。
+- 证据与待评审修复方案见[现场对照](../research/live-pdf-wps-primary-comparison.md)，协调状态见项目根`workflow-state.yaml`。运行代码/版本号/安全合同不变；WPS为已定位待修复，Reader仍未解决，均未通过产品可见入口验收。先评审宿主/正文双身份与临时浮窗关联，再补隔离回归和实现；该读取路径不自动授予Fcitx写回能力。
+
 ## 0.1.11 UOS AI的PDF/WPS专项审查（2026-10-29）
 
 - 固定参考提交`7d3d6af0`的Xorg自动入口仍为XRecord+Qt PRIMARY+100ms事件汇合，未见Reader/WPS通用高亮正文接口；WPS图片哨兵、输入法地址兼容和应用图标表均不等于正文取词认证。

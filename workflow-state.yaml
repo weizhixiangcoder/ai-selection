@@ -1,0 +1,30 @@
+parent_jira_key: null
+mode: test
+current_role: Coordinator
+completed_stage: live_pdf_wps_primary_comparison
+status: ready_for_review
+baseline_commit: 40305a0
+runtime_version: 0.1.11
+date: 2026-10-29
+next_role: Architect
+reviewed_artifacts:
+  - docs/research/uos-ai-pdf-wps-capture-audit.md
+  - docs/research/live-pdf-wps-primary-comparison.md
+  - docs/design/13-uos-ai-technical-enhancement.md
+artifacts:
+  - docs/research/live-pdf-wps-primary-comparison.md
+  - docs/design/06-implementation-status.md
+decisions:
+  - Live tests are authorized only in the already-open PDF and WPS applications.
+  - WPS Qt and XCB read the same fresh PRIMARY; product source guards reject the embedded document.
+  - Reader highlighting does not publish a fresh PRIMARY; stale WPS data must remain unread.
+  - Production code and safety contracts remain unchanged pending source-binding design review.
+open_questions:
+  - Review separate managed-host and embedded-document identities with XRes verification.
+  - Establish a verifiable WPS selection-toolbar relationship; same PID or leader is insufficient.
+  - Reader still needs a supported selection interface or separately approved fallback.
+prohibited_actions:
+  - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
+  - Do not change or save live documents, accept agreements, or restart user applications or services.
+  - Do not log selected text, content hashes, document titles, credentials, or model bodies.
+  - Do not loosen owner identity to sibling processes or enable writeback through the proposed read path.

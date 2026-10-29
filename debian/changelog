@@ -1,5 +1,10 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Compare Qt PRIMARY and product XCB reads in user-authorized live WPS/PDF
+    windows. Locate WPS embedded-source PID and selection-toolbar invalidation
+    failures; confirm Reader highlighting still publishes no fresh PRIMARY.
+    Record evidence and a source-binding proposal pending design review;
+    leave runtime code, safety guards and version unchanged.
   * Audit UOS AI PDF/WPS paths: distinguish PRIMARY-based selection from
     explicit image OCR, document parsing and Fcitx writeback. Record source
     evidence and reusable mechanisms without claiming a runtime fix.
@@ -18,7 +23,7 @@ ai-selection (0.1.11) UNRELEASED; urgency=medium
     isolated regressions. Pass the complete 11-group CTest suite.
     Synchronize the design contract, requirement links and usage documents.
 
- -- weizhixiang <weizhixiang@hygon.com>  Wed, 28 Oct 2026 14:26:00 +0800
+ -- weizhixiang <weizhixiang@hygon.com>  Thu, 29 Oct 2026 15:03:00 +0800
 
 ai-selection (0.1.10) UNRELEASED; urgency=medium
 

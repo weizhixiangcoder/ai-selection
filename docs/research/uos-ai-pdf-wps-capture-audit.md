@@ -1,5 +1,7 @@
 # UOS AI 的 PDF/WPS 取词能力专项核对
 
+后续动态验证：[已打开PDF/WPS的Qt/XCB对照](live-pdf-wps-primary-comparison.md)已在用户授权下完成。WPS新鲜PRIMARY可读，产品来源绑定/临时浮窗导致拒绝；Reader仍无新PRIMARY。以下保持本次源码审查的时点与范围，不用后续现场证据冒充UOS完整应用认证。
+
 日期：2026-10-29。审查本地`/home/wzx/uos-ai`，固定提交`7d3d6af0cc1b2ca0bd656df8762ac173db8e96cd`，工作区干净；本项目运行基线0.1.11。本轮仅源码审查，不启动UOS AI、不读取用户文档/选区、不修改取词代码，也不进行新的真实宿主兼容认证。
 
 本记录补充[已有Xorg审查](uos-ai-selection-audit.md)及[现场PDF/WPS复核](pdf-wps-capture-followup.md)。区分三种能力：**宿主当前选区、用户提供的图片OCR、用户提供的整份文件解析**；它们不是同一种授权和数据范围。
