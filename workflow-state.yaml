@@ -1,8 +1,8 @@
 parent_jira_key: null
-mode: test
+mode: design
 current_role: Coordinator
-completed_stage: minimal_wps_v1_timing_diagnostics_and_installed_trials
-status: ready_for_review
+completed_stage: user_confirmed_wps_writer_doc_docx_current_scope
+status: approved
 baseline_commit: 791ada4
 runtime_version: 0.1.11
 verification:
@@ -34,6 +34,12 @@ verification:
   debian_full_source_build_run: false
 date: 2026-10-29
 next_role: Architect_for_one_minimal_event_driven_experiment
+current_scope:
+  target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
+  excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
+  preserve_existing_other_application_regressions: true
+  full_original_prd_rewritten: false
+  new_runtime_verification_this_scope_update: false
 reviewed_artifacts:
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md
@@ -57,6 +63,10 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - User reports UOS AI works on deepin WPS DOCX but not PDF; match that current compatibility target, not all document formats.
+  - PDF is not a gate for this WPS Writer DOC/DOCX increment; retain original requirements and historical failures without claiming support.
+  - Prior WPS gesture evidence did not certify DOC/DOCX format; explicitly verify actual format before counting future DOCX acceptance.
+  - This scope update is documentation-only and does not approve comprehensive changes or prove UOS AI compatibility on this machine.
   - User requires research and design confirmation before any further production code modification.
   - User approved minimal feasibility validation before comprehensive changes; begin with V1 safe acquisition timing only.
   - This slice only adds opt-in redacted timing diagnostics and tests; no capture ordering, source guard, snapshot retention or writeback behavior changes.
@@ -77,7 +87,7 @@ open_questions:
   - First establish whether capture can complete while the original source is valid; if not, evaluate an approved host bridge instead of relaxing acquisition guards.
   - This slice full regressions passed once; prior isolated desktop failures remain historical risks, not fixed by timing diagnostics.
   - Establish a verifiable WPS document-selection-toolbar relationship and bounded event timing; same PID or leader is insufficient.
-  - Reader still needs a supported selected-text interface or separately approved fallback; extending PRIMARY timeout cannot create that interface.
+  - Reader/PDF interface gaps remain historical deferred work, not a prerequisite for this WPS Writer DOC/DOCX increment.
   - A read-only snapshot lifecycle across focus changes is an alternative requiring separate design review, not an implemented exception.
 prohibited_actions:
   - Do not expand beyond V1 timing diagnostics or alter capture contracts before safe acquisition feasibility is established and implementation scope reviewed.

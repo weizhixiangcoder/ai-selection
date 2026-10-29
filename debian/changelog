@@ -1,5 +1,10 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Record the user-confirmed WPS Writer DOC/DOCX selection target, prioritizing
+    DOCX. Exclude PDF from this increment's acceptance gate, retain original
+    requirements and historical failures, and require format-specific evidence.
+    Documentation only; no runtime or new compatibility claims.
+
   * Add opt-in redacted monotonic/X11 timing diagnostics and privacy regressions
     for the approved minimal WPS feasibility gate. Observe PRIMARY publication,
     conversion and focus invalidation without changing capture order, guards,

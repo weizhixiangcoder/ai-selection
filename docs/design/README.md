@@ -1,5 +1,7 @@
 # AI 划词：整体架构与详细设计
 
+最新范围（2026-10-29）：用户明确当前兼容目标为WPS文字DOC/DOCX（优先DOCX），与其观察到的UOS AI体验一致；PDF不作为本轮门槛，不扩展OCR/复制等路径。原始需求及历史失败保留，详见[实施状态](06-implementation-status.md)与[验收范围](03-verification-and-delivery.md)。先最小验证再扩改，当前未宣称DOCX已通过。
+
 2026-10-29用户要求暂停无方案代码修改，先完成[Linux WPS方案调查与评审](../research/wps-linux-selection-plan-review.md)，配套[GitHub源码证据](../research/wps-linux-github-evidence.md)。候选A涉及只读快照与实时目标生命周期分离，尚待用户确认，不更新当前JSON合同或将其标为已实现；进入开发前先完成可失败验证。
 
 2026-10-29补充PRIMARY跨通道顺序修正及[系统安装版复测](../research/wps-primary-event-ordering.md)：已构建/安装0.1.11并核对运行代码，WPS/PDF稳定入口仍未通过。接手先看该记录第4–5节的真实失败及下一步准入条件，不把安装成功或19条PRIMARY测试报告记为全应用验收通过。
