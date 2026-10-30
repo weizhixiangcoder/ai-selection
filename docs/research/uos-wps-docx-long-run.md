@@ -59,3 +59,50 @@ E1只吸收事件汇合：`PrimarySelection`产生不带正文的owner变化信�
 定向7/7（14.618秒）、完整Debug CTest 11/11（75.63秒，隔离桌面72.91秒）、设计39/39通过，日志`/tmp/ai-selection-e1-late-privacy-{target,ctest}.log`。这关闭了上文历史记录中“严格/密码迟到revision未覆盖”缺口；真实慢RPC取消及全部转换计数仍未认证。原deb没有因测试/文档增补而重打，使用3.3节散列继续待正常管理员安装。
 
 独立只读审查未发现此测试增量阻断项。无转换请求的日志断言覆盖至拒绝时刻，随后150ms检查无Ready，不将它表述为全部生命周期转换请求计数；新的测试不等于已运行真实WPS。
+
+## 4. 2026-10-30安装版E1实测失败，返回定位
+
+用户确认已安装后，核对`/usr/bin/ai-selection`与agent分别为3.3节新GUI/agent散列，deb仍为`4f3273...69591`，安装阻塞解除。既有WPS中的独立合成DOCX标签仍正确，首行位置未变；无Key临时配置、Fcitx关闭，只选区/点入口，不触发模型、不修改保存任何文档。
+
+### 4.1 先纠正测量，再判定结果
+
+最初5拖选+5双击的旧脚本仅数蓝色背景，实际WPS高亮为中性灰，全部blue=0不能作为未选中文字的证据，也不能计作10次有效选区。该批仍观察到拖选Ready 1次但2秒无入口、双击Ready 1次且2秒可见/点击菜单1次，其余失败；这不是连续成功。
+
+合成正文截图只裁首行并确认灰色选区，改为中性灰背景150–220、通道差≤4的像素增量；空选区基线682，拖选6953，双击4310。修正后3+3全部有明确高亮增量，但**Ready/2秒入口/菜单全为0**。独立再做1+1亦全部有效高亮而无Ready/入口。长期元数据保存于[wps-docx-e1-gray-trials-20261030.json](wps-docx-e1-gray-trials-20261030.json)；其中历史字段blue_before/blue_after实际指标由highlight_metric明确为灰背景，不再将字段名解释为蓝色。
+
+一次独立焦点元数据观察显示：WPS宿主PID123213，正文PRIMARY owner实际客户PID123233；选择后焦点转到正文客户的另一个顶层窗口，随后其成为活动窗口，无WM_TRANSIENT_FOR。该事实能解释部分明确ACTIVE_HOST_CHANGED，**不能把全部未细分失效归结为浮窗**。源码其他分支的readSourceCurrent失败尚无分项原因，不据此增加同PID/leader例外。
+
+### 4.2 下一轮E1诊断，而非盲目改读取链
+
+成功样本PRIMARY转换只耗1–4ms；wakeup到read.start有8–100ms，read.start之前还包含事件排空和来源复核，不能都算Qt队列等待。AT-SPI不可用探测也占短暂来源窗口；既往基线不可用不能当本次隐私已核实，禁止缓存负结果跳过密码检查。
+
+独立源码审查建议先区分来源检查失败阶段，再考虑安全等价减少串行XCB往返。独立只读微基准调用当前产品X11SelectionSource：绑定30.116ms，10次valid为5.069–9.440ms、containsPoint为5.642–11.075ms；它不含其他代理工作且可能扰动桌面，不作为完整现场性能结论，也不能据此证明优化足以修复。
+
+本片仅加默认关闭debug诊断：`capture.read.dispatch/drained`区分定时器入口和排空；`capture.source.check`只报告SOURCE_CURRENT、SOURCE_BINDING_INVALID、SOURCE_HIDDEN、SOURCE_POINT_CHANGED、SOURCE_HOST_CHANGED、耗时和成功布尔，不输出正文/标题/路径/XID。检查顺序和原布尔条件不变，不改超时、来源、隐私、快照或写回。4个诊断测试先因缺日志失败，再通过；代理27/27通过。需完整回归/打包/安装后再实测，E1稳定取词仍失败，E2不启动。
+
+独立只读审查未发现守卫语义改变或泄露；四个诊断测试未覆盖POINT_CHANGED，清空绑定负例不代表所有身份失败子类。debug同步日志会扰动时序，drained耗时含dispatch日志写入，source.check是复核总耗时而非子步骤，均不宣称零开销测量。完整回归首跑10/11，既有ActiveSelectionTests::otherControlRejected基线未准备并报TEST_TIMEOUT（8.46秒）；未编译本片Agent的该测试失败仍保留，不擅自改超时或归因为修复。
+
+### 4.3 诊断片段回归和新包
+
+不修改源码/超时后复跑完整Debug CTest 11/11通过（84.35秒，隔离桌面80.82秒），日志`/tmp/ai-selection-e1-diagnostics-ctest-repeat.log`；不声称前次偶发失败已修复。完整`dpkg-buildpackage -b -us -uc -j8`退出0，包内10/10（4.31秒）、设计39/39通过，日志`/tmp/ai-selection-e1-source-diagnostics-deb.log`。
+
+诊断deb已覆盖父目录同版本包：SHA256 `691c9c3af98adb75c954457e1f8d04ca85e1099668400149d60ada64a2b3c0ea`；成员GUI `4e3969b57bf8d44408483d97a7dd8c74ec96f277fee01b845b94c5293010663d`、agent `deadee51f747ed5b8b999efbbbbb354f6a5dd75e974d90a2c67888c58f0ae386`。上一E1原包备份到`/tmp/ai-selection-e1-20261030.deb`，此前现场证据仍对应旧包散列，不能混用。当前已发起一次正常Polkit安装认证请求，未获成功结果前不开展诊断片段的安装版手势。
+
+该请求等待超过3分钟仍未认证，已取消自己发起的请求（进程退出143）；系统仍是已通过核对的E1原包，不是诊断包。**之前用户的安装确实成功，当前等待的是本轮新增诊断包的安装，不是重复质疑上次安装。**需正常执行`sudo dpkg -i /home/wzx/ai-selection_0.1.11_amd64.deb`后核对本节新散列，再运行不带SOURCE_WATCH的3+3诊断试次。没有管理员权限绕过、没有读取密码。
+
+### 4.4 等待认证期间的只读来源探针（非安装版诊断验收）
+
+为继续定位，临时探针直接编译当前产品X11SelectionSource，只对已确认合成DOCX的原宿主/正文路径复查valid、containsPoint及活动宿主数值是否仍相同；不请求任何选区正文或剪贴板。它不替代安装版agent，也不作为新的宿主验收。一次拖选/双击分别取得160/128个样本：两种检查持续为true，但host从true转false；同时E1产品仍无Ready。拖选开始已有灰色旧高亮（4310→6953），只作为诊断，不增加有效清基线验收次数。
+
+探针并行时valid/point中位数约8.9/9.8ms（拖选）及10.3/10.5ms（双击），单次valid最高77.9ms。探针自身增加X查询并明显扰动时序，**不能把它当作产品真实耗时或将所有未知失效定性**。原始临时文件`/tmp/ai-selection-docx-e1-source-watch-{drag,double}-watch.jsonl`及`-trials.json`仅保存布尔与耗时。证据支持继续量化“原来源仍存在但活动宿主变化”的窗口，不支持同PID例外或跳过隐私。下一步仍先安装诊断包，依据产品自身source.check失败码/总耗时决定是否做保持全部条件的批量XCB查询最小优化；未开始E2。
+
+### 4.5 恢复后正常安装诊断包及产品自身时序
+
+2026-10-30通过正常Polkit认证安装4.3节诊断包，dpkg退出0；系统GUI/agent散列分别与该节`4e3969...0663d`/`deadee...ae386`一致，安装授权阻塞已解除。无SOURCE_WATCH、无Key、Fcitx关闭，在同一合成DOCX运行3拖选+3双击，全部有灰高亮增量（682→6953/4310）。拖选Ready 1/3，双击0/3，2秒入口及菜单均0/3，仍失败。临时证据`/tmp/ai-selection-docx-e1-diagnostics-{installed.jsonl,trials.json}`。
+
+- 成功拖选：释放后171ms PRIMARY唤醒，222ms转换请求、224ms回复、239ms Ready；418ms收到ACTIVE_HOST_CHANGED，420ms撤销。读取成功不等于稳定入口。
+- 另外两次拖选最终source.check均为SOURCE_HOST_CHANGED，分别在释放后176/156ms拒绝，复核总耗时50/62ms。双击也在原来源复核时报告SOURCE_HOST_CHANGED；第二次按下产生OUTSIDECLICK属于候选替换，不能把它误当最终失败原因。
+- 本批source.check耗时约14–83ms，read.drained约0–1ms。总耗时不是各子查询独立归因，开启debug也会扰动；但足以限定下一片只实验现有来源查询的XCB流水化，不删任何条件、不缓存隐私、不延长截止、不放宽宿主身份。
+- E2只读快照保留仍未实施。即使查询优化提高Ready比例，原宿主变更后入口撤销仍需单独设计，不能预先宣称20+20门槛可通过。
+
+本次恢复后完整Debug回归首跑10/11，既有ActiveSelectionTests::overlongSelectionsReturnContentFreeReason在基线准备失败后得到TEST_TIMEOUT（8.43秒）；源码未调整，复跑11/11通过（79.61秒）。分别保留`/tmp/ai-selection-e1-diagnostics-resumed-{ctest,repeat-ctest}.log`，不把复跑通过表述为既有时序偶发已修复。

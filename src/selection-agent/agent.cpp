@@ -70,7 +70,10 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
     debounce_.setSingleShot(true);
     debounce_.setInterval(60);
     connect(&debounce_, &QTimer::timeout, this, [this] {
+        const auto dispatchedAt = Accessibility::monotonicMs();
+        Log::write(Log::Level::Debug, "capture.read.dispatch");
         drainXEvents();
+        Log::write(Log::Level::Debug, "capture.read.drained", {{"elapsed_ms", double(Accessibility::monotonicMs() - dispatchedAt)}});
         if (!enabled_ || candidate_.isEmpty()) {
             Log::write(Log::Level::Debug, "capture.read.ignored", {{"code", "CANDIDATE_STALE"}}); return;
         }
@@ -433,12 +436,21 @@ Agent::Foreground Agent::foreground() const
 }
 bool Agent::readSourceCurrent() const
 {
-    if (!selectionSource_ || !selectionSource_->valid()
-        || hidden_.contains(selectionSource_->host().executable) || hidden_.contains(pressed_.executable)) return false;
-    if (selectionSource_->embedded() && !selectionSource_->containsPoint(horizontal_, vertical_)) return false;
+    const auto startedAt = Accessibility::monotonicMs();
+    auto checked = [startedAt](bool success, const char *code) {
+        Log::write(Log::Level::Debug, "capture.source.check", {{"success", success}, {"code", code},
+            {"elapsed_ms", double(Accessibility::monotonicMs() - startedAt)}});
+        return success;
+    };
+    if (!selectionSource_ || !selectionSource_->valid()) return checked(false, "SOURCE_BINDING_INVALID");
+    if (hidden_.contains(selectionSource_->host().executable) || hidden_.contains(pressed_.executable))
+        return checked(false, "SOURCE_HIDDEN");
+    if (selectionSource_->embedded() && !selectionSource_->containsPoint(horizontal_, vertical_))
+        return checked(false, "SOURCE_POINT_CHANGED");
     const auto current = foreground();
     const auto &host = selectionSource_->host();
-    return current.pid == host.pid && current.window == host.window && current.startTime == host.startTime;
+    const bool matches = current.pid == host.pid && current.window == host.window && current.startTime == host.startTime;
+    return checked(matches, matches ? "SOURCE_CURRENT" : "SOURCE_HOST_CHANGED");
 }
 quint32 Agent::property(quint32 window, quint32 atom) const
 {

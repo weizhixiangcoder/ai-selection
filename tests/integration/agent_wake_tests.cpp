@@ -1,12 +1,16 @@
 #include "selection-agent/agent.h"
+#include "diagnostics/logging.h"
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 #include <QDBusMessage>
 #include <QEvent>
+#include <QFile>
+#include <QJsonDocument>
 #include <QProcess>
 #include <QtTest>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <csignal>
 #include <limits>
@@ -142,6 +146,47 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(agent_->readPending_, 200);
         QCOMPARE(timeouts.size(), 1);
         QVERIFY(!agent_->primaryWakePending_);
+    }
+    void sourceFailureDiagnostics_data()
+    {
+        QTest::addColumn<QString>("condition");
+        QTest::addColumn<QString>("code");
+        QTest::newRow("valid") << "valid" << "SOURCE_CURRENT";
+        QTest::newRow("identity") << "identity" << "SOURCE_BINDING_INVALID";
+        QTest::newRow("hidden") << "hidden" << "SOURCE_HIDDEN";
+        QTest::newRow("host") << "host" << "SOURCE_HOST_CHANGED";
+    }
+    void sourceFailureDiagnostics()
+    {
+        QFETCH(QString, condition);
+        QFETCH(QString, code);
+        if (condition == "identity") agent_->selectionSource_->clear();
+        if (condition == "hidden") agent_->hidden_.insert(agent_->pressed_.executable);
+        if (condition == "host") {
+            const quint32 none = 0;
+            xcb_change_property(agent_->x11_, XCB_PROP_MODE_REPLACE, agent_->root_, agent_->activeAtom_, XCB_ATOM_WINDOW, 32, 1, &none);
+            std::free(xcb_get_input_focus_reply(agent_->x11_, xcb_get_input_focus(agent_->x11_), nullptr));
+        }
+        auto *temporary = std::tmpfile();
+        QVERIFY(temporary);
+        const int saved = dup(STDERR_FILENO);
+        QVERIFY(saved >= 0);
+        const auto previousLevel = Log::level();
+        const auto restore = qScopeGuard([&] { dup2(saved, STDERR_FILENO); close(saved); std::fclose(temporary); Log::setLevel(previousLevel); });
+        QVERIFY(dup2(fileno(temporary), STDERR_FILENO) >= 0);
+        Log::setLevel(Log::Level::Debug);
+        QCOMPARE(agent_->readSourceCurrent(), condition == "valid");
+        std::fflush(temporary);
+        std::rewind(temporary);
+        QFile captured;
+        QVERIFY(captured.open(fileno(temporary), QIODevice::ReadOnly));
+        const auto record = QJsonDocument::fromJson(captured.readAll()).object();
+        QCOMPARE(record.value("event").toString(), QStringLiteral("capture.source.check"));
+        QCOMPARE(record.value("code").toString(), code);
+        QCOMPARE(record.value("success").toBool(), condition == "valid");
+        QVERIFY(record.value("elapsed_ms").isDouble());
+        QVERIFY(record.value("elapsed_ms").toDouble() >= 0);
+        QVERIFY(!record.contains("text") && !record.contains("window") && !record.contains("executable"));
     }
     void freshnessAndPhaseGuards_data()
     {

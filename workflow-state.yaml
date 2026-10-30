@@ -1,9 +1,9 @@
 parent_jira_key: null
-mode: implement
+mode: bugfix
 current_role: Coordinator
-completed_stage: e1_implementation_regressions_and_clean_deb_build
-status: blocked
-blocker: normal_administrator_install_authorization_required_for_live_E1_test
+completed_stage: e1_source_diagnostics_installed_docx_failed
+status: in_progress
+blocker: null
 baseline_commit: 5115058
 runtime_version: 0.1.11
 verification:
@@ -15,9 +15,19 @@ verification:
   e1_debug_idle_ctest: 11_of_11_passed_74_11_seconds
   e1_debug_parallel_build_ctest: 10_of_11_existing_active_selection_test_timeout
   e1_design_contract: 39_of_39_passed
-  e1_system_install: twice_denied_pkexec_exit_127_Not_authorized
-  e1_installed_hashes_match_new_deb: false
-  e1_real_docx_acceptance: not_started_requires_normal_admin_install
+  e1_prior_install_attempts: twice_denied_pkexec_exit_127_Not_authorized
+  e1_system_install: user_installed_verified_2026_10_30
+  e1_installed_hashes_match_new_deb: true
+  e1_real_docx_acceptance: failed_gray_verified_3_drag_3_double_plus_independent_1_each_zero_ready
+  e1_diagnostics_tests: 4_red_then_green_agent_27_of_27
+  e1_diagnostics_debug_ctest: repeat_11_of_11_passed_84_35_seconds_prior_10_of_11_failure_preserved
+  e1_diagnostics_deb: clean_build_passed_10_of_10_4_31_seconds_sha256_691c9c3af98adb75c954457e1f8d04ca85e1099668400149d60ada64a2b3c0ea
+  e1_diagnostics_install: normal_polkit_auth_uncompleted_over_3_minutes_own_request_cancelled_exit_143
+  e1_diagnostics_install_resumed: normal_polkit_dpkg_exit_0_system_gui_and_agent_match_package
+  e1_diagnostics_installed_docx: 3_drag_3_double_all_highlight_positive_drag_ready_1_double_ready_0_no_stable_anchor_or_menu
+  e1_diagnostics_product_evidence: SOURCE_HOST_CHANGED_source_check_14_to_83_ms_drained_0_to_1_ms
+  e1_diagnostics_resumed_ctest: first_10_of_11_existing_overlong_baseline_failure_repeat_11_of_11_passed_79_61_seconds
+  e1_source_watch_probe: original_path_and_point_remained_valid_host_changed_diagnostic_only_observer_perturbs_timing
   e1_late_privacy_negative_tests: strict_and_password_release_first_wakeup_rejected_without_primary_conversion
   e1_late_privacy_target: 7_of_7_passed_14_618_seconds
   e1_late_privacy_ctest: 11_of_11_passed_75_63_seconds
@@ -37,8 +47,8 @@ verification:
   real_reader_visible_anchor: not_passed
   debian_binary_build: passed
   debian_package_ctest: 10_of_10_passed
-  system_installation: E1_not_installed_old_0.1.11_remains
-  installed_gui_and_agent_match_deb: false
+  system_installation: E1_installed_diagnostic_delta_not_yet_packaged
+  installed_gui_and_agent_match_deb: false_new_diagnostic_deb_not_installed
   live_test_executable: /usr/bin/ai-selection
   live_test_agent: /usr/bin/ai-selection-agent
   prior_wps_format_drag_trials: 20
@@ -49,14 +59,14 @@ verification:
   prior_wps_format_anchor_at_two_seconds: 0
   real_reader_this_slice: not_retested
   debian_full_source_build_run: false
-date: 2026-10-29
-next_role: Tester_after_user_authorized_system_install
+date: 2026-10-30
+next_role: Tester_after_new_diagnostic_package_normal_install
 current_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
   excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
   preserve_existing_other_application_regressions: true
   full_original_prd_rewritten: false
-  new_runtime_verification_this_slice: isolated_only_no_live_E1_docx
+  new_runtime_verification_this_slice: installed_E1_real_synthetic_DOCX_failed
 reviewed_artifacts:
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md
@@ -105,7 +115,7 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
-  - Normal pkexec installation was denied twice; user must authorize installation or run sudo dpkg before E1 live DOCX testing. Do not bypass authentication or count old installed binaries.
+  - User installed E1 and its hashes were verified on 2026-10-30; the corrected-gray DOCX trials failed. New diagnostics need their own tested package and normal installation, never reuse old hashes as new-slice evidence.
   - Minimal V1 timing diagnostics and authenticated deb installation are approved; full read-only snapshot lifecycle implementation is not part of this slice.
   - First establish whether capture can complete while the original source is valid; if not, evaluate an approved host bridge instead of relaxing acquisition guards.
   - This slice full regressions passed once; prior isolated desktop failures remain historical risks, not fixed by timing diagnostics.

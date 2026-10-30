@@ -1,5 +1,10 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Record installed E1 DOCX failures with corrected gray-highlight evidence.
+    Add opt-in source-check reason/timing and read-dispatch diagnostics without
+    changing capture guards, deadlines or snapshot lifetime; test redacted
+    outcomes before the next measured experiment.
+
   * Extend the E1 private-Agent regressions with release-first late PRIMARY
     revisions in strict privacy mode and password controls. Verify rejection,
     candidate/session binding and no PRIMARY conversion; no runtime changes
