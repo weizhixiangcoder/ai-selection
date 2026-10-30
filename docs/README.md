@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新界面审查：[20章原型截图核对与复刻方案（待评审）](design/20-prototype-visual-alignment-draft.md)。已采集原型和当前Qt界面对照，不是复刻已完成；生产仍为0.1.13，待确认Qt/DTK复刻及可恢复窗口/分类设置合同。
+
 当前体验增量：[19章结果面板与技能参数](design/19-result-panel-experience.md)。只改界面和同选区任务交互，Writer取词/只读边界不变；验证结果见[本轮记录](research/result-panel-experience-validation.md)。
 
 最新批准：[正常启动WPS Writer PRIMARY接入](design/18-wps-writer-primary-integration.md)，功能优先、不再要求控件级隐私前置；原来源绑定/新鲜度保留，主动AI沿用现有同意及模型策略，快照只读。安装实测与剩余限制统一看[06章](design/06-implementation-status.md)，不将17章历史实验等同完整产品验收。

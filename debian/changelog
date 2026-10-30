@@ -9,6 +9,8 @@ ai-selection (0.1.13) UNRELEASED; urgency=medium
   * Add a non-focus-taking menu close button, Chinese/English translations,
     regression coverage and synchronized design/implementation records.
     Keep Writer read-only and existing model/privacy gates unchanged.
+  * Record isolated browser prototype screenshots, current Qt comparisons and a
+    pending-review visual alignment proposal; no additional runtime change.
 
  -- AI Selection Maintainers <ai-selection@localhost>  Fri, 30 Oct 2026 16:00:00 +0800
 

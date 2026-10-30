@@ -1,0 +1,1622 @@
+{
+  "source": "/home/wzx/AI划词交互原型.html",
+  "viewport": [
+    1440,
+    1000
+  ],
+  "states": {
+    "01-anchor": {
+      "action": "showSelection()",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        }
+      ]
+    },
+    "02-menu": {
+      "action": "showSelection(); document.getElementById(\"aiDot\").click()",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 783,
+            "y": 361,
+            "width": 418,
+            "height": 56
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI\n⋮⋮\n解释\n翻译\n总结\n扩写\n更多\n×"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 368,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "quickMenu",
+          "class": "quick-menu show",
+          "rect": {
+            "x": 783,
+            "y": 361,
+            "width": 368,
+            "height": 56
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "999px",
+            "padding": "8px",
+            "gap": "6px",
+            "background": "rgba(255, 255, 255, 0.96)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.16) 0px 16px 44px 0px"
+          },
+          "text": "⋮⋮\n解释\n翻译\n总结\n扩写\n更多\n×"
+        }
+      ]
+    },
+    "03-more": {
+      "action": "showSelection(); document.getElementById(\"aiDot\").click(); document.getElementById(\"moreBtn\").click()",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 783,
+            "y": 361,
+            "width": 418,
+            "height": 56
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI\n⋮⋮\n解释\n翻译\n总结\n扩写\n更多\n×"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 368,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "quickMenu",
+          "class": "quick-menu show",
+          "rect": {
+            "x": 783,
+            "y": 361,
+            "width": 368,
+            "height": 56
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "999px",
+            "padding": "8px",
+            "gap": "6px",
+            "background": "rgba(255, 255, 255, 0.96)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.16) 0px 16px 44px 0px"
+          },
+          "text": "⋮⋮\n解释\n翻译\n总结\n扩写\n更多\n×"
+        },
+        {
+          "id": "morePop",
+          "class": "more-pop show",
+          "rect": {
+            "x": 1003,
+            "y": 413,
+            "width": 198,
+            "height": 203
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "16px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgb(255, 255, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.18) 0px 18px 48px 0px"
+          },
+          "text": "润色 问AI\n对此应用隐藏 更多设置"
+        }
+      ]
+    },
+    "04-explain": {
+      "action": "showSelection(); runSkill(\"解释\")",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "resultPanel",
+          "class": "result-panel show",
+          "rect": {
+            "x": 817,
+            "y": 255,
+            "width": 420,
+            "height": 448.45001220703125
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "20px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.22) 0px 24px 70px 0px"
+          },
+          "text": "解释\n×\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\n这段话描述的是一种系统级 AI 文本助手。用户只需要选"
+        },
+        {
+          "id": "",
+          "class": "panel-head",
+          "rect": {
+            "x": 818,
+            "y": 256,
+            "width": 418,
+            "height": 63
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "12px",
+            "background": "linear-gradient(rgb(255, 255, 255), rgb(248, 251, 255))",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "解释\n×"
+        },
+        {
+          "id": "",
+          "class": "panel-body",
+          "rect": {
+            "x": 818,
+            "y": 319,
+            "width": 418,
+            "height": 286.45001220703125
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\n这段话描述的是一种系统级 AI 文本助手。用户只需要选中文字，系"
+        },
+        {
+          "id": "originText",
+          "class": "origin",
+          "rect": {
+            "x": 836,
+            "y": 335,
+            "width": 382,
+            "height": 100.44999694824219
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "13px",
+            "borderRadius": "14px",
+            "padding": "28px 12px 10px 14px",
+            "gap": "normal",
+            "background": "linear-gradient(rgb(246, 248, 255), rgb(255, 255, 255))",
+            "color": "rgb(71, 84, 103)",
+            "boxShadow": "rgba(79, 124, 255, 0.55) 3px 0px 0px 0px inset"
+          },
+          "text": "“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”"
+        },
+        {
+          "id": "answerText",
+          "class": "answer",
+          "rect": {
+            "x": 836,
+            "y": 447.45001220703125,
+            "width": 382,
+            "height": 142
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(38, 50, 70)",
+            "boxShadow": "none"
+          },
+          "text": "这段话描述的是一种系统级 AI 文本助手。用户只需要选中文字，系统就会在旁边显示 AI 入口，帮助用户直接处理这段文本，例如翻译成其他语言、优化表达、总结重点或向 AI 提问。"
+        },
+        {
+          "id": "panelActions",
+          "class": "panel-actions",
+          "rect": {
+            "x": 818,
+            "y": 631.4500122070312,
+            "width": 418,
+            "height": 71
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "14px 18px 18px",
+            "gap": "8px",
+            "background": "linear-gradient(rgba(255, 255, 255, 0), rgb(255, 255, 255) 28%)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "复制\n替换原文\n插入\n重新生成\n继续问AI"
+        }
+      ]
+    },
+    "05-translate": {
+      "action": "showSelection(); runSkill(\"翻译\")",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "resultPanel",
+          "class": "result-panel show",
+          "rect": {
+            "x": 817,
+            "y": 255,
+            "width": 420,
+            "height": 563.5499877929688
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "20px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.22) 0px 24px 70px 0px"
+          },
+          "text": "翻译\n×\n翻译语言\n目标翻译语言\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\nThe AI text sel"
+        },
+        {
+          "id": "",
+          "class": "panel-head",
+          "rect": {
+            "x": 818,
+            "y": 256,
+            "width": 418,
+            "height": 63
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "12px",
+            "background": "linear-gradient(rgb(255, 255, 255), rgb(248, 251, 255))",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "翻译\n×"
+        },
+        {
+          "id": "",
+          "class": "panel-body",
+          "rect": {
+            "x": 818,
+            "y": 319,
+            "width": 418,
+            "height": 401.54998779296875
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "翻译语言\n目标翻译语言\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\nThe AI text selectio"
+        },
+        {
+          "id": "originText",
+          "class": "origin",
+          "rect": {
+            "x": 836,
+            "y": 427,
+            "width": 382,
+            "height": 100.44999694824219
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "13px",
+            "borderRadius": "14px",
+            "padding": "28px 12px 10px 14px",
+            "gap": "normal",
+            "background": "linear-gradient(rgb(246, 248, 255), rgb(255, 255, 255))",
+            "color": "rgb(71, 84, 103)",
+            "boxShadow": "rgba(79, 124, 255, 0.55) 3px 0px 0px 0px inset"
+          },
+          "text": "“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”"
+        },
+        {
+          "id": "answerText",
+          "class": "answer",
+          "rect": {
+            "x": 836,
+            "y": 539.4500122070312,
+            "width": 382,
+            "height": 165.10000610351562
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(38, 50, 70)",
+            "boxShadow": "none"
+          },
+          "text": "The AI text selection capability can provide quick actions such as translation, polishing, explanation, summarization, a"
+        },
+        {
+          "id": "panelActions",
+          "class": "panel-actions",
+          "rect": {
+            "x": 818,
+            "y": 746.5499877929688,
+            "width": 418,
+            "height": 71
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "14px 18px 18px",
+            "gap": "8px",
+            "background": "linear-gradient(rgba(255, 255, 255, 0), rgb(255, 255, 255) 28%)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "复制\n替换原文\n插入\n重新生成\n继续问AI"
+        }
+      ]
+    },
+    "06-polish": {
+      "action": "showSelection(); runSkill(\"润色\")",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "resultPanel",
+          "class": "result-panel show",
+          "rect": {
+            "x": 817,
+            "y": 255,
+            "width": 420,
+            "height": 540.4500122070312
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "20px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.22) 0px 24px 70px 0px"
+          },
+          "text": "润色\n×\n润色风格\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\nAI 划词能力可在用户选中文本后，快速提供翻"
+        },
+        {
+          "id": "",
+          "class": "panel-head",
+          "rect": {
+            "x": 818,
+            "y": 256,
+            "width": 418,
+            "height": 63
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "12px",
+            "background": "linear-gradient(rgb(255, 255, 255), rgb(248, 251, 255))",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "润色\n×"
+        },
+        {
+          "id": "",
+          "class": "panel-body",
+          "rect": {
+            "x": 818,
+            "y": 319,
+            "width": 418,
+            "height": 378.45001220703125
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "润色风格\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\nAI 划词能力可在用户选中文本后，快速提供翻译、润色、"
+        },
+        {
+          "id": "originText",
+          "class": "origin",
+          "rect": {
+            "x": 836,
+            "y": 427,
+            "width": 382,
+            "height": 100.44999694824219
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "13px",
+            "borderRadius": "14px",
+            "padding": "28px 12px 10px 14px",
+            "gap": "normal",
+            "background": "linear-gradient(rgb(246, 248, 255), rgb(255, 255, 255))",
+            "color": "rgb(71, 84, 103)",
+            "boxShadow": "rgba(79, 124, 255, 0.55) 3px 0px 0px 0px inset"
+          },
+          "text": "“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”"
+        },
+        {
+          "id": "answerText",
+          "class": "answer",
+          "rect": {
+            "x": 836,
+            "y": 539.4500122070312,
+            "width": 382,
+            "height": 142
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(38, 50, 70)",
+            "boxShadow": "none"
+          },
+          "text": "AI 划词能力可在用户选中文本后，快速提供翻译、润色、解释、总结和问AI等操作。该能力将复制文本、打开 AI 工具、粘贴内容、输入指令等繁琐步骤，整合为“划选文本 + 点击操作”的高效流程。"
+        },
+        {
+          "id": "panelActions",
+          "class": "panel-actions",
+          "rect": {
+            "x": 818,
+            "y": 723.4500122070312,
+            "width": 418,
+            "height": 71
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "14px 18px 18px",
+            "gap": "8px",
+            "background": "linear-gradient(rgba(255, 255, 255, 0), rgb(255, 255, 255) 28%)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "复制\n替换原文\n插入\n重新生成\n继续问AI"
+        }
+      ]
+    },
+    "07-ask": {
+      "action": "showSelection(); runSkill(\"问AI\")",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "resultPanel",
+          "class": "result-panel show",
+          "rect": {
+            "x": 817,
+            "y": 255,
+            "width": 420,
+            "height": 448.45001220703125
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "20px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.22) 0px 24px 70px 0px"
+          },
+          "text": "问AI\n×\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\n我已将选中文本作为上下文。你可以继续问：\n- 这个功"
+        },
+        {
+          "id": "",
+          "class": "panel-head",
+          "rect": {
+            "x": 818,
+            "y": 256,
+            "width": 418,
+            "height": 63
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "12px",
+            "background": "linear-gradient(rgb(255, 255, 255), rgb(248, 251, 255))",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "问AI\n×"
+        },
+        {
+          "id": "",
+          "class": "panel-body",
+          "rect": {
+            "x": 818,
+            "y": 319,
+            "width": 418,
+            "height": 286.45001220703125
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\n我已将选中文本作为上下文。你可以继续问：\n- 这个功能适合放在输"
+        },
+        {
+          "id": "originText",
+          "class": "origin",
+          "rect": {
+            "x": 836,
+            "y": 335,
+            "width": 382,
+            "height": 100.44999694824219
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "13px",
+            "borderRadius": "14px",
+            "padding": "28px 12px 10px 14px",
+            "gap": "normal",
+            "background": "linear-gradient(rgb(246, 248, 255), rgb(255, 255, 255))",
+            "color": "rgb(71, 84, 103)",
+            "boxShadow": "rgba(79, 124, 255, 0.55) 3px 0px 0px 0px inset"
+          },
+          "text": "“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”"
+        },
+        {
+          "id": "answerText",
+          "class": "answer",
+          "rect": {
+            "x": 836,
+            "y": 447.45001220703125,
+            "width": 382,
+            "height": 142
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(38, 50, 70)",
+            "boxShadow": "none"
+          },
+          "text": "我已将选中文本作为上下文。你可以继续问：\n- 这个功能适合放在输入法里吗？\n- 如何设计它的设置页？\n- 与普通翻译软件相比有什么优势？"
+        },
+        {
+          "id": "panelActions",
+          "class": "panel-actions",
+          "rect": {
+            "x": 818,
+            "y": 631.4500122070312,
+            "width": 418,
+            "height": 71
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "14px 18px 18px",
+            "gap": "8px",
+            "background": "linear-gradient(rgba(255, 255, 255, 0), rgb(255, 255, 255) 28%)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "复制\n替换原文\n插入\n重新生成\n继续问AI"
+        }
+      ]
+    },
+    "08-settings-switch": {
+      "action": "openSettings(\"switch\")",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\nAI 划词总开关\n\n控制所有划词能力是否启用。关闭后，选中文本不再出"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 550,
+            "height": 286.25
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI 划词总开关\n\n控制所有划词能力是否启用。关闭后，选中文本不再出现 AI 入口，但已有技能、Prompt 和模型配置会保留。\n\n默认开启\n启用 AI 划词功能\n开启后，用户选中文本时可唤起 AI 图标和划词菜单。\n生效说明\n\n关闭总开关"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "09-settings-wake": {
+      "action": "openSettings(\"wake\")",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\n唤醒方式\n\n设置用户选中文本后，AI 划词窗口的出现方式。默认使用自"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 550,
+            "height": 359.3500061035156
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "唤醒方式\n\n设置用户选中文本后，AI 划词窗口的出现方式。默认使用自动唤醒。\n\n默认自动唤醒\n选择唤醒方式\n自动唤醒\n用户选中文本后，自动显示 AI 图标或划词菜单入口。\n快捷键唤醒\n用户选中文本后，需要按快捷键再唤出划词窗口。\n需求说明\n"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "10-settings-skills": {
+      "action": "openSettings(\"skills\")",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\n技能管理\n\n展示所有技能列表，可拖动排序、启用或禁用。前 4 个已启"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 538,
+            "height": 715.5
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "技能管理\n\n展示所有技能列表，可拖动排序、启用或禁用。前 4 个已启用技能默认展示在划词窗口一级菜单。\n\n添加技能\n划词窗口展示预览\n⋮⋮\n解释翻译总结扩写\n更多\n×\n更多菜单：润色、问AI\n技能列表\n☰\n解释\n解释选中文本含义，适合阅读理"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "11-settings-model": {
+      "action": "openSettings(\"model\")",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\n模型配置\n\n选择 AI 划词调用方式：本地模型、在线模型或智能调度。"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 538,
+            "height": 441.79998779296875
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "模型配置\n\n选择 AI 划词调用方式：本地模型、在线模型或智能调度。不同模式展示不同配置项。\n\n默认本地\n本地模型\n默认推荐，隐私更强，适合解释、总结、润色。\n在线模型\n需要网络和 API，适合复杂生成和高质量问答。\n智能调度\n根据任务、网"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "12-settings-hidden": {
+      "action": "openSettings(\"hidden\")",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\n应用隐藏状态\n\n管理用户选择“对此应用隐藏”后的应用列表，可取消隐藏"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 550,
+            "height": 321.29998779296875
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "应用隐藏状态\n\n管理用户选择“对此应用隐藏”后的应用列表，可取消隐藏让划词入口重新出现。\n\n全部取消隐藏\n应用名称\t状态\t最近隐藏时间\t操作\n浏览器\t已隐藏\t2026-07-23\t取消隐藏\n密码管理器\t默认禁用\t系统策略\t查看说明\n\n空状态"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "13-settings-cloud": {
+      "action": "openSettings(\"model\"); document.querySelector(\"[data-model=online]\").click()",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\n模型配置\n\n选择 AI 划词调用方式：本地模型、在线模型或智能调度。"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 538,
+            "height": 544.9000244140625
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "模型配置\n\n选择 AI 划词调用方式：本地模型、在线模型或智能调度。不同模式展示不同配置项。\n\n默认本地\n本地模型\n默认推荐，隐私更强，适合解释、总结、润色。\n在线模型\n需要网络和 API，适合复杂生成和高质量问答。\n智能调度\n根据任务、网"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "14-settings-smart": {
+      "action": "openSettings(\"model\"); document.querySelector(\"[data-model=smart]\").click()",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\n模型配置\n\n选择 AI 划词调用方式：本地模型、在线模型或智能调度。"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 538,
+            "height": 448.3500061035156
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "模型配置\n\n选择 AI 划词调用方式：本地模型、在线模型或智能调度。不同模式展示不同配置项。\n\n默认本地\n本地模型\n默认推荐，隐私更强，适合解释、总结、润色。\n在线模型\n需要网络和 API，适合复杂生成和高质量问答。\n智能调度\n根据任务、网"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "15-add-skill": {
+      "action": "openSettings(\"skills\"); openSkillModal()",
+      "elements": [
+        {
+          "id": "",
+          "class": "settings-window",
+          "rect": {
+            "x": 457,
+            "y": 119,
+            "width": 786,
+            "height": 592
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "22px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.32) 0px 28px 90px 0px"
+          },
+          "text": "AI 划词设置\n\n独立设置窗口：管理划词开关、技能、Prompt、模型和隐藏应用。\n\n×\n● AI 划词总开关\n● 唤醒方式\n● 技能管理\n● 模型配置\n● 应用隐藏状态\n技能管理\n\n展示所有技能列表，可拖动排序、启用或禁用。前 4 个已启"
+        },
+        {
+          "id": "",
+          "class": "settings-panel active",
+          "rect": {
+            "x": 670,
+            "y": 204,
+            "width": 538,
+            "height": 715.5
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "技能管理\n\n展示所有技能列表，可拖动排序、启用或禁用。前 4 个已启用技能默认展示在划词窗口一级菜单。\n\n添加技能\n划词窗口展示预览\n⋮⋮\n解释翻译总结扩写\n更多\n×\n更多菜单：润色、问AI\n技能列表\n☰\n解释\n解释选中文本含义，适合阅读理"
+        },
+        {
+          "id": "",
+          "class": "settings-foot",
+          "rect": {
+            "x": 458,
+            "y": 652,
+            "width": 784,
+            "height": 58
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px 20px",
+            "gap": "10px",
+            "background": "rgb(251, 253, 255)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "取消\n应用\n保存"
+        }
+      ]
+    },
+    "16-translate-unclipped": {
+      "action": "showSelection(); runSkill(\"翻译\"); document.querySelectorAll(\".desktop,.main\").forEach(element=>element.style.overflow=\"visible\")",
+      "elements": [
+        {
+          "id": "aiAnchor",
+          "class": "ai-anchor show",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "8px",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "aiDot",
+          "class": "ai-dot",
+          "rect": {
+            "x": 1159,
+            "y": 361,
+            "width": 42,
+            "height": 42
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "50%",
+            "padding": "1px 4px",
+            "gap": "normal",
+            "background": "linear-gradient(135deg, rgb(79, 124, 255), rgb(124, 58, 237))",
+            "color": "rgb(255, 255, 255)",
+            "boxShadow": "rgba(79, 124, 255, 0.34) 0px 12px 28px 0px"
+          },
+          "text": "AI"
+        },
+        {
+          "id": "resultPanel",
+          "class": "result-panel show",
+          "rect": {
+            "x": 817,
+            "y": 255,
+            "width": 420,
+            "height": 563.5499877929688
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "20px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "rgba(255, 255, 255, 0.98)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "rgba(15, 23, 42, 0.22) 0px 24px 70px 0px"
+          },
+          "text": "翻译\n×\n翻译语言\n目标翻译语言\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\nThe AI text sel"
+        },
+        {
+          "id": "",
+          "class": "panel-head",
+          "rect": {
+            "x": 818,
+            "y": 256,
+            "width": 418,
+            "height": 63
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "12px",
+            "background": "linear-gradient(rgb(255, 255, 255), rgb(248, 251, 255))",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "翻译\n×"
+        },
+        {
+          "id": "",
+          "class": "panel-body",
+          "rect": {
+            "x": 818,
+            "y": 319,
+            "width": 418,
+            "height": 401.54998779296875
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "16px 18px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "翻译语言\n目标翻译语言\n“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”\nThe AI text selectio"
+        },
+        {
+          "id": "originText",
+          "class": "origin",
+          "rect": {
+            "x": 836,
+            "y": 427,
+            "width": 382,
+            "height": 100.44999694824219
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "13px",
+            "borderRadius": "14px",
+            "padding": "28px 12px 10px 14px",
+            "gap": "normal",
+            "background": "linear-gradient(rgb(246, 248, 255), rgb(255, 255, 255))",
+            "color": "rgb(71, 84, 103)",
+            "boxShadow": "rgba(79, 124, 255, 0.55) 3px 0px 0px 0px inset"
+          },
+          "text": "“AI 划词能力可以在用户选中文本后，提供翻译、润色、解释、总结、问AI 等快捷操作。它的核心价值是把复制、打开 AI、粘贴、输入指令等多步流程，压缩为一次划选和一次点击。”"
+        },
+        {
+          "id": "answerText",
+          "class": "answer",
+          "rect": {
+            "x": 836,
+            "y": 539.4500122070312,
+            "width": 382,
+            "height": 165.10000610351562
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "0px",
+            "gap": "normal",
+            "background": "none",
+            "color": "rgb(38, 50, 70)",
+            "boxShadow": "none"
+          },
+          "text": "The AI text selection capability can provide quick actions such as translation, polishing, explanation, summarization, a"
+        },
+        {
+          "id": "panelActions",
+          "class": "panel-actions",
+          "rect": {
+            "x": 818,
+            "y": 746.5499877929688,
+            "width": 418,
+            "height": 71
+          },
+          "style": {
+            "fontFamily": "\"Noto Sans SC\", \"Microsoft YaHei\", system-ui, sans-serif",
+            "fontSize": "16px",
+            "borderRadius": "0px",
+            "padding": "14px 18px 18px",
+            "gap": "8px",
+            "background": "linear-gradient(rgba(255, 255, 255, 0), rgb(255, 255, 255) 28%)",
+            "color": "rgb(23, 32, 51)",
+            "boxShadow": "none"
+          },
+          "text": "复制\n替换原文\n插入\n重新生成\n继续问AI"
+        }
+      ]
+    }
+  }
+}

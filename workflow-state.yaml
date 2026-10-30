@@ -1,12 +1,24 @@
 parent_jira_key: null
-mode: implement
-current_role: Coordinator
-completed_stage: result_panel_experience_validated_packaged_installed_and_reviewed
-status: complete
+mode: design
+current_role: Architect
+completed_stage: prototype_rendered_Qt_compared_visual_alignment_design_ready_for_review
+status: ready_for_review
 blocker: null
-baseline_commit: 867bca8
+baseline_commit: 4085f64
 runtime_version: 0.1.13
+visual_review:
+  production_changed: false
+  prototype_original_states: 15
+  prototype_unclipped_auxiliary_states: 1
+  current_Qt_synthetic_states: 8
+  comparisons: [menu, result, settings]
+  proposed_route: native_Qt_DTK_visual_replication_with_restorable_windows
+  design_approved: false
+  screenshot_limits: offscreen_Fusion_not_DDE_theme_WM_or_real_model_acceptance
+  next_gate: user_review_design_20_before_production_UI_changes
+  independent_document_review: no_blocker_or_major_inconsistency
 verification:
+  prototype_visual_documentation: design_55_of_55_and_28_PNG_integrity_checked_no_production_change
   panel_red: two_controller_tests_fail_for_missing_controls_copy_feedback_and_english_catalog_fail_as_expected
   panel_targeted_green: initial_task_switch_parameters_busy_writeback_reference_retry_and_followup_passed
   panel_full_validation: complete_with_recorded_historical_ATSPI_and_shutdown_log_limits
@@ -131,14 +143,20 @@ verification:
   real_reader_this_slice: not_retested
   debian_full_source_build_run: false
 date: 2026-10-30
-next_role: Coordinator_wait_for_next_scope_user_restart_old_AI_background_for_new_UI
+next_role: User_review_design_20_then_Task_planner
 current_scope:
+  target: prototype_screenshot_comparison_and_pending_UI_design_20
+  production_changes_allowed_before_review: false
+  unchanged_runtime_contract: design_19_version_0_1_13
+previous_writer_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
   excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
   preserve_existing_other_application_regressions: true
   full_original_prd_rewritten: false
   new_runtime_verification_this_slice: installed_explicit_flag_minimal_DOCX_20_drag_20_double_sampled_stable_click_passed_default_unmodified
 reviewed_artifacts:
+  - docs/design/20-prototype-visual-alignment-draft.md
+  - docs/research/assets/prototype-visual-review-2026-10-30/README.md
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md
   - docs/research/wps-primary-event-ordering.md
@@ -147,6 +165,9 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/design/20-prototype-visual-alignment-draft.md
+  - docs/research/assets/prototype-visual-review-2026-10-30/README.md
+  - docs/research/assets/prototype-visual-review-2026-10-30/measurements.json
   - docs/design/19-result-panel-experience.md
   - docs/research/result-panel-experience-validation.md
   - docs/design/18-wps-writer-primary-integration.md
@@ -172,6 +193,8 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - Prototype screenshot review is complete, but visual replication is not implemented or approved. Design 19 remains the runtime contract.
+  - Propose native Qt/DTK reproduction, not an embedded webpage; preserve focus-safe capture, restorable windows and truthful capability gates.
   - Current approval implements the first experience increment after the gap audit. No Writer writeback, independent insertion, history or automatic fallback is added.
   - Panel task/parameter changes reuse the original selection and clear previous task turns; followups keep current-task turns. Preferences are not persisted, and all model guards remain active.
   - Latest approval supersedes historical pending adoption notes for design 18 only. Normal-start supported Writer uses PRIMARY-first with compatibility enabled; control privacy preflight and active-host equality are not required.
@@ -202,6 +225,7 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - Await user confirmation of design 20 route B, including DTK integrated result header and draft/apply/save semantics for categorized settings.
   - System 0.1.12 is authenticated installed and hashes verified; normal-start 3+3 and independent 20+20 passed, live menu expansion and fake-model followup completed. Validation instances exited.
   - Latest user approval and design 18 authorize normal-start Writer capture plus explicit AI; writeback and broader lifecycle/host certification remain deferred.
   - Minimal V1 timing diagnostics and authenticated deb installation are approved; full read-only snapshot lifecycle implementation is not part of this slice.
