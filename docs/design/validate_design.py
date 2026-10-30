@@ -26,7 +26,113 @@ def check(name, condition, detail):
 
 
 requirement_ids = {row["id"] for row in requirements}
+experiment = contract["uos_primary_experiment"]
+experiment_evidence = json.loads((ROOT / experiment["verification"]["evidence"]).read_text())
+experiment_capture = experiment["capture"]
+experiment_process = experiment["process_restrictions"]
+experiment_risks = experiment["risk_limits"]
+check(
+    "uos_experiment_explicit_activation_and_rollback",
+    experiment["cli_flag"] == "--uos-compat-experiment"
+    and not any(experiment[field] for field in ("enabled_by_default", "persistent_setting", "autostart_flag"))
+    and experiment["restart_required"] and experiment["capture_requires_primary_compatibility"]
+    and experiment["disabled_compatibility_capture"] == "strict_default"
+    and experiment["full_rollback"] == "exit_and_restart_without_flag"
+    and experiment["backend"] == "existing_xrecord_xcb_primary_real_gui"
+    and not experiment["uos_dependency"] and not experiment["host_bridge"],
+    "explicit nonpersistent process flag plus PRIMARY compatibility; strict capture rollback does not end process restrictions",
+)
+check(
+    "uos_experiment_release_join_and_frozen_readonly_snapshot",
+    experiment_capture["new_primary_and_release_join"] == "schedule_immediately_after_both"
+    and experiment_capture["maximum_primary_requests_per_gesture"] == 1
+    and experiment_capture["capture_release_deadline_ms"] == contract["timing_ms"]["capture_release_deadline"] == 1200
+    and all(experiment_capture[field] for field in (
+        "original_source_binding_required", "single_read_in_flight", "read_only", "ready_snapshot_frozen"))
+    and not any(experiment_capture[field] for field in (
+        "atspi_precondition", "atspi_range_or_privacy_read", "active_host_equality_required",
+        "read_before_release", "automatic_retry", "deadline_extension", "privacy_verified",
+        "focus_change_alone_invalidates_ready", "later_primary_updates_snapshot", "rebind_to_new_active_window"))
+    and experiment_capture["capture_method"] == "primary-compat"
+    and experiment_capture["write_capability"] == "unsupported",
+    "one PRIMARY read after both signals, no AT-SPI precondition, original binding retained across focus changes; frozen unverified read-only result",
+)
+check(
+    "uos_experiment_preserves_source_and_cancellation_guards",
+    set(experiment_capture["preserved_guards"]) == {
+        "original_source_xres_pid_executable_start_time", "viewable_parent_chain",
+        "original_coordinate_hit", "host_and_document_hidden_policy",
+        "original_press_timestamp_and_ordering", "fresh_related_owner_revision",
+        "reply_owner_revision_consistency", "candidate_session_generation",
+        "length_utf8_validation", "sensitive_classification", "cancel_and_late_reply_isolation",
+    }
+    and set(experiment_capture["terminal_events"]) == {
+        "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
+        "outside_click", "scroll", "escape", "hidden", "disabled",
+        "session_locked", "ipc_end", "new_gesture", "policy_update",
+    },
+    "original source identity, visible ancestry, coordinate, fresh revision and terminal cancellation remain required",
+)
+check(
+    "uos_experiment_process_wide_no_model_or_write",
+    experiment_process["scope"] == "entire_flagged_process_even_when_primary_compatibility_disabled"
+    and not any(experiment_process[field] for field in (
+        "model_requests_allowed", "connection_test_requests_allowed", "writeback_allowed",
+        "fcitx_lease_allowed", "consent_or_policy_can_override")),
+    "all model requests including connection tests and every write/lease prohibited for the entire flagged process",
+)
+check(
+    "uos_experiment_risks_and_unverified_host_are_explicit",
+    experiment_risks["local_password_capture_possible"]
+    and experiment_risks["single_primary_may_not_be_final_selection"]
+    and not any(experiment_risks[field] for field in (
+        "protected_control_exclusion_guaranteed", "all_keyboard_input_invalidates_snapshot",
+        "model_write_block_eliminates_local_capture_risk", "content_or_secret_logging",
+        "clipboard_read", "simulated_copy", "ocr_fallback", "trim_text", "clear_host_primary",
+        "pdf_in_acceptance_scope", "real_wps_verified", "formal_host_or_write_certification"))
+    and experiment["status"] == "installed_synthetic_docx_minimal_passed_not_certified"
+    and experiment["verification"]["drag_monitored_passed"] == 20
+    and experiment["verification"]["double_click_monitored_passed"] == 20
+    and experiment["verification"]["same_anchor_minimum_observed_span_ms"] >= 2100
+    and experiment["verification"]["model_and_writeback_log_events"] == 0
+    and not experiment["verification"]["full_debug_regression_passed"]
+    and not experiment["verification"]["formal_default_adoption_approved"]
+    and experiment_evidence["monitored_summary"]["all_passed"]
+    and len(experiment_evidence["same_anchor_monitored"]) == 40
+    and all(sum(item["gesture"] == gesture for item in experiment_evidence["same_anchor_monitored"]) == 20
+            for gesture in ("drag", "double"))
+    and all(item["highlight_positive"] and item["agent_ready"] and item["gui_ready"]
+            and item["same_anchor_sampled_2s"] and item["observed_span_ms"] >= 2100
+            and item["anchor_at_2s"] and item["menu_after_click"]
+            for item in experiment_evidence["same_anchor_monitored"]),
+    "local password/keyboard/intermediate-selection risks remain; installed synthetic DOCX 20+20 evidence is not formal host/default certification or full regression PASS",
+)
+experiment_spec = ROOT / experiment["design_document"]
+experiment_requirements = [row for row in requirements if row["id"] == experiment["requirement_id"]]
+check(
+    "uos_experiment_document_and_requirement_traceability",
+    experiment["design_document"] == "17-uos-primary-experiment.md" and experiment_spec.exists()
+    and experiment["requirement_id"] == "R36" and len(experiment_requirements) == 1
+    and experiment["design_section"] == "D20" and experiment["decision_id"] == "ADR-030"
+    and experiment["acceptance_id"] == "T37"
+    and "D20." in design["02-detailed-design.md"]
+    and "ADR-030" in design["05-decisions-and-risks.md"]
+    and "T37." in design["03-verification-and-delivery.md"]
+    and experiment_requirements[0]["design_sections"] == "D20;P01"
+    and experiment_requirements[0]["acceptance_tests"] == "T37",
+    "17th chapter is the approved authority; D20/ADR-030/T37 and R36 trace the isolated experiment, not a runtime PASS",
+)
 capture = contract["selection_capture"]
+check(
+    "uos_experiment_does_not_replace_default_strict_contracts",
+    capture["preferred"] == "atspi" and capture["recognized_unknown_and_password_rejected"]
+    and capture["primary_compatibility"]["explicit_denial_blocks"]
+    and capture["primary_event_wakeup"]["existing_privacy_routes_required"]
+    and not capture["primary_event_wakeup"]["snapshot_retention_changed"]
+    and contract["fcitx_compatible_writeback"]["enabled_by_default"]
+    and contract["prd_chapters_8_10"]["explicit_privacy_denials_not_configurable"],
+    "default capture/privacy/write contracts remain intact; the separate explicit-flag contract is the only exception",
+)
 wakeup = capture["primary_event_wakeup"]
 check(
     "primary_event_wakeup_preserves_guards",
@@ -178,7 +284,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 36, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", len(acceptance_ids) == 37 and "T37" in acceptance_ids, f"{len(acceptance_ids)} test groups")
 
 uos_review = contract["uos_ai_review"]
 check(

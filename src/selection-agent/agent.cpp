@@ -22,9 +22,11 @@
 namespace Selection {
 static const QString Service = "com.deepin.api.XEventMonitor";
 static const QString Path = "/com/deepin/api/XEventMonitor";
-Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBackend, QObject *parent)
-    : QObject(parent), channel_(descriptor), generation_(QUuid::createUuid().toString(QUuid::WithoutBraces)), diagnosticOnly_(diagnosticOnly), selectionBackend_(selectionBackend)
+Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBackend, QObject *parent, bool uosCompatibilityExperiment)
+    : QObject(parent), channel_(descriptor), generation_(QUuid::createUuid().toString(QUuid::WithoutBraces)), diagnosticOnly_(diagnosticOnly), uosCompatibilityExperiment_(uosCompatibilityExperiment), selectionBackend_(selectionBackend)
 {
+    if (uosCompatibilityExperiment_)
+        Log::write(Log::Level::Info, "capture.experiment", {{"code", "UOS_PRIMARY_READ_ONLY"}});
     connect(&channel_, &Channel::failed, this, [] { QCoreApplication::exit(2); });
     connect(&channel_, &Channel::messageReceived, this, [this](const QJsonObject &message) {
         const auto type = message.value("type").toString();
@@ -84,6 +86,12 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         const bool primaryFresh = primarySelection_ && primarySelection_->freshFor(pressed_.pid, pressedAt_);
         Log::write(Log::Level::Debug, "capture.primary.freshness", {{"available", primaryFresh},
             {"code", primarySelection_ ? primarySelection_->freshnessStatus(pressed_.pid, pressedAt_) : "PRIMARY_UNAVAILABLE"}});
+        if (primaryExperiment()) {
+            primaryWakePending_ = false;
+            if (primaryFresh) requestPrimary(candidate_, false, true);
+            else debounce_.start(80);
+            return;
+        }
         readPending_ = true;
         primaryWakePending_ = false;
         accessibility_.capture(pressed_.pid, pressedAt_, candidate_, horizontal_, vertical_, primaryFresh);
@@ -217,7 +225,7 @@ void Agent::finishSelection(const QJsonObject &captured)
 void Agent::captureWriteTarget(const QJsonObject &snapshot)
 {
     cancelFcitx();
-    if (!fcitxEnabled_ || (selectionSource_ && selectionSource_->embedded()) || snapshot.value("read_only").toBool()
+    if (uosCompatibilityExperiment_ || !fcitxEnabled_ || (selectionSource_ && selectionSource_->embedded()) || snapshot.value("read_only").toBool()
         || pressed_.executable.contains("terminal", Qt::CaseInsensitive)) return;
     writeSource_ = pressed_;
     writeSelection_ = snapshot.value("selection_id").toString();
@@ -234,7 +242,7 @@ void Agent::captureWriteTarget(const QJsonObject &snapshot)
 }
 bool Agent::writeSourceAlive() const
 {
-    if (!enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
+    if (uosCompatibilityExperiment_ || !enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
         || hidden_.contains(writeSource_.executable) || !x11_ || xcb_connection_has_error(x11_)
         || property(writeSource_.window, pidAtom_) != writeSource_.pid
         || QFileInfo(QString("/proc/%1/exe").arg(writeSource_.pid)).symLinkTarget() != writeSource_.executable) return false;
@@ -344,7 +352,7 @@ void Agent::policy(const QJsonObject &message)
     if (selectionSource_) selectionSource_->clear();
     sourceWindow_ = XCB_WINDOW_NONE;
     const auto payload = message.value("payload").toObject();
-    fcitxEnabled_ = payload.value("fcitx_writeback").toBool(true);
+    fcitxEnabled_ = !uosCompatibilityExperiment_ && payload.value("fcitx_writeback").toBool(true);
     primaryCompatibility_ = payload.value("primary_compatibility").toBool(true);
     session_ = payload.value("session_generation").toString();
     hidden_.clear();
@@ -434,6 +442,10 @@ Agent::Foreground Agent::foreground() const
     if (result.executable.isEmpty() || result.startTime.isEmpty()) return {};
     return result;
 }
+bool Agent::primaryExperiment() const
+{
+    return uosCompatibilityExperiment_ && primaryCompatibility_;
+}
 bool Agent::readSourceCurrent() const
 {
     const auto startedAt = Accessibility::monotonicMs();
@@ -447,6 +459,7 @@ bool Agent::readSourceCurrent() const
         return checked(false, "SOURCE_HIDDEN");
     if (selectionSource_->embedded() && !selectionSource_->containsPoint(horizontal_, vertical_))
         return checked(false, "SOURCE_POINT_CHANGED");
+    if (primaryExperiment()) return checked(true, "UOS_BOUND_SOURCE_CURRENT");
     const auto current = foreground();
     const auto &host = selectionSource_->host();
     const bool matches = current.pid == host.pid && current.window == host.window && current.startTime == host.startTime;
@@ -646,6 +659,11 @@ void Agent::drainXEvents()
             if (change->window == root_ && change->atom == activeAtom_) {
                 const auto active = property(root_, activeAtom_);
                 if (active != watched && !windowIsOurs(active)) {
+                    if (primaryExperiment()) {
+                        cancelFcitx();
+                        free(event);
+                        continue;
+                    }
                     Log::write(Log::Level::Debug, "capture.source.changed", {{"code", "ACTIVE_HOST_CHANGED"},
                         {"x11_timestamp", double(change->time)}});
                     invalidate("TargetInvalidated");
@@ -708,7 +726,7 @@ void Agent::beginSelection(int button, int horizontal, int vertical, const QStri
         selectionSource_->clear();
         return;
     }
-    accessibility_.beginCapture(pressed_.pid, pressedAt_, candidate_, horizontal, vertical);
+    if (!primaryExperiment()) accessibility_.beginCapture(pressed_.pid, pressedAt_, candidate_, horizontal, vertical);
     Log::write(Log::Level::Debug, "capture.gesture.press", {{"code", fromDde ? "DDE" : "XRECORD"}});
     send("Candidate", {{"session_generation", session_}, {"candidate_id", candidate_}});
 }
@@ -736,6 +754,6 @@ void Agent::endSelection(int button, int horizontal, int vertical, const QString
     Log::write(Log::Level::Debug, "capture.gesture.release", {{"code", fromDde ? "DDE" : "XRECORD"}});
     captureDeadline_ = (observedAt ? observedAt : Accessibility::monotonicMs()) + 1200;
     released_ = true;
-    debounce_.start(60);
+    debounce_.start(primaryExperiment() ? 0 : 60);
 }
 }

@@ -1,5 +1,90 @@
 {
   "schema_version": 1,
+  "uos_primary_experiment": {
+    "status": "installed_synthetic_docx_minimal_passed_not_certified",
+    "verification": {
+      "evidence": "../research/wps-docx-uos-primary-trials-20261030.json",
+      "drag_monitored_passed": 20,
+      "double_click_monitored_passed": 20,
+      "same_anchor_minimum_observed_span_ms": 2100,
+      "model_and_writeback_log_events": 0,
+      "full_debug_regression_passed": false,
+      "formal_default_adoption_approved": false
+    },
+    "design_document": "17-uos-primary-experiment.md",
+    "requirement_id": "R36",
+    "design_section": "D20",
+    "decision_id": "ADR-030",
+    "acceptance_id": "T37",
+    "cli_flag": "--uos-compat-experiment",
+    "enabled_by_default": false,
+    "restart_required": true,
+    "persistent_setting": false,
+    "autostart_flag": false,
+    "capture_requires_primary_compatibility": true,
+    "disabled_compatibility_capture": "strict_default",
+    "full_rollback": "exit_and_restart_without_flag",
+    "backend": "existing_xrecord_xcb_primary_real_gui",
+    "uos_dependency": false,
+    "host_bridge": false,
+    "capture": {
+      "atspi_precondition": false,
+      "atspi_range_or_privacy_read": false,
+      "active_host_equality_required": false,
+      "original_source_binding_required": true,
+      "new_primary_and_release_join": "schedule_immediately_after_both",
+      "read_before_release": false,
+      "maximum_primary_requests_per_gesture": 1,
+      "single_read_in_flight": true,
+      "automatic_retry": false,
+      "capture_release_deadline_ms": 1200,
+      "deadline_extension": false,
+      "capture_method": "primary-compat",
+      "privacy_verified": false,
+      "read_only": true,
+      "write_capability": "unsupported",
+      "ready_snapshot_frozen": true,
+      "focus_change_alone_invalidates_ready": false,
+      "later_primary_updates_snapshot": false,
+      "rebind_to_new_active_window": false,
+      "preserved_guards": [
+        "original_source_xres_pid_executable_start_time", "viewable_parent_chain",
+        "original_coordinate_hit", "host_and_document_hidden_policy",
+        "original_press_timestamp_and_ordering", "fresh_related_owner_revision",
+        "reply_owner_revision_consistency", "candidate_session_generation",
+        "length_utf8_validation", "sensitive_classification", "cancel_and_late_reply_isolation"
+      ],
+      "terminal_events": [
+        "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
+        "outside_click", "scroll", "escape", "hidden", "disabled",
+        "session_locked", "ipc_end", "new_gesture", "policy_update"
+      ]
+    },
+    "process_restrictions": {
+      "scope": "entire_flagged_process_even_when_primary_compatibility_disabled",
+      "model_requests_allowed": false,
+      "connection_test_requests_allowed": false,
+      "writeback_allowed": false,
+      "fcitx_lease_allowed": false,
+      "consent_or_policy_can_override": false
+    },
+    "risk_limits": {
+      "local_password_capture_possible": true,
+      "protected_control_exclusion_guaranteed": false,
+      "all_keyboard_input_invalidates_snapshot": false,
+      "single_primary_may_not_be_final_selection": true,
+      "model_write_block_eliminates_local_capture_risk": false,
+      "content_or_secret_logging": false,
+      "clipboard_read": false,
+      "simulated_copy": false,
+      "ocr_fallback": false,
+      "trim_text": false,
+      "clear_host_primary": false,
+      "pdf_in_acceptance_scope": false,
+      "real_wps_verified": false,
+      "formal_host_or_write_certification": false
+    }
+  },
   "fcitx_compatible_writeback": {
     "version": "0.1.10",
     "enabled_by_default": true,
@@ -322,6 +407,6 @@
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36"
   ]
 }

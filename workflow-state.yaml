@@ -1,12 +1,34 @@
 parent_jira_key: null
 mode: bugfix
-current_role: Architect
-completed_stage: e11_installed_docx_failed_returned_to_architecture_review
-status: ready_for_review
-blocker: safe_acquisition_and_snapshot_lifecycle_architecture_review_required_not_installation
-baseline_commit: d94711e
+current_role: Coordinator
+completed_stage: uos_primary_installed_synthetic_docx_minimal_validation_passed
+status: complete
+blocker: null
+baseline_commit: 1e46b78
 runtime_version: 0.1.11
 verification:
+  uos_experiment_agent_red: 35_passed_5_failed_ATSPI_active_host_and_60ms
+  uos_experiment_controller_red: 2_failed_model_and_connection_test_not_blocked
+  uos_experiment_initial_green: agent_40_of_40_scope_18_of_18
+  uos_experiment_design: 46_of_46_default_contract_unchanged
+  uos_experiment_debug_first: 10_of_11_existing_ActiveSelection_cancelledAndWrongCandidateRejected_TEST_TIMEOUT
+  uos_experiment_debug_repeat: 10_of_11_existing_DesktopGuard_lockDisablesAndUnlockDoesNotEnable_POLICY_BLOCKED_instead_of_CAPTURE_TIMEOUT
+  uos_experiment_debug_third: 10_of_11_unchanged_ActiveSelection_changedSelectionWithoutEventOrPrimary_empty_result_new_observation
+  uos_experiment_final_targets: agent_48_scope_18_standalone_guard_7_passed
+  uos_experiment_independent_review: no_blocker_write_lease_coverage_strengthened_ATSPI_baseline_skip_source_review_only
+  uos_experiment_deb: clean_full_binary_build_exit_0_package_tests_10_of_10_design_46_of_46
+  uos_experiment_deb_sha256: 544d47b1449f5f88a15bca8b96956cbd894c6822b2ab9c5aff1452b4bb983c36
+  uos_experiment_gui_sha256: 44b4d796ea0ad2dcf930e3051952d294d43706bfe5a07fe600d172f042028c79
+  uos_experiment_agent_sha256: 40726338e640c23edf3ed715a0a229b11440a787450f984c9440d0783d577a59
+  uos_experiment_install: normal_polkit_exit_0_system_gui_and_agent_match_package_byte_for_byte
+  uos_experiment_smoke: drag_3_of_3_double_3_of_3_ready_endpoint_at_2_1_seconds_and_menu
+  uos_experiment_endpoint_series: drag_20_of_20_double_20_of_20_ready_endpoint_at_2_1_seconds_and_menu
+  uos_experiment_same_anchor_series: drag_20_of_20_double_20_of_20_same_window_8_to_9_samples_2100_to_2398_ms_and_menu
+  uos_experiment_default_control: all_6_highlight_positive_drag_0_of_3_double_1_of_3_stable_anchor_and_menu
+  uos_experiment_recalibration: zero_trials_on_old_682_then_visual_clear_confirmation_and_five_806_baselines
+  uos_experiment_single_instance: second_flagged_start_exit_73_no_hot_switch
+  uos_experiment_models_and_writes: no_model_request_or_writeback_log_events_no_key_no_AI_skill_clicked
+  uos_experiment_remaining: not_formal_default_adoption_not_full_T37_not_DOC_PDF_or_writeback_certification
   e11_request_order: red_2_then_green_in_real_XCB_test_link_wrappers
   e11_targets: source_20_agent_27_guard_7_passed
   e11_final_test_assertion: explicit_ancestry_before_first_wait_source_20_of_20_1475_ms_runtime_unchanged
@@ -74,13 +96,13 @@ verification:
   real_reader_this_slice: not_retested
   debian_full_source_build_run: false
 date: 2026-10-30
-next_role: Architect_user_review_safe_acquisition_transaction_or_verified_host_bridge_before_E2
+next_role: Architect_user_review_formal_adoption_privacy_and_snapshot_contract_before_enabling_AI_or_writeback
 current_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
   excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
   preserve_existing_other_application_regressions: true
   full_original_prd_rewritten: false
-  new_runtime_verification_this_slice: installed_E11_clear_baseline_and_stationary_synthetic_DOCX_failed
+  new_runtime_verification_this_slice: installed_explicit_flag_minimal_DOCX_20_drag_20_double_sampled_stable_click_passed_default_unmodified
 reviewed_artifacts:
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md
@@ -90,6 +112,9 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/wps-docx-uos-primary-trials-20261030.json
+  - docs/design/17-uos-primary-experiment.md
+  - docs/superpowers/plans/2026-10-30-uos-primary-experiment.md
   - docs/research/uos-wps-docx-long-run.md
   - docs/superpowers/plans/2026-10-29-wps-primary-event-spike.md
   - docs/research/wps-minimal-feasibility-validation.md
@@ -106,17 +131,20 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - Latest user approval permits explicit default-off UOS PRIMARY experiment without AT-SPI preflight or active-host equality; no password local-capture guarantee.
+  - Experiment retains original source binding and freshness; freezes accepted read-only snapshots across focus-only changes; model and writeback prohibited for whole flagged process.
+  - Older E1/E11 restrictions below are historical for those slices, not a veto of this explicitly approved minimal experiment; default strict behavior remains unchanged.
   - User explicitly authorized a long-running analyze-minimal-experiment-build-install-verify-reanalyze loop until success within WPS Writer DOCX scope.
   - E1 first implements owner-event wakeup through existing guarded capture; E2 snapshot lifecycle requires separate design and tests after acquisition evidence.
   - Generated synthetic DOCX is opened without converting or modifying the user WPS document; previous .wps evidence does not certify DOCX.
   - User reports UOS AI works on deepin WPS DOCX but not PDF; match that current compatibility target, not all document formats.
   - PDF is not a gate for this WPS Writer DOC/DOCX increment; retain original requirements and historical failures without claiming support.
   - Prior WPS gesture evidence did not certify DOC/DOCX format; explicitly verify actual format before counting future DOCX acceptance.
-  - This scope update is documentation-only and does not approve comprehensive changes or prove UOS AI compatibility on this machine.
+  - Earlier scope update was documentation-only; current approved design 17 allows only the isolated minimal implementation, not comprehensive changes or a compatibility claim.
   - User requires research and design confirmation before any further production code modification.
   - User approved minimal feasibility validation before comprehensive changes; begin with V1 safe acquisition timing only.
-  - This slice only adds opt-in redacted timing diagnostics and tests; no capture ordering, source guard, snapshot retention or writeback behavior changes.
-  - Read-only snapshot lifecycle separation remains unimplemented; require stable V1 evidence before expanding implementation.
+  - Historical diagnostics slice changed no capture guards; current experiment changes only its documented flag-controlled exceptions.
+  - Broader production snapshot lifecycle separation remains unimplemented; design 17 tests only the approved read-only minimal exception.
   - Installed timing-only baseline failed stable acquisition; it does not disprove an unimplemented event-driven approach. Do not expand to snapshot or comprehensive changes.
   - WPS twenty drag trials produced one accepted selection revoked after active-host change; twenty double-click attempts produced zero acceptance and only ten highlight-positive trials. No two-second anchor or click acceptance.
   - WPS JS add-ins require current-version deployment and document-binding verification; RPC attachment to already-open instances is unproven.
@@ -129,15 +157,18 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
-  - User installed E1 and its hashes were verified on 2026-10-30; the corrected-gray DOCX trials failed. New diagnostics need their own tested package and normal installation, never reuse old hashes as new-slice evidence.
+  - Current system has the new experimental-capable binary installed with hashes recorded above; flag remains default-off and validation processes exited.
+  - Minimal DOCX entry validation succeeded; formal default adoption and restoring AI/writeback require a new reviewed privacy/snapshot contract, not silent expansion.
   - Minimal V1 timing diagnostics and authenticated deb installation are approved; full read-only snapshot lifecycle implementation is not part of this slice.
-  - First establish whether capture can complete while the original source is valid; if not, evaluate an approved host bridge instead of relaxing acquisition guards.
+  - First test the explicitly approved design 17 experiment with original-source binding intact; no unapproved source-identity or host-bridge relaxation.
   - This slice full regressions passed once; prior isolated desktop failures remain historical risks, not fixed by timing diagnostics.
   - Establish a verifiable WPS document-selection-toolbar relationship and bounded event timing; same PID or leader is insufficient.
   - Reader/PDF interface gaps remain historical deferred work, not a prerequisite for this WPS Writer DOC/DOCX increment.
-  - A read-only snapshot lifecycle across focus changes is an alternative requiring separate design review, not an implemented exception.
+  - The general production lifecycle remains deferred; design 17 is a limited user-approved experimental exception, not formal host certification.
 prohibited_actions:
-  - Do not expand beyond a documented minimal experiment, relax safety guards or implement broad lifecycle changes without evidence and regression design.
+  - Only explicit --uos-compat-experiment may bypass AT-SPI preflight and active-host equality as authorized in design 17; default guards remain unchanged.
+  - Experimental processes must not request models or perform writeback, even with compatibility disabled.
+  - Do not expand beyond the approved minimal experiment or claim password protection for its unverified local capture.
   - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
   - Do not change or save live documents, accept agreements, or restart user applications or services.
   - Do not log selected text, content hashes, document titles, credentials, or model bodies.

@@ -38,6 +38,7 @@ int main(int argc, char **argv)
     parser.addOption({"settings", "Open settings"});
     parser.addOption({"background", "Start in background with tray icon"});
     parser.addOption({"diagnostic-only", "Start without desktop monitoring"});
+    parser.addOption({"uos-compat-experiment", "Read-only PRIMARY experiment without accessibility privacy verification; no model or writeback"});
     parser.addOption({"selection-backend", "Mouse monitoring: x11 (XRecord, default) or dde; restart required", "backend", "x11"});
     parser.addOption({"quit-after-ms", "Diagnostic smoke-test lifetime", "milliseconds"});
     parser.process(application);
@@ -65,8 +66,8 @@ int main(int argc, char **argv)
     QLockFile lock(runtime + "/ai-selection-dev.lock");
     const QString activationPath = runtime + "/ai-selection-activation";
     if (!lock.tryLock(0)) {
-        if (parser.isSet("selection-backend")) {
-            std::fputs("Selection backend requires exiting the running instance before restart.\n", stderr);
+        if (parser.isSet("selection-backend") || parser.isSet("uos-compat-experiment")) {
+            std::fputs("Selection backend/experiment requires exiting the running instance before restart.\n", stderr);
             return 73;
         }
         if (parser.isSet("background") && !loggingSpecified) return 0;
@@ -100,7 +101,7 @@ int main(int argc, char **argv)
     QLocalServer::removeServer(activationPath);
     if (!activationServer.listen(activationPath)) { Selection::Log::write(Selection::Log::Level::Error, "activation.failed", {{"code", "LISTEN_FAILED"}}); return 73; }
     prctl(PR_SET_DUMPABLE, 0);
-    Selection::Controller controller(diagnostic, nullptr, backend);
+    Selection::Controller controller(diagnostic, nullptr, backend, parser.isSet("uos-compat-experiment"));
     QObject::connect(&activationServer, &QLocalServer::newConnection, &controller, [&] {
         while (activationServer.hasPendingConnections()) {
             auto *connection = activationServer.nextPendingConnection();

@@ -1,5 +1,15 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Add an explicitly opt-in UOS-style read-only PRIMARY experiment, bypassing
+    accessibility preflight and active-host equality only while compatibility
+    capture is enabled. Keep bound-source, freshness, cancellation and deadline
+    guards; block model calls and writeback throughout the experimental process.
+    Record privacy tradeoffs and separate regression evidence from WPS trials.
+    Verify the authenticated installed build in synthetic WPS DOCX: twenty
+    drags and twenty double-clicks retain the same sampled entry for over two
+    seconds and open its menu. Keep the default strict path unchanged; retain
+    known full desktop regression failures and do not claim PDF certification.
+
   * Test bounded XCB query pipelining for source path visibility/ancestry and
     coordinate/geometry pairs without changing identity, privacy, active-host
     or deadline guards. Record installed clear-baseline and stationary-pointer
@@ -74,7 +84,7 @@ ai-selection (0.1.11) UNRELEASED; urgency=medium
     isolated regressions. Pass the complete 11-group CTest suite.
     Synchronize the design contract, requirement links and usage documents.
 
- -- weizhixiang <weizhixiang@hygon.com>  Thu, 29 Oct 2026 15:03:00 +0800
+ -- weizhixiang <weizhixiang@hygon.com>  Fri, 30 Oct 2026 10:40:00 +0800
 
 ai-selection (0.1.10) UNRELEASED; urgency=medium
 

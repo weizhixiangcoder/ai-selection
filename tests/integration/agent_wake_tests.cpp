@@ -58,6 +58,15 @@ private:
     {
         QCoreApplication::sendPostedEvents(agent_.get(), QEvent::MetaCall);
     }
+    void clearActiveWindow()
+    {
+        const quint32 events = XCB_EVENT_MASK_PROPERTY_CHANGE;
+        xcb_change_window_attributes(agent_->x11_, agent_->root_, XCB_CW_EVENT_MASK, &events);
+        const xcb_window_t none = XCB_WINDOW_NONE;
+        xcb_change_property(agent_->x11_, XCB_PROP_MODE_REPLACE, agent_->root_, agent_->activeAtom_, XCB_ATOM_WINDOW, 32, 1, &none);
+        std::free(xcb_get_input_focus_reply(agent_->x11_, xcb_get_input_focus(agent_->x11_), nullptr));
+        agent_->drainXEvents();
+    }
     void completeRead(const QString &candidate, const QJsonObject &result)
     {
         agent_->accessibility_.blockSignals(false);
@@ -254,15 +263,21 @@ private slots:
     {
         QTest::addColumn<QString>("guard");
         QTest::addColumn<bool>("scheduled");
+        QTest::addColumn<bool>("experiment");
         for (const auto &guard : {"cancel", "policy", "source", "lock"}) {
-            QTest::newRow(qPrintable(QString(guard) + "-queued")) << QString::fromLatin1(guard) << false;
-            QTest::newRow(qPrintable(QString(guard) + "-scheduled")) << QString::fromLatin1(guard) << true;
+            for (const bool experiment : {false, true}) {
+                const auto prefix = QString(guard) + (experiment ? "-uos" : "-default");
+                QTest::newRow(qPrintable(prefix + "-queued")) << QString::fromLatin1(guard) << false << experiment;
+                QTest::newRow(qPrintable(prefix + "-scheduled")) << QString::fromLatin1(guard) << true << experiment;
+            }
         }
     }
     void queuedWakeCannotSurviveInvalidation()
     {
         QFETCH(QString, guard);
         QFETCH(bool, scheduled);
+        QFETCH(bool, experiment);
+        agent_->uosCompatibilityExperiment_ = experiment;
         const auto candidate = agent_->candidate_;
         QVERIFY(freshRevision());
         if (scheduled) dispatchWake();
@@ -338,6 +353,204 @@ private slots:
         QCOMPARE(count("SelectionReady"), 0);
         QVERIFY(agent_->candidate_.isEmpty());
         QVERIFY(!agent_->primaryPending_);
+    }
+    void uosPrimaryReadsWithoutAccessibilityAndCannotWrite()
+    {
+        agent_->uosCompatibilityExperiment_ = true;
+        agent_->fcitxEnabled_ = true;
+        agent_->lockKnown_ = true;
+        agent_->locked_ = false;
+        QSignalSpy captures(&agent_->accessibility_, &Accessibility::captured);
+        QSignalSpy timeouts(&agent_->debounce_, &QTimer::timeout);
+        QVERIFY(freshRevision());
+        dispatchWake();
+        QTRY_COMPARE_WITH_TIMEOUT(timeouts.size(), 1, 200);
+        QVERIFY2(!agent_->readPending_, "UOS PRIMARY must not wait for accessibility_.captured");
+        QTRY_COMPARE_WITH_TIMEOUT((agent_->drainXEvents(), count("SelectionReady")), 1, 1000);
+        QCOMPARE(captures.size(), 0);
+        const auto ready = payload("SelectionReady");
+        QCOMPARE(ready.value("text").toString(), QStringLiteral("SAFE_PRIMARY 中文 terminal/browser synthetic text"));
+        QCOMPARE(ready.value("candidate_id").toString(), QStringLiteral("wake-candidate"));
+        QCOMPARE(ready.value("session_generation").toString(), QStringLiteral("wake-session"));
+        QCOMPARE(ready.value("source_window").toDouble(), double(source_));
+        QCOMPARE(ready.value("capture_method").toString(), QStringLiteral("primary-compat"));
+        QCOMPARE(ready.value("privacy_verified"), QJsonValue(false));
+        QCOMPARE(ready.value("read_only"), QJsonValue(true));
+        QCOMPARE(ready.value("write_capability").toString(), QStringLiteral("unsupported"));
+        QVERIFY(agent_->writeSelection_.isEmpty());
+        QVERIFY(agent_->writeTransaction_.isEmpty());
+        QCOMPARE(count("FcitxCapability"), 0);
+        auto writable = ready;
+        writable.insert("read_only", false);
+        agent_->captureWriteTarget(writable);
+        QVERIFY(agent_->writeSelection_.isEmpty());
+        agent_->writeSource_ = agent_->pressed_;
+        agent_->writeSelection_ = ready.value("selection_id").toString();
+        QVERIFY(!agent_->writeSourceAlive());
+        emit agent_->channel_.messageReceived(envelope("FcitxCommit", agent_->generation_,
+            {{"transaction_id", "uos-no-write"}, {"selection_id", ready.value("selection_id")},
+                {"session_generation", agent_->session_}, {"text", "synthetic replacement"}}));
+        QTRY_COMPARE(count("FcitxOutcome"), 1);
+        QCOMPARE(payload("FcitxOutcome").value("code").toString(), QStringLiteral("WRITE_REJECTED"));
+        QVERIFY(agent_->writeTransaction_.isEmpty());
+        QVERIFY(!agent_->fcitxDispatched_);
+    }
+    void uosActiveWindowNoneBeforeReadKeepsOriginalSource()
+    {
+        agent_->uosCompatibilityExperiment_ = true;
+        const auto candidate = agent_->candidate_;
+        const auto original = agent_->pressed_;
+        QVERIFY(freshRevision());
+        clearActiveWindow();
+        QVERIFY(agent_->selectionSource_->valid());
+        QVERIFY2(agent_->readSourceCurrent(), "An active-window-only change must not reject the bound UOS source");
+        QCOMPARE(agent_->candidate_, candidate);
+        QCOMPARE(agent_->pressed_.window, original.window);
+        QCOMPARE(agent_->pressed_.pid, original.pid);
+        dispatchWake();
+        QTRY_COMPARE_WITH_TIMEOUT((agent_->drainXEvents(), count("SelectionReady")), 1, 1000);
+        QCOMPARE(count("TargetInvalidated"), 0);
+        QCOMPARE(payload("SelectionReady").value("source_window").toDouble(), double(source_));
+        QVERIFY(!agent_->readPending_);
+    }
+    void uosFrozenPrimarySurvivesOnlyActiveWindowChange()
+    {
+        agent_->uosCompatibilityExperiment_ = true;
+        const auto candidate = agent_->candidate_;
+        QVERIFY(freshRevision());
+        agent_->requestPrimary(candidate, false, true);
+        QTRY_COMPARE_WITH_TIMEOUT((agent_->drainXEvents(), count("SelectionReady")), 1, 1000);
+        const auto ready = payload("SelectionReady");
+        QSignalSpy timeouts(&agent_->debounce_, &QTimer::timeout);
+        clearActiveWindow();
+        QCoreApplication::processEvents();
+        QCOMPARE(count("TargetInvalidated"), 0);
+        QCOMPARE(agent_->candidate_, candidate);
+        QCOMPARE(agent_->sourceWindow_, source_);
+        QVERIFY(agent_->readSourceCurrent());
+        QVERIFY(freshRevision());
+        dispatchWake();
+        QCoreApplication::processEvents();
+        agent_->drainXEvents();
+        QCOMPARE(count("SelectionReady"), 1);
+        QCOMPARE(payload("SelectionReady"), ready);
+        QCOMPARE(timeouts.size(), 0);
+        QVERIFY(!agent_->released_ && !agent_->readPending_ && !agent_->primaryPending_ && !agent_->primaryWakePending_);
+        QVERIFY(!agent_->debounce_.isActive());
+    }
+    void strictModesStillRejectActiveWindowChange_data()
+    {
+        QTest::addColumn<bool>("experiment");
+        QTest::addColumn<bool>("compatibility");
+        QTest::newRow("default") << false << true;
+        QTest::newRow("experiment-with-compatibility-off") << true << false;
+        QTest::newRow("strict") << false << false;
+    }
+    void strictModesStillRejectActiveWindowChange()
+    {
+        QFETCH(bool, experiment);
+        QFETCH(bool, compatibility);
+        QVERIFY(!agent_->uosCompatibilityExperiment_);
+        agent_->uosCompatibilityExperiment_ = experiment;
+        agent_->primaryCompatibility_ = compatibility;
+        QVERIFY(agent_->readSourceCurrent());
+        QVERIFY(freshRevision());
+        clearActiveWindow();
+        QVERIFY(!agent_->readSourceCurrent());
+        dispatchWake();
+        QCoreApplication::processEvents();
+        QTRY_COMPARE(count("TargetInvalidated"), 1);
+        QVERIFY(agent_->candidate_.isEmpty());
+        QCOMPARE(count("SelectionReady"), 0);
+        QVERIFY(!agent_->debounce_.isActive());
+    }
+    void uosPrimaryAndReleaseJoinWithoutDragRead_data()
+    {
+        QTest::addColumn<bool>("ownerFirst");
+        QTest::newRow("owner-before-release") << true;
+        QTest::newRow("release-before-owner") << false;
+    }
+    void uosPrimaryAndReleaseJoinWithoutDragRead()
+    {
+        QFETCH(bool, ownerFirst);
+        agent_->uosCompatibilityExperiment_ = true;
+        agent_->released_ = false;
+        QSignalSpy timeouts(&agent_->debounce_, &QTimer::timeout);
+        if (ownerFirst) {
+            QVERIFY(freshRevision());
+            dispatchWake();
+            QCoreApplication::processEvents();
+            agent_->drainXEvents();
+            QCOMPARE(timeouts.size(), 0);
+            QVERIFY(!agent_->readPending_ && !agent_->primaryPending_);
+            QCOMPARE(count("SelectionReady"), 0);
+            QVERIFY(!agent_->debounce_.isActive());
+        }
+        const auto releasedAt = Accessibility::monotonicMs();
+        agent_->x11ButtonRelease(1, 900, 650, 0, releasedAt);
+        QCOMPARE(agent_->captureDeadline_, releasedAt + 1200);
+        QVERIFY(agent_->released_);
+        if (agent_->debounce_.isActive()) QCOMPARE(agent_->debounce_.interval(), 0);
+        if (!ownerFirst) {
+            QCoreApplication::processEvents();
+            agent_->drainXEvents();
+            QVERIFY(!agent_->readPending_ && !agent_->primaryPending_);
+            QCOMPARE(count("SelectionReady"), 0);
+            QVERIFY(freshRevision());
+            dispatchWake();
+        }
+        QVERIFY(agent_->debounce_.isActive());
+        QCOMPARE(agent_->debounce_.interval(), 0);
+        QTRY_COMPARE_WITH_TIMEOUT((agent_->drainXEvents(), count("SelectionReady")), 1, 1000);
+        QCOMPARE(agent_->captureDeadline_, releasedAt + 1200);
+        QVERIFY(!agent_->readPending_ && !agent_->primaryPending_);
+    }
+    void uosLatePrimaryCannotReviveInvalidatedCapture_data()
+    {
+        QTest::addColumn<QString>("guard");
+        for (const auto &guard : {"cancel", "hidden", "unmap", "old-revision", "deadline"})
+            QTest::newRow(guard) << QString::fromLatin1(guard);
+    }
+    void uosLatePrimaryCannotReviveInvalidatedCapture()
+    {
+        QFETCH(QString, guard);
+        agent_->uosCompatibilityExperiment_ = true;
+        const auto candidate = agent_->candidate_;
+        QVERIFY(freshRevision());
+        dispatchWake();
+        agent_->debounce_.stop();
+        QCOMPARE(::kill(fixture_.processId(), SIGSTOP), 0);
+        agent_->requestPrimary(candidate, false, true);
+        QVERIFY(agent_->primaryPending_);
+        QVERIFY(agent_->primaryTimeout_.isActive());
+        if (guard == "cancel") {
+            emit agent_->channel_.messageReceived(envelope("CancelRead", agent_->generation_,
+                {{"candidate_id", candidate}, {"session_generation", agent_->session_}}));
+        } else if (guard == "hidden") {
+            agent_->hidden_.insert(agent_->pressed_.executable);
+        } else if (guard == "unmap") {
+            xcb_unmap_window(agent_->x11_, source_);
+            std::free(xcb_get_input_focus_reply(agent_->x11_, xcb_get_input_focus(agent_->x11_), nullptr));
+            agent_->drainXEvents();
+        } else if (guard == "old-revision") {
+            const auto timer = agent_->primaryTimeout_.timerId();
+            QVERIFY(freshRevision());
+            dispatchWake();
+            QCOMPARE(agent_->primaryTimeout_.timerId(), timer);
+            QVERIFY(!agent_->debounce_.isActive());
+        } else {
+            agent_->captureDeadline_ = Accessibility::monotonicMs();
+        }
+        QCOMPARE(::kill(fixture_.processId(), SIGCONT), 0);
+        QTRY_VERIFY_WITH_TIMEOUT((agent_->drainXEvents(), agent_->candidate_.isEmpty()), 1000);
+        dispatchWake();
+        completeRead(candidate, {{"text", "synthetic-late-must-not-revive"}, {"selection_id", "uos-old-selection"}});
+        QCoreApplication::processEvents();
+        agent_->drainXEvents();
+        QVERIFY(agent_->candidate_.isEmpty());
+        QCOMPARE(count("SelectionReady"), 0);
+        QVERIFY(!agent_->released_ && !agent_->readPending_ && !agent_->primaryPending_ && !agent_->primaryWakePending_);
+        QVERIFY(!agent_->debounce_.isActive() && !agent_->primaryTimeout_.isActive());
     }
     void cleanupTestCase()
     {

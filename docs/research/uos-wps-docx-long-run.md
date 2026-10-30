@@ -143,8 +143,57 @@ E1只吸收事件汇合：`PrimarySelection`产生不带正文的owner变化信�
 
 ## 6. 下一步退回架构分析，而非第四次时间参数补丁
 
+**后续限定批准**：本节保留E1.1结束时的候选及约束；用户随后明确允许在显式实验中放宽AT-SPI前置及活动宿主检查，见第7节/设计17，不能把本节历史限制当作对最新授权的否决，也不能扩大到默认策略。
+
 已明确分开两个缺口：读取完成前来源失效导致没有安全文本；少量完整读取通过后又因活动宿主变化撤销入口。E2只读快照/实时目标分离只能处理后者，不能把clean/stationary两批零Ready变成稳定取词，因此当前不实施E2，也不把同PID/leader当宿主关系。
 
 再次核对本地UOS AI：`src/wordwizard/private/xclipboard.cpp:16`在PRIMARY通知里立即读取并缓存，`wordwizard.cpp:258`、`:398`汇合释放与缓存后显示；它没有本项目同样的异步隐私检查/活动宿主最终复核。只学它的100ms、缓存或连续展示不能自动继承本项目安全性质。不得照搬其trim、清PRIMARY或正文日志。
 
 下一轮架构评审应先决定并验证安全读取通路：A. 在本次候选内准备隐私/读取事务、精确协调释放和PRIMARY通知，但不得复用旧隐私结论或在来源失效后接纳回包；B. 若时间窗口依然不足，调查可验证的WPS宿主选区事件/文档关联桥，先证明当前版本能附着已打开的合成文档并只读选区，不部署加载项或探测私有RPC来冒充可用。宿主桥新增部署/许可/进程边界需单独批准。仅安全读取稳定后，再评审E2及其源销毁、外部输入、锁屏/隐藏/IPC终态和写回撤销负例。以上为评审候选，不是已批准的新运行行为。
+
+## 7. 显式UOS PRIMARY只读实验（2026-10-30）
+
+### 7.1 已批准机制及先红后绿
+
+用户允许在最小实验中不沿用原AT-SPI隐私前置/活动宿主相等条件。设计[17章](../design/17-uos-primary-experiment.md)/D20/ADR-030/T37将其隔离为默认关闭的`--uos-compat-experiment`：与PRIMARY兼容同时开启才走释放/新revision汇合后立即读取；原来源绑定、父链/坐标、owner/revision、取消/隐藏/锁屏、1200ms保留。Ready只读快照不因单纯焦点变化清除。整个带flag进程，包括关闭兼容后的严格读取，始终禁止模型请求、连接测试及写回。退出后不带flag重启完全回退。
+
+这不是验证新活动浮窗属于原宿主，更不是密码保护等价实现。敏感控件若发布PRIMARY可能被本地采集；现有XRecord仅鼠标与Esc，普通键盘不保证失效；释放后首个PRIMARY可能不是最终选区。本轮不复制UOS源码、trim、清PRIMARY或增加CLIPBOARD/模拟复制/OCR。
+
+私有Agent红测35通过/5失败，明确为AT-SPI等待、读前/Ready后活动变化撤销和两种事件顺序仍60ms。Controller两项红测表明模型/连接测试未被实验标记阻断。实现后初绿Agent40/40、Controller18/18；补齐实验/默认取消矩阵和独立租约门禁后Agent48/48、Controller18/18、独立desktop guard7/7通过。Agent可读断言使用合成PRIMARY，Controller仅假服务/合成数据，不代表真实宿主认证。
+
+完整Debug CTest三次均10/11：第一次既有`cancelledAndWrongCandidateRejected`得到TEST_TIMEOUT；第二次`lockDisablesAndUnlockDoesNotEnable`得到POLICY_BLOCKED而非CAPTURE_TIMEOUT；第三次未改动的ActiveSelection目标`changedSelectionWithoutEventOrPrimary`未取得期望正文。前两种与此前记录一致，第三种本轮另记，不能宣称全部回归通过或已修复AT-SPI时序。隔离锁屏用例单独7/7通过，失败日志分别为`/tmp/ai-selection-uos-ctest{,-repeat,-final}.log`；不改无关用例或放宽超时来消除失败。
+
+独立只读审查无阻断项；“非只读快照禁止建租约/预置匹配租约仍拒绝提交”已补测。零captured信号不能单独证明没有启动AT-SPI基线，按下分支跳过beginCapture由源码审查确认，不谎称该断言覆盖。设计46/46通过，仅证明文档合同一致。完整deb构建、正常认证安装及真实DOCX试次另列后续小节，当前不以源码/夹具推导现场成功。
+
+### 7.2 完整实验deb
+
+`dpkg-buildpackage -b -us -uc -j8`完整清理后编译退出0，无`-nc`，包内非桌面测试10/10、设计46/46通过；日志`/tmp/ai-selection-uos-deb-full.log`。本次仍为开发版本0.1.11，不能只用版本号区分旧包。
+
+- 新包`/home/wzx/ai-selection_0.1.11_amd64.deb` SHA256：`544d47b1449f5f88a15bca8b96956cbd894c6822b2ab9c5aff1452b4bb983c36`。
+- 包内GUI SHA256：`44b4d796ea0ad2dcf930e3051952d294d43706bfe5a07fe600d172f042028c79`。
+- 包内agent SHA256：`40726338e640c23edf3ed715a0a229b11440a787450f984c9440d0783d577a59`。
+- E1.1回退包保留`/tmp/ai-selection-e11-before-uos-20261030.deb`，SHA256为5.2节的`065d9586...`。退出实验、不带flag即可行为回退，不需要重装；只有要回到旧二进制才需正常认证安装旧包。
+
+已发起正常`pkexec /usr/bin/dpkg -i`认证请求；认证成功及系统散列一致前，不运行新实验现场验收，也不把旧安装版当实验结果。
+
+后续正常认证安装已退出0，系统两成员与包逐字节一致，见7.3/7.4；上述等待是打包完成时状态，不是当前阻塞。
+
+### 7.3 已安装实验版：首批及20+20成功，默认模式对照
+
+正常Polkit认证安装退出0，系统GUI/agent与7.2节包成员逐字节一致；没有重启WPS、Fcitx或`ai-selection-v2`。所有实验使用临时无Key配置、Fcitx关闭、既有窗口内独立合成DOCX；不点AI技能、不读取CLIPBOARD或保存/修改文档。
+
+第一次沿用历史灰背景基线682，脚本在第一个试次前拒绝继续，**没有有效试次，不能计失败率或放宽阈值冒充清空**。截图仅含合成行，确认无选区；另外五次外点/Esc均得到精确806。因此本批明确重新标定无选区基线806，而非混用E1.1图形状态。随后每个试次仍强制before=806；拖选after=6529、双击after=4285，均有有效高亮，不能据灰像素推导正文内容。
+
+带flag首批拖选3/3、双击3/3均Ready、2.1秒时存在40×40入口、点击显示真实菜单。随后连续拖选20/20、双击20/20全部有效高亮、Agent/GUI Ready、2.1秒入口及可点击菜单。原始日志/试次前缀分别为`/tmp/ai-selection-docx-uos-primary-smoke-calibrated`、`/tmp/ai-selection-docx-uos-primary-continuous`。这两批只在2.1秒末端检查入口，不谎称期间每一帧都观察到；下一批增加同一窗口多次采样。
+
+同一安装版不带实验flag对照3+3：所有试次before=806且有有效高亮；拖选Ready/稳定入口0/3，双击1/3，仍不稳定，日志前缀`/tmp/ai-selection-docx-uos-default-control`。该小样本不做统计显著性断言，表明新默认路径没有悄然变成宽松实验。旧实例存在时带实验参数二次启动实际返回73，明确要求退出重启，未热切换。
+
+### 7.4 同一入口持续采样20+20全部通过，最小方案结论
+
+最后一批`MONITOR_ANCHOR=1 UOS_COMPAT=1 CLEAR_BASELINE=806 EXPERIMENT=uos-primary-monitored TRIALS=20 CAPTURE_MENU=1 python3 /tmp/ai-selection-docx-series.py`：拖选20/20、双击20/20，所有before=806并有有效高亮，Agent/GUI Ready。每次从入口首次观测起追踪同一window id，查询间歇目标100ms，但包含X11查询实际每次约8–9个采样跨越2.100–2.398秒；中途任一次找不到同一窗口即失败，不重置计时掩盖闪退。40次均成功并点击打开真实菜单，不声称采样之间每一帧都被观察。
+
+没有并发Xephyr/来源探针，未调用模型或写回；三批带flag现场日志均无`model.request.start`/`writeback.*`事件。手动查看菜单截图（仅本应用菜单）确认不是其他窗口；临时路径`/tmp/ai-selection-docx-uos-primary-{smoke-calibrated,continuous,monitored}-{drag,double}-menu.png`。没有保存用户正文/文档标题/凭据或内容散列。
+
+不含正文的[长期逐次元数据](wps-docx-uos-primary-trials-20261030.json)包括首批6次、末端检查40次、默认对照6次和同入口采样40次，以及安装散列、基线重标定和采样跨度；原始临时日志前缀为`/tmp/ai-selection-docx-uos-primary-monitored`。
+
+**结论：**本地UOS式PRIMARY优先、绕过AT-SPI前置且只读快照与活动焦点分离，已在本机安装版真实WPS的合成DOCX通过最小入口验证；不再把调整时间参数当根治。实现已受显式flag隔离并保留原来源绑定/新revision，默认路径不变。该结论不等于验证其他DOCX内容/缩放/布局、DOC、PDF、浏览器、完整T37负例、密码隐私或Fcitx替换；正式默认采用、AI请求及写回恢复仍需下一轮设计评审，不能静默解禁。实验结束进程已退出，不把flag加入自启动；普通启动恢复原默认行为。

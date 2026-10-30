@@ -1,5 +1,15 @@
 # 02 详细设计
 
+## D20. 显式UOS PRIMARY只读最小实验（2026-10-30）
+
+以[17章](17-uos-primary-experiment.md)为准，用户批准的例外独立记入 `uos_primary_experiment`，不修改默认 `selection_capture`、模型或写回合同。CLI `--uos-compat-experiment` 默认关闭、不持久化，须退出旧实例重启。实验读取仅在flag与既有PRIMARY兼容同时开启时生效；关闭兼容回严格取词路径，但整个实验进程仍禁止任何模型请求（含云端连接测试/本地/技能/追问/重生成）及所有写回/Fcitx租约，不因风险同意或策略更新解除。
+
+按下建立原宿主/正文身份与手势generation；新PRIMARY与鼠标释放汇合后立即安排一次异步XCB转换，PRIMARY先到时只记通知，不读拖拽正文；保留原始X11时间与乱序补偿、单个在途、固定release+1200ms及owner/revision回包一致。无新鲜PRIMARY等待到截止，不转AT-SPI或宿主桥补救，转换失败/版本改变不自动重试。
+
+本路径不启动本次AT-SPI范围/隐私读取，也不以其结果为前置；原窗口绑定仍有效时，活动窗口变化既不否决捕获，也不清除Ready快照。仍重验原窗口身份/XRes/进程启动时间、可见父链、原坐标命中、宿主和正文隐藏、来源/revision、长度/编码及敏感分类；不是绑定当前新焦点，也不是认证未关联浮窗。同源结果标记 `primary-compat`、`privacy_verified=false`、只读及 `write_capability=unsupported`。冻结后其他PRIMARY不更新正文、不重读。
+
+源destroy/unmap/reparent、外点/滚动、Esc、隐藏/禁用、锁屏、IPC结束及新手势仍取消并隔离迟到通知/回包；不能忽略全部TargetInvalidated来保活。只观察鼠标及Esc，不能保证所有键盘输入使快照失效。无AT-SPI隐私核实时可能本地读取密码/受保护PRIMARY，禁模型/写回不消除此风险；释放后单次PRIMARY可能不是最终选区。无UOS依赖、无模拟复制/CLIPBOARD/OCR/宿主桥、不清宿主PRIMARY、不trim正文。安装版真实WPS合成DOCX拖选/双击各20次入口采样超过2秒且可点击通过；仅最小实验，不是完整T37、正式默认/全宿主认证，详见长程记录第7节。
+
 ## D19. PRIMARY事件唤醒最小实验（0.1.11）
 
 用户批准WPS DOCX长程验证循环，先吸收UOS AI的选区变化/释放汇合机制。`PrimarySelection::ownerChanged`只报告真实PRIMARY新revision，不携正文；Agent以队列方式合并进释放后当前候选的既有捕获链，先清理待发X事件并复核来源，再走AT-SPI/已批准兼容路径。原1200ms截止不延长，AT-SPI/PRIMARY各单个在途，变化发生在读期间只记唤醒；取消/完成/失效清理在途状态，不改变快照展示生命周期或写回。见[实验记录](../research/uos-wps-docx-long-run.md)、T36；实现实验不等于DOCX真实认证。

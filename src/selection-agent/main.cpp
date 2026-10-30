@@ -16,6 +16,7 @@ int main(int argc, char **argv)
     parser.addOption({"log-level", "Diagnostics: off, error, info, debug", "level", "off"});
     parser.addOption({"ipc-fd", "Inherited private socket descriptor", "descriptor"});
     parser.addOption({"diagnostic-only", "No desktop registration or text access"});
+    parser.addOption({"uos-compat-experiment", "Read-only PRIMARY experiment without accessibility privacy verification; no model or writeback"});
     parser.addOption({"selection-backend", "Mouse monitoring: x11 (XRecord) or dde", "backend", "x11"});
     parser.process(application);
     Selection::Log::setAgent(true);
@@ -43,7 +44,7 @@ int main(int argc, char **argv)
         Selection::Log::write(Selection::Log::Level::Error, "agent.start.failed", {{"code", "IPC_PEER_INVALID"}}); return 64;
     }
     prctl(PR_SET_DUMPABLE, 0);
-    Selection::Agent agent(descriptor, parser.isSet("diagnostic-only"), backend);
+    Selection::Agent agent(descriptor, parser.isSet("diagnostic-only"), backend, nullptr, parser.isSet("uos-compat-experiment"));
     const auto result = application.exec();
     Selection::Log::write(Selection::Log::Level::Info, "agent.stop", {{"exit_code", result}});
     return result;

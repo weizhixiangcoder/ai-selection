@@ -49,8 +49,8 @@ static void place(QWidget *widget, const QPoint &point)
     widget->move(qBound(bounds.left(), point.x(), qMax(bounds.left(), bounds.right() - widget->width() + 1)),
         qBound(bounds.top(), point.y(), qMax(bounds.top(), bounds.bottom() - widget->height() + 1)));
 }
-Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &selectionBackend)
-    : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly), selectionBackend_(selectionBackend)
+Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &selectionBackend, bool uosCompatibilityExperiment)
+    : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly), uosCompatibilityExperiment_(uosCompatibilityExperiment), selectionBackend_(selectionBackend)
 {
     preferences_ = FeaturePreferences::load(settings_);
     window_.setWindowTitle(tr("AI 划词 · 设置"));
@@ -196,6 +196,10 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     });
     connect(test_, &QPushButton::clicked, this, [this] {
         Log::write(Log::Level::Info, "settings.test.start");
+        if (diagnosticOnly_ || uosCompatibilityExperiment_) {
+            modelStatus_->setText(tr("诊断模式禁止模型请求。"));
+            return;
+        }
         if (!keyInput_->text().trimmed().isEmpty()) {
             Log::write(Log::Level::Error, "settings.test.rejected", {{"code", "KEY_NOT_SAVED"}});
             modelStatus_->setText(tr("输入框中有未保存的 Key，请先点击“保存模型配置”，再测试。")); return;
@@ -390,6 +394,7 @@ void Controller::startAgent()
     QStringList arguments = {"--ipc-fd", QString::number(childDescriptor), "--log-level", Log::levelName(Log::level()),
                              "--selection-backend", selectionBackend_};
     if (diagnosticOnly_) arguments << "--diagnostic-only";
+    if (uosCompatibilityExperiment_) arguments << "--uos-compat-experiment";
     agent_.setArguments(arguments);
     agent_.setChildProcessModifier([parentDescriptor, childDescriptor] {
         close(parentDescriptor);
@@ -452,7 +457,7 @@ void Controller::message(const QJsonObject &message)
     } else if (type == "FcitxCapability") {
         if (payload.value("session_generation").toString() == session_
             && payload.value("selection_id") == snapshot_.value("selection_id")) {
-            fcitxAvailable_ = payload.value("available").toBool() && fcitxWriteback_->isChecked();
+            fcitxAvailable_ = !uosCompatibilityExperiment_ && payload.value("available").toBool() && fcitxWriteback_->isChecked();
             if (result_) result_->setWritebackAvailable(fcitxAvailable_ && (effectiveSelection_.isEmpty()
                 || effectiveSelection_ == snapshot_.value("text").toString()));
         }
@@ -512,7 +517,7 @@ void Controller::message(const QJsonObject &message)
         if (payload.contains("error") || (payload.contains("atspi") && !payload.value("atspi").toBool())) {
             if (payload.value("error").toString() == "DDE_MONITOR_UNAVAILABLE" || payload.value("error").toString() == "DDE_MONITOR_INVALID_AREA") recovery_.start();
             status_->setText(payload.value("error").toString(tr("AT-SPI 不可用，划词已关闭")));
-        } else if (payload.value("atspi").toBool()) updatePolicy();
+        } else if (payload.value("atspi").toBool() && !uosCompatibilityExperiment_) updatePolicy();
     }
 }
 void Controller::updatePolicy()
@@ -521,7 +526,7 @@ void Controller::updatePolicy()
     session_ = newId();
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("PolicyUpdate", generation_, {
         {"enabled", enabled_->isChecked()}, {"primary_compatibility", preferences_.primaryCompatibility},
-        {"fcitx_writeback", fcitxWriteback_->isChecked()},
+        {"fcitx_writeback", !uosCompatibilityExperiment_ && fcitxWriteback_->isChecked()},
         {"hidden_executables", QJsonArray::fromStringList(hidden_)}, {"session_generation", session_}}));
 }
 void Controller::dismiss(bool cancelCapture)
@@ -621,7 +626,7 @@ void Controller::generate(const QString &skill)
 void Controller::request(const QString &skill, const QString &question, bool regenerate)
 {
     if (!result_ || conversation_.active() || !writeTransaction_.isEmpty()) return;
-    if (diagnosticOnly_) { result_->fail(tr("诊断模式禁止模型请求。"), false); return; }
+    if (diagnosticOnly_ || uosCompatibilityExperiment_) { result_->fail(tr("诊断模式禁止模型请求。"), false); return; }
     if (snapshot_.value("capture_method").toString() == "primary-compat") {
         if (!preferences_.primaryCompatibility) {
             result_->fail(tr("兼容取词已关闭，请重新选择文本。"), false);
@@ -704,7 +709,7 @@ void Controller::request(const QString &skill, const QString &question, bool reg
 }
 void Controller::writeback(const QString &text)
 {
-    if (!result_ || diagnosticOnly_ || !fcitxAvailable_ || !fcitxWriteback_->isChecked()
+    if (!result_ || diagnosticOnly_ || uosCompatibilityExperiment_ || !fcitxAvailable_ || !fcitxWriteback_->isChecked()
         || !writeTransaction_.isEmpty() || conversation_.active() || !channel_ || generation_.isEmpty()
         || text.isEmpty() || text.toUtf8().size() > MaximumOutputBytes
         || effectiveSelection_ != snapshot_.value("text").toString()) return;

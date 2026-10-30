@@ -58,6 +58,62 @@ private:
         return nullptr;
     }
 private slots:
+    void uosExperimentBlocksModelAndWriteback()
+    {
+        Controller controller(false, nullptr, "x11", true);
+        controller.preferences_.primaryCompatibility = true;
+        controller.preferences_.primaryCompatibilityAcknowledged = true;
+        controller.anchor(snapshot());
+        controller.generate("解释");
+        QTest::qWait(100);
+        QVERIFY(requests_.isEmpty());
+        QVERIFY(!controller.conversation_.active());
+        QVERIFY(controller.result_);
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("禁止模型请求")));
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        controller.fcitxAvailable_ = true;
+        controller.fcitxWriteback_->setChecked(true);
+        controller.effectiveSelection_ = controller.snapshot_.value("text").toString();
+        int confirmations = 0;
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
+            if (dialog) { ++confirmations; dialog->button(QMessageBox::No)->click(); }
+        });
+        response.start(10);
+        controller.writeback("synthetic-result");
+        response.stop();
+        QVERIFY(controller.writeTransaction_.isEmpty());
+        QCOMPARE(confirmations, 0);
+        QCoreApplication::processEvents();
+        QVERIFY(messages.isEmpty());
+        QVERIFY(!QApplication::activeModalWidget());
+    }
+    void uosExperimentBlocksConnectionTestAndLateCapabilityReset()
+    {
+        Controller controller(false, nullptr, "x11", true);
+        controller.settings_.setValue("cloud/endpoint", QString("https://127.0.0.1:%1/v1/responses").arg(server_.serverPort()));
+        controller.cloudKey_ = "synthetic-key";
+        controller.test_->click();
+        QVERIFY(controller.modelStatus_->text().contains(QStringLiteral("禁止模型请求")));
+        QTest::qWait(100);
+        QVERIFY(requests_.isEmpty());
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        controller.anchor(snapshot());
+        controller.message(envelope("Capabilities", controller.generation_, {{"atspi", true}}));
+        QCOMPARE(controller.session_, QString("synthetic-session"));
+        QVERIFY(controller.anchor_);
+        controller.message(envelope("FcitxCapability", controller.generation_, {{"available", true},
+            {"session_generation", controller.session_}}));
+        QVERIFY(!controller.fcitxAvailable_);
+    }
     void fcitxConfirmationOneShotAndInvalidation()
     {
         Controller controller(false);

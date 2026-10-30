@@ -14,7 +14,7 @@ namespace Selection {
 class Agent : public QObject {
     Q_OBJECT
 public:
-    Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBackend = "x11", QObject *parent = nullptr);
+    Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBackend = "x11", QObject *parent = nullptr, bool uosCompatibilityExperiment = false);
     ~Agent() override;
 private slots:
     void keyPress(const QString &key, int horizontal, int vertical, const QString &area);
@@ -46,6 +46,7 @@ private:
     void cancelFcitx();
     bool writeSourceAlive() const;
     bool readSourceCurrent() const;
+    bool primaryExperiment() const;
     quint32 property(quint32 window, quint32 atom) const;
     bool pointerIsOurs() const;
     bool windowIsOurs(quint32 window) const;
@@ -80,6 +81,7 @@ private:
     bool primaryCompatibility_ = true;
     bool available_ = false;
     bool diagnosticOnly_ = false;
+    bool uosCompatibilityExperiment_ = false;
     QString selectionBackend_ = "x11";
     bool registering_ = false;
     bool lockKnown_ = false;

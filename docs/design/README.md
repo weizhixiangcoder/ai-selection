@@ -1,5 +1,7 @@
 # AI 划词：整体架构与详细设计
 
+最新批准与验证（2026-10-30）：[UOS兼容取词最小实验](17-uos-primary-experiment.md)/D20/ADR-030/T37以默认关闭的 `--uos-compat-experiment` 隔离验证DOCX，不替换下述默认/历史合同。仅PRIMARY兼容开启时无AT-SPI前置并允许活动窗口变化，原窗口绑定和其他守卫不变；关闭兼容回严格取词，但整个实验进程始终无模型/写回。独立合同为 `uos_primary_experiment`。安装版真实WPS合成DOCX拖选/双击各20次同入口采样超过2秒、菜单点击已通过；密码本地采集、普通键盘失效不完整及非最终选区风险仍在，完整Debug回归有失败。不是正式默认采用/全宿主认证，候选A的历史待评审状态不应覆盖本次限定批准，也不意味着批准全部宿主桥或快照方案。
+
 最新范围（2026-10-29）：用户明确当前兼容目标为WPS文字DOC/DOCX（优先DOCX），与其观察到的UOS AI体验一致；PDF不作为本轮门槛，不扩展OCR/复制等路径。原始需求及历史失败保留，详见[实施状态](06-implementation-status.md)与[验收范围](03-verification-and-delivery.md)。先最小验证再扩改，当前未宣称DOCX已通过。
 
 2026-10-29用户要求暂停无方案代码修改，先完成[Linux WPS方案调查与评审](../research/wps-linux-selection-plan-review.md)，配套[GitHub源码证据](../research/wps-linux-github-evidence.md)。候选A涉及只读快照与实时目标生命周期分离，尚待用户确认，不更新当前JSON合同或将其标为已实现；进入开发前先完成可失败验证。
@@ -38,6 +40,7 @@
 | [UOS AI源码与方案增强](13-uos-ai-technical-enhancement.md) | 固定基线源码事实、可借鉴机制、非输入法/条件事务限制及后续验证计划；非实现完成声明 |
 | [Fcitx5兼容写回](14-fcitx-compatible-writeback.md) | 最新用户批准例外、随包桥、原上下文提交、使用与验证边界 |
 | [X11嵌入正文来源绑定](16-x11-embedded-source-binding.md) | D18/ADR-029/T34、真实父链与XRes、只读来源、边界回归及剩余宿主阻塞 |
+| [UOS兼容取词最小实验](17-uos-primary-experiment.md) | D20/ADR-030/T37、显式flag例外、原来源绑定、进程禁模型/写回及未验证边界 |
 
 0.1.2时用户以PRD6.1限制范围，记录保留在V08/D12；0.1.8最新要求按第8/9/10章补齐，因此将8.11内置技能菜单排序/显隐、Prompt编辑及隐私设置纳入编码，不新增任意自定义技能或OCR。先前历史/端云能力仍是未完成需求；替换/插入仍属本期发布阻塞，不能以此次调整延期或假称完成。
 

@@ -14,6 +14,8 @@
 
 ## 阅读顺序
 
+最新最小实验：[UOS PRIMARY只读方案](design/17-uos-primary-experiment.md)已在安装版真实WPS独立合成DOCX验证拖选/双击各20次同入口采样超过2秒及菜单点击。默认关闭，实验全程无模型/写回；隐私风险及完整Debug回归失败保留，见[长程记录第7节](research/uos-wps-docx-long-run.md)，不是正式默认或全宿主认证。
+
 最新现场对照：[已打开PDF/WPS的Qt PRIMARY/XCB比较与修复续篇](research/live-pdf-wps-primary-comparison.md)。初始调查定位WPS外壳/正文来源与浮窗失效；获批来源实现见16章，Reader仍无新PRIMARY。历史调查与当前实现分节记录，参见项目根`workflow-state.yaml`。
 
 UOS AI专项复核：[PDF/WPS自动划词与OCR/文件解析的区别](research/uos-ai-pdf-wps-capture-audit.md)。源码存在不等于目标版本兼容认证；本轮为只读审查，不改变运行能力。
