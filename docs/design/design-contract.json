@@ -515,10 +515,30 @@
     "plain_text_projection_success", "host_undo_supported"
   ],
   "write_terminal_outcomes": ["Applied", "RejectedNoChange", "OutcomeUnknown"],
+  "result_panel_interactions": {
+    "design_id": "D22",
+    "requirement_id": "R38",
+    "acceptance_id": "T39",
+    "native_window_restorable": true,
+    "content_scrollable": true,
+    "minimum_question_height": 68,
+    "initial_size": [460, 560],
+    "skill_count": 6,
+    "translation_targets": ["auto", "zh_CN", "en_US"],
+    "polish_tones": ["preserve", "formal", "concise", "casual", "business", "academic"],
+    "parameter_scope": "current_selection_only",
+    "task_change_context": "original_selection_without_previous_task_turns",
+    "followup_context": "original_selection_and_current_task_completed_turns",
+    "ask_requires_explicit_send": true,
+    "switching_disabled_while": ["generating", "writeback_pending"],
+    "request_guards_unchanged": true,
+    "capture_and_writeback_unchanged": true,
+    "menu_close_takes_focus": false
+  },
   "required_requirement_ids": [
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38"
   ]
 }

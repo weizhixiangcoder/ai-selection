@@ -13,6 +13,7 @@
 #include <QListWidget>
 #include <QCheckBox>
 #include <QLabel>
+#include <QTranslator>
 #include <QtTest>
 
 using namespace Selection;
@@ -110,7 +111,7 @@ private slots:
         QVERIFY(qobject_cast<QHBoxLayout *>(menu.layout()));
         QStringList labels;
         for (auto *button : menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly)) labels << button->text();
-        QCOMPARE(labels, QStringList({QStringLiteral("⠿"), QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写"), QStringLiteral("更多")}));
+        QCOMPARE(labels, QStringList({QStringLiteral("⠿"), QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写"), QStringLiteral("更多"), QStringLiteral("关闭")}));
         auto *handle = menu.findChild<QPushButton *>("dragHandle");
         QCOMPARE(handle->toolTip(), QStringLiteral("拖拽移动划词窗口"));
         QCOMPARE(handle->cursor().shape(), Qt::OpenHandCursor);
@@ -118,6 +119,69 @@ private slots:
         QSignalSpy requested(&menu, &SelectionMenu::skillRequested);
         menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly).at(1)->click();
         QCOMPARE(requested.first().first().toString(), QStringLiteral("解释"));
+    }
+    void menuCloseButtonIsVisibleAndAccessible_data()
+    {
+        QTest::addColumn<bool>("english");
+        QTest::addColumn<QString>("label");
+        QTest::newRow("Chinese") << false << QStringLiteral("关闭");
+        QTest::newRow("English") << true << QStringLiteral("Close");
+    }
+    void menuCloseButtonIsVisibleAndAccessible()
+    {
+        QFETCH(bool, english);
+        QFETCH(QString, label);
+        class CloseTranslator : public QTranslator {
+        public:
+            bool isEmpty() const override { return false; }
+            QString translate(const char *context, const char *source, const char *, int) const override
+            {
+                if (qstrcmp(context, "Selection::SelectionMenu") == 0 && qstrcmp(source, "关闭") == 0)
+                    return QStringLiteral("Close");
+                return {};
+            }
+        } translator;
+        if (english) QVERIFY(QApplication::installTranslator(&translator));
+        SelectionMenu menu;
+        menu.openAt(QPoint(100, 100), QRect(0, 0, 1024, 768));
+        auto *close = menu.findChild<QPushButton *>("closeButton", Qt::FindDirectChildrenOnly);
+        QVERIFY(close);
+        QVERIFY(close->isVisible());
+        QCOMPARE(close->text(), label);
+        QCOMPARE(close->accessibleName(), label);
+        QCOMPARE(close->focusPolicy(), Qt::NoFocus);
+        QCOMPARE(menu.layout()->itemAt(menu.layout()->count() - 1)->widget(), close);
+        QVERIFY(menu.windowFlags() & Qt::WindowDoesNotAcceptFocus);
+        QVERIFY(menu.testAttribute(Qt::WA_ShowWithoutActivating));
+    }
+    void menuCloseButtonOnlyRequestsDismissal()
+    {
+        SelectionMenu menu;
+        menu.openAt(QPoint(100, 100), QRect(0, 0, 1024, 768));
+        auto *close = menu.findChild<QPushButton *>("closeButton");
+        QVERIFY(close);
+        auto *submenu = menu.findChild<QWidget *>("selectionMoreMenu");
+        menu.findChild<QPushButton *>("moreButton")->click();
+        QVERIFY(submenu->isVisible());
+        QSignalSpy dismissed(&menu, &SelectionMenu::dismissRequested);
+        QSignalSpy skill(&menu, &SelectionMenu::skillRequested);
+        QSignalSpy hidden(&menu, &SelectionMenu::hideSourceRequested);
+        QSignalSpy settings(&menu, &SelectionMenu::settingsRequested);
+        const auto position = menu.pos();
+        QTest::mouseClick(close, Qt::LeftButton);
+        QCOMPARE(dismissed.size(), 1);
+        QCOMPARE(skill.size(), 0);
+        QCOMPARE(hidden.size(), 0);
+        QCOMPARE(settings.size(), 0);
+        QCOMPARE(menu.pos(), position);
+        QCOMPARE(menu.findChild<QPushButton *>("dragHandle")->cursor().shape(), Qt::OpenHandCursor);
+        QVERIFY(menu.isVisible());
+        QVERIFY(submenu->isVisible());
+        connect(&menu, &SelectionMenu::dismissRequested, &menu, &QWidget::hide);
+        QTest::mouseClick(close, Qt::LeftButton);
+        QCOMPARE(dismissed.size(), 2);
+        QVERIFY(!menu.isVisible());
+        QVERIFY(!submenu->isVisible());
     }
     void moreMenuIsGroupedAndScreenBounded()
     {
@@ -173,6 +237,7 @@ private slots:
         QVERIFY(copy->isEnabled());
         copy->click();
         QCOMPARE(QApplication::clipboard()->text(), answer);
+        QCOMPARE(panel.findChild<QLabel *>("resultStatus")->text(), QStringLiteral("已复制到剪贴板。"));
         panel.fail(QStringLiteral("请求失败"), true);
         QVERIFY(!copy->isEnabled());
         QCOMPARE(panel.findChild<QPushButton *>("regenerateResult")->text(), QStringLiteral("重试"));

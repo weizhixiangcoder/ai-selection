@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ai-selection VERSION 0.1.12 LANGUAGES CXX)
+project(ai-selection VERSION 0.1.13 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -44,7 +44,7 @@ target_link_libraries(ai-selection-agent PRIVATE selection-core selection-access
 add_library(selection-ui STATIC src/ui/selectionmenu.cpp src/ui/selectionmenu.h
     src/ui/featuresettings.cpp src/ui/featuresettings.h src/ui/selectionanchor.cpp src/ui/selectionanchor.h
     src/ui/resultpanel.cpp src/ui/resultpanel.h src/ui/applicationinit.cpp src/ui/applicationinit.h)
-target_link_libraries(selection-ui PUBLIC selection-core Qt6::Widgets)
+target_link_libraries(selection-ui PUBLIC selection-core Qt6::Widgets Dtk6::Widget)
 qt_add_translation(translation_files translations/ai-selection_en_US.ts)
 set_source_files_properties(${translation_files} PROPERTIES GENERATED TRUE)
 qt_add_resources(selection-ui translations PREFIX "/i18n" BASE "${CMAKE_CURRENT_BINARY_DIR}" FILES ${translation_files})

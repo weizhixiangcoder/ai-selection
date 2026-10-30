@@ -583,6 +583,30 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
 </context>
 <context>
     <name>Selection::ResultPanel</name>
+    <message><source>核心观点</source><translation>Main point</translation></message>
+    <message><source>举例说明</source><translation>Give examples</translation></message>
+    <message><source>AI 划词</source><translation>AI Selection</translation></message>
+    <message><source>切换处理功能</source><translation>Switch AI task</translation></message>
+    <message><source>基于当前原文开始新任务，不保留上一任务的问答。</source><translation>Start a new task with this selection, without the previous task's conversation.</translation></message>
+    <message><source>仅本次选区生效，更改后重新生成。</source><translation>Applies to this selection only. Changing this starts a new generation.</translation></message>
+    <message><source>翻译目标语言</source><translation>Translation target language</translation></message>
+    <message><source>自动：中文译英文，外文译中文</source><translation>Auto: Chinese to English, other languages to Chinese</translation></message>
+    <message><source>简体中文</source><translation>Simplified Chinese</translation></message>
+    <message><source>英语</source><translation>English</translation></message>
+    <message><source>润色语气</source><translation>Polishing tone</translation></message>
+    <message><source>保持原文语气</source><translation>Keep the original tone</translation></message>
+    <message><source>正式</source><translation>Formal</translation></message>
+    <message><source>简洁</source><translation>Concise</translation></message>
+    <message><source>口语</source><translation>Conversational</translation></message>
+    <message><source>商务</source><translation>Business</translation></message>
+    <message><source>学术</source><translation>Academic</translation></message>
+    <message><source>原文引用</source><translation>Source text</translation></message>
+    <message><source>展开原文</source><translation>Expand source</translation></message>
+    <message><source>收起原文</source><translation>Collapse source</translation></message>
+    <message><source>AI 回答将在这里显示</source><translation>The AI answer will appear here</translation></message>
+    <message><source>输入问题后发送，仅基于当前选区回答。</source><translation>Enter a question to ask about this selection.</translation></message>
+    <message><source>正在准备新任务…</source><translation>Preparing a new task…</translation></message>
+    <message><source>已复制到剪贴板。</source><translation>Copied to clipboard.</translation></message>
     <message>
         <source>兼容取词：来源控件隐私未核实，请勿处理密码或敏感内容；可在划词功能设置中撤回同意或关闭兼容取词。</source>
         <translation>Compatibility capture: source control privacy is unverified. Do not process passwords or sensitive content. Revoke consent or disable compatibility capture in selection feature settings.</translation>
@@ -709,6 +733,7 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
 </context>
 <context>
     <name>Selection::SelectionMenu</name>
+    <message><source>关闭</source><translation>Close</translation></message>
     <message>
         <location filename="../src/ui/selectionmenu.cpp" line="25"/>
         <location filename="../src/ui/selectionmenu.cpp" line="26"/>

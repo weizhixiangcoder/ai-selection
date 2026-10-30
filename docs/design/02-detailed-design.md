@@ -1,5 +1,9 @@
 # 02 详细设计
 
+## D22. 轻量结果面板及会话内技能参数（0.1.13）
+
+按[19章](19-result-panel-experience.md)在原生可恢复窗口中提供六技能切换、仅本选区的翻译目标/润色语气、可展开原文及复制反馈。用户切换技能/参数重用原选区并重置任务问答，原请求隐私检查不变；问AI等待主动发送，继续追问保留当前任务上下文。生成/写回在途禁用切换。菜单关闭不抢焦点；不改Writer只读、不新增写回或持久历史。对应ADR-032/R38/T39。
+
 ## D21. 正式WPS Writer PRIMARY优先及AI接入（2026-10-30）
 
 依据用户已批准的[18章](18-wps-writer-primary-integration.md)，独立合同 `wps_writer_primary` 对应ADR-031/R37/T38；当前状态 `installed_synthetic_docx_and_fake_model_passed_not_certified`。这是普通启动/既有自启动的限定例外，不是17章实验成绩迁移。旧 `selection_capture`、D02/D14/D17/D18的严格默认约束在本节范围外保留；D20显式实验的整个进程禁模型/写回始终有效，正式Writer不能覆盖该禁令。

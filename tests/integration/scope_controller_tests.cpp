@@ -3,6 +3,7 @@
 #include "ui/featuresettings.h"
 #include <DApplication>
 #include <QCheckBox>
+#include <QComboBox>
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
@@ -12,6 +13,7 @@
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QToolButton>
 #include <QScopeGuard>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -752,7 +754,7 @@ private slots:
         QCOMPARE(followup.size(), 5);
         QCOMPARE(followup.at(3).toObject().value("content").toString(), "Synthetic answer 1");
         QVERIFY(followup.last().toObject().value("content").toString().contains("Synthetic followup"));
-        QCOMPARE(controller.result_->findChild<QLabel *>("resultTitle")->text(), QStringLiteral("问 AI"));
+        QCOMPARE(controller.result_->findChild<QComboBox *>("resultSkill")->currentData().toString(), QStringLiteral("问 AI"));
         controller.result_->findChild<QPushButton *>("regenerateResult")->click();
         QTRY_COMPARE(requests_.size(), 3);
         QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
@@ -776,6 +778,151 @@ private slots:
         const auto fresh = QJsonDocument(requests_.last()).toJson();
         QVERIFY(fresh.contains("New synthetic selection"));
         QVERIFY(!fresh.contains("Synthetic answer"));
+    }
+    void panelTaskSwitchAndParametersUseSameSelection()
+    {
+        Controller controller(false);
+        controller.anchor(snapshot());
+        controller.generate("解释");
+        auto *panel = controller.result_.data();
+        auto *copy = panel->findChild<QPushButton *>("copyResult");
+        QTRY_VERIFY(copy->isEnabled());
+        auto *skill = panel->findChild<QComboBox *>("resultSkill");
+        auto *target = panel->findChild<QComboBox *>("resultTranslationTarget");
+        auto *tone = panel->findChild<QComboBox *>("resultPolishTone");
+        QVERIFY(skill && target && tone);
+        QCOMPARE(skill->count(), 6);
+        skill->setCurrentIndex(skill->findData(QStringLiteral("翻译")));
+        QTRY_COMPARE(requests_.size(), 2);
+        QTRY_VERIFY(copy->isEnabled());
+        QCOMPARE(controller.result_.data(), panel);
+        QCOMPARE(requests_.last().value("messages").toArray().size(), 3);
+        QVERIFY(QJsonDocument(requests_.last()).toJson().contains("Synthetic selected material"));
+        QVERIFY(!target->isHidden() && tone->isHidden());
+        target->setCurrentIndex(target->findData("en_US"));
+        QTRY_COMPARE(requests_.size(), 3);
+        QTRY_VERIFY(copy->isEnabled());
+        QVERIFY(requests_.last().value("messages").toArray().last().toObject().value("content").toString().contains(QStringLiteral("目标语言：英语")));
+        QVERIFY(!controller.settings_.contains("features/translationTarget"));
+        panel->findChild<QPushButton *>("regenerateResult")->click();
+        QTRY_COMPARE(requests_.size(), 4);
+        QTRY_VERIFY(copy->isEnabled());
+        QCOMPARE(requests_.at(3), requests_.at(2));
+        skill->setCurrentIndex(skill->findData(QStringLiteral("润色")));
+        QTRY_COMPARE(requests_.size(), 5);
+        QTRY_VERIFY(copy->isEnabled());
+        QVERIFY(target->isHidden() && !tone->isHidden());
+        tone->setCurrentIndex(tone->findData("formal"));
+        QTRY_COMPARE(requests_.size(), 6);
+        QTRY_VERIFY(copy->isEnabled());
+        QVERIFY(requests_.last().value("messages").toArray().last().toObject().value("content").toString().contains(QStringLiteral("正式")));
+        QVERIFY(!controller.settings_.contains("features/polishTone"));
+        skill->setCurrentIndex(skill->findData(QStringLiteral("问 AI")));
+        QTest::qWait(30);
+        QCOMPARE(requests_.size(), 6);
+        QVERIFY(!copy->isEnabled());
+        QVERIFY(!panel->findChild<QPushButton *>("regenerateResult")->isEnabled());
+        auto *question = panel->findChild<QPlainTextEdit *>("selectionQuestion");
+        QVERIFY(question->isVisible());
+        question->setPlainText("Synthetic new task question");
+        panel->findChild<QPushButton *>("sendQuestion")->click();
+        QTRY_COMPARE(requests_.size(), 7);
+        QTRY_VERIFY(copy->isEnabled());
+        QCOMPARE(requests_.last().value("messages").toArray().size(), 3);
+        question->setPlainText("Synthetic followup after switch");
+        panel->findChild<QPushButton *>("sendQuestion")->click();
+        QTRY_COMPARE(requests_.size(), 8);
+        QTRY_VERIFY(copy->isEnabled());
+        QCOMPARE(requests_.last().value("messages").toArray().at(3).toObject().value("content").toString(), "Synthetic answer 7");
+    }
+    void panelControlsLockedDuringGenerationAndWriteback()
+    {
+        automatic_ = false;
+        Controller controller(false);
+        controller.preferences_.translationTarget = "en_US";
+        controller.preferences_.polishTone = "business";
+        controller.anchor(snapshot());
+        controller.generate("翻译");
+        auto *panel = controller.result_.data();
+        auto *skill = panel->findChild<QComboBox *>("resultSkill");
+        auto *target = panel->findChild<QComboBox *>("resultTranslationTarget");
+        auto *tone = panel->findChild<QComboBox *>("resultPolishTone");
+        QVERIFY(skill && target && tone);
+        QTRY_COMPARE(requests_.size(), 1);
+        QCOMPARE(target->currentData().toString(), "en_US");
+        QCOMPARE(tone->currentData().toString(), "business");
+        QVERIFY(!skill->isEnabled() && !target->isEnabled() && !tone->isEnabled());
+        respond("Synthetic complete");
+        QTRY_VERIFY(skill->isEnabled());
+        QVERIFY(target->isEnabled() && tone->isEnabled());
+        panel->setWritebackPending(true);
+        QVERIFY(!skill->isEnabled() && !target->isEnabled() && !tone->isEnabled());
+        panel->setWritebackPending(false);
+        QVERIFY(skill->isEnabled() && target->isEnabled() && tone->isEnabled());
+    }
+    void panelTaskSwitchPreservesModelPolicy_data()
+    {
+        QTest::addColumn<QString>("policy");
+        for (const auto &policy : {"diagnostic", "experiment", "no-upload", "sensitive"})
+            QTest::newRow(policy) << QString(policy);
+    }
+    void panelTaskSwitchPreservesModelPolicy()
+    {
+        QFETCH(QString, policy);
+        Controller controller(policy == "diagnostic", nullptr, "x11", policy == "experiment");
+        if (policy == "no-upload" || policy == "sensitive") {
+            controller.settings_.setValue("ai/mode", "cloud");
+            controller.settings_.setValue("cloud/endpoint", QString("https://127.0.0.1:%1/v1/responses").arg(server_.serverPort()));
+            controller.cloudKey_ = "synthetic-not-a-real-key";
+        }
+        if (policy == "no-upload") controller.preferences_.cloudUploads = false;
+        controller.anchor(snapshot(policy == "sensitive" ? "sk-12345678901234567890" : "Synthetic material"));
+        controller.generate("问 AI");
+        auto *panel = controller.result_.data();
+        auto *skill = panel->findChild<QComboBox *>("resultSkill");
+        QVERIFY(skill);
+        skill->setCurrentIndex(skill->findData(QStringLiteral("翻译")));
+        QVERIFY(!controller.conversation_.active());
+        QVERIFY(skill->isEnabled());
+        QVERIFY(!panel->findChild<QPushButton *>("copyResult")->isEnabled());
+        const auto status = panel->findChild<QLabel *>("resultStatus")->text();
+        QVERIFY2(status.contains(policy == "no-upload" ? QStringLiteral("隐私设置")
+            : policy == "sensitive" ? QStringLiteral("敏感材料") : QStringLiteral("诊断模式")), qPrintable(status));
+        QTest::qWait(30);
+        QCOMPARE(requests_.size(), 0);
+    }
+    void panelReferenceExpansionAndRetryAfterTaskFailure()
+    {
+        Controller controller(false);
+        const QString source = QStringLiteral("  Synthetic line one\n    中文🙂 line two  ");
+        controller.anchor(snapshot(source));
+        controller.generate("解释");
+        auto *panel = controller.result_.data();
+        auto *copy = panel->findChild<QPushButton *>("copyResult");
+        QTRY_VERIFY(copy->isEnabled());
+        auto *reference = panel->findChild<QPlainTextEdit *>("selectionReference");
+        auto *expand = panel->findChild<QToolButton *>("expandReference");
+        QVERIFY(expand);
+        const auto collapsed = reference->maximumHeight();
+        expand->click();
+        QVERIFY(reference->maximumHeight() > collapsed);
+        QCOMPARE(reference->toPlainText(), source);
+        expand->click();
+        QCOMPARE(reference->maximumHeight(), collapsed);
+        auto *skill = panel->findChild<QComboBox *>("resultSkill");
+        QVERIFY(skill->width() >= skill->fontMetrics().horizontalAdvance(skill->currentText()) + 60);
+        QVERIFY(panel->width() <= 500);
+        controller.settings_.setValue("ai/mode", "cloud");
+        controller.cloudKey_.clear();
+        skill->setCurrentIndex(skill->findData(QStringLiteral("翻译")));
+        QVERIFY(skill->isEnabled());
+        QVERIFY(!copy->isEnabled());
+        QCOMPARE(requests_.size(), 1);
+        controller.settings_.setValue("ai/mode", "local");
+        panel->findChild<QPushButton *>("regenerateResult")->click();
+        QTRY_COMPARE(requests_.size(), 2);
+        QTRY_VERIFY(copy->isEnabled());
+        QVERIFY(requests_.last().value("messages").toArray().last().toObject().value("content").toString().contains(QStringLiteral("翻译")));
     }
     void failureRetryAndCancelledReply()
     {

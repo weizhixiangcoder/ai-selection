@@ -1,3 +1,17 @@
+ai-selection (0.1.13) UNRELEASED; urgency=medium
+
+  * Refine the native result window with a compact layout, a collapsible source
+    card, and visible clipboard feedback; retain window restoration and capture.
+  * Switch between six built-in skills in the same panel and adjust translation
+    target or polishing tone for the current selection without changing saved
+    defaults. Start independent tasks on changes, preserve follow-up context
+    within a task, and disable switching during generation or writeback.
+  * Add a non-focus-taking menu close button, Chinese/English translations,
+    regression coverage and synchronized design/implementation records.
+    Keep Writer read-only and existing model/privacy gates unchanged.
+
+ -- AI Selection Maintainers <ai-selection@localhost>  Fri, 30 Oct 2026 16:00:00 +0800
+
 ai-selection (0.1.12) UNRELEASED; urgency=medium
 
   * Enable the verified PRIMARY-first route for the supported embedded WPS

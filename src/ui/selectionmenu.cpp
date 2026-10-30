@@ -40,6 +40,12 @@ SelectionMenu::SelectionMenu(QWidget *parent, const FeaturePreferences &preferen
     moreButton_->setFocusPolicy(Qt::NoFocus);
     row->addWidget(moreButton_);
     connect(moreButton_, &QPushButton::clicked, this, &SelectionMenu::toggleMore);
+    auto *close = new QPushButton(tr("关闭"), this);
+    close->setObjectName("closeButton");
+    close->setAccessibleName(close->text());
+    close->setFocusPolicy(Qt::NoFocus);
+    row->addWidget(close);
+    connect(close, &QPushButton::clicked, this, &SelectionMenu::dismissRequested);
     more_ = new QWidget(this, Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
     more_->setObjectName("selectionMoreMenu");
     more_->setAttribute(Qt::WA_ShowWithoutActivating);

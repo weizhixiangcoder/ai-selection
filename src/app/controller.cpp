@@ -45,7 +45,7 @@ static void place(QWidget *widget, const QPoint &point)
     if (!screen) screen = QGuiApplication::primaryScreen();
     if (!screen) return;
     const auto bounds = screen->availableGeometry();
-    widget->adjustSize();
+    if (!qobject_cast<ResultPanel *>(widget)) widget->adjustSize();
     widget->move(qBound(bounds.left(), point.x(), qMax(bounds.left(), bounds.right() - widget->width() + 1)),
         qBound(bounds.top(), point.y(), qMax(bounds.top(), bounds.bottom() - widget->height() + 1)));
 }
@@ -612,13 +612,20 @@ void Controller::generate(const QString &skill)
     menu_ = nullptr;
     anchor_ = nullptr;
     result_ = nullptr;
-    auto *panel = new ResultPanel(skill, snapshot_.value("text").toString());
+    auto *panel = new ResultPanel(skill, snapshot_.value("text").toString(), preferences_);
     result_ = panel;
     panel->setCompatibilityNotice(snapshot_.value("capture_method").toString() == "primary-compat");
     panel->setWritebackAvailable(fcitxAvailable_);
     connect(panel, &ResultPanel::writebackRequested, this, &Controller::writeback);
     connect(panel, &ResultPanel::questionRequested, this, [this](const QString &question) { request(QStringLiteral("问 AI"), question); });
-    connect(panel, &ResultPanel::regenerateRequested, this, [this, skill] { request(skill, {}, conversation_.canRegenerate()); });
+    connect(panel, &ResultPanel::taskRequested, this, [this](const QString &nextSkill) {
+        if (conversation_.active() || !writeTransaction_.isEmpty()) return;
+        conversation_.reset(effectiveSelection_);
+        if (nextSkill != "问 AI") request(nextSkill);
+    });
+    connect(panel, &ResultPanel::regenerateRequested, this, [this] {
+        if (result_) request(result_->skill(), {}, conversation_.canRegenerate());
+    });
     connect(panel, &ResultPanel::stopRequested, this, [this] {
         provider_.cancel();
         cloud_.cancel();
@@ -673,7 +680,10 @@ void Controller::request(const QString &skill, const QString &question, bool reg
         conversation_.reset(effectiveSelection_);
         selectionConfirmed_ = true;
     }
-    const auto error = conversation_.prepare(skill, question, regenerate, preferences_.instruction(skill));
+    auto taskPreferences = preferences_;
+    taskPreferences.translationTarget = result_->translationTarget();
+    taskPreferences.polishTone = result_->polishTone();
+    const auto error = conversation_.prepare(skill, question, regenerate, taskPreferences.instruction(skill));
     if (!error.isEmpty()) {
         Log::write(Log::Level::Error, "conversation.rejected", {{"code", error}});
         result_->fail(tr("未发送请求（%1）：问题须为 1–2000 字符；会话最多 20 轮、请求上下文最多 64 KiB，达到上限请重新划词。").arg(error), conversation_.canRegenerate());

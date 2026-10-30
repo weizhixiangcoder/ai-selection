@@ -10,6 +10,8 @@
 #include <QFile>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QToolButton>
+#include <QScrollArea>
 #include <QComboBox>
 #include <QCheckBox>
 #include <QLabel>
@@ -50,6 +52,7 @@ private slots:
         QCOMPARE(anchor.accessibleName(), "Open AI selection menu");
         SelectionMenu menu;
         QCOMPARE(menu.findChild<QPushButton *>("moreButton")->text(), "More");
+        QCOMPARE(menu.findChild<QPushButton *>("closeButton")->text(), "Close");
         QStringList labels;
         for (auto *button : menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly)) labels << button->text();
         QCOMPARE(labels.mid(1, 4), QStringList({"Explain", "Translate", "Summarize", "Expand"}));
@@ -59,6 +62,14 @@ private slots:
         ResultPanel panel(QStringLiteral("翻译"), QStringLiteral("【翻译】User text"));
         QVERIFY(panel.findChild<QLabel *>("compatibilityNotice")->text().startsWith("Compatibility capture:"));
         QCOMPARE(panel.findChild<QPushButton *>("copyResult")->text(), "Copy");
+        QCOMPARE(panel.findChild<QComboBox *>("resultSkill")->currentText(), "Translate");
+        QCOMPARE(panel.findChild<QComboBox *>("resultSkill")->currentData().toString(), QStringLiteral("翻译"));
+        QCOMPARE(panel.findChild<QComboBox *>("resultTranslationTarget")->itemText(2), "English");
+        QCOMPARE(panel.findChild<QComboBox *>("resultPolishTone")->itemText(1), "Formal");
+        auto *expand = panel.findChild<QToolButton *>("expandReference");
+        QCOMPARE(expand->text(), "Expand source");
+        expand->click();
+        QCOMPARE(expand->text(), "Collapse source");
         QCOMPARE(panel.findChild<QPushButton *>("fcitxWriteback")->text(), "Write back / Replace (Fcitx)");
         QCOMPARE(panel.findChild<QPlainTextEdit *>("selectionReference")->toPlainText(), QStringLiteral("【翻译】User text"));
         Conversation conversation;
@@ -72,6 +83,14 @@ private slots:
         panel.begin(history, "Synthetic status");
         QCOMPARE(panel.findChild<QPlainTextEdit *>("conversationHistory")->toPlainText(), history);
         QVERIFY(QCoreApplication::translate("Selection::Controller", "保存模型配置") != QStringLiteral("保存模型配置"));
+        ResultPanel questionPanel(QStringLiteral("问 AI"), "Synthetic source");
+        questionPanel.setCompatibilityNotice(true);
+        questionPanel.show();
+        QCoreApplication::processEvents();
+        auto *scroll = questionPanel.findChild<QScrollArea *>("resultScroll");
+        QVERIFY(scroll && scroll->widgetResizable());
+        QVERIFY(questionPanel.findChild<QPlainTextEdit *>("modelOutput")->isHidden());
+        QVERIFY(questionPanel.findChild<QPlainTextEdit *>("selectionQuestion")->height() >= 60);
     }
 };
 int main(int argc, char **argv)

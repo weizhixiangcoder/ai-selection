@@ -1,12 +1,28 @@
 parent_jira_key: null
-mode: bugfix
+mode: implement
 current_role: Coordinator
-completed_stage: wps_writer_normal_start_installed_20_plus_20_and_fake_model_chain_validated
+completed_stage: result_panel_experience_validated_packaged_installed_and_reviewed
 status: complete
 blocker: null
-baseline_commit: 738dbaf
-runtime_version: 0.1.12
+baseline_commit: 867bca8
+runtime_version: 0.1.13
 verification:
+  panel_red: two_controller_tests_fail_for_missing_controls_copy_feedback_and_english_catalog_fail_as_expected
+  panel_targeted_green: initial_task_switch_parameters_busy_writeback_reference_retry_and_followup_passed
+  panel_full_validation: complete_with_recorded_historical_ATSPI_and_shutdown_log_limits
+  panel_final_debug: 11_of_11_97_17_seconds_controller_54_ui_15_english_4_source_84_agent_67
+  panel_intermediate_debug_failure: existing_ATSPI_two_POLICY_BLOCKED_mismatches_preserved_final_rerun_passed
+  panel_design: 55_of_55_38_requirements_39_acceptance_groups
+  panel_visual: synthetic_production_widget_offscreen_zh_translation_en_ask_checked_460_by_560
+  panel_review: no_blocker_sizes_and_question_height_fixed_scroll_widget_order_corrected
+  panel_deb: full_clean_build_exit_0_package_tests_10_of_10_3_31_seconds
+  panel_install: normal_polkit_exit_0_system_0_1_13_GUI_agent_match_package
+  panel_installed_smoke: isolated_Xephyr_empty_config_version_and_diagnostic_settings_exit_0_script_exit_0
+  panel_smoke_limits: first_two_harness_cleanup_failures_portal_fixed_by_restricting_version_bus_existing_agent_shutdown_error_retained
+  panel_deb_sha256: 2a27c1445f505e2a57dd6d955829f2a405f55c5778f8c4c1852cbb5fb2c84251
+  panel_gui_sha256: e45b81144b2347444ee46971ecf1c5d90872766e799067fa0acee004a946bc5a
+  panel_agent_sha256: 9a035b2a29589fcd3c3137b69877de409dff61ffeb6ed3e498e4ad6fd3087922
+  openspec_cli: unavailable_no_installation_or_substitute_artifacts_created
   writer_source_red_green: red_82_pass_2_fail_then_green_84_of_84
   writer_agent_red_green: red_48_pass_11_fail_then_final_green_67_of_67
   writer_controller_red_green: red_38_pass_9_fail_then_green_47_of_47
@@ -115,7 +131,7 @@ verification:
   real_reader_this_slice: not_retested
   debian_full_source_build_run: false
 date: 2026-10-30
-next_role: Coordinator_wait_for_next_user_scope_no_automatic_writeback_or_pdf_expansion
+next_role: Coordinator_wait_for_next_scope_user_restart_old_AI_background_for_new_UI
 current_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
   excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
@@ -131,6 +147,8 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/design/19-result-panel-experience.md
+  - docs/research/result-panel-experience-validation.md
   - docs/design/18-wps-writer-primary-integration.md
   - docs/research/wps-writer-normal-start-validation.md
   - docs/research/wps-writer-normal-start-trials-20261030.json
@@ -154,6 +172,8 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - Current approval implements the first experience increment after the gap audit. No Writer writeback, independent insertion, history or automatic fallback is added.
+  - Panel task/parameter changes reuse the original selection and clear previous task turns; followups keep current-task turns. Preferences are not persisted, and all model guards remain active.
   - Latest approval supersedes historical pending adoption notes for design 18 only. Normal-start supported Writer uses PRIMARY-first with compatibility enabled; control privacy preflight and active-host equality are not required.
   - Writer snapshots remain read-only. Explicit AI actions use existing remembered consent and model policies; this approval does not permit writeback, arbitrary host matching or claiming password protection.
   - Latest user approval permits explicit default-off UOS PRIMARY experiment without AT-SPI preflight or active-host equality; no password local-capture guarantee.

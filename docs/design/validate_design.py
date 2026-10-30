@@ -408,7 +408,7 @@ check(
 )
 check(
     "requirement_coverage",
-    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 38)},
+    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 39)},
     f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
 )
 check(
@@ -423,7 +423,25 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 39)}, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 40)}, f"{len(acceptance_ids)} test groups")
+
+panel = contract["result_panel_interactions"]
+check(
+    "result_panel_selection_scoped_tasks",
+    panel["design_id"] == "D22" and panel["requirement_id"] == "R38" and panel["acceptance_id"] == "T39"
+    and panel["native_window_restorable"] and panel["initial_size"] == [460, 560] and panel["skill_count"] == 6
+    and panel["content_scrollable"] and panel["minimum_question_height"] == 68
+    and panel["translation_targets"] == ["auto", "zh_CN", "en_US"]
+    and panel["polish_tones"] == ["preserve", "formal", "concise", "casual", "business", "academic"]
+    and panel["parameter_scope"] == "current_selection_only"
+    and panel["task_change_context"] == "original_selection_without_previous_task_turns"
+    and panel["followup_context"] == "original_selection_and_current_task_completed_turns"
+    and panel["ask_requires_explicit_send"] and panel["switching_disabled_while"] == ["generating", "writeback_pending"]
+    and panel["request_guards_unchanged"] and panel["capture_and_writeback_unchanged"]
+    and not panel["menu_close_takes_focus"] and "D22." in design["02-detailed-design.md"]
+    and "ADR-032" in design["05-decisions-and-risks.md"],
+    "panel operations preserve selection scope, explicit AI intent, current-task context and existing guards",
+)
 
 uos_review = contract["uos_ai_review"]
 check(
