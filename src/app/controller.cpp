@@ -445,6 +445,7 @@ void Controller::message(const QJsonObject &message)
             if (result_) result_->setWritebackAvailable(false);
             if (!result_) dismiss(false);
             pendingCandidate_ = payload.value("candidate_id").toString();
+            pendingCaptureRoute_ = payload.value("capture_route").toString();
         }
     } else if (type == "SelectionReady") {
         if (!enabled_->isChecked() || payload.value("session_generation").toString() != session_
@@ -457,7 +458,8 @@ void Controller::message(const QJsonObject &message)
     } else if (type == "FcitxCapability") {
         if (payload.value("session_generation").toString() == session_
             && payload.value("selection_id") == snapshot_.value("selection_id")) {
-            fcitxAvailable_ = !uosCompatibilityExperiment_ && payload.value("available").toBool() && fcitxWriteback_->isChecked();
+            fcitxAvailable_ = !uosCompatibilityExperiment_ && !snapshot_.value("read_only").toBool()
+                && payload.value("available").toBool() && fcitxWriteback_->isChecked();
             if (result_) result_->setWritebackAvailable(fcitxAvailable_ && (effectiveSelection_.isEmpty()
                 || effectiveSelection_ == snapshot_.value("text").toString()));
         }
@@ -477,6 +479,7 @@ void Controller::message(const QJsonObject &message)
         if (payload.value("session_generation").toString() == session_ && payload.value("candidate_id").toString() == pendingCandidate_) {
             Log::write(Log::Level::Debug, "selection.rejected", {{"code", payload.value("error")}});
             pendingCandidate_.clear();
+            pendingCaptureRoute_.clear();
             status_->setText(tr("本次未获得安全可读选区（%1）").arg(payload.value("error").toString()));
             if (payload.value("error").toString() == "SELECTION_TOO_LONG")
                 QToolTip::showText(QCursor::pos(), tr("选区超过 20000 字符或安全读取上限，请缩小选区。"), nullptr, {}, 3500);
@@ -511,13 +514,17 @@ void Controller::message(const QJsonObject &message)
             fcitxAvailable_ = false;
             if (result_) result_->setWritebackAvailable(false);
             pendingCandidate_.clear();
+            pendingCaptureRoute_.clear();
             if (!result_) dismiss(false);
         }
     } else if (type == "Capabilities") {
         if (payload.contains("error") || (payload.contains("atspi") && !payload.value("atspi").toBool())) {
             if (payload.value("error").toString() == "DDE_MONITOR_UNAVAILABLE" || payload.value("error").toString() == "DDE_MONITOR_INVALID_AREA") recovery_.start();
-            status_->setText(payload.value("error").toString(tr("AT-SPI 不可用，划词已关闭")));
-        } else if (payload.value("atspi").toBool() && !uosCompatibilityExperiment_) updatePolicy();
+            status_->setText(payload.contains("atspi") && !payload.value("atspi").toBool()
+                ? tr("AT-SPI 不可用，兼容取词仍可能可用。") : payload.value("error").toString());
+        } else if (payload.value("atspi").toBool() && !uosCompatibilityExperiment_
+            && (pendingCandidate_.isEmpty() || pendingCaptureRoute_ != "wps-writer-primary")
+            && snapshot_.value("capture_route").toString() != "wps-writer-primary") updatePolicy();
     }
 }
 void Controller::updatePolicy()
@@ -540,6 +547,7 @@ void Controller::dismiss(bool cancelCapture)
     if (cancelCapture && channel_ && !generation_.isEmpty() && !pendingCandidate_.isEmpty())
         channel_->send(envelope("CancelRead", generation_, {{"candidate_id", pendingCandidate_}, {"session_generation", session_}}));
     pendingCandidate_.clear();
+    pendingCaptureRoute_.clear();
     provider_.cancel();
     cloud_.cancel();
     for (auto *widget : QList<QWidget *>{anchor_.data(), menu_.data(), result_.data()}) {
@@ -709,7 +717,8 @@ void Controller::request(const QString &skill, const QString &question, bool reg
 }
 void Controller::writeback(const QString &text)
 {
-    if (!result_ || diagnosticOnly_ || uosCompatibilityExperiment_ || !fcitxAvailable_ || !fcitxWriteback_->isChecked()
+    if (!result_ || diagnosticOnly_ || uosCompatibilityExperiment_ || snapshot_.value("read_only").toBool()
+        || !fcitxAvailable_ || !fcitxWriteback_->isChecked()
         || !writeTransaction_.isEmpty() || conversation_.active() || !channel_ || generation_.isEmpty()
         || text.isEmpty() || text.toUtf8().size() > MaximumOutputBytes
         || effectiveSelection_ != snapshot_.value("text").toString()) return;

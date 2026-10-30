@@ -46,7 +46,7 @@ private:
     void cancelFcitx();
     bool writeSourceAlive() const;
     bool readSourceCurrent() const;
-    bool primaryExperiment() const;
+    bool primaryFirst() const;
     quint32 property(quint32 window, quint32 atom) const;
     bool pointerIsOurs() const;
     bool windowIsOurs(quint32 window) const;
@@ -82,6 +82,7 @@ private:
     bool available_ = false;
     bool diagnosticOnly_ = false;
     bool uosCompatibilityExperiment_ = false;
+    bool wpsWriterPrimary_ = false;
     QString selectionBackend_ = "x11";
     bool registering_ = false;
     bool lockKnown_ = false;

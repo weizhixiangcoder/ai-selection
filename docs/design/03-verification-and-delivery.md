@@ -1,5 +1,18 @@
 # 03 验证、验收与研发交付
 
+**合同范围说明**：以下旧用例中的默认严格/无flag断言在[D21](02-detailed-design.md)/[18章](18-wps-writer-primary-integration.md)精确Writer例外之外继续成立；不修改T37或17章历史验收、原失败和V05发布门禁。正式Writer由新增T38单独验收，不复用实验的40次入口成绩或夹具结果推导通过。本目录现为37项需求、38组验收规格；设计校验通过不等于运行/现场PASS。
+
+### T38. 正式Writer默认PRIMARY优先与只读AI链路
+
+依据D21/18章/ADR-031/R37；状态 `installed_synthetic_docx_and_fake_model_passed_not_certified`。Source84/84、Agent67/67、Controller47/47，Debug复跑11/11且首轮失败保留；正常认证安装后独立DOCX20+20稳定入口及假模型扩写/追问已通过，详见06章和正式接入验证。以下是完整验收规格，不代表所有边界交错或宿主认证均已完成。
+
+1. 普通启动及既有自启动不带实验flag：PRIMARY兼容开启且精确wpsoffice/wps宿主/嵌入身份、不同正PID、不同非零窗口、非空启动时间、完整STRING/8精确 `wps\0wps\0` 才匹配。覆盖wpspdf/et/wpp、宿主自身、相似/伪造路径、缺身份/PID/NUL/class、错误属性类型/位宽、256字节及超界不截断。真实非WPS夹具即使改WM_CLASS仍false。确认未读取标题/扩展名或AT-SPI正文角色/密码，不扩大同PID浮窗关联。
+2. 隔离Agent验证 `primaryFirst()` 零AT-SPI前置等待，PRIMARY先到/释放先到/排队press乱序均只在汇合后安排一次转换，释放前不读正文、单个在途；Candidate/SelectionReady均固定 `capture_route=wps-writer-primary`。活动变化在读前/回包前/Ready后不独自清除有效原绑定，不能改绑新焦点；Ready冻结、后续PRIMARY不更新快照。截止仍为release+1200ms，不放宽旧revision/未知owner或自动重试。
+3. 来源/XRes/PID启动时间、真实可见父链、原坐标命中、双方隐藏与新鲜owner/revision仍核验。取消、Esc/外点/滚动、隐藏/禁用/锁屏、destroy/unmap/reparent、身份变化、IPC断开、新手势及显式策略更新必须终止；旧回包/通知和下一手势不能继承Writer路线。关闭兼容立即清候选/Ready并清持久同意，回严格AT-SPI路径；无法识别则保持原路线，其他应用及PDF/表格/演示回归不变。
+4. 无实验flag的Controller用本地假服务验证实际点击技能、发送问题、追问及重生成：现有首次默认No风险同意成功保存后跨选区复用，撤回/关闭后重新要求，保存失败/拒绝零请求；不新增逐选区确认或风险确认层。敏感禁云、严格敏感、云上传策略及取消仍生效。迟到AT-SPI能力不能清除Writer pending Candidate/Ready，普通路线和真正源失效仍按原规则处理，不能忽略全部Capabilities/TargetInvalidated。
+5. 核对 `primary-compat`、`privacy_verified=false`、只读/unsupported和原文保真；直接请求Fcitx能力、租约和提交均拒绝，不只检查按钮隐藏。Writer模块不等于正文/隐私认证；用隔离合成敏感控件记录主动发布PRIMARY时可能采集、分类不能覆盖所有密码、普通键盘/单次非最终选区的局限。原显式实验进程在兼容开/关时，技能/追问/重生成/连接测试仍零模型请求且零写回，正式Writer同意不能解禁实验。
+6. 独立完成Debug回归、deb构建、正常管理员认证安装及包/系统GUI与agent散列核对，再在既有WPS独立合成DOCX普通启动验证拖选20次/双击20次：每次确认清空后的有效新选区，同一入口多次采样超过2秒并可点击菜单。临时无Key配置与本地假服务验证真实菜单→AI结果→追问链路；不修改/保存用户文档、不点写回、不与Xephyr并发。保留完整Debug既有失败及其他模块历史失败；假服务不认证真实云模型质量，单个DOCX不推导普通DOC/全部布局。实测结果由独立证据另记，不能借T37成绩完成本项。
+
 ### T37. 显式UOS PRIMARY最小实验及默认隔离
 
 依据[D20](02-detailed-design.md)/[17章](17-uos-primary-experiment.md)/ADR-030；以下为完整验收要求，不能全部当成已执行结果。安装版真实WPS合成DOCX拖选/双击各20次同入口采样超过2秒及菜单点击已通过，定向Agent48/48、Controller18/18及独立锁屏7/7通过；完整Debug仍有失败，全面交错及所有现场负例未穷举。详见长程记录第7节。默认路径及V05发布门禁不变，不以实验允许的本地密码采集风险冒充默认安全通过。

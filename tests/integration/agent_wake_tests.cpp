@@ -264,11 +264,12 @@ private slots:
         QTest::addColumn<QString>("guard");
         QTest::addColumn<bool>("scheduled");
         QTest::addColumn<bool>("experiment");
+        QTest::addColumn<bool>("writer");
         for (const auto &guard : {"cancel", "policy", "source", "lock"}) {
-            for (const bool experiment : {false, true}) {
-                const auto prefix = QString(guard) + (experiment ? "-uos" : "-default");
-                QTest::newRow(qPrintable(prefix + "-queued")) << QString::fromLatin1(guard) << false << experiment;
-                QTest::newRow(qPrintable(prefix + "-scheduled")) << QString::fromLatin1(guard) << true << experiment;
+            for (int mode = 0; mode < 3; ++mode) {
+                const auto prefix = QString(guard) + (mode == 1 ? "-uos" : mode == 2 ? "-writer" : "-default");
+                QTest::newRow(qPrintable(prefix + "-queued")) << QString::fromLatin1(guard) << false << (mode == 1) << (mode == 2);
+                QTest::newRow(qPrintable(prefix + "-scheduled")) << QString::fromLatin1(guard) << true << (mode == 1) << (mode == 2);
             }
         }
     }
@@ -277,7 +278,9 @@ private slots:
         QFETCH(QString, guard);
         QFETCH(bool, scheduled);
         QFETCH(bool, experiment);
+        QFETCH(bool, writer);
         agent_->uosCompatibilityExperiment_ = experiment;
+        agent_->wpsWriterPrimary_ = writer;
         const auto candidate = agent_->candidate_;
         QVERIFY(freshRevision());
         if (scheduled) dispatchWake();
@@ -297,6 +300,7 @@ private slots:
         completeRead(candidate, {{"text", "must-not-revive"}, {"selection_id", "old-selection"}});
         QCoreApplication::processEvents();
         QVERIFY(agent_->candidate_.isEmpty());
+        QVERIFY(!agent_->wpsWriterPrimary_);
         QVERIFY(!agent_->released_ && !agent_->readPending_ && !agent_->primaryPending_ && !agent_->primaryWakePending_);
         QVERIFY(!agent_->debounce_.isActive());
         QCOMPARE(count("SelectionReady"), 0);
@@ -354,9 +358,17 @@ private slots:
         QVERIFY(agent_->candidate_.isEmpty());
         QVERIFY(!agent_->primaryPending_);
     }
+    void uosPrimaryReadsWithoutAccessibilityAndCannotWrite_data()
+    {
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("uos-experiment") << false;
+        QTest::newRow("normal-writer") << true;
+    }
     void uosPrimaryReadsWithoutAccessibilityAndCannotWrite()
     {
-        agent_->uosCompatibilityExperiment_ = true;
+        QFETCH(bool, writer);
+        agent_->uosCompatibilityExperiment_ = !writer;
+        agent_->wpsWriterPrimary_ = writer;
         agent_->fcitxEnabled_ = true;
         agent_->lockKnown_ = true;
         agent_->locked_ = false;
@@ -377,6 +389,7 @@ private slots:
         QCOMPARE(ready.value("privacy_verified"), QJsonValue(false));
         QCOMPARE(ready.value("read_only"), QJsonValue(true));
         QCOMPARE(ready.value("write_capability").toString(), QStringLiteral("unsupported"));
+        QCOMPARE(ready.value("capture_route").toString(), writer ? QStringLiteral("wps-writer-primary") : QString());
         QVERIFY(agent_->writeSelection_.isEmpty());
         QVERIFY(agent_->writeTransaction_.isEmpty());
         QCOMPARE(count("FcitxCapability"), 0);
@@ -395,9 +408,15 @@ private slots:
         QVERIFY(agent_->writeTransaction_.isEmpty());
         QVERIFY(!agent_->fcitxDispatched_);
     }
+    void uosActiveWindowNoneBeforeReadKeepsOriginalSource_data()
+    {
+        uosPrimaryReadsWithoutAccessibilityAndCannotWrite_data();
+    }
     void uosActiveWindowNoneBeforeReadKeepsOriginalSource()
     {
-        agent_->uosCompatibilityExperiment_ = true;
+        QFETCH(bool, writer);
+        agent_->uosCompatibilityExperiment_ = !writer;
+        agent_->wpsWriterPrimary_ = writer;
         const auto candidate = agent_->candidate_;
         const auto original = agent_->pressed_;
         QVERIFY(freshRevision());
@@ -413,9 +432,15 @@ private slots:
         QCOMPARE(payload("SelectionReady").value("source_window").toDouble(), double(source_));
         QVERIFY(!agent_->readPending_);
     }
+    void uosFrozenPrimarySurvivesOnlyActiveWindowChange_data()
+    {
+        uosPrimaryReadsWithoutAccessibilityAndCannotWrite_data();
+    }
     void uosFrozenPrimarySurvivesOnlyActiveWindowChange()
     {
-        agent_->uosCompatibilityExperiment_ = true;
+        QFETCH(bool, writer);
+        agent_->uosCompatibilityExperiment_ = !writer;
+        agent_->wpsWriterPrimary_ = writer;
         const auto candidate = agent_->candidate_;
         QVERIFY(freshRevision());
         agent_->requestPrimary(candidate, false, true);
@@ -442,16 +467,20 @@ private slots:
     {
         QTest::addColumn<bool>("experiment");
         QTest::addColumn<bool>("compatibility");
-        QTest::newRow("default") << false << true;
-        QTest::newRow("experiment-with-compatibility-off") << true << false;
-        QTest::newRow("strict") << false << false;
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("default") << false << true << false;
+        QTest::newRow("experiment-with-compatibility-off") << true << false << false;
+        QTest::newRow("writer-with-compatibility-off") << false << false << true;
+        QTest::newRow("strict") << false << false << false;
     }
     void strictModesStillRejectActiveWindowChange()
     {
         QFETCH(bool, experiment);
         QFETCH(bool, compatibility);
+        QFETCH(bool, writer);
         QVERIFY(!agent_->uosCompatibilityExperiment_);
         agent_->uosCompatibilityExperiment_ = experiment;
+        agent_->wpsWriterPrimary_ = writer;
         agent_->primaryCompatibility_ = compatibility;
         QVERIFY(agent_->readSourceCurrent());
         QVERIFY(freshRevision());
@@ -467,13 +496,18 @@ private slots:
     void uosPrimaryAndReleaseJoinWithoutDragRead_data()
     {
         QTest::addColumn<bool>("ownerFirst");
-        QTest::newRow("owner-before-release") << true;
-        QTest::newRow("release-before-owner") << false;
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("uos-owner-before-release") << true << false;
+        QTest::newRow("uos-release-before-owner") << false << false;
+        QTest::newRow("writer-owner-before-release") << true << true;
+        QTest::newRow("writer-release-before-owner") << false << true;
     }
     void uosPrimaryAndReleaseJoinWithoutDragRead()
     {
         QFETCH(bool, ownerFirst);
-        agent_->uosCompatibilityExperiment_ = true;
+        QFETCH(bool, writer);
+        agent_->uosCompatibilityExperiment_ = !writer;
+        agent_->wpsWriterPrimary_ = writer;
         agent_->released_ = false;
         QSignalSpy timeouts(&agent_->debounce_, &QTimer::timeout);
         if (ownerFirst) {
@@ -508,13 +542,18 @@ private slots:
     void uosLatePrimaryCannotReviveInvalidatedCapture_data()
     {
         QTest::addColumn<QString>("guard");
-        for (const auto &guard : {"cancel", "hidden", "unmap", "old-revision", "deadline"})
-            QTest::newRow(guard) << QString::fromLatin1(guard);
+        QTest::addColumn<bool>("writer");
+        for (const auto &guard : {"cancel", "hidden", "unmap", "old-revision", "deadline"}) {
+            QTest::newRow(qPrintable(QString(guard) + "-uos")) << QString::fromLatin1(guard) << false;
+            QTest::newRow(qPrintable(QString(guard) + "-writer")) << QString::fromLatin1(guard) << true;
+        }
     }
     void uosLatePrimaryCannotReviveInvalidatedCapture()
     {
         QFETCH(QString, guard);
-        agent_->uosCompatibilityExperiment_ = true;
+        QFETCH(bool, writer);
+        agent_->uosCompatibilityExperiment_ = !writer;
+        agent_->wpsWriterPrimary_ = writer;
         const auto candidate = agent_->candidate_;
         QVERIFY(freshRevision());
         dispatchWake();

@@ -1,6 +1,16 @@
 AI Selection development baseline
 =================================
 
+Version 0.1.12 enables PRIMARY-first capture in the supported embedded WPS
+Writer module during normal startup with compatibility capture enabled.
+It does not verify the control's privacy or require the host to stay active;
+password or protected PRIMARY text could therefore be captured locally.
+Bound-source, freshness, cancellation and lock checks remain. Explicit AI
+actions use existing remembered risk consent and model privacy policies;
+Writer snapshots cannot be written back. Disable compatibility for strict
+capture. PDF, other modules and installation layouts are not newly certified.
+The separate --uos-compat-experiment process still blocks models and writes.
+
 Version 0.1.11 remembers explicit first-use compatibility capture risk consent
 across selections and restarts. Revoke it in selection feature settings;
 disabling compatibility capture also clears it. A nonblocking risk notice stays
@@ -32,7 +42,7 @@ Use --selection-backend=dde for diagnosis after exiting the tray instance.
 Legacy proxy replies must contain valid area IDs; errors never mean readiness.
 After installing an explicitly selected new package, exit the old tray instance
 and relaunch. Installing files or activating settings does not restart an old
-background process. Historical package 0.2.4 predates the current 0.1.11 code.
+background process. Historical package 0.2.4 predates the current 0.1.12 code.
 
 Version 0.1.9 adds independent fresh same-source PRIMARY compatibility capture
 when accessibility text interfaces are unavailable. It does not copy Crow code.

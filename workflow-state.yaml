@@ -1,12 +1,31 @@
 parent_jira_key: null
 mode: bugfix
 current_role: Coordinator
-completed_stage: uos_primary_installed_synthetic_docx_minimal_validation_passed
+completed_stage: wps_writer_normal_start_installed_20_plus_20_and_fake_model_chain_validated
 status: complete
 blocker: null
-baseline_commit: 1e46b78
-runtime_version: 0.1.11
+baseline_commit: 738dbaf
+runtime_version: 0.1.12
 verification:
+  writer_source_red_green: red_82_pass_2_fail_then_green_84_of_84
+  writer_agent_red_green: red_48_pass_11_fail_then_final_green_67_of_67
+  writer_controller_red_green: red_38_pass_9_fail_then_green_47_of_47
+  writer_debug_first: 10_of_11_existing_ActiveSelection_changedSelectionWithoutEventOrPrimary_empty_text
+  writer_debug_repeat: 11_of_11_passed_91_53_seconds
+  writer_independent_review: no_blocker_direct_flag_tests_and_masked_negative_attribute_coverage_limits_recorded
+  writer_deb_build: full_clean_binary_exit_0_package_tests_10_of_10_3_61_seconds
+  writer_install: normal_polkit_exit_0_system_gui_and_agent_match_package_0_1_12
+  writer_deb_sha256: 6f4f0c99aa5a1969cdc45ecdf6e04e584422eb63f805ff2c997a163b6323d2f6
+  writer_gui_sha256: 1beec705433eff26b3f8337c4aaff19ce718b3d5d97347719382dcc1d17bf90d
+  writer_agent_sha256: 88b471f337d260523859ebef94f4f70bcbd36b7541cb2ae9b2c499c19d9b3c7a
+  writer_normal_smoke: drag_3_of_3_double_3_of_3_automatic_route_same_anchor_over_2_1_seconds_and_menu
+  writer_fake_model_chain: live_menu_expansion_then_followup_two_visible_results_requests_with_selection_and_history_no_key_no_writes
+  writer_fake_model_harness_first: GI_method_name_collision_after_product_first_request_completed_fixed_in_script_only
+  writer_normal_series: drag_20_of_20_double_20_of_20_highlight_route_ready_same_anchor_and_menu
+  writer_same_anchor_sampling: 8_to_9_observations_spanning_2126_to_2413_ms_each_trial
+  writer_capture_only_model_and_write_events: 0
+  writer_final_design: 54_of_54_37_requirements_38_acceptance_groups
+  writer_evidence: docs/research/wps-writer-normal-start-trials-20261030.json
   uos_experiment_agent_red: 35_passed_5_failed_ATSPI_active_host_and_60ms
   uos_experiment_controller_red: 2_failed_model_and_connection_test_not_blocked
   uos_experiment_initial_green: agent_40_of_40_scope_18_of_18
@@ -78,13 +97,13 @@ verification:
   agent_guard_cases: 7_of_7_passed
   design_contract: 39_of_39_passed
   independent_static_review: no_definite_E1_code_blocker_live_and_interleaving_limits_documented
-  real_wps_visible_anchor: not_passed
+  real_wps_visible_anchor: normal_start_supported_writer_synthetic_docx_20_plus_20_passed
   prior_real_reader_retested: true
   real_reader_visible_anchor: not_passed
   debian_binary_build: passed
   debian_package_ctest: 10_of_10_passed
-  system_installation: E1_installed_diagnostic_delta_not_yet_packaged
-  installed_gui_and_agent_match_deb: false_new_diagnostic_deb_not_installed
+  system_installation: 0_1_12_authenticated_installed_normal_start_writer
+  installed_gui_and_agent_match_deb: true
   live_test_executable: /usr/bin/ai-selection
   live_test_agent: /usr/bin/ai-selection-agent
   prior_wps_format_drag_trials: 20
@@ -96,7 +115,7 @@ verification:
   real_reader_this_slice: not_retested
   debian_full_source_build_run: false
 date: 2026-10-30
-next_role: Architect_user_review_formal_adoption_privacy_and_snapshot_contract_before_enabling_AI_or_writeback
+next_role: Coordinator_wait_for_next_user_scope_no_automatic_writeback_or_pdf_expansion
 current_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
   excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
@@ -112,6 +131,10 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/design/18-wps-writer-primary-integration.md
+  - docs/research/wps-writer-normal-start-validation.md
+  - docs/research/wps-writer-normal-start-trials-20261030.json
+  - docs/superpowers/plans/2026-10-30-wps-writer-integration.md
   - docs/research/wps-docx-uos-primary-trials-20261030.json
   - docs/design/17-uos-primary-experiment.md
   - docs/superpowers/plans/2026-10-30-uos-primary-experiment.md
@@ -131,6 +154,8 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - Latest approval supersedes historical pending adoption notes for design 18 only. Normal-start supported Writer uses PRIMARY-first with compatibility enabled; control privacy preflight and active-host equality are not required.
+  - Writer snapshots remain read-only. Explicit AI actions use existing remembered consent and model policies; this approval does not permit writeback, arbitrary host matching or claiming password protection.
   - Latest user approval permits explicit default-off UOS PRIMARY experiment without AT-SPI preflight or active-host equality; no password local-capture guarantee.
   - Experiment retains original source binding and freshness; freezes accepted read-only snapshots across focus-only changes; model and writeback prohibited for whole flagged process.
   - Older E1/E11 restrictions below are historical for those slices, not a veto of this explicitly approved minimal experiment; default strict behavior remains unchanged.
@@ -157,8 +182,8 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
-  - Current system has the new experimental-capable binary installed with hashes recorded above; flag remains default-off and validation processes exited.
-  - Minimal DOCX entry validation succeeded; formal default adoption and restoring AI/writeback require a new reviewed privacy/snapshot contract, not silent expansion.
+  - System 0.1.12 is authenticated installed and hashes verified; normal-start 3+3 and independent 20+20 passed, live menu expansion and fake-model followup completed. Validation instances exited.
+  - Latest user approval and design 18 authorize normal-start Writer capture plus explicit AI; writeback and broader lifecycle/host certification remain deferred.
   - Minimal V1 timing diagnostics and authenticated deb installation are approved; full read-only snapshot lifecycle implementation is not part of this slice.
   - First test the explicitly approved design 17 experiment with original-source binding intact; no unapproved source-identity or host-bridge relaxation.
   - This slice full regressions passed once; prior isolated desktop failures remain historical risks, not fixed by timing diagnostics.
@@ -166,9 +191,9 @@ open_questions:
   - Reader/PDF interface gaps remain historical deferred work, not a prerequisite for this WPS Writer DOC/DOCX increment.
   - The general production lifecycle remains deferred; design 17 is a limited user-approved experimental exception, not formal host certification.
 prohibited_actions:
-  - Only explicit --uos-compat-experiment may bypass AT-SPI preflight and active-host equality as authorized in design 17; default guards remain unchanged.
+  - Latest user approval allows design 18 default Writer-module PRIMARY path without AT-SPI preflight/active-host equality; no body-control/privacy certification claimed. Other hosts keep prior guards.
   - Experimental processes must not request models or perform writeback, even with compatibility disabled.
-  - Do not expand beyond the approved minimal experiment or claim password protection for its unverified local capture.
+  - Do not expand beyond the approved design 18 Writer increment or claim password protection for unverified local capture.
   - Do not simulate copy or paste, read CLIPBOARD contents, use OCR, or read entire documents.
   - Do not change or save live documents, accept agreements, or restart user applications or services.
   - Do not log selected text, content hashes, document titles, credentials, or model bodies.

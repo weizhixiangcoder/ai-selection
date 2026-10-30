@@ -60,6 +60,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
                 primaryTimeout_.stop();
                 if (primarySelection_) primarySelection_->cancel();
                 candidate_.clear();
+                wpsWriterPrimary_ = false;
                 released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
                 pressed_ = {};
                 if (selectionSource_) selectionSource_->clear();
@@ -86,7 +87,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         const bool primaryFresh = primarySelection_ && primarySelection_->freshFor(pressed_.pid, pressedAt_);
         Log::write(Log::Level::Debug, "capture.primary.freshness", {{"available", primaryFresh},
             {"code", primarySelection_ ? primarySelection_->freshnessStatus(pressed_.pid, pressedAt_) : "PRIMARY_UNAVAILABLE"}});
-        if (primaryExperiment()) {
+        if (primaryFirst()) {
             primaryWakePending_ = false;
             if (primaryFresh) requestPrimary(candidate_, false, true);
             else debounce_.start(80);
@@ -167,6 +168,7 @@ Agent::Agent(qintptr descriptor, bool diagnosticOnly, const QString &selectionBa
         send("SelectionRejected", {{"error", "PRIMARY_TIMEOUT"}, {"candidate_id", candidate_}, {"session_generation", session_}});
         accessibility_.cancelCapture();
         candidate_.clear();
+        wpsWriterPrimary_ = false;
         released_ = readPending_ = primaryPending_ = primaryWakePending_ = false;
         pressed_ = {};
         if (selectionSource_) selectionSource_->clear();
@@ -199,6 +201,7 @@ void Agent::rejectSelection(const QString &code)
     Log::write(Log::Level::Debug, "capture.rejected", {{"code", code}});
     send("SelectionRejected", {{"error", code}, {"candidate_id", candidate_}, {"session_generation", session_}});
     candidate_.clear();
+    wpsWriterPrimary_ = false;
     pressed_ = {};
     if (selectionSource_) selectionSource_->clear();
 }
@@ -208,6 +211,7 @@ void Agent::finishSelection(const QJsonObject &captured)
     debounce_.stop();
     accessibility_.cancelCapture();
     auto result = captured;
+    if (wpsWriterPrimary_) result.insert("capture_route", "wps-writer-primary");
     result.insert("x", horizontal_);
     result.insert("y", vertical_);
     result.insert("executable", pressed_.executable);
@@ -225,7 +229,7 @@ void Agent::finishSelection(const QJsonObject &captured)
 void Agent::captureWriteTarget(const QJsonObject &snapshot)
 {
     cancelFcitx();
-    if (uosCompatibilityExperiment_ || !fcitxEnabled_ || (selectionSource_ && selectionSource_->embedded()) || snapshot.value("read_only").toBool()
+    if (uosCompatibilityExperiment_ || wpsWriterPrimary_ || !fcitxEnabled_ || (selectionSource_ && selectionSource_->embedded()) || snapshot.value("read_only").toBool()
         || pressed_.executable.contains("terminal", Qt::CaseInsensitive)) return;
     writeSource_ = pressed_;
     writeSelection_ = snapshot.value("selection_id").toString();
@@ -242,7 +246,7 @@ void Agent::captureWriteTarget(const QJsonObject &snapshot)
 }
 bool Agent::writeSourceAlive() const
 {
-    if (uosCompatibilityExperiment_ || !enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
+    if (uosCompatibilityExperiment_ || wpsWriterPrimary_ || !enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
         || hidden_.contains(writeSource_.executable) || !x11_ || xcb_connection_has_error(x11_)
         || property(writeSource_.window, pidAtom_) != writeSource_.pid
         || QFileInfo(QString("/proc/%1/exe").arg(writeSource_.pid)).symLinkTarget() != writeSource_.executable) return false;
@@ -348,6 +352,7 @@ void Agent::policy(const QJsonObject &message)
     if (primarySelection_) primarySelection_->cancel();
     debounce_.stop();
     candidate_.clear();
+    wpsWriterPrimary_ = false;
     pressed_ = {};
     if (selectionSource_) selectionSource_->clear();
     sourceWindow_ = XCB_WINDOW_NONE;
@@ -442,9 +447,9 @@ Agent::Foreground Agent::foreground() const
     if (result.executable.isEmpty() || result.startTime.isEmpty()) return {};
     return result;
 }
-bool Agent::primaryExperiment() const
+bool Agent::primaryFirst() const
 {
-    return uosCompatibilityExperiment_ && primaryCompatibility_;
+    return primaryCompatibility_ && (uosCompatibilityExperiment_ || wpsWriterPrimary_);
 }
 bool Agent::readSourceCurrent() const
 {
@@ -459,7 +464,7 @@ bool Agent::readSourceCurrent() const
         return checked(false, "SOURCE_HIDDEN");
     if (selectionSource_->embedded() && !selectionSource_->containsPoint(horizontal_, vertical_))
         return checked(false, "SOURCE_POINT_CHANGED");
-    if (primaryExperiment()) return checked(true, "UOS_BOUND_SOURCE_CURRENT");
+    if (primaryFirst()) return checked(true, wpsWriterPrimary_ ? "WPS_WRITER_BOUND_SOURCE_CURRENT" : "UOS_BOUND_SOURCE_CURRENT");
     const auto current = foreground();
     const auto &host = selectionSource_->host();
     const bool matches = current.pid == host.pid && current.window == host.window && current.startTime == host.startTime;
@@ -514,6 +519,7 @@ void Agent::invalidate(const QString &reason)
     if (primarySelection_) primarySelection_->cancel();
     debounce_.stop();
     candidate_.clear();
+    wpsWriterPrimary_ = false;
     pressed_ = {};
     if (selectionSource_) selectionSource_->clear();
     sourceWindow_ = XCB_WINDOW_NONE;
@@ -659,7 +665,7 @@ void Agent::drainXEvents()
             if (change->window == root_ && change->atom == activeAtom_) {
                 const auto active = property(root_, activeAtom_);
                 if (active != watched && !windowIsOurs(active)) {
-                    if (primaryExperiment()) {
+                    if (primaryFirst()) {
                         cancelFcitx();
                         free(event);
                         continue;
@@ -726,9 +732,12 @@ void Agent::beginSelection(int button, int horizontal, int vertical, const QStri
         selectionSource_->clear();
         return;
     }
-    if (!primaryExperiment()) accessibility_.beginCapture(pressed_.pid, pressedAt_, candidate_, horizontal, vertical);
+    wpsWriterPrimary_ = !uosCompatibilityExperiment_ && primaryCompatibility_ && selectionSource_->wpsWriter();
+    if (!primaryFirst()) accessibility_.beginCapture(pressed_.pid, pressedAt_, candidate_, horizontal, vertical);
+    if (wpsWriterPrimary_) Log::write(Log::Level::Debug, "capture.route", {{"code", "WPS_WRITER_PRIMARY"}});
     Log::write(Log::Level::Debug, "capture.gesture.press", {{"code", fromDde ? "DDE" : "XRECORD"}});
-    send("Candidate", {{"session_generation", session_}, {"candidate_id", candidate_}});
+    send("Candidate", {{"session_generation", session_}, {"candidate_id", candidate_},
+        {"capture_route", wpsWriterPrimary_ ? "wps-writer-primary" : ""}});
 }
 void Agent::buttonRelease(int button, int horizontal, int vertical, const QString &area)
 {
@@ -754,6 +763,6 @@ void Agent::endSelection(int button, int horizontal, int vertical, const QString
     Log::write(Log::Level::Debug, "capture.gesture.release", {{"code", fromDde ? "DDE" : "XRECORD"}});
     captureDeadline_ = (observedAt ? observedAt : Accessibility::monotonicMs()) + 1200;
     released_ = true;
-    debounce_.start(primaryExperiment() ? 0 : 60);
+    debounce_.start(primaryFirst() ? 0 : 60);
 }
 }

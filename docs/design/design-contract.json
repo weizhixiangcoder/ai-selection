@@ -1,5 +1,117 @@
 {
   "schema_version": 1,
+  "wps_writer_primary": {
+    "status": "installed_synthetic_docx_and_fake_model_passed_not_certified",
+    "design_document": "18-wps-writer-primary-integration.md",
+    "requirement_id": "R37",
+    "design_section": "D21",
+    "decision_id": "ADR-031",
+    "acceptance_id": "T38",
+    "enabled_on_normal_start": true,
+    "autostart_uses_same_route": true,
+    "experiment_flag_required": false,
+    "primary_compatibility_required": true,
+    "compatibility_configuration_key": "capture/primaryCompatibility",
+    "disabled_or_unmatched_route": "selection_capture",
+    "disabled_compatibility_clears_consent": true,
+    "identity": {
+      "host_executable": "/opt/kingsoft/wps-office/office6/wpsoffice",
+      "document_executable": "/opt/kingsoft/wps-office/office6/wps",
+      "positive_distinct_pids": true,
+      "nonzero_distinct_windows": true,
+      "nonempty_start_times": true,
+      "valid_embedded_binding_required": true,
+      "xres_and_viewable_parent_chain_required": true,
+      "wm_class": "wps\u0000wps\u0000",
+      "wm_class_window": "bound_document",
+      "wm_class_type": "STRING",
+      "wm_class_format": 8,
+      "wm_class_maximum_bytes": 256,
+      "reject_truncated_class": true,
+      "title_or_extension_matching": false,
+      "similar_path_matching": false,
+      "same_pid_popup_association": false
+    },
+    "capture": {
+      "primary_first": true,
+      "route_metadata": "capture_route",
+      "route": "wps-writer-primary",
+      "route_messages": ["Candidate", "SelectionReady"],
+      "route_bound_to_candidate": true,
+      "route_cleared_on_invalidation": true,
+      "atspi_precondition": false,
+      "atspi_control_or_password_check": false,
+      "active_host_equality_required": false,
+      "original_source_binding_required": true,
+      "new_primary_and_release_join": "schedule_immediately_after_both",
+      "read_before_release": false,
+      "maximum_primary_requests_per_gesture": 1,
+      "single_read_in_flight": true,
+      "automatic_retry": false,
+      "capture_release_deadline_ms": 1200,
+      "deadline_extension": false,
+      "capture_method": "primary-compat",
+      "privacy_verified": false,
+      "read_only": true,
+      "write_capability": "unsupported",
+      "fcitx_lease_allowed": false,
+      "writeback_allowed": false,
+      "ready_snapshot_frozen": true,
+      "focus_change_alone_invalidates_ready": false,
+      "later_primary_updates_snapshot": false,
+      "rebind_to_new_active_window": false,
+      "preserved_guards": [
+        "original_source_xres_pid_executable_start_time", "viewable_parent_chain",
+        "original_coordinate_hit", "host_and_document_hidden_policy",
+        "original_press_timestamp_and_ordering", "fresh_related_owner_revision",
+        "reply_owner_revision_consistency", "candidate_session_generation",
+        "length_utf8_validation", "sensitive_classification", "cancel_and_late_reply_isolation"
+      ],
+      "terminal_events": [
+        "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
+        "outside_click", "scroll", "escape", "hidden", "disabled",
+        "session_locked", "ipc_end", "new_gesture", "policy_update"
+      ]
+    },
+    "model_policy": {
+      "user_action_required": true,
+      "normal_requests_allowed_without_experiment": true,
+      "existing_persistent_consent_required": true,
+      "new_confirmation_layer": false,
+      "sensitive_and_cloud_policy_unchanged": true,
+      "read_only_controller_enforced": true,
+      "late_atspi_capability_preserves_writer_candidate_and_ready": true,
+      "all_target_invalidations_ignored": false,
+      "experiment_process_block_unchanged": true
+    },
+    "risk_limits": {
+      "local_password_capture_possible": true,
+      "single_primary_may_not_be_final_selection": true,
+      "body_control_certified": false,
+      "protected_control_exclusion_guaranteed": false,
+      "content_filter_covers_all_passwords": false,
+      "all_keyboard_input_invalidates_snapshot": false,
+      "content_or_secret_logging": false,
+      "clipboard_read": false,
+      "simulated_copy": false,
+      "ocr_fallback": false,
+      "pdf_spreadsheet_presentation_in_scope": false,
+      "formal_host_or_write_certification": false
+    },
+    "verification": {
+      "evidence": "../research/wps-writer-normal-start-trials-20261030.json",
+      "installed_verified": true,
+      "real_wps_verified": true,
+      "full_debug_regression_passed": true,
+      "initial_debug_regression_failure_retained": true,
+      "fake_model_chain_passed": true,
+      "real_cloud_model_verified": false,
+      "drag_monitored_passed": 20,
+      "double_click_monitored_passed": 20,
+      "same_anchor_minimum_observed_span_ms": 2126,
+      "experiment_evidence_reused_as_acceptance": false
+    }
+  },
   "uos_primary_experiment": {
     "status": "installed_synthetic_docx_minimal_passed_not_certified",
     "verification": {
@@ -407,6 +519,6 @@
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37"
   ]
 }

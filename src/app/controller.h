@@ -82,6 +82,7 @@ private:
     QString generation_;
     QString session_;
     QString pendingCandidate_;
+    QString pendingCaptureRoute_;
     QStringList hidden_;
     Conversation conversation_;
     QString effectiveSelection_;

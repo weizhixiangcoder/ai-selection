@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新批准：[正常启动WPS Writer PRIMARY接入](design/18-wps-writer-primary-integration.md)，功能优先、不再要求控件级隐私前置；原来源绑定/新鲜度保留，主动AI沿用现有同意及模型策略，快照只读。安装实测与剩余限制统一看[06章](design/06-implementation-status.md)，不将17章历史实验等同完整产品验收。
+
 最新只读调查：[Linux/Xorg WPS取词方案评审](research/wps-linux-selection-plan-review.md)及[GitHub源码证据](research/wps-linux-github-evidence.md)。先调查、后评审、再验证开发；推荐PRIMARY事件驱动与只读快照/实时目标分离，宿主JS桥为备选增强，均未实施，不改变当前守卫和运行合同。
 
 最新[PRIMARY时序与系统安装验证](research/wps-primary-event-ordering.md)：修复XFixes先于排队鼠标按下的revision误拒绝，区分包构建、系统安装和真实入口验收；不把该竞态等同于所有WPS失败。

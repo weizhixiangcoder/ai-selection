@@ -131,7 +131,146 @@ check(
     and not capture["primary_event_wakeup"]["snapshot_retention_changed"]
     and contract["fcitx_compatible_writeback"]["enabled_by_default"]
     and contract["prd_chapters_8_10"]["explicit_privacy_denials_not_configurable"],
-    "default capture/privacy/write contracts remain intact; the separate explicit-flag contract is the only exception",
+    "base capture/privacy/write contracts remain intact; explicit experiment and chapter-18 Writer exceptions are separately scoped",
+)
+writer = contract.get("wps_writer_primary", {})
+writer_identity = writer.get("identity", {})
+writer_capture = writer.get("capture", {})
+writer_model = writer.get("model_policy", {})
+writer_risks = writer.get("risk_limits", {})
+writer_verification = writer.get("verification", {})
+writer_evidence = json.loads((ROOT / writer_verification["evidence"]).read_text())
+check(
+    "wps_writer_normal_start_and_strict_rollback",
+    all(writer.get(field) is True for field in (
+        "enabled_on_normal_start", "autostart_uses_same_route", "primary_compatibility_required",
+        "disabled_compatibility_clears_consent"))
+    and writer.get("experiment_flag_required") is False
+    and writer.get("compatibility_configuration_key") == "capture/primaryCompatibility"
+    and writer.get("disabled_or_unmatched_route") == "selection_capture",
+    "normal/autostart Writer route requires existing compatibility setting; disabling revokes consent and restores strict capture",
+)
+check(
+    "wps_writer_exact_identity_and_bounded_class",
+    writer_identity.get("host_executable") == "/opt/kingsoft/wps-office/office6/wpsoffice"
+    and writer_identity.get("document_executable") == "/opt/kingsoft/wps-office/office6/wps"
+    and writer_identity.get("wm_class") == "wps\0wps\0"
+    and writer_identity.get("wm_class_window") == "bound_document"
+    and writer_identity.get("wm_class_type") == "STRING"
+    and writer_identity.get("wm_class_format") == 8 and writer_identity.get("wm_class_maximum_bytes") == 256
+    and all(writer_identity.get(field) is True for field in (
+        "positive_distinct_pids", "nonzero_distinct_windows", "nonempty_start_times",
+        "valid_embedded_binding_required", "xres_and_viewable_parent_chain_required", "reject_truncated_class"))
+    and all(writer_identity.get(field) is False for field in (
+        "title_or_extension_matching", "similar_path_matching", "same_pid_popup_association")),
+    "only exact current wpsoffice/wps identities and complete STRING/8 document WM_CLASS; no title, path-prefix or popup inference",
+)
+check(
+    "wps_writer_primary_first_frozen_readonly_route",
+    writer_capture.get("route") == "wps-writer-primary" and writer_capture.get("route_metadata") == "capture_route"
+    and writer_capture.get("route_messages") == ["Candidate", "SelectionReady"]
+    and writer_capture.get("new_primary_and_release_join") == "schedule_immediately_after_both"
+    and writer_capture.get("maximum_primary_requests_per_gesture") == 1
+    and writer_capture.get("capture_release_deadline_ms") == contract["timing_ms"]["capture_release_deadline"] == 1200
+    and writer_capture.get("capture_method") == "primary-compat"
+    and writer_capture.get("write_capability") == "unsupported"
+    and all(writer_capture.get(field) is True for field in (
+        "primary_first", "route_bound_to_candidate", "route_cleared_on_invalidation",
+        "original_source_binding_required", "single_read_in_flight", "read_only", "ready_snapshot_frozen"))
+    and all(writer_capture.get(field) is False for field in (
+        "atspi_precondition", "atspi_control_or_password_check", "active_host_equality_required",
+        "read_before_release", "automatic_retry", "deadline_extension", "privacy_verified",
+        "focus_change_alone_invalidates_ready", "later_primary_updates_snapshot", "rebind_to_new_active_window",
+        "fcitx_lease_allowed", "writeback_allowed")),
+    "one primaryFirst read after release/new PRIMARY without AT-SPI or active-host equality; fixed route and unverified read-only snapshot, no Fcitx",
+)
+check(
+    "wps_writer_preserves_source_and_terminal_guards",
+    set(writer_capture.get("preserved_guards", [])) == {
+        "original_source_xres_pid_executable_start_time", "viewable_parent_chain",
+        "original_coordinate_hit", "host_and_document_hidden_policy",
+        "original_press_timestamp_and_ordering", "fresh_related_owner_revision",
+        "reply_owner_revision_consistency", "candidate_session_generation",
+        "length_utf8_validation", "sensitive_classification", "cancel_and_late_reply_isolation",
+    }
+    and set(writer_capture.get("terminal_events", [])) == {
+        "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
+        "outside_click", "scroll", "escape", "hidden", "disabled",
+        "session_locked", "ipc_end", "new_gesture", "policy_update",
+    },
+    "original verified source, fresh revision, fixed deadline and all terminal cancellation remain; focus is not a new source",
+)
+check(
+    "wps_writer_ai_consent_policy_and_experiment_isolation",
+    all(writer_model.get(field) is True for field in (
+        "user_action_required", "normal_requests_allowed_without_experiment", "existing_persistent_consent_required",
+        "sensitive_and_cloud_policy_unchanged", "read_only_controller_enforced",
+        "late_atspi_capability_preserves_writer_candidate_and_ready", "experiment_process_block_unchanged"))
+    and writer_model.get("new_confirmation_layer") is False
+    and writer_model.get("all_target_invalidations_ignored") is False
+    and capture["primary_compatibility"]["confirmation_scope"] == "persistent_user_consent"
+    and not any(experiment_process[field] for field in (
+        "model_requests_allowed", "connection_test_requests_allowed", "writeback_allowed", "fcitx_lease_allowed")),
+    "formal Writer reuses user-action AI and persistent consent/sensitive policy, not experiment permissions; late capability is narrowly handled",
+)
+check(
+    "wps_writer_verified_synthetic_scope_and_privacy_limits",
+    writer.get("status") == "installed_synthetic_docx_and_fake_model_passed_not_certified"
+    and writer_risks.get("local_password_capture_possible") is True
+    and writer_risks.get("single_primary_may_not_be_final_selection") is True
+    and all(writer_risks.get(field) is False for field in (
+        "body_control_certified", "protected_control_exclusion_guaranteed", "content_filter_covers_all_passwords",
+        "all_keyboard_input_invalidates_snapshot", "content_or_secret_logging", "clipboard_read", "simulated_copy",
+        "ocr_fallback", "pdf_spreadsheet_presentation_in_scope", "formal_host_or_write_certification"))
+    and all(writer_verification.get(field) is True for field in (
+        "installed_verified", "real_wps_verified", "full_debug_regression_passed",
+        "initial_debug_regression_failure_retained", "fake_model_chain_passed"))
+    and not writer_verification["real_cloud_model_verified"]
+    and not writer_verification["experiment_evidence_reused_as_acceptance"],
+    "installed synthetic DOCX and fake-model chain passed; first regression failure and privacy limits retained, not host/cloud certification",
+)
+check(
+    "wps_writer_independent_installed_trial_evidence",
+    writer_evidence["normal_start_arguments"] == ["/usr/bin/ai-selection", "--background", "--debug"]
+    and writer_evidence["version"] == writer_evidence["build"]["installed_version"] == "0.1.12"
+    and writer_evidence["build"]["members_match_installed_files"]
+    and writer_evidence["build"]["installed_with_normal_polkit"]
+    and writer_evidence["summary"]["all_passed"]
+    and writer_verification["drag_monitored_passed"] == writer_evidence["summary"]["drag_passed"] == 20
+    and writer_verification["double_click_monitored_passed"] == writer_evidence["summary"]["double_click_passed"] == 20
+    and writer_verification["same_anchor_minimum_observed_span_ms"] == writer_evidence["summary"]["minimum_observed_span_ms"] >= 2100
+    and len(writer_evidence["normal_start_trials"]) == 40
+    and all(sum(item["gesture"] == gesture for item in writer_evidence["normal_start_trials"]) == 20 for gesture in ("drag", "double"))
+    and all(all(item[field] for field in (
+        "highlight_positive", "writer_route", "source_bound", "agent_ready", "gui_ready",
+        "anchor_at_2s", "menu_after_click", "same_anchor_sampled_2s"))
+        and item["observed_span_ms"] >= 2100 and item["anchor_observations"] >= 2
+        for item in writer_evidence["normal_start_trials"])
+    and writer_evidence["summary"]["model_and_write_events_during_capture_trials"] == 0
+    and writer_evidence["ai_chain"]["all_passed"] and writer_evidence["ai_chain"]["completed_requests"] == 2
+    and all(writer_evidence["ai_chain"][field] for field in (
+        "first_result_visible", "followup_result_visible", "no_repeated_consent_dialog", "no_writeback_button"))
+    and not writer_evidence["ai_chain"]["real_key_used"]
+    and not writer_evidence["ai_chain"]["writeback_attempted"]
+    and writer_evidence["ai_chain"]["requests"][0]["writing_enhancement_task"]
+    and writer_evidence["ai_chain"]["requests"][1]["history_present"]
+    and writer_evidence["ai_chain"]["requests"][1]["followup_present"],
+    "fresh no-flag installed 20+20 trials plus visible expansion/followup results; no experimental evidence or real key reused",
+)
+writer_requirements = [row for row in requirements if row["id"] == "R37"]
+check(
+    "wps_writer_document_and_requirement_traceability",
+    writer.get("design_document") == "18-wps-writer-primary-integration.md"
+    and (ROOT / "18-wps-writer-primary-integration.md").exists()
+    and writer.get("requirement_id") == "R37" and len(writer_requirements) == 1
+    and writer.get("design_section") == "D21" and writer.get("decision_id") == "ADR-031"
+    and writer.get("acceptance_id") == "T38"
+    and "D21." in design["02-detailed-design.md"] and "T38." in design["03-verification-and-delivery.md"]
+    and "ADR-031" in design["05-decisions-and-risks.md"]
+    and "18-wps-writer-primary-integration.md" in design["01-architecture.md"]
+    and writer_requirements[0]["design_sections"] == "A01;A06;D21;P01"
+    and writer_requirements[0]["acceptance_tests"] == "T38",
+    "chapter 18 independently traces D21/ADR-031/T38/R37 while chapter-17 experiment history remains separate",
 )
 wakeup = capture["primary_event_wakeup"]
 check(
@@ -269,7 +408,7 @@ check(
 )
 check(
     "requirement_coverage",
-    requirement_ids == set(contract["required_requirement_ids"]),
+    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 38)},
     f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
 )
 check(
@@ -284,7 +423,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", len(acceptance_ids) == 37 and "T37" in acceptance_ids, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 39)}, f"{len(acceptance_ids)} test groups")
 
 uos_review = contract["uos_ai_review"]
 check(

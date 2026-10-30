@@ -1,5 +1,15 @@
 # 02 详细设计
 
+## D21. 正式WPS Writer PRIMARY优先及AI接入（2026-10-30）
+
+依据用户已批准的[18章](18-wps-writer-primary-integration.md)，独立合同 `wps_writer_primary` 对应ADR-031/R37/T38；当前状态 `installed_synthetic_docx_and_fake_model_passed_not_certified`。这是普通启动/既有自启动的限定例外，不是17章实验成绩迁移。旧 `selection_capture`、D02/D14/D17/D18的严格默认约束在本节范围外保留；D20显式实验的整个进程禁模型/写回始终有效，正式Writer不能覆盖该禁令。
+
+- 仅PRIMARY兼容设置开启且 `X11SelectionSource::wpsWriter()` 成功才固定本次candidate的Writer路线。宿主必须为 `/opt/kingsoft/wps-office/office6/wpsoffice`，嵌入来源为 `/opt/kingsoft/wps-office/office6/wps`；PID均为正且不同、窗口非零且不同、启动时间非空。已有 `bind/valid` 保证真实XRes身份、可见父链；正文窗口WM_CLASS必须为完整的精确 `wps\0wps\0`，以STRING/8属性最多读取256字节，拒绝截断。`matchesWpsWriter()`不读取标题/扩展名，不做相似路径猜测，不纳入wpspdf/et/wpp、宿主自身、非WPS类名伪装或同PID未关联浮窗。
+- `primaryFirst()` 为“PRIMARY兼容开启且（显式实验或正式Writer）”。普通Writer不启动本次AT-SPI基线，不以角色/密码或活动宿主相等为前置；释放与新PRIMARY汇合后立即安排一次异步转换，释放前不读正文、单个在途、不自动重试，release+1200ms不延长。原事件时间、来源/XRes/进程启动时间、可见父链、坐标命中、双方隐藏、同源新owner/revision、回包一致、长度/编码及敏感分类保持。
+- Candidate及SelectionReady固定 `capture_route=wps-writer-primary`，完成结果仍为 `capture_method=primary-compat`、`privacy_verified=false`、`read_only=true`、`write_capability=unsupported`。单纯活动变化不清除有效原绑定或Ready，不把新焦点当来源、不认证浮窗；Ready后PRIMARY不更新正文。取消/源destroy、unmap、reparent或身份变化、外点/滚动/Esc、隐藏/禁用/锁屏、IPC结束、新手势及显式策略更新仍终止，清理路线并隔离迟到回包。
+- Agent禁止Writer路线申请Fcitx租约及执行写回；Controller对所有只读快照拒绝能力和写回，不能由AI成功或切焦点恢复写权限。普通非实验进程允许用户点击技能、提问、追问、重生成后走既有AI链路，复用D17首次持久风险同意、可撤回设置及面板风险提示；不增加逐选区确认，敏感禁云、严格敏感选项及云上传策略不变。迟到AT-SPI能力通知不得通过重新下发策略清除Writer候选/Ready，仅此限定处理，不忽略全部Capabilities或TargetInvalidated；显式策略更新仍取消。
+- 模块识别不证明来源是正文、文件格式或无密码；其他控件主动发布PRIMARY仍可能采集，内容分类不能识别所有密码，普通键盘不保证使快照失效，单次PRIMARY可能非最终选区。普通日志禁正文/凭据，不引入CLIPBOARD读取、模拟复制或OCR。关闭兼容立即撤销候选/快照、清除持久同意并回严格路径；无法精确识别走旧路线，不为未知安装布局增加规则。移除实验flag不是正式Writer的回退方法。T38独立验收，旧失败及T37/17章历史结果不回写，安装版独立合成DOCX及假模型链路和最终Debug回归已通过，首轮AT-SPI失败保留；不是全部T38交错或全宿主认证，证据见06章。
+
 ## D20. 显式UOS PRIMARY只读最小实验（2026-10-30）
 
 以[17章](17-uos-primary-experiment.md)为准，用户批准的例外独立记入 `uos_primary_experiment`，不修改默认 `selection_capture`、模型或写回合同。CLI `--uos-compat-experiment` 默认关闭、不持久化，须退出旧实例重启。实验读取仅在flag与既有PRIMARY兼容同时开启时生效；关闭兼容回严格取词路径，但整个实验进程仍禁止任何模型请求（含云端连接测试/本地/技能/追问/重生成）及所有写回/Fcitx租约，不因风险同意或策略更新解除。

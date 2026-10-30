@@ -159,6 +159,29 @@ bool X11SelectionSource::valid() const
     return matches;
 }
 bool X11SelectionSource::embedded() const { return document_.window && document_.window != host_.window; }
+bool X11SelectionSource::wpsWriter() const
+{
+    if (!embedded() || !valid()) return false;
+    auto *reply = xcb_get_property_reply(connection_,
+        xcb_get_property(connection_, false, document_.window, XCB_ATOM_WM_CLASS, XCB_ATOM_STRING, 0, 64), nullptr);
+    bool matches = false;
+    if (reply && reply->type == XCB_ATOM_STRING && reply->format == 8 && !reply->bytes_after
+        && xcb_get_property_value_length(reply) <= 256) {
+        const QByteArray windowClass(static_cast<const char *>(xcb_get_property_value(reply)), xcb_get_property_value_length(reply));
+        matches = matchesWpsWriter(host_, document_, windowClass);
+    }
+    std::free(reply);
+    return matches;
+}
+bool X11SelectionSource::matchesWpsWriter(const X11SourceIdentity &host, const X11SourceIdentity &document, const QByteArray &windowClass)
+{
+    return host.pid > 0 && document.pid > 0 && host.pid != document.pid
+        && host.window && document.window && host.window != document.window
+        && !host.startTime.isEmpty() && !document.startTime.isEmpty()
+        && host.executable == "/opt/kingsoft/wps-office/office6/wpsoffice"
+        && document.executable == "/opt/kingsoft/wps-office/office6/wps"
+        && windowClass == QByteArray("wps\0wps\0", 8);
+}
 bool X11SelectionSource::watches(xcb_window_t window) const { return host_.window == window || path_.contains(window); }
 bool X11SelectionSource::containsPoint(int horizontal, int vertical) const
 {

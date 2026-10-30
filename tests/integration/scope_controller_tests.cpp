@@ -41,6 +41,16 @@ private:
     {
         return {{"text", text}, {"privacy", "Normal"}, {"executable", "/synthetic/scope-editor"}, {"write_capability", "unsupported"}};
     }
+    static QJsonObject wpsSnapshot()
+    {
+        auto selection = snapshot();
+        selection.insert("selection_id", "synthetic-wps-selection");
+        selection.insert("capture_method", "primary-compat");
+        selection.insert("capture_route", "wps-writer-primary");
+        selection.insert("privacy_verified", false);
+        selection.insert("read_only", true);
+        return selection;
+    }
     static void configure(quint16 port)
     {
         QSettings settings("internal.ai-selection", "ai-selection-dev");
@@ -58,12 +68,206 @@ private:
         return nullptr;
     }
 private slots:
+    void wpsLateCapabilitiesPreserveCapture_data()
+    {
+        QTest::addColumn<QString>("stage");
+        QTest::newRow("pending-candidate") << QString("pending");
+        QTest::newRow("ready-snapshot") << QString("ready");
+        QTest::newRow("result-panel") << QString("result");
+    }
+    void wpsLateCapabilitiesPreserveCapture()
+    {
+        QFETCH(QString, stage);
+        Controller controller(false);
+        controller.enabled_->setChecked(true);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        auto selection = wpsSnapshot();
+        selection.insert("session_generation", controller.session_);
+        selection.insert("candidate_id", "synthetic-wps-candidate");
+        controller.message(envelope("Candidate", controller.generation_, {{"session_generation", controller.session_},
+            {"candidate_id", "synthetic-wps-candidate"}, {"capture_route", "wps-writer-primary"}}));
+        if (stage != "pending") controller.message(envelope("SelectionReady", controller.generation_, selection));
+        if (stage == "result") controller.generate("问 AI");
+        const auto anchor = controller.anchor_;
+        const auto panel = controller.result_;
+        controller.message(envelope("Capabilities", controller.generation_, {{"atspi", true}}));
+        QCOMPARE(controller.session_, QString("synthetic-session"));
+        QCOMPARE(controller.anchor_, anchor);
+        QCOMPARE(controller.result_, panel);
+        if (stage == "pending") {
+            QCOMPARE(controller.pendingCandidate_, QString("synthetic-wps-candidate"));
+            controller.message(envelope("SelectionReady", controller.generation_, selection));
+        }
+        QCOMPARE(controller.snapshot_, selection);
+        QVERIFY(controller.pendingCandidate_.isEmpty() && controller.pendingCaptureRoute_.isEmpty());
+        if (stage != "result") QVERIFY(controller.anchor_);
+        QCoreApplication::processEvents();
+        QVERIFY(messages.isEmpty());
+        QVERIFY(requests_.isEmpty());
+    }
+    void ordinaryLateCapabilitiesStillReset_data()
+    {
+        QTest::addColumn<bool>("ready");
+        QTest::newRow("pending-candidate") << false;
+        QTest::newRow("ready-snapshot") << true;
+    }
+    void ordinaryLateCapabilitiesStillReset()
+    {
+        QFETCH(bool, ready);
+        Controller controller(false);
+        controller.enabled_->setChecked(true);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        controller.message(envelope("Candidate", controller.generation_, {{"session_generation", controller.session_},
+            {"candidate_id", "synthetic-candidate"}}));
+        if (ready) {
+            auto selection = snapshot();
+            selection.insert("session_generation", controller.session_);
+            selection.insert("candidate_id", controller.pendingCandidate_);
+            controller.message(envelope("SelectionReady", controller.generation_, selection));
+        }
+        controller.message(envelope("Capabilities", controller.generation_, {{"atspi", true}}));
+        QVERIFY(controller.session_ != "synthetic-session");
+        QVERIFY(controller.pendingCandidate_.isEmpty() && controller.snapshot_.isEmpty() && !controller.anchor_);
+    }
+    void wpsRouteClearedWithPendingCandidate_data()
+    {
+        QTest::addColumn<QString>("event");
+        for (const auto &event : {"SelectionRejected", "TargetInvalidated", "OutsideClick", "SessionLocked",
+                 "OverlayDismissed", "dismiss", "policy", "ordinary-candidate"})
+            QTest::newRow(event) << QString(event);
+    }
+    void wpsRouteClearedWithPendingCandidate()
+    {
+        QFETCH(QString, event);
+        Controller controller(false);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        if (event == "ordinary-candidate") {
+            controller.anchor(snapshot());
+            controller.generate("问 AI");
+        }
+        controller.message(envelope("Candidate", controller.generation_, {{"session_generation", controller.session_},
+            {"candidate_id", "synthetic-wps-candidate"}, {"capture_route", "wps-writer-primary"}}));
+        if (event == "dismiss") controller.dismiss();
+        else if (event == "policy") controller.updatePolicy();
+        else if (event == "ordinary-candidate")
+            controller.message(envelope("Candidate", controller.generation_, {{"session_generation", controller.session_},
+                {"candidate_id", "synthetic-ordinary-candidate"}}));
+        else controller.message(envelope(event, controller.generation_, {{"session_generation", controller.session_},
+            {"candidate_id", "synthetic-wps-candidate"}, {"error", "SELECT_UNAVAILABLE"}}));
+        QVERIFY(controller.pendingCaptureRoute_.isEmpty());
+        const auto session = controller.session_;
+        controller.message(envelope("Capabilities", controller.generation_, {{"atspi", true}}));
+        QVERIFY(controller.session_ != session);
+        QVERIFY(controller.pendingCandidate_.isEmpty());
+    }
+    void readOnlySnapshotsRejectFcitxCapability_data()
+    {
+        QTest::addColumn<bool>("readOnly");
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("ordinary-writable") << false << false;
+        QTest::newRow("ordinary-read-only") << true << false;
+        QTest::newRow("wps-read-only") << true << true;
+    }
+    void readOnlySnapshotsRejectFcitxCapability()
+    {
+        QFETCH(bool, readOnly);
+        QFETCH(bool, writer);
+        Controller controller(false);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = writer ? wpsSnapshot() : snapshot();
+        selection.insert("selection_id", "synthetic-selection");
+        selection.insert("read_only", readOnly);
+        controller.anchor(selection);
+        controller.message(envelope("FcitxCapability", controller.generation_, {{"session_generation", controller.session_},
+            {"selection_id", "synthetic-selection"}, {"available", true}}));
+        QCOMPARE(controller.fcitxAvailable_, !readOnly);
+        controller.generate("问 AI");
+        controller.result_->finish("synthetic-result", "done");
+        controller.message(envelope("FcitxCapability", controller.generation_, {{"session_generation", controller.session_},
+            {"selection_id", "synthetic-selection"}, {"available", true}}));
+        QCOMPARE(controller.fcitxAvailable_, !readOnly);
+        QCOMPARE(controller.result_->findChild<QPushButton *>("fcitxWriteback")->isEnabled(), !readOnly);
+    }
+    void readOnlyWritebackRejectedWithoutConfirmation_data()
+    {
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("ordinary-read-only") << false;
+        QTest::newRow("wps-read-only") << true;
+    }
+    void readOnlyWritebackRejectedWithoutConfirmation()
+    {
+        QFETCH(bool, writer);
+        Controller controller(false);
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = writer ? wpsSnapshot() : snapshot();
+        selection.insert("read_only", true);
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.fcitxAvailable_ = true;
+        controller.result_->finish("synthetic-result", "done");
+        int confirmations = 0;
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->button(QMessageBox::Yes)->click();
+            }
+        });
+        response.start(10);
+        controller.writeback("synthetic-result");
+        QCOMPARE(confirmations, 0);
+        QVERIFY(controller.writeTransaction_.isEmpty());
+        QCoreApplication::processEvents();
+        QVERIFY(messages.isEmpty());
+    }
+    void atspiUnavailableKeepsCompatibilityEnabled_data()
+    {
+        QTest::addColumn<bool>("explicitError");
+        QTest::newRow("unavailable") << false;
+        QTest::newRow("unavailable-with-error") << true;
+    }
+    void atspiUnavailableKeepsCompatibilityEnabled()
+    {
+        QFETCH(bool, explicitError);
+        Controller controller(false);
+        controller.enabled_->setChecked(true);
+        controller.generation_ = "synthetic-agent";
+        QJsonObject payload{{"atspi", false}};
+        if (explicitError) payload.insert("error", "ATSPI_UNAVAILABLE");
+        controller.message(envelope("Capabilities", controller.generation_, payload));
+        QVERIFY(controller.enabled_->isChecked());
+        QVERIFY(controller.status_->text().contains(QStringLiteral("兼容取词仍可能可用")));
+        QVERIFY(!controller.status_->text().contains(QStringLiteral("划词已关闭")));
+    }
+    void uosExperimentBlocksModelAndWriteback_data()
+    {
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("ordinary") << false;
+        QTest::newRow("wps-writer") << true;
+    }
     void uosExperimentBlocksModelAndWriteback()
     {
+        QFETCH(bool, writer);
         Controller controller(false, nullptr, "x11", true);
         controller.preferences_.primaryCompatibility = true;
         controller.preferences_.primaryCompatibilityAcknowledged = true;
-        controller.anchor(snapshot());
+        controller.anchor(writer ? wpsSnapshot() : snapshot());
         controller.generate("解释");
         QTest::qWait(100);
         QVERIFY(requests_.isEmpty());
@@ -183,10 +387,17 @@ private slots:
         controller.writeback("must-not-submit");
         QVERIFY(controller.writeTransaction_.isEmpty());
     }
+    void compatibilityConsentPersistsAndCanBeRevoked_data()
+    {
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("ordinary") << false;
+        QTest::newRow("wps-writer") << true;
+    }
     void compatibilityConsentPersistsAndCanBeRevoked()
     {
+        QFETCH(bool, writer);
         Controller controller(false);
-        auto selection = snapshot();
+        auto selection = writer ? wpsSnapshot() : snapshot();
         selection.insert("selection_id", "synthetic-compatibility");
         selection.insert("capture_method", "primary-compat");
         selection.insert("privacy_verified", false);
@@ -217,6 +428,9 @@ private slots:
         QTRY_COMPARE(requests_.size(), 2);
         QTRY_VERIFY(!controller.conversation_.active());
         QCOMPARE(confirmations, 2);
+        const auto followup = requests_.last().value("messages").toArray();
+        QCOMPARE(followup.at(3).toObject().value("content").toString(), QString("Synthetic answer 1"));
+        QVERIFY(followup.last().toObject().value("content").toString().contains("Synthetic followup"));
         selection.insert("selection_id", "synthetic-compatibility-new-selection");
         controller.anchor(selection);
         QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
@@ -241,12 +455,25 @@ private slots:
         QTRY_COMPARE(requests_.size(), 5);
         QTRY_VERIFY(!restarted.conversation_.active());
         QCOMPARE(confirmations, 3);
+        restarted.preferences_.primaryCompatibility = false;
+        restarted.anchor(selection);
+        restarted.generate("解释");
+        QCOMPARE(requests_.size(), 5);
+        QCOMPARE(confirmations, 3);
+        QVERIFY(restarted.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("兼容取词已关闭")));
         response.stop();
+    }
+    void compatibilityModalInvalidationAndStrictMode_data()
+    {
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("ordinary") << false;
+        QTest::newRow("wps-writer") << true;
     }
     void compatibilityModalInvalidationAndStrictMode()
     {
+        QFETCH(bool, writer);
         Controller controller(false);
-        auto selection = snapshot();
+        auto selection = writer ? wpsSnapshot() : snapshot();
         selection.insert("capture_method", "primary-compat");
         controller.anchor(selection);
         bool invalidated = false;
@@ -327,18 +554,22 @@ private slots:
     void rememberedConsentDoesNotOverridePrivacy_data()
     {
         QTest::addColumn<bool>("cloudBlocked");
-        QTest::newRow("cloud-uploads-disabled") << true;
-        QTest::newRow("strict-sensitive-local") << false;
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("cloud-uploads-disabled") << true << false;
+        QTest::newRow("strict-sensitive-local") << false << false;
+        QTest::newRow("wps-cloud-uploads-disabled") << true << true;
+        QTest::newRow("wps-strict-sensitive-local") << false << true;
     }
     void rememberedConsentDoesNotOverridePrivacy()
     {
         QFETCH(bool, cloudBlocked);
+        QFETCH(bool, writer);
         Controller controller(false);
         controller.preferences_.primaryCompatibilityAcknowledged = true;
         controller.preferences_.cloudUploads = !cloudBlocked;
         controller.preferences_.blockSensitive = !cloudBlocked;
         controller.settings_.setValue("ai/mode", cloudBlocked ? "cloud" : "local");
-        auto selection = snapshot();
+        auto selection = writer ? wpsSnapshot() : snapshot();
         selection.insert("capture_method", "primary-compat");
         if (!cloudBlocked) selection.insert("privacy", "LocalOnly");
         controller.anchor(selection);
@@ -357,9 +588,53 @@ private slots:
         QCOMPARE(confirmations, 0);
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私设置禁止")));
     }
+    void wpsRememberedConsentDoesNotOverrideCloudSensitivity_data()
+    {
+        QTest::addColumn<QString>("sensitive");
+        QTest::newRow("local-only-privacy") << QString("privacy");
+        QTest::newRow("sensitive-selection") << QString("selection");
+        QTest::newRow("sensitive-question") << QString("question");
+    }
+    void wpsRememberedConsentDoesNotOverrideCloudSensitivity()
+    {
+        QFETCH(QString, sensitive);
+        Controller controller(false);
+        controller.preferences_.primaryCompatibilityAcknowledged = true;
+        controller.preferences_.blockSensitive = false;
+        controller.preferences_.cloudUploads = true;
+        controller.settings_.setValue("ai/mode", "cloud");
+        controller.settings_.setValue("cloud/endpoint", QString("https://127.0.0.1:%1/v1/responses").arg(server_.serverPort()));
+        auto selection = wpsSnapshot();
+        if (sensitive == "privacy") selection.insert("privacy", "LocalOnly");
+        if (sensitive == "selection") selection.insert("text", "sk-12345678901234567890");
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        int confirmations = 0;
+        QTimer reject;
+        connect(&reject, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
+        });
+        reject.start(10);
+        controller.request("问 AI", sensitive == "question" ? "sk-12345678901234567890" : "Synthetic question");
+        QVERIFY(requests_.isEmpty());
+        QVERIFY(!controller.conversation_.active());
+        QCOMPARE(confirmations, 0);
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("禁止发送云端")));
+    }
+    void optionalCloudConfirmationCancelsWithoutRequest_data()
+    {
+        QTest::addColumn<bool>("writer");
+        QTest::newRow("ordinary") << false;
+        QTest::newRow("wps-writer") << true;
+    }
     void optionalCloudConfirmationCancelsWithoutRequest()
     {
+        QFETCH(bool, writer);
         Controller controller(false);
+        controller.preferences_.primaryCompatibilityAcknowledged = true;
         controller.settings_.setValue("ai/mode", "cloud");
         controller.settings_.setValue("cloud/endpoint", "https://127.0.0.1:1/responses");
         controller.cloudKey_ = "synthetic-confirmation-key";
@@ -371,7 +646,7 @@ private slots:
             auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
             if (dialog) { answered = true; dialog->done(QMessageBox::No); }
         });
-        controller.anchor(snapshot());
+        controller.anchor(writer ? wpsSnapshot() : snapshot());
         reject.start(0);
         controller.generate("解释");
         reject.stop();

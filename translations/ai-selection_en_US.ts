@@ -417,6 +417,10 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
         <translation>AT-SPI unavailable. Selection is disabled.</translation>
     </message>
     <message>
+        <source>AT-SPI 不可用，兼容取词仍可能可用。</source>
+        <translation>AT-SPI is unavailable; compatible selection capture may still be available.</translation>
+    </message>
+    <message>
         <location filename="../src/app/controller.cpp" line="462"/>
         <source>打开 AI 划词菜单</source>
         <translation>Open AI selection menu</translation>

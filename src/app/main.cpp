@@ -24,7 +24,7 @@ int main(int argc, char **argv)
     Dtk::Widget::DApplication application(argc, argv);
     application.setApplicationName("ai-selection-dev");
     application.setOrganizationName("internal.ai-selection");
-    application.setApplicationVersion("0.1.11");
+    application.setApplicationVersion("0.1.12");
     application.setQuitOnLastWindowClosed(false);
     QSettings settings("internal.ai-selection", "ai-selection-dev");
     const auto language = Selection::interfaceLanguage(settings.value("ui/language", "system").toString());

@@ -8,6 +8,7 @@
 #include <unistd.h>
 
 using namespace Selection;
+Q_DECLARE_METATYPE(Selection::X11SourceIdentity)
 namespace {
 enum class QueryPhase { None, Attributes, Coordinates };
 QueryPhase measuredPhase = QueryPhase::None;
@@ -140,6 +141,146 @@ private slots:
         QCOMPARE(binding.document().window, document_);
         QVERIFY(binding.valid());
         QVERIFY(binding.watches(container_));
+    }
+    void matchesOnlyApprovedWpsWriter_data()
+    {
+        QTest::addColumn<X11SourceIdentity>("host");
+        QTest::addColumn<X11SourceIdentity>("document");
+        QTest::addColumn<QByteArray>("windowClass");
+        QTest::addColumn<bool>("expected");
+        const X11SourceIdentity host{101, 201, "/opt/kingsoft/wps-office/office6/wpsoffice", "1001"};
+        const X11SourceIdentity document{102, 202, "/opt/kingsoft/wps-office/office6/wps", "1002"};
+        const QByteArray writerClass("wps\0wps\0", 8);
+        QTest::newRow("approved-writer") << host << document << writerClass << true;
+        auto changed = document;
+        changed.startTime = host.startTime;
+        QTest::newRow("same-start-time-distinct-processes") << host << changed << writerClass << true;
+        QTest::newRow("reversed-processes") << document << host << writerClass << false;
+        QTest::newRow("missing-host") << X11SourceIdentity{} << document << writerClass << false;
+        QTest::newRow("missing-document") << host << X11SourceIdentity{} << writerClass << false;
+        for (const bool changeHost : {true, false}) {
+            const QByteArray prefix = changeHost ? "host-" : "document-";
+            const auto reject = [&](const char *name, const X11SourceIdentity &identity) {
+                QTest::newRow((prefix + name).constData()) << (changeHost ? identity : host)
+                    << (changeHost ? document : identity) << writerClass << false;
+            };
+            auto identity = changeHost ? host : document;
+            identity.pid = 0;
+            reject("missing-pid", identity);
+            identity.pid = -1;
+            reject("negative-pid", identity);
+            identity.pid = changeHost ? document.pid : host.pid;
+            reject("same-pid", identity);
+            identity = changeHost ? host : document;
+            identity.window = 0;
+            reject("missing-window", identity);
+            identity.window = changeHost ? document.window : host.window;
+            reject("same-window", identity);
+            identity = changeHost ? host : document;
+            identity.startTime.clear();
+            reject("missing-start-time", identity);
+            identity = changeHost ? host : document;
+            identity.executable.clear();
+            reject("missing-executable", identity);
+            const QString executable = changeHost ? host.executable : document.executable;
+            const QList<QPair<QByteArray, QString>> paths{
+                {"pdf", "/opt/kingsoft/wps-office/office6/wpspdf"},
+                {"spreadsheet", "/opt/kingsoft/wps-office/office6/et"},
+                {"presentation", "/opt/kingsoft/wps-office/office6/wpp"},
+                {"wrong-module", changeHost ? document.executable : host.executable},
+                {"forged-directory", "/tmp/" + QFileInfo(executable).fileName()},
+                {"forged-prefix", "/tmp" + executable},
+                {"executable-prefix", executable + "-forged"},
+                {"path-prefix", "/opt/kingsoft/wps-office/office6-forged/" + QFileInfo(executable).fileName()},
+                {"relative-path", QFileInfo(executable).fileName()},
+                {"noncanonical-path", "/opt/kingsoft/wps-office/office6/./" + QFileInfo(executable).fileName()}
+            };
+            for (const auto &path : paths) {
+                identity.executable = path.second;
+                reject(path.first.constData(), identity);
+            }
+        }
+        const QList<QPair<QByteArray, QByteArray>> classes{
+            {"missing-class", {}},
+            {"bare-name", "wps"},
+            {"missing-final-nul", QByteArray("wps\0wps", 7)},
+            {"missing-separator", QByteArray("wpswps\0", 7)},
+            {"missing-instance", QByteArray("\0wps\0", 5)},
+            {"missing-class-name", QByteArray("wps\0\0", 5)},
+            {"pdf-class", QByteArray("wpspdf\0wpspdf\0", 14)},
+            {"spreadsheet-class", QByteArray("et\0et\0", 6)},
+            {"presentation-class", QByteArray("wpp\0wpp\0", 8)},
+            {"shell-class", QByteArray("wpsoffice\0wpsoffice\0", 20)},
+            {"wrong-instance", QByteArray("fake\0wps\0", 9)},
+            {"wrong-class-name", QByteArray("wps\0fake\0", 9)},
+            {"case-sensitive", QByteArray("wps\0Wps\0", 8)},
+            {"class-prefix", writerClass + "forged"},
+            {"extra-nul", writerClass + '\0'},
+            {"class-at-limit", writerClass + QByteArray(248, '\0')},
+            {"class-over-limit", writerClass + QByteArray(249, '\0')}
+        };
+        for (const auto &windowClass : classes)
+            QTest::newRow(windowClass.first.constData()) << host << document << windowClass.second << false;
+    }
+    void matchesOnlyApprovedWpsWriter()
+    {
+        QFETCH(X11SourceIdentity, host);
+        QFETCH(X11SourceIdentity, document);
+        QFETCH(QByteArray, windowClass);
+        QFETCH(bool, expected);
+        QCOMPARE(X11SelectionSource::matchesWpsWriter(host, document, windowClass), expected);
+    }
+    void fixtureCannotImpersonateWpsWriter_data()
+    {
+        QTest::addColumn<QByteArray>("windowClass");
+        QTest::addColumn<quint32>("type");
+        QTest::addColumn<quint8>("format");
+        QTest::newRow("missing") << QByteArray{} << quint32(XCB_ATOM_NONE) << quint8(8);
+        QTest::newRow("writer-class") << QByteArray("wps\0wps\0", 8) << quint32(XCB_ATOM_STRING) << quint8(8);
+        QTest::newRow("missing-final-nul") << QByteArray("wps\0wps", 7) << quint32(XCB_ATOM_STRING) << quint8(8);
+        QTest::newRow("wrong-type") << QByteArray("wps\0wps\0", 8) << quint32(XCB_ATOM_CARDINAL) << quint8(8);
+        QTest::newRow("wrong-format") << QByteArray("wps\0wps\0", 8) << quint32(XCB_ATOM_STRING) << quint8(16);
+        QTest::newRow("at-limit") << (QByteArray("wps\0wps\0", 8) + QByteArray(248, '\0')) << quint32(XCB_ATOM_STRING) << quint8(8);
+        QTest::newRow("over-limit") << (QByteArray("wps\0wps\0", 8) + QByteArray(249, '\0')) << quint32(XCB_ATOM_STRING) << quint8(8);
+    }
+    void fixtureCannotImpersonateWpsWriter()
+    {
+        QFETCH(QByteArray, windowClass);
+        QFETCH(quint32, type);
+        QFETCH(quint8, format);
+        X11SelectionSource binding(connection_, root_);
+        QVERIFY(binding.bind(host_, 200, 200));
+        QVERIFY(binding.valid());
+        QVERIFY(binding.embedded());
+        QVERIFY(binding.host().executable != "/opt/kingsoft/wps-office/office6/wpsoffice");
+        QVERIFY(binding.document().executable != "/opt/kingsoft/wps-office/office6/wps");
+        const auto restore = qScopeGuard([&] {
+            xcb_delete_property(connection_, document_, XCB_ATOM_WM_CLASS);
+            synchronize();
+        });
+        if (type == XCB_ATOM_NONE) xcb_delete_property(connection_, document_, XCB_ATOM_WM_CLASS);
+        else xcb_change_property(connection_, XCB_PROP_MODE_REPLACE, document_, XCB_ATOM_WM_CLASS,
+            type, format, windowClass.size() / (format / 8), windowClass.constData());
+        synchronize();
+        QVERIFY(binding.valid());
+        QVERIFY(!binding.wpsWriter());
+        binding.clear();
+        QVERIFY(!binding.wpsWriter());
+    }
+    void wpsWriterRequiresValidEmbeddedBinding()
+    {
+        X11SelectionSource binding(connection_, root_);
+        QVERIFY(!binding.wpsWriter());
+        QVERIFY(binding.bind(host_, 200, 200));
+        xcb_unmap_window(connection_, document_);
+        synchronize();
+        QVERIFY(binding.embedded());
+        QVERIFY(!binding.valid());
+        QVERIFY(!binding.wpsWriter());
+        QVERIFY(binding.bind(host_, 200, 200));
+        QVERIFY(binding.valid());
+        QVERIFY(!binding.embedded());
+        QVERIFY(!binding.wpsWriter());
     }
     void rejectsForgedDeclaredPid()
     {
