@@ -141,6 +141,10 @@ if(BUILD_TESTING)
         src/selection-agent/x11selectionsource.cpp src/selection-agent/x11selectionsource.h)
     target_include_directories(x11-source-tests PRIVATE src)
     target_link_libraries(x11-source-tests PRIVATE Qt6::Test PkgConfig::XCB)
+    target_link_options(x11-source-tests PRIVATE
+        -Wl,--wrap=xcb_get_window_attributes -Wl,--wrap=xcb_get_window_attributes_reply
+        -Wl,--wrap=xcb_translate_coordinates -Wl,--wrap=xcb_translate_coordinates_reply
+        -Wl,--wrap=xcb_get_geometry -Wl,--wrap=xcb_query_tree)
     if(SELECTION_ENABLE_DESKTOP_TESTS)
         find_package(Python3 REQUIRED COMPONENTS Interpreter)
         find_program(XEPHYR_PROGRAM Xephyr REQUIRED)

@@ -106,3 +106,45 @@ E1只吸收事件汇合：`PrimarySelection`产生不带正文的owner变化信�
 - E2只读快照保留仍未实施。即使查询优化提高Ready比例，原宿主变更后入口撤销仍需单独设计，不能预先宣称20+20门槛可通过。
 
 本次恢复后完整Debug回归首跑10/11，既有ActiveSelectionTests::overlongSelectionsReturnContentFreeReason在基线准备失败后得到TEST_TIMEOUT（8.43秒）；源码未调整，复跑11/11通过（79.61秒）。分别保留`/tmp/ai-selection-e1-diagnostics-resumed-{ctest,repeat-ctest}.log`，不把复跑通过表述为既有时序偶发已修复。
+
+## 5. E1.1最小查询流水化实验
+
+依据4.5节产品证据，限定只改X11SelectionSource：valid的全部已知路径Attributes/QueryTree先发送再逐一收回；containsPoint只将当前层TranslateCoordinates/Geometry成对发送，Attributes与XRes保持原序。bind、identity、原坐标、深度限制、隐私链、活动宿主最后复核、各回包复核和1200ms原始预算不改，不跨调用缓存。全部已发回复无论成功失败都消费并释放。流水化不是原子快照，动态事件失效链仍须拒绝unmap/remap、重父化和未关联浮窗，不声称解决TOCTOU。
+
+先以测试链接器wrap仅计数请求/回复顺序（不改产品接口或加入产品测试开关），证明路径独立查询和坐标/几何在首次等待前已发出；该两项应先在旧实现失败。补销毁路径窗口后连续拒绝与下一绑定恢复，回归所有来源/隐私/取消/锁屏/浮窗/写回负例。之后完整打包、正常安装并按相同条件做3+3有效灰高亮，分别比较成功和失败复核耗时。性能收益不等于稳定入口；如果仍因宿主变化失败，不扩大例外或进入E2。
+
+### 5.1 请求顺序及隔离性能证据
+
+两项顺序测试在旧实现确实失败（16通过/2失败），最小改动后18/18通过；再补绑定后宿主/正文PID篡改两例。该测试使用GNU链接器wrap，仅截获被测产品对象发出的查询并透传真实XCB；不伪造服务器回复。销毁路径成员后32次拒绝再重新绑定可正常查询，不把它表述为全部资源泄漏或动态竞态证明。
+
+独立合成Xephyr六层窗口，基线/实验各100有效成功样本、丢弃预热10次；AB顺序3轮再BA顺序3轮，共各600有效样本，无并行额外探针。6轮中5轮实验中位数更快，1轮更慢，保留波动。各轮中位数再取中位：valid基线1595.5µs/实验1021.5µs，containsPoint基线1752µs/实验1566µs；各轮P95再取中位分别5641.5/3093.5µs及8155/5897µs，**不是合并全部样本的P95**。这仅支持少串行等待，不是WPS复核或稳定入口认证。日志`/tmp/ai-selection-e11-isolated-benchmark{,-reverse}.log`。
+
+全量Debug首跑10/11（7.21秒），既有ActiveSelectionTests::changedNonemptyRange基线准备失败；第二次仍10/11，另两项既有主动取词准备/超时失败。该目标不编译X11SelectionSource，但失败仍如实保留，不修改无关AT-SPI测试或增加产品截止来追绿，日志`/tmp/ai-selection-e11-ctest{,-repeat}.log`。继续独立运行本片来源/Agent/守卫目标，再决定包构建与现场实验。
+
+随后定向来源20/20、Agent27/27、desktop guard7/7通过，守卫包含严格/密码迟到PRIMARY、嵌入来源和未关联浮窗等既有断言。首次单独运行desktop guard未带必需agent参数返回64，修正调用参数后通过，不把误用当代码失败或修复。最终完整Debug 11/11（82.37秒，隔离桌面78.92秒）通过，日志`/tmp/ai-selection-e11-{source,agent,guards}-final.log`及`-ctest-final.log`；不掩盖前两次失败。
+
+独立只读审查无阻断项，按建议将QueryTree也纳入请求顺序计数；所有请求回复由产品代码消费释放，但测试不声称穷举资源/竞态。尚未运行安装版实验前，不宣称解决WPS失败。
+
+最终只增强测试断言，单独要求至少两条QueryTree在首个Attributes等待前发送，避免较深路径仅靠Attributes数量误过；定向来源20/20再次通过（1475ms），`/tmp/ai-selection-e11-final-source-test.log`。此增强未改变产品源码或已安装二进制；完整Debug82.37秒和deb3.21秒结果对应增强前的测试断言，不伪称增强后全量重跑。
+
+### 5.2 E1.1完整包构建
+
+`dpkg-buildpackage -b -us -uc -j8`完整clean重构建退出0，包内10/10（3.21秒）、设计39/39；日志`/tmp/ai-selection-e11-deb-full.log`。新deb SHA256为`065d9586cf1d91a04ffe4365b7addd63458553bc1361961884176f752ef63e86`，包内GUI `52664cb12535dbe3d61b225e476f86a6f1bdaa7f5357fac2360d5eb91cc3a757`，agent `344de092620366461b0d2f821409da610664d18e96a42d3ee6946a8f21d2ebd0`。旧诊断包另存`/tmp/ai-selection-e1-diagnostics-20261030.deb`，不能混用现场散列。需正常Polkit安装成功且系统散列一致后，运行不带额外探针的`EXPERIMENT=e11 TRIALS=3 python3 /tmp/ai-selection-docx-series.py`；本节构建结果不证明宿主验收。
+
+### 5.3 已安装E1.1仍未通过，强化清基线及鼠标位置对照
+
+正常Polkit安装退出0，系统GUI/agent与5.2节成员散列一致；没有运行Xephyr或额外来源探针。首批3+3拖选Ready 2、可点击稳定入口1，双击Ready及入口各1；但第一拖选before=4310是旧选区残留，**该试次无有效清基线，不计验收**。不能用该批偶发成功声称修复。
+
+现场脚本改为最多5次只对合成正文清选区，必须恢复已标定灰背景682才开始试次；无法清除则停止，不通过提高阈值掩盖。随后`e11-clean`3+3全部682→6953/4310，但Ready/2秒入口/菜单均0；再做`KEEP_POINTER=1`的`e11-stationary`3+3，释放后不移开鼠标，全部有效高亮但结果仍全0。由此排除“只有脚本选后移鼠标才失败”的解释，不推论所有鼠标/浮窗时序已穷举。
+
+两批最终原因均为SOURCE_HOST_CHANGED或ACTIVE_HOST_CHANGED。clean批成功的来源复核（包含最终候选前的同手势双击第一下）19条，中位12ms、范围8–28ms；原诊断批15条为中位18ms、范围14–42ms。失败复核单列为20/53ms，不能混入成功复核后以较快拒绝冒充加速。样本/运行时段不同，不作严格统计或整体性能保证。PRIMARY新revision的服务器时间相对最近释放：clean批拖选0/0/0ms、双击8/8/18ms；stationary批0/0/0ms及15/13/9ms。**本批不支持“拖选期间总能提前读到PRIMARY”的假设**。
+
+原始临时日志为`/tmp/ai-selection-docx-e11{,-clean,-stationary}-{installed.jsonl,trials.json}`；不含正文的长期元数据见[wps-docx-e11-trials-20261030.json](wps-docx-e11-trials-20261030.json)，原诊断对照见[wps-docx-e1-diagnostics-trials-20261030.json](wps-docx-e1-diagnostics-trials-20261030.json)。只操作独立合成DOCX、无Key/Fcitx关闭、不调用模型、不修改保存文档。本片验证了查询流水化机制和有限性能收益，**没有完成WPS功能认证或最终吸收UOS完整机制**，不扩展20+20凑次数。
+
+## 6. 下一步退回架构分析，而非第四次时间参数补丁
+
+已明确分开两个缺口：读取完成前来源失效导致没有安全文本；少量完整读取通过后又因活动宿主变化撤销入口。E2只读快照/实时目标分离只能处理后者，不能把clean/stationary两批零Ready变成稳定取词，因此当前不实施E2，也不把同PID/leader当宿主关系。
+
+再次核对本地UOS AI：`src/wordwizard/private/xclipboard.cpp:16`在PRIMARY通知里立即读取并缓存，`wordwizard.cpp:258`、`:398`汇合释放与缓存后显示；它没有本项目同样的异步隐私检查/活动宿主最终复核。只学它的100ms、缓存或连续展示不能自动继承本项目安全性质。不得照搬其trim、清PRIMARY或正文日志。
+
+下一轮架构评审应先决定并验证安全读取通路：A. 在本次候选内准备隐私/读取事务、精确协调释放和PRIMARY通知，但不得复用旧隐私结论或在来源失效后接纳回包；B. 若时间窗口依然不足，调查可验证的WPS宿主选区事件/文档关联桥，先证明当前版本能附着已打开的合成文档并只读选区，不部署加载项或探测私有RPC来冒充可用。宿主桥新增部署/许可/进程边界需单独批准。仅安全读取稳定后，再评审E2及其源销毁、外部输入、锁屏/隐藏/IPC终态和写回撤销负例。以上为评审候选，不是已批准的新运行行为。

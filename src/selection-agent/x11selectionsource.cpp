@@ -140,14 +140,23 @@ bool X11SelectionSource::valid() const
 {
     if (!sameIdentity(host_, identity(connection_, host_.window, true))
         || !sameIdentity(document_, identity(connection_, document_.window, embedded()))) return false;
-    for (const auto window : path_) if (!viewable(connection_, window)) return false;
-    for (qsizetype index = 1; index < path_.size(); ++index) {
-        auto *reply = xcb_query_tree_reply(connection_, xcb_query_tree(connection_, path_.at(index)), nullptr);
-        const bool matches = reply && reply->parent == path_.at(index - 1);
+    QVector<xcb_get_window_attributes_cookie_t> attributes;
+    QVector<xcb_query_tree_cookie_t> ancestry;
+    for (const auto window : path_) attributes.append(xcb_get_window_attributes(connection_, window));
+    for (qsizetype index = 1; index < path_.size(); ++index)
+        ancestry.append(xcb_query_tree(connection_, path_.at(index)));
+    bool matches = true;
+    for (const auto cookie : attributes) {
+        auto *reply = xcb_get_window_attributes_reply(connection_, cookie, nullptr);
+        if (!reply || reply->map_state != XCB_MAP_STATE_VIEWABLE) matches = false;
         std::free(reply);
-        if (!matches) return false;
     }
-    return true;
+    for (qsizetype index = 1; index < path_.size(); ++index) {
+        auto *reply = xcb_query_tree_reply(connection_, ancestry.at(index - 1), nullptr);
+        if (!reply || reply->parent != path_.at(index - 1)) matches = false;
+        std::free(reply);
+    }
+    return matches;
 }
 bool X11SelectionSource::embedded() const { return document_.window && document_.window != host_.window; }
 bool X11SelectionSource::watches(xcb_window_t window) const { return host_.window == window || path_.contains(window); }
@@ -162,9 +171,10 @@ bool X11SelectionSource::containsPoint(int horizontal, int vertical) const
         if (!viewable(connection_, window)) return false;
         if (window == document_.window) foundDocument = true;
         if (foundDocument && clientPid(connection_, window) != document_.pid) return false;
-        auto *translation = xcb_translate_coordinates_reply(connection_,
-            xcb_translate_coordinates(connection_, root_, window, horizontal, vertical), nullptr);
-        auto *geometry = xcb_get_geometry_reply(connection_, xcb_get_geometry(connection_, window), nullptr);
+        const auto translationCookie = xcb_translate_coordinates(connection_, root_, window, horizontal, vertical);
+        const auto geometryCookie = xcb_get_geometry(connection_, window);
+        auto *translation = xcb_translate_coordinates_reply(connection_, translationCookie, nullptr);
+        auto *geometry = xcb_get_geometry_reply(connection_, geometryCookie, nullptr);
         const auto child = translation ? translation->child : xcb_window_t(XCB_WINDOW_NONE);
         const bool inside = translation && translation->same_screen && geometry && translation->dst_x >= 0
             && translation->dst_y >= 0 && translation->dst_x < geometry->width && translation->dst_y < geometry->height;

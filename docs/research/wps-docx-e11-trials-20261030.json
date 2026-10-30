@@ -1,0 +1,729 @@
+{
+  "runtime_version": "0.1.11",
+  "package_sha256": "065d9586cf1d91a04ffe4365b7addd63458553bc1361961884176f752ef63e86",
+  "system_gui_sha256": "52664cb12535dbe3d61b225e476f86a6f1bdaa7f5357fac2360d5eb91cc3a757",
+  "system_agent_sha256": "344de092620366461b0d2f821409da610664d18e96a42d3ee6946a8f21d2ebd0",
+  "configuration": "temporary_no_key_fcitx_disabled_no_model_requests",
+  "acceptance_passed": false,
+  "batches": [
+    {
+      "experiment": "e11",
+      "pointer_moved_after_release": true,
+      "trials": [
+        {
+          "gesture": "drag",
+          "trial": 1,
+          "blue_before": 4310,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": true,
+          "gui_ready": true,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": false,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 12
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 13
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 13
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 10
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 11
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 27
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        },
+        {
+          "gesture": "drag",
+          "trial": 2,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 13
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 7
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 36
+            },
+            {
+              "code": "SOURCE_HOST_CHANGED",
+              "success": false,
+              "elapsed_ms": 48
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "drag",
+          "trial": 3,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": true,
+          "gui_ready": true,
+          "anchor_at_2s": true,
+          "menu_after_click": true,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 26
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 96
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 12
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 12
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "double",
+          "trial": 1,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 32
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 22
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 31
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 36
+            },
+            {
+              "code": "SOURCE_HOST_CHANGED",
+              "success": false,
+              "elapsed_ms": 37
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "double",
+          "trial": 2,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": true,
+          "gui_ready": true,
+          "anchor_at_2s": true,
+          "menu_after_click": true,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 35
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 25
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 37
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 14
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "double",
+          "trial": 3,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 5
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 13
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 16
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        }
+      ]
+    },
+    {
+      "experiment": "e11-clean",
+      "pointer_moved_after_release": true,
+      "trials": [
+        {
+          "gesture": "drag",
+          "trial": 1,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 12
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 11
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 25
+            },
+            {
+              "code": "SOURCE_HOST_CHANGED",
+              "success": false,
+              "elapsed_ms": 20
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "drag",
+          "trial": 2,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 13
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 22
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 18
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        },
+        {
+          "gesture": "drag",
+          "trial": 3,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 11
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 28
+            },
+            {
+              "code": "SOURCE_HOST_CHANGED",
+              "success": false,
+              "elapsed_ms": 53
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "double",
+          "trial": 1,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 11
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 28
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        },
+        {
+          "gesture": "double",
+          "trial": 2,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 10
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 12
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 25
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        },
+        {
+          "gesture": "double",
+          "trial": 3,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 18
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 25
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        }
+      ]
+    },
+    {
+      "experiment": "e11-stationary",
+      "pointer_moved_after_release": false,
+      "trials": [
+        {
+          "gesture": "drag",
+          "trial": 1,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 11
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 52
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        },
+        {
+          "gesture": "drag",
+          "trial": 2,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 10
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 15
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 16
+            },
+            {
+              "code": "SOURCE_HOST_CHANGED",
+              "success": false,
+              "elapsed_ms": 24
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "drag",
+          "trial": 3,
+          "blue_before": 682,
+          "blue_after": 6953,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 12
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 24
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        },
+        {
+          "gesture": "double",
+          "trial": 1,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 26
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 10
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 39
+            },
+            {
+              "code": "SOURCE_HOST_CHANGED",
+              "success": false,
+              "elapsed_ms": 45
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "double",
+          "trial": 2,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 13
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 9
+            },
+            {
+              "code": "SOURCE_HOST_CHANGED",
+              "success": false,
+              "elapsed_ms": 50
+            }
+          ],
+          "source_invalidations": []
+        },
+        {
+          "gesture": "double",
+          "trial": 3,
+          "blue_before": 682,
+          "blue_after": 4310,
+          "highlight_metric": "neutral_gray_background_150_220",
+          "highlight_positive": true,
+          "agent_ready": false,
+          "gui_ready": false,
+          "anchor_at_2s": false,
+          "menu_after_click": false,
+          "valid_clear_baseline": true,
+          "source_checks": [
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 10
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 8
+            },
+            {
+              "code": "SOURCE_CURRENT",
+              "success": true,
+              "elapsed_ms": 34
+            }
+          ],
+          "source_invalidations": [
+            "ACTIVE_HOST_CHANGED"
+          ]
+        }
+      ]
+    }
+  ]
+}

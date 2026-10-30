@@ -1,12 +1,26 @@
 parent_jira_key: null
 mode: bugfix
-current_role: Coordinator
-completed_stage: e1_source_diagnostics_installed_docx_failed
-status: in_progress
-blocker: null
-baseline_commit: 5115058
+current_role: Architect
+completed_stage: e11_installed_docx_failed_returned_to_architecture_review
+status: ready_for_review
+blocker: safe_acquisition_and_snapshot_lifecycle_architecture_review_required_not_installation
+baseline_commit: d94711e
 runtime_version: 0.1.11
 verification:
+  e11_request_order: red_2_then_green_in_real_XCB_test_link_wrappers
+  e11_targets: source_20_agent_27_guard_7_passed
+  e11_final_test_assertion: explicit_ancestry_before_first_wait_source_20_of_20_1475_ms_runtime_unchanged
+  e11_debug_ctest: final_11_of_11_passed_82_37_seconds_first_two_existing_baseline_failures_preserved
+  e11_isolated_benchmark: six_AB_BA_rounds_100_success_samples_each_variant_each_round_one_pipeline_median_slower
+  e11_independent_review: no_blocker_TOCTOU_and_live_acceptance_not_claimed
+  e11_deb_build: full_clean_binary_build_exit_0_package_tests_10_of_10_3_21_seconds_design_39_of_39
+  e11_deb_sha256: 065d9586cf1d91a04ffe4365b7addd63458553bc1361961884176f752ef63e86
+  e11_install: normal_polkit_exit_0_system_gui_and_agent_match_package
+  e11_initial_live_batch: first_drag_baseline_not_clear_exclude_occasional_other_anchor_successes_not_certification
+  e11_clear_baseline_live: 3_drag_3_double_all_clear_and_highlight_positive_zero_ready_anchor_menu
+  e11_stationary_live: 3_drag_3_double_all_clear_and_highlight_positive_zero_ready_anchor_menu
+  e11_final_failure: SOURCE_HOST_CHANGED_or_ACTIVE_HOST_CHANGED
+  e11_safe_check_ms: clean_19_success_checks_median_12_range_8_to_28_not_statistical_host_guarantee
   e1_initial_debug_ctest: 11_of_11_passed_72_97_seconds
   e1_scheduling_proof: four_mutants_killed_sources_restored_agent_23_primary_20_guard_7_passed
   e1_deb_nc_attempt: invalid_stale_debhelper_stamp_old_agent
@@ -60,13 +74,13 @@ verification:
   real_reader_this_slice: not_retested
   debian_full_source_build_run: false
 date: 2026-10-30
-next_role: Tester_after_new_diagnostic_package_normal_install
+next_role: Architect_user_review_safe_acquisition_transaction_or_verified_host_bridge_before_E2
 current_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first
   excluded_from_this_increment: [PDF, WPS_PDF, Reader, WPS_Spreadsheet, WPS_Presentation]
   preserve_existing_other_application_regressions: true
   full_original_prd_rewritten: false
-  new_runtime_verification_this_slice: installed_E1_real_synthetic_DOCX_failed
+  new_runtime_verification_this_slice: installed_E11_clear_baseline_and_stationary_synthetic_DOCX_failed
 reviewed_artifacts:
   - docs/research/wps-linux-selection-plan-review.md
   - docs/research/wps-linux-github-evidence.md

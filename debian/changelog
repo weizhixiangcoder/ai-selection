@@ -1,5 +1,11 @@
 ai-selection (0.1.11) UNRELEASED; urgency=medium
 
+  * Test bounded XCB query pipelining for source path visibility/ancestry and
+    coordinate/geometry pairs without changing identity, privacy, active-host
+    or deadline guards. Record installed clear-baseline and stationary-pointer
+    DOCX failures separately from query performance; require architecture
+    reassessment before any wider capture or snapshot changes.
+
   * Record installed E1 DOCX failures with corrected gray-highlight evidence.
     Add opt-in source-check reason/timing and read-dispatch diagnostics without
     changing capture guards, deadlines or snapshot lifetime; test redacted

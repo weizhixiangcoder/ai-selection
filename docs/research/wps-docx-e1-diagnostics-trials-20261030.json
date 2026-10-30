@@ -1,0 +1,783 @@
+[
+  {
+    "gesture": "drag",
+    "trial": 1,
+    "blue_before": 682,
+    "blue_after": 6953,
+    "highlight_positive": true,
+    "highlight_metric": "neutral_gray_background_150_220",
+    "source_bound": true,
+    "wakeup": true,
+    "agent_ready": true,
+    "gui_ready": true,
+    "anchor_at_2s": false,
+    "menu_after_click": false,
+    "events": [
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301253249
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301253311
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301253311
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301253312
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301253339
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301253731
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301253750,
+        "elapsed_ms": 19
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301253758
+      },
+      {
+        "event": "capture.read.dispatch",
+        "monotonic_ms": 301253816
+      },
+      {
+        "event": "capture.read.drained",
+        "monotonic_ms": 301253817,
+        "elapsed_ms": 1
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301253858,
+        "elapsed_ms": 41
+      },
+      {
+        "event": "capture.read.start",
+        "monotonic_ms": 301253858
+      },
+      {
+        "event": "capture.primary.freshness",
+        "code": "PRIMARY_REVISION_UNCHANGED",
+        "available": false,
+        "monotonic_ms": 301253858
+      },
+      {
+        "event": "capture.atspi.freshness",
+        "available": false,
+        "success": false,
+        "monotonic_ms": 301253858,
+        "elapsed_ms": -1
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301253872,
+        "elapsed_ms": 14
+      },
+      {
+        "event": "capture.read.wait",
+        "code": "SELECTION_NOT_FRESH",
+        "monotonic_ms": 301253873
+      },
+      {
+        "event": "capture.primary.owner",
+        "success": true,
+        "monotonic_ms": 301253901
+      },
+      {
+        "event": "capture.primary.wakeup",
+        "monotonic_ms": 301253902
+      },
+      {
+        "event": "capture.read.dispatch",
+        "monotonic_ms": 301253902
+      },
+      {
+        "event": "capture.read.drained",
+        "monotonic_ms": 301253902,
+        "elapsed_ms": 0
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301253916,
+        "elapsed_ms": 14
+      },
+      {
+        "event": "capture.read.start",
+        "monotonic_ms": 301253916
+      },
+      {
+        "event": "capture.primary.freshness",
+        "code": "PRIMARY_FRESH",
+        "available": true,
+        "monotonic_ms": 301253916
+      },
+      {
+        "event": "capture.atspi.freshness",
+        "available": false,
+        "success": false,
+        "monotonic_ms": 301253917,
+        "elapsed_ms": -1
+      },
+      {
+        "event": "capture.atspi.active",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "success": false,
+        "monotonic_ms": 301253936
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301253953,
+        "elapsed_ms": 17
+      },
+      {
+        "event": "capture.primary.compatibility",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "monotonic_ms": 301253953
+      },
+      {
+        "event": "capture.primary.convert.request",
+        "monotonic_ms": 301253953
+      },
+      {
+        "event": "capture.primary.convert.reply",
+        "success": true,
+        "monotonic_ms": 301253955
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301253970,
+        "elapsed_ms": 15
+      },
+      {
+        "event": "capture.ready",
+        "method": "primary-compat",
+        "monotonic_ms": 301253970
+      },
+      {
+        "event": "selection.ready",
+        "monotonic_ms": 301253979
+      },
+      {
+        "event": "capture.source.changed",
+        "code": "ACTIVE_HOST_CHANGED",
+        "monotonic_ms": 301254149
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "TARGETINVALIDATED",
+        "monotonic_ms": 301254151
+      }
+    ]
+  },
+  {
+    "gesture": "drag",
+    "trial": 2,
+    "blue_before": 682,
+    "blue_after": 6953,
+    "highlight_positive": true,
+    "highlight_metric": "neutral_gray_background_150_220",
+    "source_bound": true,
+    "wakeup": false,
+    "agent_ready": false,
+    "gui_ready": false,
+    "anchor_at_2s": false,
+    "menu_after_click": false,
+    "events": [
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301257467
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301257543
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301257544
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301257544
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301257568
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301257954
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301257972,
+        "elapsed_ms": 18
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301257979
+      },
+      {
+        "event": "capture.read.dispatch",
+        "monotonic_ms": 301258037
+      },
+      {
+        "event": "capture.read.drained",
+        "monotonic_ms": 301258037,
+        "elapsed_ms": 0
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301258079,
+        "elapsed_ms": 42
+      },
+      {
+        "event": "capture.read.start",
+        "monotonic_ms": 301258079
+      },
+      {
+        "event": "capture.primary.freshness",
+        "code": "PRIMARY_REVISION_UNCHANGED",
+        "available": false,
+        "monotonic_ms": 301258079
+      },
+      {
+        "event": "capture.atspi.freshness",
+        "available": false,
+        "success": false,
+        "monotonic_ms": 301258080,
+        "elapsed_ms": -1
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_HOST_CHANGED",
+        "success": false,
+        "monotonic_ms": 301258130,
+        "elapsed_ms": 50
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "TARGETINVALIDATED",
+        "monotonic_ms": 301258130
+      },
+      {
+        "event": "capture.primary.owner",
+        "success": true,
+        "monotonic_ms": 301258131
+      }
+    ]
+  },
+  {
+    "gesture": "drag",
+    "trial": 3,
+    "blue_before": 682,
+    "blue_after": 6953,
+    "highlight_positive": true,
+    "highlight_metric": "neutral_gray_background_150_220",
+    "source_bound": true,
+    "wakeup": true,
+    "agent_ready": false,
+    "gui_ready": false,
+    "anchor_at_2s": false,
+    "menu_after_click": false,
+    "events": [
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301261706
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301261792
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301261792
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301261792
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301261826
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301262197
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301262221,
+        "elapsed_ms": 24
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301262228
+      },
+      {
+        "event": "capture.primary.owner",
+        "success": true,
+        "monotonic_ms": 301262290
+      },
+      {
+        "event": "capture.primary.wakeup",
+        "monotonic_ms": 301262291
+      },
+      {
+        "event": "capture.read.dispatch",
+        "monotonic_ms": 301262291
+      },
+      {
+        "event": "capture.read.drained",
+        "monotonic_ms": 301262291,
+        "elapsed_ms": 0
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_HOST_CHANGED",
+        "success": false,
+        "monotonic_ms": 301262353,
+        "elapsed_ms": 62
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "TARGETINVALIDATED",
+        "monotonic_ms": 301262353
+      }
+    ]
+  },
+  {
+    "gesture": "double",
+    "trial": 1,
+    "blue_before": 682,
+    "blue_after": 4310,
+    "highlight_positive": true,
+    "highlight_metric": "neutral_gray_background_150_220",
+    "source_bound": true,
+    "wakeup": true,
+    "agent_ready": false,
+    "gui_ready": false,
+    "anchor_at_2s": false,
+    "menu_after_click": false,
+    "events": [
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301265938
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301266012
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301266012
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301266012
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301266038,
+        "elapsed_ms": 26
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301266057
+      },
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301266057
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301266058
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301266070
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "OUTSIDECLICK",
+        "monotonic_ms": 301266090
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301266126
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301266126
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301266126
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301266146,
+        "elapsed_ms": 20
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301266158
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301266158
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301266166
+      },
+      {
+        "event": "capture.primary.owner",
+        "success": true,
+        "monotonic_ms": 301266171
+      },
+      {
+        "event": "capture.primary.wakeup",
+        "monotonic_ms": 301266171
+      },
+      {
+        "event": "capture.read.dispatch",
+        "monotonic_ms": 301266171
+      },
+      {
+        "event": "capture.read.drained",
+        "monotonic_ms": 301266171,
+        "elapsed_ms": 0
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_HOST_CHANGED",
+        "success": false,
+        "monotonic_ms": 301266254,
+        "elapsed_ms": 83
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "TARGETINVALIDATED",
+        "monotonic_ms": 301266254
+      }
+    ]
+  },
+  {
+    "gesture": "double",
+    "trial": 2,
+    "blue_before": 682,
+    "blue_after": 4310,
+    "highlight_positive": true,
+    "highlight_metric": "neutral_gray_background_150_220",
+    "source_bound": true,
+    "wakeup": true,
+    "agent_ready": false,
+    "gui_ready": false,
+    "anchor_at_2s": false,
+    "menu_after_click": false,
+    "events": [
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301269857
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301269925
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301269925
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301269926
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301269942,
+        "elapsed_ms": 16
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301269954
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301269954
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301269962
+      },
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301269966
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "OUTSIDECLICK",
+        "monotonic_ms": 301269991
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301270019
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301270019
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301270019
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301270036,
+        "elapsed_ms": 17
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301270042
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301270044
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301270044
+      },
+      {
+        "event": "capture.primary.owner",
+        "success": true,
+        "monotonic_ms": 301270070
+      },
+      {
+        "event": "capture.primary.wakeup",
+        "monotonic_ms": 301270070
+      },
+      {
+        "event": "capture.read.dispatch",
+        "monotonic_ms": 301270070
+      },
+      {
+        "event": "capture.read.drained",
+        "monotonic_ms": 301270071,
+        "elapsed_ms": 1
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_HOST_CHANGED",
+        "success": false,
+        "monotonic_ms": 301270145,
+        "elapsed_ms": 74
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "TARGETINVALIDATED",
+        "monotonic_ms": 301270145
+      }
+    ]
+  },
+  {
+    "gesture": "double",
+    "trial": 3,
+    "blue_before": 682,
+    "blue_after": 4310,
+    "highlight_positive": true,
+    "highlight_metric": "neutral_gray_background_150_220",
+    "source_bound": true,
+    "wakeup": true,
+    "agent_ready": false,
+    "gui_ready": false,
+    "anchor_at_2s": false,
+    "menu_after_click": false,
+    "events": [
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301273926
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301274005
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301274006
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301274006
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301274028,
+        "elapsed_ms": 22
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301274049
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301274049
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301274059
+      },
+      {
+        "event": "capture.x11.press",
+        "monotonic_ms": 301274064
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "OUTSIDECLICK",
+        "monotonic_ms": 301274078
+      },
+      {
+        "event": "capture.source.bound",
+        "code": "EMBEDDED_DOCUMENT",
+        "monotonic_ms": 301274116
+      },
+      {
+        "event": "capture.gesture.press",
+        "code": "XRECORD",
+        "monotonic_ms": 301274116
+      },
+      {
+        "event": "capture.x11.release",
+        "monotonic_ms": 301274116
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_CURRENT",
+        "success": true,
+        "monotonic_ms": 301274132,
+        "elapsed_ms": 16
+      },
+      {
+        "event": "capture.gesture.release",
+        "code": "XRECORD",
+        "monotonic_ms": 301274139
+      },
+      {
+        "event": "selection.candidate",
+        "monotonic_ms": 301274139
+      },
+      {
+        "event": "capture.atspi.baseline",
+        "code": "A11Y_TARGET_UNAVAILABLE",
+        "available": false,
+        "monotonic_ms": 301274146
+      },
+      {
+        "event": "capture.primary.owner",
+        "success": true,
+        "monotonic_ms": 301274156
+      },
+      {
+        "event": "capture.primary.wakeup",
+        "monotonic_ms": 301274156
+      },
+      {
+        "event": "capture.read.dispatch",
+        "monotonic_ms": 301274156
+      },
+      {
+        "event": "capture.read.drained",
+        "monotonic_ms": 301274156,
+        "elapsed_ms": 0
+      },
+      {
+        "event": "capture.source.check",
+        "code": "SOURCE_HOST_CHANGED",
+        "success": false,
+        "monotonic_ms": 301274229,
+        "elapsed_ms": 73
+      },
+      {
+        "event": "capture.invalidated",
+        "code": "TARGETINVALIDATED",
+        "monotonic_ms": 301274229
+      }
+    ]
+  }
+]
