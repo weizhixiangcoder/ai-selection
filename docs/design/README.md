@@ -51,6 +51,7 @@
 | [PRIMARY兼容修复](12-crow-primary-compatibility.md) | 0.1.9独立兼容路径、隐私未核实确认、默认浏览器证据与WPS/PDF剩余阻塞 |
 | [UOS AI源码与方案增强](13-uos-ai-technical-enhancement.md) | 固定基线源码事实、可借鉴机制、非输入法/条件事务限制及后续验证计划；非实现完成声明 |
 | [Fcitx5兼容写回](14-fcitx-compatible-writeback.md) | 最新用户批准例外、随包桥、原上下文提交、使用与验证边界 |
+| [WPS Writer Fcitx写回验证](../research/wps-fcitx-minimal-host-writeback-validation-20261101.md) | 真实WPS Writer DOCX兼容提交最小宿主证据与认证边界 |
 | [X11嵌入正文来源绑定](16-x11-embedded-source-binding.md) | D18/ADR-029/T34、真实父链与XRes、只读来源、边界回归及剩余宿主阻塞 |
 | [UOS兼容取词最小实验](17-uos-primary-experiment.md) | D20/ADR-030/T37、显式flag例外、原来源绑定、进程禁模型/写回及未验证边界 |
 

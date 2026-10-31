@@ -68,3 +68,9 @@ gdbus introspect --session --dest org.deepin.AISelection.FcitxBridge1 \
 ```
 
 不存在：先检查包内插件/配置、Fcitx版本与加载状态，再由用户重启输入法。服务存在但无按钮：可能未连接Fcitx、IC program不匹配、焦点已变、AT-SPI只读/终端/敏感标志、可用选区不一致或模型输入截断。使用`ai-selection --debug`收集固定能力/拒绝码，不共享正文或凭据。本轮不承诺WPS、Chromium或全部浏览器输入框已兼容。
+
+## 5. WPS Writer最小宿主验证（2026-11-01）
+
+真实 WPS Writer DOCX 中已完成一次受限机制验证：同一 D-Bus caller 使用 `Capture -> Check -> Commit`，`Check` 返回 `READY`、`Commit` 返回 `COMMIT_SENT`，WPS 实际替换选区；重复提交同一 token 返回 `LEASE_INVALID`；跨应用焦点变化保护本轮未形成可采信证据。中文、emoji、换行和缩进可见保留。详细证据见[最小宿主验证报告](../research/wps-fcitx-minimal-host-writeback-validation-20261101.md)。
+
+本验证直接调用已安装桥接服务，绕过了 AI Selection UI/Controller 当前的 Writer 只读门禁；系统运行版本为 `0.1.14`，源码 `0.1.15` 未安装。因此它只证明 **UOS 风格 Fcitx 兼容提交在当前 WPS Writer DOCX 中可产生替换效果**，不证明正常产品链路已完成，也不证明认证原子替换、独立插入、文档 revision 校验、宿主 ACK 或完整撤销。Writer 的生产 `read_only` 门禁保持不变。

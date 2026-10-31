@@ -14,6 +14,10 @@ ai-selection (0.1.15) UNRELEASED; urgency=medium
   * Preserve an unchanged cloud credential after an unrelated settings write
     failure and retain the visible partial-save warning after model saves.
 
+  * Record the minimal real WPS Writer DOCX Fcitx-host validation: compatible
+    selection submission works, while authenticated replacement and independent
+    insertion remain gated and unverified.
+
  -- AI Selection Maintainers <ai-selection@localhost>  Sat, 31 Oct 2026 22:00:00 +0800
 
 ai-selection (0.1.14) UNRELEASED; urgency=medium
