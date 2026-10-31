@@ -1,22 +1,45 @@
 parent_jira_key: null
 mode: implement
-current_role: Implementer
-completed_stage: prototype_rendered_Qt_compared_visual_alignment_design_ready_for_review
-status: approved
+current_role: Coordinator
+completed_stage: prototype_settings_window_implementation
+status: complete
+completion_scope: implementation_and_focused_validation_only_not_full_T41_acceptance
+acceptance_status: full_regression_failed_live_DDE_and_installation_not_verified
 blocker: null
-baseline_commit: 4085f64
-runtime_version: 0.1.14
+baseline_commit: 652e610
+runtime_version: 0.1.15
+settings_window:
+  design_approved_by_user: true
+  contract: D24_R40_ADR034_T41
+  pages: [overview, wake_compatibility, skills, models, privacy_data]
+  state: draft_apply_save_cancel_runtime_separation_implemented
+  immediate_actions: [page_save, delete_saved_key, runtime_logging]
+  hidden_restore: staged_until_apply_or_save
+  validation: focused_passed_full_desktop_failed_recorded
+  settings_tests: 13_of_13_passed_at_scales_100_150_200
+  translator_cleanup: per_case_explicit_removal_and_destruction_all_three_scales_exit_0
+  non_desktop_tests: 11_of_11_passed
+  controller_tests: earlier_55_of_56_width_failure_latest_run_60_second_timeout_no_final_count
+  full_debug_tests: 11_of_12_latest_ATSPI_fixture_initialization_failure_earlier_cancelled_candidate_timeout_preserved
+  design_checks: 57_of_57_passed
+  debian_build: original_command_passed_package_0_1_15_amd64_11_of_11_tests
+  installed: false
+  source_archive_refresh: final_documentation_refresh_via_full_no_clean_build_verified_against_worktree
+  openspec_cli: unavailable_not_installed_without_confirmation
+  evidence: docs/research/settings-window-validation-20261031.md
+  test_incident: ordinary_user_settings_overwritten_by_initial_unisolated_test_no_credentials_modified
+  test_entry_guard: temporary_config_and_synthetic_session_required
 visual_review:
-  production_changed: false
+  production_changed: true
   prototype_original_states: 15
   prototype_unclipped_auxiliary_states: 1
   current_Qt_synthetic_states: 8
   comparisons: [menu, result, settings]
   proposed_route: native_Qt_DTK_visual_replication_with_restorable_windows
-  design_approved: floating_UI_only_settings_deferred_by_user
+  design_approved: D23_floating_and_D24_settings_approved_by_user
   screenshot_limits: offscreen_Fusion_not_DDE_theme_WM_or_real_model_acceptance
-  next_gate: tests_review_visual_verification_before_commit
-  independent_document_review: no_blocker_or_major_inconsistency
+  next_gate: full_regression_failures_and_live_DDE_acceptance_remain_separate
+  independent_document_review: current_ADR_T41_and_README_status_inconsistencies_corrected_after_readonly_review
 verification:
   prototype_visual_documentation: design_55_of_55_and_28_PNG_integrity_checked_no_production_change
   panel_red: two_controller_tests_fail_for_missing_controls_copy_feedback_and_english_catalog_fail_as_expected
@@ -146,10 +169,10 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-10-31
-next_role: User_review_then_configuration_window_planning
+next_role: User_install_and_real_DDE_visual_review_then_independent_regression_fixes
 current_scope:
-  target: prototype_floating_UI_replication_settings_deferred
-  production_changes_allowed_before_review: floating_UI_only
+  target: approved_prototype_settings_window_native_Qt_DTK
+  production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
   floating_ui_implementation_status: complete_with_existing_unrelated_desktop_selection_failure
   floating_ui_validation: focused_scope_ui_result_visual_interface_localization_passed
   floating_ui_review: two_read_only_reviews_no_blocking_issue
@@ -200,7 +223,7 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
-  - Prototype screenshot review is complete, but visual replication is not implemented or approved. Design 19 remains the runtime contract.
+  - Historical 0.1.13 screenshot proposal was superseded by approved D23 floating UI and D24 settings UI; model and write capability gates remain unchanged.
   - Propose native Qt/DTK reproduction, not an embedded webpage; preserve focus-safe capture, restorable windows and truthful capability gates.
   - Current approval implements the first experience increment after the gap audit. No Writer writeback, independent insertion, history or automatic fallback is added.
   - Panel task/parameter changes reuse the original selection and clear previous task turns; followups keep current-task turns. Preferences are not persisted, and all model guards remain active.
@@ -232,7 +255,7 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
-  - Await user confirmation of design 20 route B, including DTK integrated result header and draft/apply/save semantics for categorized settings.
+  - D24 is implemented and focused validated; real DDE theme/WM and mixed-DPI acceptance remain unverified. Full desktop and unrelated result width failures are recorded separately.
   - System 0.1.12 is authenticated installed and hashes verified; normal-start 3+3 and independent 20+20 passed, live menu expansion and fake-model followup completed. Validation instances exited.
   - Latest user approval and design 18 authorize normal-start Writer capture plus explicit AI; writeback and broader lifecycle/host certification remain deferred.
   - Minimal V1 timing diagnostics and authenticated deb installation are approved; full read-only snapshot lifecycle implementation is not part of this slice.

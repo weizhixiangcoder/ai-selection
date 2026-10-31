@@ -83,6 +83,7 @@ private slots:
         QFETCH(QString, stage);
         Controller controller(false);
         controller.enabled_->setChecked(true);
+        controller.captureEnabled_ = true;
         controller.generation_ = "synthetic-agent";
         controller.session_ = "synthetic-session";
         int descriptors[2];
@@ -125,6 +126,7 @@ private slots:
         QFETCH(bool, ready);
         Controller controller(false);
         controller.enabled_->setChecked(true);
+        controller.captureEnabled_ = true;
         controller.generation_ = "synthetic-agent";
         controller.session_ = "synthetic-session";
         controller.message(envelope("Candidate", controller.generation_, {{"session_generation", controller.session_},
@@ -250,6 +252,7 @@ private slots:
         QFETCH(bool, explicitError);
         Controller controller(false);
         controller.enabled_->setChecked(true);
+        controller.captureEnabled_ = true;
         controller.generation_ = "synthetic-agent";
         QJsonObject payload{{"atspi", false}};
         if (explicitError) payload.insert("error", "ATSPI_UNAVAILABLE");
@@ -286,6 +289,7 @@ private slots:
         controller.session_ = "synthetic-session";
         controller.fcitxAvailable_ = true;
         controller.fcitxWriteback_->setChecked(true);
+        controller.writebackEnabled_ = true;
         controller.effectiveSelection_ = controller.snapshot_.value("text").toString();
         int confirmations = 0;
         QTimer response;
@@ -658,6 +662,28 @@ private slots:
         QVERIFY(requests_.isEmpty());
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("未发送请求")));
     }
+    void settingsDraftLeavesRunningPoliciesUntouched()
+    {
+        Controller controller(false);
+        controller.showSettings();
+        const bool capture = controller.captureEnabled_;
+        const bool writeback = controller.writebackEnabled_;
+        controller.enabled_->setChecked(!capture);
+        controller.fcitxWriteback_->setChecked(!writeback);
+        QVERIFY(controller.captureEnabled_ == capture);
+        QVERIFY(controller.writebackEnabled_ == writeback);
+        controller.window_.findChild<QPushButton *>("cancelSettings")->click();
+        QCOMPARE(controller.enabled_->isChecked(), capture);
+        QCOMPARE(controller.fcitxWriteback_->isChecked(), writeback);
+        controller.showSettings();
+        controller.enabled_->setChecked(!capture);
+        controller.fcitxWriteback_->setChecked(!writeback);
+        controller.saveSettingsDraft(false);
+        QCOMPARE(controller.captureEnabled_, !capture);
+        QCOMPARE(controller.writebackEnabled_, !writeback);
+        QVERIFY(controller.window_.isVisible());
+        QVERIFY(requests_.isEmpty());
+    }
     void featureSettingsSaveAndPrivacyGates()
     {
         Controller controller(false);
@@ -999,6 +1025,8 @@ private slots:
         QCOMPARE(controller.hiddenList_->item(0)->data(Qt::UserRole).toString(), QStringLiteral("/synthetic/scope-editor"));
         controller.hiddenList_->setCurrentRow(0);
         button(&controller.window_, QStringLiteral("恢复所选应用"))->click();
+        QVERIFY(!controller.hidden_.isEmpty());
+        controller.saveSettingsDraft(false);
         QVERIFY(controller.hidden_.isEmpty());
         QVERIFY(controller.settings_.value("hidden/executables").toStringList().isEmpty());
         controller.window_.hide();

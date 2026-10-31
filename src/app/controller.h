@@ -40,8 +40,10 @@ private:
     void menu();
     void generate(const QString &skill);
     void request(const QString &skill, const QString &question = {}, bool regenerate = false);
-    void save();
+    bool save();
     void applySettings();
+    void resetSettingsDraft();
+    void saveSettingsDraft(bool closeAfterSave);
     void hideSource();
     void addHiddenApplication(const QString &executable);
     void syncInternalWindows();
@@ -61,6 +63,7 @@ private:
     QLineEdit *keyInput_ = nullptr;
     QLabel *keyStatus_ = nullptr;
     QLabel *modelStatus_ = nullptr;
+    QLabel *settingsFeedback_ = nullptr;
     QPushButton *save_ = nullptr;
     QPushButton *test_ = nullptr;
     Credentials credentials_;
@@ -94,6 +97,15 @@ private:
     bool uosCompatibilityExperiment_ = false;
     QString selectionBackend_ = "x11";
     bool stopping_ = false;
+    bool closeAfterSave_ = false;
+    bool applyingDraft_ = false;
+    bool saveSucceeded_ = false;
+    bool credentialChangedForSave_ = false;
+    bool captureEnabled_ = false;
+    bool writebackEnabled_ = true;
+    QCheckBox *autostart_ = nullptr;
+    QComboBox *language_ = nullptr;
+    FeaturePreferences pendingPreferences_;
     QTimer handshake_;
     QTimer recovery_;
 };

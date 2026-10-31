@@ -553,10 +553,30 @@
     "capture_and_model_guards_unchanged": true,
     "new_language_or_write_capabilities": false
   },
+  "prototype_settings_ui": {
+    "design_id": "D24",
+    "requirement_id": "R40",
+    "acceptance_id": "T41",
+    "decision_id": "ADR-034",
+    "implementation": "native_qt_dtk",
+    "page_count": 5,
+    "navigation_width": 190,
+    "default_size": [880, 640],
+    "minimum_size": [700, 500],
+    "cancel_discards_unsaved_draft": true,
+    "apply_keeps_window_open": true,
+    "save_closes_only_after_success": true,
+    "runtime_separate_from_draft": true,
+    "cross_file_atomicity": false,
+    "partial_failure_visible": true,
+    "saved_model_test_unchanged": true,
+    "immediate_actions": ["page_save", "delete_saved_key", "runtime_logging"],
+    "new_capture_or_write_capabilities": false
+  },
   "required_requirement_ids": [
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40"
   ]
 }

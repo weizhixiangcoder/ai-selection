@@ -86,6 +86,92 @@ private slots:
         defaults->item(0)->setCheckState(Qt::Unchecked);
         QCOMPARE(settings.preferences().validate(), "DEFAULT_SKILLS_COUNT");
     }
+    void featureSettingsSetPreferencesResetsDraft()
+    {
+        FeaturePreferences draft;
+        draft.defaultSkills = {"问 AI", "解释", "翻译", "润色"};
+        draft.moreSkills = {"总结"};
+        draft.templates.insert("解释", "Synthetic explanation template");
+        draft.translationTarget = "en_US";
+        draft.polishTone = "academic";
+        draft.cloudUploads = false;
+        draft.confirmCloud = true;
+        draft.blockSensitive = true;
+        draft.primaryCompatibility = false;
+        draft.primaryCompatibilityAcknowledged = true;
+
+        FeatureSettings settings(FeaturePreferences{});
+        settings.findChild<QComboBox *>("promptSkill")->setCurrentIndex(
+            settings.findChild<QComboBox *>("promptSkill")->findData("翻译"));
+        settings.findChild<QPlainTextEdit *>("promptTemplate")->setPlainText("discarded draft");
+        settings.findChild<QCheckBox *>("cloudUploads")->setChecked(true);
+        settings.findChild<QComboBox *>("translationTarget")->setCurrentIndex(0);
+        settings.showFeedback("stale feedback");
+        QSignalSpy saved(&settings, &FeatureSettings::saveRequested);
+        QSignalSpy promptEdited(settings.findChild<QPlainTextEdit *>("promptTemplate"), &QPlainTextEdit::textChanged);
+
+        settings.setPreferences(draft);
+
+        QCOMPARE(settings.preferences().defaultSkills, draft.defaultSkills);
+        QCOMPARE(settings.preferences().moreSkills, draft.moreSkills);
+        QCOMPARE(settings.preferences().templates, draft.templates);
+        QCOMPARE(settings.preferences().translationTarget, draft.translationTarget);
+        QCOMPARE(settings.preferences().polishTone, draft.polishTone);
+        QCOMPARE(settings.preferences().cloudUploads, draft.cloudUploads);
+        QCOMPARE(settings.preferences().confirmCloud, draft.confirmCloud);
+        QCOMPARE(settings.preferences().blockSensitive, draft.blockSensitive);
+        QCOMPARE(settings.preferences().primaryCompatibility, draft.primaryCompatibility);
+        QVERIFY(!settings.preferences().primaryCompatibilityAcknowledged);
+        QCOMPARE(settings.findChild<QComboBox *>("promptSkill")->currentData().toString(), QStringLiteral("解释"));
+        QCOMPARE(settings.findChild<QPlainTextEdit *>("promptTemplate")->toPlainText(),
+            QStringLiteral("Synthetic explanation template"));
+        QVERIFY(settings.findChild<QLabel *>("featureSettingsFeedback")->text().isEmpty());
+        QCOMPARE(saved.size(), 0);
+        QCOMPARE(promptEdited.size(), 0);
+    }
+    void featureSettingsRepeatedResetRestoresDefaultsAndConsent()
+    {
+        FeatureSettings settings(FeaturePreferences{});
+        FeatureSettings baseline(FeaturePreferences{});
+        auto *skill = settings.findChild<QComboBox *>("promptSkill");
+        auto *prompt = settings.findChild<QPlainTextEdit *>("promptTemplate");
+        auto *baselineSkill = baseline.findChild<QComboBox *>("promptSkill");
+        auto *baselinePrompt = baseline.findChild<QPlainTextEdit *>("promptTemplate");
+        auto *defaults = settings.findChild<QListWidget *>("defaultSkills");
+        auto *more = settings.findChild<QListWidget *>("moreSkills");
+        auto *compatibility = settings.findChild<QCheckBox *>("primaryCompatibility");
+        auto *consent = settings.findChild<QCheckBox *>("primaryCompatibilityAcknowledged");
+        defaults->setCurrentRow(0);
+        settings.findChild<QPushButton *>("moveSkillDown")->click();
+        prompt->setPlainText("discarded explanation");
+        skill->setCurrentIndex(skill->findData("翻译"));
+        prompt->setPlainText("discarded translation");
+        settings.preferences();
+
+        FeaturePreferences accepted;
+        accepted.primaryCompatibilityAcknowledged = true;
+        settings.setPreferences(accepted);
+        QVERIFY(consent->isEnabled() && consent->isChecked());
+        QCOMPARE(prompt->toPlainText(), baselinePrompt->toPlainText());
+        skill->setCurrentIndex(skill->findData("翻译"));
+        baselineSkill->setCurrentIndex(baselineSkill->findData("翻译"));
+        QCOMPARE(prompt->toPlainText(), baselinePrompt->toPlainText());
+        QVERIFY(settings.preferences().templates.isEmpty());
+
+        compatibility->setChecked(false);
+        settings.setPreferences(FeaturePreferences{});
+        QVERIFY(compatibility->isChecked());
+        QVERIFY(consent->isEnabled() && !consent->isChecked());
+        QCOMPARE(defaults->count(), FeaturePreferences::skills().size());
+        QCOMPARE(more->count(), FeaturePreferences::skills().size());
+        QCOMPARE(settings.preferences().defaultSkills, FeaturePreferences{}.defaultSkills);
+        QCOMPARE(settings.preferences().moreSkills, FeaturePreferences{}.moreSkills);
+        for (int index = 0; index < more->count(); ++index) {
+            const auto *item = more->item(index);
+            const bool inDefaults = FeaturePreferences{}.defaultSkills.contains(item->data(Qt::UserRole).toString());
+            QCOMPARE(bool(item->flags() & Qt::ItemIsEnabled), !inDefaults);
+        }
+    }
     void configuredMenusAndAnimatedAnchor()
     {
         FeaturePreferences configuration;

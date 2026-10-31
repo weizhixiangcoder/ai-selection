@@ -1,6 +1,12 @@
 # AI 划词项目文档
 
-最新界面复刻：[20章原型截图核对与复刻方案](design/20-prototype-visual-alignment-draft.md)。0.1.14已实现入口、浮动菜单和结果面板；配置窗口延期，取词及真实能力边界保持不变。
+成绩时间点：下文Controller 55/56为本轮早期记录；最终当前源码Controller运行60秒超时未完成，完整CTest仍11/12且停在AT-SPI夹具初始化。历史宽度/取消候选失败保留，详见验证记录，不把早轮计数写成末轮成绩。
+
+0.1.15聚焦验证完成，完整桌面未通过：[20章配置窗口方案](design/20-prototype-visual-alignment-draft.md)/[D24](design/02-detailed-design.md)/ADR-034/R40/[T41](design/03-verification-and-delivery.md)。五导航、880×640/最小700×500/左190、独立滚动和固定反馈保留。PRIMARY兼容开关与同意在隐私页；唤醒页自动说明/Fcitx/日志/恢复/退出。隐藏恢复只改UI草稿，底部应用/保存才更新hidden_和磁盘，取消恢复；模型页即时保存只模型，技能页即时保存技能+隐私并明确跨页提示。即时仅页内保存/删Key/日志/已保存模型测试/结果恢复，取消不回滚已明确保存结果。
+
+QSettings写盘失败恢复提交前内存快照以保护运行/取消基线，不承诺多文件磁盘回滚；凭据已写而配置失败清cloudKey禁云、未变更凭据则保留原云端能力，并明示部分保存，凭据同步发送saved信号不等于全流程成功。设置专项13/13、三档缩放各13/13、非桌面11/11、设计57/57和包内11/11通过；Controller55/56及完整Debug11/12未全过；[证据记录](research/settings-window-validation-20261031.md)已记录最终结果与未测边界，不宣称全量或安装视觉验收成功，不改取词及真实能力边界。
+
+历史界面交付：0.1.14已实现入口、浮动菜单和结果面板，当时配置窗口延期；本次批准只推进后续配置窗口切片，不改写旧版本记录。当前进展和分工见[实施状态](design/06-implementation-status.md)。
 
 当前体验增量：[19章结果面板与技能参数](design/19-result-panel-experience.md)。只改界面和同选区任务交互，Writer取词/只读边界不变；验证结果见[本轮记录](research/result-panel-experience-validation.md)。
 

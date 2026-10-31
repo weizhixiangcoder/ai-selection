@@ -408,7 +408,7 @@ check(
 )
 check(
     "requirement_coverage",
-    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 40)},
+    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 41)},
     f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
 )
 check(
@@ -423,7 +423,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 41)}, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 42)}, f"{len(acceptance_ids)} test groups")
 
 panel = contract["result_panel_interactions"]
 check(
@@ -455,6 +455,21 @@ check(
     and not any(floating[field] for field in ("menu_takes_focus", "settings_redesign_included", "new_language_or_write_capabilities"))
     and "D23." in design["02-detailed-design.md"] and "ADR-033" in design["05-decisions-and-risks.md"],
     "native prototype floating layout retains focus safety and restoration; settings and new model/write abilities excluded",
+)
+
+settings_ui = contract["prototype_settings_ui"]
+check(
+    "prototype_settings_layout_and_draft_semantics",
+    settings_ui["design_id"] == "D24" and settings_ui["requirement_id"] == "R40"
+    and settings_ui["acceptance_id"] == "T41" and settings_ui["decision_id"] == "ADR-034"
+    and settings_ui["implementation"] == "native_qt_dtk" and settings_ui["page_count"] == 5
+    and settings_ui["navigation_width"] == 190
+    and all(settings_ui[field] for field in ("cancel_discards_unsaved_draft", "apply_keeps_window_open",
+        "save_closes_only_after_success", "runtime_separate_from_draft", "partial_failure_visible", "saved_model_test_unchanged"))
+    and not settings_ui["cross_file_atomicity"] and not settings_ui["new_capture_or_write_capabilities"]
+    and "D24." in design["02-detailed-design.md"] and "ADR-034" in design["05-decisions-and-risks.md"]
+    and "T41" in acceptance_ids,
+    "native categorized settings with staged edits, explicit immediate actions and visible non-atomic persistence failures",
 )
 
 uos_review = contract["uos_ai_review"]

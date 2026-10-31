@@ -7,11 +7,365 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QListWidget>
+#include <QStackedWidget>
+#include <QDir>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QPlainTextEdit>
+#include <QPalette>
+#include <QScrollBar>
+#include <QTranslator>
+#include <QScopeGuard>
 
 using namespace Selection;
 class SettingsFeedbackTests : public QObject {
     Q_OBJECT
 private slots:
+    void navigationAndDraftActions()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "synthetic-model");
+        settings.setValue("hidden/executables", QStringList{"/synthetic/editor"});
+        settings.sync();
+        Controller controller(false);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveModelConfig")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        auto *navigation = window->findChild<QListWidget *>("settingsNavigation");
+        auto *pages = window->findChild<QStackedWidget *>("settingsStack");
+        auto *apply = window->findChild<QPushButton *>("applySettings");
+        auto *save = window->findChild<QPushButton *>("saveSettings");
+        auto *cancel = window->findChild<QPushButton *>("cancelSettings");
+        QVERIFY(navigation && pages && apply && save && cancel);
+        QCOMPARE(navigation->count(), 5);
+        navigation->setCurrentRow(3);
+        QCOMPARE(pages->currentIndex(), 3);
+        auto *model = window->findChild<QLineEdit *>("localModel");
+        auto *enabled = window->findChild<QCheckBox *>("captureEnabled");
+        auto *language = window->findChild<QComboBox *>("interfaceLanguage");
+        auto *prompt = window->findChild<QPlainTextEdit *>("promptTemplate");
+        auto *hidden = window->findChild<QListWidget *>("hiddenApplications");
+        auto *restore = window->findChild<QPushButton *>("restoreHiddenApplication");
+        QVERIFY(model);
+        QVERIFY(enabled && language && prompt);
+        QVERIFY(hidden && restore);
+        model->setText("discarded-draft");
+        enabled->setChecked(true);
+        language->setCurrentIndex(2);
+        prompt->setPlainText("discarded synthetic template");
+        hidden->setCurrentRow(0);
+        restore->click();
+        QVERIFY(!settings.value("hidden/executables").toStringList().isEmpty());
+        QCOMPARE(settings.value("capture/enabled").toBool(), false);
+        cancel->click();
+        QVERIFY(!window->isVisible());
+        QCOMPARE(settings.value("local/model").toString(), "synthetic-model");
+        controller.showSettings();
+        QCOMPARE(model->text(), "synthetic-model");
+        QVERIFY(!enabled->isChecked());
+        QVERIFY(prompt->toPlainText() != "discarded synthetic template");
+        QVERIFY(language->currentData().toString() != "en_US");
+        QCOMPARE(hidden->count(), 1);
+        model->setText("applied-model");
+        prompt->setPlainText("applied synthetic template");
+        hidden->setCurrentRow(0);
+        restore->click();
+        apply->click();
+        settings.sync();
+        QCOMPARE(settings.value("local/model").toString(), "applied-model");
+        QCOMPARE(FeaturePreferences::load(settings).templates.value("解释"), "applied synthetic template");
+        QVERIFY(settings.value("hidden/executables").toStringList().isEmpty());
+        QVERIFY(window->isVisible());
+        model->setText("saved-model");
+        save->click();
+        settings.sync();
+        QCOMPARE(settings.value("local/model").toString(), "saved-model");
+        QVERIFY(!window->isVisible());
+    }
+    void failedSaveKeepsDraftAndWindow()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.sync();
+        Controller controller(false);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        auto *save = window->findChild<QPushButton *>("saveSettings");
+        auto *prompt = window->findChild<QPlainTextEdit *>("promptTemplate");
+        auto *navigation = window->findChild<QListWidget *>("settingsNavigation");
+        auto *input = window->findChild<QLineEdit *>("apiKeyInput");
+        auto *endpoint = window->findChild<QLineEdit *>("cloudEndpoint");
+        prompt->setPlainText(QString(4001, 'x'));
+        save->click();
+        QVERIFY(window->isVisible());
+        QCOMPARE(navigation->currentRow(), 2);
+        QVERIFY(FeaturePreferences::load(settings).templates.isEmpty());
+        prompt->setPlainText("synthetic valid draft");
+        endpoint->setText("http://fixture.invalid/responses");
+        save->click();
+        QVERIFY(window->isVisible());
+        QCOMPARE(navigation->currentRow(), 3);
+        QVERIFY(FeaturePreferences::load(settings).templates.isEmpty());
+        endpoint->setText("https://fixture.invalid/responses");
+        input->setText("synthetic-ui-fixture");
+        Credentials credentials;
+        QVERIFY(QDir().mkpath(credentials.path()));
+        save->click();
+        QVERIFY(window->isVisible());
+        QCOMPARE(input->text(), "synthetic-ui-fixture");
+        QVERIFY(window->findChild<QLabel *>("settingsFeedback")->text().contains(QStringLiteral("失败")));
+        QVERIFY(QDir().rmdir(credentials.path()));
+        save->click();
+        QVERIFY(!window->isVisible());
+        QCOMPARE(FeaturePreferences::load(settings).templates.value("解释"), "synthetic valid draft");
+        credentials.save({}, {});
+    }
+    void unchangedCredentialSurvivesSettingsFailure()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "cloud");
+        settings.setValue("cloud/endpoint", "https://fixture.invalid/v1/responses");
+        settings.setValue("cloud/model", "synthetic-model");
+        settings.sync();
+        Credentials credentials;
+        credentials.save("synthetic-ui-fixture", "https://fixture.invalid/v1/responses");
+        Controller controller(false);
+        controller.showSettings();
+        QTest::qWait(80);
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveModelConfig")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        const auto path = settings.fileName();
+        QVERIFY(QFile::rename(path, path + ".synthetic-backup"));
+        QVERIFY(QDir().mkdir(path));
+        window->findChild<QPushButton *>("saveModelConfig")->click();
+        QVERIFY(window->isVisible());
+        QVERIFY(window->findChild<QLabel *>("settingsFeedback")->text().contains(QStringLiteral("原有凭据未变更")));
+        QVERIFY(QDir().rmdir(path));
+        QVERIFY(QFile::rename(path + ".synthetic-backup", path));
+        settings.sync();
+        window->findChild<QPushButton *>("testSavedCloudConfig")->click();
+        QVERIFY(!window->findChild<QLabel *>("modelStatus")->text().contains(QStringLiteral("请先填写并保存")));
+        credentials.save({}, {});
+    }
+    void credentialPartialSaveKeepsWarning()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "initial-model");
+        settings.sync();
+        Controller controller(false);
+        controller.showSettings();
+        QTest::qWait(40);
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveModelConfig")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        const auto path = settings.fileName();
+        QVERIFY(QFile::rename(path, path + ".synthetic-backup"));
+        QVERIFY(QDir().mkdir(path));
+        window->findChild<QLineEdit *>("apiKeyInput")->setText("synthetic-ui-fixture");
+        window->findChild<QLineEdit *>("cloudEndpoint")->setText("https://fixture.invalid/v1/responses");
+        window->findChild<QPushButton *>("saveModelConfig")->click();
+        QVERIFY(window->isVisible());
+        QVERIFY(window->findChild<QLabel *>("settingsFeedback")->text().contains(QStringLiteral("凭据或部分配置可能已保存")));
+        QVERIFY(QDir().rmdir(path));
+        QVERIFY(QFile::rename(path + ".synthetic-backup", path));
+        settings.sync();
+        window->findChild<QComboBox *>("modelMode")->setCurrentIndex(0);
+        window->findChild<QLineEdit *>("cloudModel")->setText("synthetic-model");
+        window->findChild<QPushButton *>("saveModelConfig")->click();
+        window->findChild<QPushButton *>("testSavedCloudConfig")->click();
+        QVERIFY(!window->findChild<QLabel *>("modelStatus")->text().contains(QStringLiteral("请先填写并保存")));
+        Credentials credentials;
+        credentials.save({}, {});
+    }
+    void visualLayout_data()
+    {
+        QTest::addColumn<QString>("language");
+        QTest::addColumn<bool>("dark");
+        QTest::newRow("zh-light") << QString("zh_CN") << false;
+        QTest::newRow("en-light") << QString("en_US") << false;
+        QTest::newRow("zh-dark") << QString("zh_CN") << true;
+        QTest::newRow("en-dark") << QString("en_US") << true;
+    }
+    void settingsWriteFailureRestoresBaseline()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "committed-model");
+        settings.sync();
+        Controller controller(false);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        auto *model = window->findChild<QLineEdit *>("localModel");
+        QVERIFY(model);
+        const auto path = settings.fileName();
+        QVERIFY(QFile::rename(path, path + ".synthetic-backup"));
+        QVERIFY(QDir().mkdir(path));
+        model->setText("rejected-draft-model");
+        window->findChild<QPushButton *>("saveSettings")->click();
+        QVERIFY(window->isVisible());
+        QCOMPARE(model->text(), "rejected-draft-model");
+        QCOMPARE(settings.value("local/model").toString(), "committed-model");
+        QVERIFY(window->findChild<QLabel *>("settingsFeedback")->text().contains(QStringLiteral("失败")));
+        window->findChild<QPushButton *>("cancelSettings")->click();
+        QCOMPARE(model->text(), "committed-model");
+        QVERIFY(QDir().rmdir(path));
+        QVERIFY(QFile::rename(path + ".synthetic-backup", path));
+        controller.showSettings();
+        model->setText("recovered-model");
+        window->findChild<QPushButton *>("saveSettings")->click();
+        QVERIFY(!window->isVisible());
+        QCOMPARE(settings.value("local/model").toString(), "recovered-model");
+        controller.showSettings();
+        auto *prompt = window->findChild<QPlainTextEdit *>("promptTemplate");
+        auto *saveFeatures = window->findChild<QPushButton *>("saveFeatureSettings");
+        QVERIFY(prompt && saveFeatures);
+        prompt->setPlainText("rejected-feature-draft");
+        QVERIFY(QFile::rename(path, path + ".synthetic-backup"));
+        QVERIFY(QDir().mkdir(path));
+        saveFeatures->click();
+        QVERIFY(window->findChild<QLabel *>("settingsFeedback")->text().contains(QStringLiteral("失败")));
+        QVERIFY(!FeaturePreferences::load(settings).templates.values().contains("rejected-feature-draft"));
+        window->findChild<QPushButton *>("cancelSettings")->click();
+        QVERIFY(QDir().rmdir(path));
+        QVERIFY(QFile::rename(path + ".synthetic-backup", path));
+        settings.sync();
+        QSettings reopened(settings.fileName(), settings.format());
+        QVERIFY(!FeaturePreferences::load(reopened).templates.values().contains("rejected-feature-draft"));
+        controller.showSettings();
+        prompt->setPlainText("recovered-feature-template");
+        saveFeatures->click();
+        QCOMPARE(FeaturePreferences::load(settings).templates.value("解释"), "recovered-feature-template");
+    }
+    void autostartFailureReportsPartialSave()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "initial-model");
+        settings.sync();
+        Controller controller(false);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        auto *autostart = window->findChild<QCheckBox *>("autostartEnabled");
+        QVERIFY(autostart);
+        const auto path = qEnvironmentVariable("XDG_CONFIG_HOME") + "/autostart/ai-selection.desktop";
+        QVERIFY(QDir().mkpath(path));
+        autostart->setChecked(false);
+        window->findChild<QLineEdit *>("localModel")->setText("partially-saved-model");
+        window->findChild<QPushButton *>("saveSettings")->click();
+        QVERIFY(window->isVisible());
+        QCOMPARE(settings.value("local/model").toString(), "partially-saved-model");
+        QVERIFY(window->findChild<QLabel *>("settingsFeedback")->text().contains(QStringLiteral("自启动")));
+        QVERIFY(QDir().rmdir(path));
+        window->findChild<QPushButton *>("saveSettings")->click();
+        QVERIFY(!window->isVisible());
+        QVERIFY(QFile::remove(path));
+    }
+    void visualLayout()
+    {
+        QFETCH(QString, language);
+        QFETCH(bool, dark);
+        struct TranslatorCleanup {
+            QTranslator *translation = nullptr;
+            ~TranslatorCleanup()
+            {
+                if (translation) {
+                    qApp->removeTranslator(translation);
+                    delete translation;
+                }
+            }
+        } cleanup;
+        if (language == "en_US") {
+            cleanup.translation = new QTranslator(qApp);
+            QVERIFY(cleanup.translation->load(":/i18n/ai-selection_en_US.qm"));
+            qApp->installTranslator(cleanup.translation);
+        }
+        const auto originalPalette = qApp->palette();
+        const auto restorePalette = qScopeGuard([originalPalette] { qApp->setPalette(originalPalette); });
+        if (dark) {
+            auto palette = originalPalette;
+            palette.setColor(QPalette::Window, QColor("#22242a"));
+            palette.setColor(QPalette::Base, QColor("#2b2d35"));
+            palette.setColor(QPalette::AlternateBase, QColor("#292b32"));
+            palette.setColor(QPalette::WindowText, QColor("#e8e9ef"));
+            palette.setColor(QPalette::Text, QColor("#e8e9ef"));
+            palette.setColor(QPalette::Button, QColor("#353842"));
+            palette.setColor(QPalette::ButtonText, QColor("#e8e9ef"));
+            qApp->setPalette(palette);
+        }
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "synthetic-model");
+        settings.setValue("hidden/executables", QStringList{"/synthetic/editor"});
+        settings.sync();
+        {
+            Controller controller(false);
+            controller.showSettings();
+            QWidget *window = nullptr;
+            for (auto *widget : QApplication::topLevelWidgets()) {
+                if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+            }
+            QVERIFY(window);
+            auto *navigation = window->findChild<QListWidget *>("settingsNavigation");
+            auto *footer = window->findChild<QWidget *>("settingsFooter");
+            auto *stack = window->findChild<QStackedWidget *>("settingsStack");
+            QVERIFY(navigation && footer && stack);
+            if (language == "en_US") QCOMPARE(navigation->item(3)->text(), "Model configuration");
+            for (int row = 0; row < navigation->count(); ++row)
+                QVERIFY(navigation->item(row)->sizeHint().height() >= 40);
+            for (const QSize size : {QSize(880, 640), QSize(700, 500)}) {
+                window->resize(size);
+                for (int page = 0; page < navigation->count(); ++page) {
+                    navigation->setCurrentRow(page);
+                    QTest::qWait(30);
+                    QCOMPARE(stack->currentIndex(), page);
+                    QVERIFY(window->rect().contains(QRect(footer->mapTo(window, QPoint()), footer->size())));
+                    auto *scroll = qobject_cast<QScrollArea *>(stack->currentWidget());
+                    QVERIFY(scroll && scroll->widgetResizable());
+                    const auto directory = qEnvironmentVariable("AI_SELECTION_SETTINGS_SCREENSHOTS");
+                    if (!directory.isEmpty() && size.width() == 880) {
+                        QVERIFY(QDir().mkpath(directory));
+                        QVERIFY(window->grab().save(directory + QString("/%1-%2.png").arg(QTest::currentDataTag()).arg(page)));
+                    }
+                }
+            }
+        }
+    }
     void saveAndTestFeedback()
     {
         QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
@@ -68,6 +422,12 @@ private slots:
         credentials.load("https://fixture.invalid/v1/responses");
         QVERIFY(loaded.first().at(1).toBool());
         QVERIFY(loaded.first().first().toString() == "synthetic-ui-fixture");
+        endpoint->setText("https://other-fixture.invalid/v1/responses");
+        input->setText("   ");
+        save->click();
+        QVERIFY(status->text().contains(QStringLiteral("已改变")));
+        QCOMPARE(settings.value("cloud/endpoint").toString(), "https://fixture.invalid/v1/responses");
+        input->clear();
         settings.setValue("cloud/endpoint", "http://invalid-fixture/responses");
         settings.sync();
         test->click();
@@ -79,6 +439,8 @@ private slots:
 };
 int main(int argc, char **argv)
 {
+    if (qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1"
+        || !qEnvironmentVariable("XDG_CONFIG_HOME").startsWith(QDir::tempPath() + '/')) return 2;
     Selection::configureHighDpi();
     Dtk::Widget::DApplication application(argc, argv);
     Log::setLevel(Log::Level::Debug);

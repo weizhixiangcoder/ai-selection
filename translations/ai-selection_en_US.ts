@@ -4,6 +4,94 @@
 <context>
     <name>Selection::Controller</name>
     <message>
+        <source>AI 划词</source>
+        <translation>AI Selection</translation>
+    </message>
+    <message>
+        <source>管理划词开关、技能、模型和隐私设置</source>
+        <translation>Manage AI selection, skills, models, and privacy settings</translation>
+    </message>
+    <message>
+        <source>唤醒与兼容</source>
+        <translation>Activation and compatibility</translation>
+    </message>
+    <message>
+        <source>技能管理</source>
+        <translation>Skill management</translation>
+    </message>
+    <message>
+        <source>模型配置</source>
+        <translation>Model configuration</translation>
+    </message>
+    <message>
+        <source>隐私与数据</source>
+        <translation>Privacy and data</translation>
+    </message>
+    <message>
+        <source>取消</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>应用</source>
+        <translation>Apply</translation>
+    </message>
+    <message>
+        <source>保存</source>
+        <translation>Save</translation>
+    </message>
+    <message>
+        <source>诊断模式不能保存设置。</source>
+        <translation>Settings cannot be saved in diagnostic mode.</translation>
+    </message>
+    <message>
+        <source>划词设置未保存（%1），请检查技能数量和模板。</source>
+        <translation>Selection settings not saved (%1). Check the number of skills and the prompt templates.</translation>
+    </message>
+    <message>
+        <source>模型配置未保存，请检查模型配置页的错误提示。</source>
+        <translation>Model configuration not saved. Check the error messages on the model configuration page.</translation>
+    </message>
+    <message>
+        <source>其他配置已保存，但自启动设置保存失败；请检查权限后重试。</source>
+        <translation>Other settings were saved, but the autostart setting could not be saved. Check permissions and try again.</translation>
+    </message>
+    <message>
+        <source>设置已应用；界面语言变更需重启后生效。</source>
+        <translation>Settings applied. Restart the application to apply interface language changes.</translation>
+    </message>
+    <message>
+        <source>配置写入失败；凭据或部分配置可能已保存，请检查权限后重试。</source>
+        <translation>Failed to write configuration. Credentials or some settings may already have been saved. Check permissions and try again.</translation>
+    </message>
+    <message>
+        <source>配置写入失败；原有凭据未变更，请检查权限后重试。</source>
+        <translation>Failed to write configuration. Existing credentials were not changed. Check permissions and try again.</translation>
+    </message>
+    <message>
+        <source>立即删除已保存的凭据；取消不会恢复。</source>
+        <translation>Deletes saved credentials immediately. Cancel will not restore them.</translation>
+    </message>
+    <message>
+        <source>立即保存模型配置；取消不会撤销。</source>
+        <translation>Saves the model configuration immediately. Cancel will not undo this.</translation>
+    </message>
+    <message>
+        <source>立即保存技能和隐私设置；取消不会撤销。</source>
+        <translation>Saves skill and privacy settings immediately. Cancel will not undo this.</translation>
+    </message>
+    <message>
+        <source>测试已保存配置</source>
+        <translation>Test saved configuration</translation>
+    </message>
+    <message>
+        <source>立即调整本次运行的日志等级，不随取消恢复。</source>
+        <translation>Changes the log level for this run immediately. Cancel will not undo this change.</translation>
+    </message>
+    <message>
+        <source>鼠标拖选或双击选中文字后自动显示入口；当前不提供快捷键唤醒。</source>
+        <translation>The AI button appears automatically after you drag or double-click to select text. Activation by keyboard shortcut is not currently supported.</translation>
+    </message>
+    <message>
         <source>首次使用兼容取词</source>
         <translation>First use of compatibility capture</translation>
     </message>
@@ -801,6 +889,30 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
 </context>
 <context>
     <name>Selection::FeatureSettings</name>
+    <message>
+        <source>划词窗口菜单</source>
+        <translation>Selection menu</translation>
+    </message>
+    <message>
+        <source>一级菜单技能</source>
+        <translation>Main menu skills</translation>
+    </message>
+    <message>
+        <source>更多菜单技能</source>
+        <translation>More menu skills</translation>
+    </message>
+    <message>
+        <source>技能参数与 Prompt</source>
+        <translation>Skill parameters and prompts</translation>
+    </message>
+    <message>
+        <source>隐私与兼容取词</source>
+        <translation>Privacy and compatibility capture</translation>
+    </message>
+    <message>
+        <source>保存划词设置</source>
+        <translation>Save selection settings</translation>
+    </message>
     <message>
         <source>启用 PRIMARY 兼容取词（无障碍接口缺失时）</source>
         <translation>Enable PRIMARY compatibility capture (when accessibility is unavailable)</translation>

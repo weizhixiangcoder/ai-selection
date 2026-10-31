@@ -1,3 +1,21 @@
+ai-selection (0.1.15) UNRELEASED; urgency=medium
+
+  * Align the native Qt/DTK settings window with the prototype using five
+    navigation pages, scrollable content, grouped controls and a fixed footer.
+  * Add discard, apply and save-and-close actions with validation, separate
+    runtime preferences, credential error feedback and explicit partial-save
+    handling across settings, credentials and autostart files.
+  * Retain cloud/local configuration, visible API Key entry, saved-configuration
+    testing, reversible hidden applications and existing capture/writeback gates.
+  * Add bilingual, palette, small-window and persistence regressions; isolate
+    settings tests from user configuration and document remaining limitations.
+  * Scope the settings test translator to each visual case, removing it before
+    the next language case and before application teardown.
+  * Preserve an unchanged cloud credential after an unrelated settings write
+    failure and retain the visible partial-save warning after model saves.
+
+ -- AI Selection Maintainers <ai-selection@localhost>  Sat, 31 Oct 2026 22:00:00 +0800
+
 ai-selection (0.1.14) UNRELEASED; urgency=medium
 
   * Align the floating AI entry, capsule menu and result window with the HTML

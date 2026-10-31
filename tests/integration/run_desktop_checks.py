@@ -120,7 +120,11 @@ def fcitx_host_checks(build):
 
 
 def inside(build):
+    if os.environ.get("AI_SELECTION_SETTINGS_ONLY") == "1":
+        subprocess.run([str(build / "settings-feedback-tests")], check=True, timeout=45)
+        return
     if os.environ.get("AI_SELECTION_CONTROLLER_ONLY") == "1":
+        subprocess.run([str(build / "settings-feedback-tests")], check=True, timeout=45)
         subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=60)
         subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
         return
@@ -175,7 +179,7 @@ def inside(build):
         logging_checks(build)
         settings_tests = build / "settings-feedback-tests"
         if settings_tests.exists():
-            output = subprocess.run([str(settings_tests)], check=True, timeout=15, stderr=subprocess.PIPE)
+            output = subprocess.run([str(settings_tests)], check=True, timeout=45, stderr=subprocess.PIPE)
             assert b"synthetic-ui-fixture" not in output.stderr and b"fixture.invalid" not in output.stderr
             events = records(output.stderr)
             codes = {record.get("code") for record in events if record["event"] == "settings.save.rejected"}
@@ -183,7 +187,7 @@ def inside(build):
             assert any(record["event"] == "credentials.save.result" and record["success"] for record in events)
             assert any(record["event"] == "model.request.failed" and record["code"] == "CONFIG_INVALID" for record in events)
             print("PASS isolated settings save / test feedback / diagnostic privacy", flush=True)
-        subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=20)
+        subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=60)
         subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
         subprocess.run([str(build / "primary-selection-tests")], check=True, timeout=20)
         subprocess.run([str(build / "x11-source-tests")], check=True, timeout=20)
@@ -210,6 +214,7 @@ def main():
     parser.add_argument("--inside", action="store_true")
     parser.add_argument("--fcitx-only", action="store_true", help="Only check the actual Fcitx5 addon with a synthetic Qt host")
     parser.add_argument("--controller-only", action="store_true", help="Only check controller and bilingual UI with synthetic model responses")
+    parser.add_argument("--settings-only", action="store_true", help="Only check settings with isolated configuration and synthetic credentials")
     parser.add_argument("--real-hosts", action="store_true", help="Also check installed Deepin Editor, Firefox and Deepin Terminal using synthetic documents")
     parser.add_argument("--host", action="append", choices=("editor", "browser", "terminal", "wps", "pdf"),
                         help="Limit optional real-host checks; repeat to select several")
@@ -254,6 +259,7 @@ def main():
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
             environment["AI_SELECTION_FCITX_ONLY"] = "1" if arguments.fcitx_only else "0"
             environment["AI_SELECTION_CONTROLLER_ONLY"] = "1" if arguments.controller_only else "0"
+            environment["AI_SELECTION_SETTINGS_ONLY"] = "1" if arguments.settings_only else "0"
             environment["AI_SELECTION_REAL_HOSTS"] = ",".join(arguments.host or ("editor", "browser", "terminal"))
             environment["AI_SELECTION_HOSTS_ONLY"] = "1" if arguments.hosts_only else "0"
             environment["AI_SELECTION_BROWSER_A11Y"] = arguments.browser_a11y

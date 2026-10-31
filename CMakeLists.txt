@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.25)
-project(ai-selection VERSION 0.1.14 LANGUAGES CXX)
+project(ai-selection VERSION 0.1.15 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
@@ -52,6 +52,7 @@ add_library(selection-app-support STATIC src/app/appidentity.cpp src/app/appiden
 target_link_libraries(selection-app-support PUBLIC selection-core)
 add_executable(ai-selection src/app/main.cpp src/app/controller.cpp src/app/controller.h
     src/app/credentials.cpp src/app/credentials.h src/app/startup.cpp src/app/startup.h)
+target_compile_definitions(ai-selection PRIVATE SELECTION_VERSION="${PROJECT_VERSION}")
 target_link_libraries(ai-selection PRIVATE selection-ui selection-app-support selection-ai Dtk6::Widget Qt6::DBus)
 include(CTest)
 option(SELECTION_ENABLE_DESKTOP_TESTS "Run synthetic desktop checks with Xephyr and a private D-Bus" OFF)
@@ -101,6 +102,7 @@ if(BUILD_TESTING)
         src/app/controller.cpp src/app/controller.h src/app/credentials.cpp src/app/credentials.h
         src/app/startup.cpp src/app/startup.h)
     target_link_libraries(settings-feedback-tests PRIVATE selection-ui selection-app-support selection-ai Dtk6::Widget Qt6::DBus Qt6::Test)
+    target_compile_definitions(settings-feedback-tests PRIVATE SELECTION_TESTING)
     add_executable(scope-controller-tests tests/integration/scope_controller_tests.cpp
         src/app/controller.cpp src/app/controller.h src/app/credentials.cpp src/app/credentials.h
         src/app/startup.cpp src/app/startup.h)

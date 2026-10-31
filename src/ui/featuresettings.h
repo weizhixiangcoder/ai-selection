@@ -13,11 +13,14 @@ class FeatureSettings final : public QWidget {
 public:
     explicit FeatureSettings(const FeaturePreferences &preferences, QWidget *parent = nullptr);
     FeaturePreferences preferences();
+    void setPreferences(const FeaturePreferences &preferences);
     void showFeedback(const QString &text);
     void setCompatibilityAcknowledged(bool acknowledged);
 signals:
     void saveRequested();
 private:
+    void updateMoreState();
+    void updatePrompt();
     void storeTemplate();
     QListWidget *defaults_ = nullptr;
     QListWidget *more_ = nullptr;
