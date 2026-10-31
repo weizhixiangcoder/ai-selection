@@ -522,7 +522,7 @@
     "native_window_restorable": true,
     "content_scrollable": true,
     "minimum_question_height": 68,
-    "initial_size": [460, 560],
+    "initial_size": [420, 560],
     "skill_count": 6,
     "translation_targets": ["auto", "zh_CN", "en_US"],
     "polish_tones": ["preserve", "formal", "concise", "casual", "business", "academic"],
@@ -535,10 +535,28 @@
     "capture_and_writeback_unchanged": true,
     "menu_close_takes_focus": false
   },
+  "prototype_floating_ui": {
+    "design_id": "D23",
+    "requirement_id": "R39",
+    "acceptance_id": "T40",
+    "decision_id": "ADR-033",
+    "implementation": "native_qt_dtk",
+    "anchor_size": [42, 42],
+    "anchor_visible_with_menu": true,
+    "anchor_toggle_collapses_menu": true,
+    "group_drag_preserves_anchor_offset": true,
+    "more_follows_drag": true,
+    "menu_takes_focus": false,
+    "result_restorable": true,
+    "header_and_actions_outside_body_scroll": true,
+    "settings_redesign_included": false,
+    "capture_and_model_guards_unchanged": true,
+    "new_language_or_write_capabilities": false
+  },
   "required_requirement_ids": [
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39"
   ]
 }

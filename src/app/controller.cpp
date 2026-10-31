@@ -570,7 +570,6 @@ void Controller::anchor(const QJsonObject &snapshot)
     button->setAttribute(Qt::WA_ShowWithoutActivating);
     button->setFocusPolicy(Qt::NoFocus);
     button->setAccessibleName(tr("打开 AI 划词菜单"));
-    button->setFixedSize(40, 40);
     anchor_ = button;
     connect(button, &QPushButton::clicked, this, &Controller::menu);
     place(button, QCursor::pos() + QPoint(10, 12));
@@ -578,9 +577,15 @@ void Controller::anchor(const QJsonObject &snapshot)
 }
 void Controller::menu()
 {
-    if (menu_) return;
+    if (menu_) {
+        menu_->hide();
+        menu_->deleteLater();
+        menu_ = nullptr;
+        return;
+    }
     auto *panel = new SelectionMenu(nullptr, preferences_);
     menu_ = panel;
+    panel->attachAnchor(anchor_);
     connect(panel, &SelectionMenu::skillRequested, this, &Controller::generate);
     connect(panel, &SelectionMenu::hideSourceRequested, this, &Controller::hideSource);
     connect(panel, &SelectionMenu::settingsRequested, this, [this] { dismiss(); showSettings(); });
@@ -596,7 +601,6 @@ void Controller::menu()
         if (source) sourceBounds = source->geometry();
     }
     panel->openAt(position, screen->availableGeometry(), sourceBounds);
-    if (anchor_) anchor_->hide();
 }
 void Controller::generate(const QString &skill)
 {

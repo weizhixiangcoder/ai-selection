@@ -52,7 +52,8 @@ private slots:
         QCOMPARE(anchor.accessibleName(), "Open AI selection menu");
         SelectionMenu menu;
         QCOMPARE(menu.findChild<QPushButton *>("moreButton")->text(), "More");
-        QCOMPARE(menu.findChild<QPushButton *>("closeButton")->text(), "Close");
+        QCOMPARE(menu.findChild<QPushButton *>("closeButton")->text(), QStringLiteral("×"));
+        QCOMPARE(menu.findChild<QPushButton *>("closeButton")->accessibleName(), "Close");
         QStringList labels;
         for (auto *button : menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly)) labels << button->text();
         QCOMPARE(labels.mid(1, 4), QStringList({"Explain", "Translate", "Summarize", "Expand"}));

@@ -1,11 +1,11 @@
 parent_jira_key: null
-mode: design
-current_role: Architect
+mode: implement
+current_role: Implementer
 completed_stage: prototype_rendered_Qt_compared_visual_alignment_design_ready_for_review
-status: ready_for_review
+status: approved
 blocker: null
 baseline_commit: 4085f64
-runtime_version: 0.1.13
+runtime_version: 0.1.14
 visual_review:
   production_changed: false
   prototype_original_states: 15
@@ -13,9 +13,9 @@ visual_review:
   current_Qt_synthetic_states: 8
   comparisons: [menu, result, settings]
   proposed_route: native_Qt_DTK_visual_replication_with_restorable_windows
-  design_approved: false
+  design_approved: floating_UI_only_settings_deferred_by_user
   screenshot_limits: offscreen_Fusion_not_DDE_theme_WM_or_real_model_acceptance
-  next_gate: user_review_design_20_before_production_UI_changes
+  next_gate: tests_review_visual_verification_before_commit
   independent_document_review: no_blocker_or_major_inconsistency
 verification:
   prototype_visual_documentation: design_55_of_55_and_28_PNG_integrity_checked_no_production_change
@@ -141,12 +141,19 @@ verification:
   prior_wps_format_double_click_gui_ready: 0
   prior_wps_format_anchor_at_two_seconds: 0
   real_reader_this_slice: not_retested
-  debian_full_source_build_run: false
-date: 2026-10-30
-next_role: User_review_design_20_then_Task_planner
+  debian_full_source_build_run: true
+  prototype_floating_ui_debug_ctest: 11_of_12_passed_existing_active_selection_timing_failure_reproduced
+  prototype_floating_ui_package_ctest: 11_of_11_passed
+  prototype_floating_ui_design_validation: 56_of_56_passed
+date: 2026-10-31
+next_role: User_review_then_configuration_window_planning
 current_scope:
-  target: prototype_screenshot_comparison_and_pending_UI_design_20
-  production_changes_allowed_before_review: false
+  target: prototype_floating_UI_replication_settings_deferred
+  production_changes_allowed_before_review: floating_UI_only
+  floating_ui_implementation_status: complete_with_existing_unrelated_desktop_selection_failure
+  floating_ui_validation: focused_scope_ui_result_visual_interface_localization_passed
+  floating_ui_review: two_read_only_reviews_no_blocking_issue
+  floating_ui_evidence: docs/research/prototype-floating-ui-validation-20261031.md
   unchanged_runtime_contract: design_19_version_0_1_13
 previous_writer_scope:
   target: Xorg_WPS_Writer_DOC_DOCX_body_selection_DOCX_first

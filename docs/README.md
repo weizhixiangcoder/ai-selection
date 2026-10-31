@@ -1,6 +1,6 @@
 # AI 划词项目文档
 
-最新界面审查：[20章原型截图核对与复刻方案（待评审）](design/20-prototype-visual-alignment-draft.md)。已采集原型和当前Qt界面对照，不是复刻已完成；生产仍为0.1.13，待确认Qt/DTK复刻及可恢复窗口/分类设置合同。
+最新界面复刻：[20章原型截图核对与复刻方案](design/20-prototype-visual-alignment-draft.md)。0.1.14已实现入口、浮动菜单和结果面板；配置窗口延期，取词及真实能力边界保持不变。
 
 当前体验增量：[19章结果面板与技能参数](design/19-result-panel-experience.md)。只改界面和同选区任务交互，Writer取词/只读边界不变；验证结果见[本轮记录](research/result-panel-experience-validation.md)。
 

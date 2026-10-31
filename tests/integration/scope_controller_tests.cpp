@@ -10,6 +10,7 @@
 #include <QJsonDocument>
 #include <QLabel>
 #include <QMessageBox>
+#include <QMouseEvent>
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -728,6 +729,38 @@ private slots:
         requests_.clear();
         automatic_ = true;
         configure(server_.serverPort());
+    }
+    void prototypeMenuKeepsAnchorAndTogglesWithoutRequest()
+    {
+        Controller controller(false);
+        controller.anchor(snapshot());
+        auto *anchor = qobject_cast<QPushButton *>(controller.anchor_.data());
+        QVERIFY(anchor);
+        QCOMPARE(anchor->size(), QSize(42, 42));
+        anchor->click();
+        QVERIFY(controller.menu_ && controller.menu_->isVisible());
+        QVERIFY(anchor->isVisible());
+        QVERIFY(!anchor->geometry().intersects(controller.menu_->geometry()));
+        const QPoint anchorOffset = anchor->pos() - controller.menu_->pos();
+        auto *handle = controller.menu_->findChild<QPushButton *>("dragHandle");
+        QTest::mousePress(handle, Qt::LeftButton);
+        const auto global = handle->mapToGlobal(handle->rect().center()) + QPoint(40, 25);
+        QMouseEvent move(QEvent::MouseMove, handle->mapFromGlobal(global), global,
+            Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(handle, &move);
+        QCOMPARE(anchor->pos() - controller.menu_->pos(), anchorOffset);
+        QTest::mouseRelease(handle, Qt::LeftButton);
+        const auto geometry = QGuiApplication::primaryScreen()->availableGeometry();
+        QVERIFY(geometry.contains(anchor->geometry()));
+        QVERIFY(geometry.contains(controller.menu_->geometry()));
+        anchor->click();
+        QVERIFY(!controller.menu_);
+        QVERIFY(controller.anchor_ && anchor->isVisible());
+        anchor->click();
+        QVERIFY(controller.menu_ && controller.menu_->isVisible());
+        QVERIFY(requests_.isEmpty());
+        controller.dismiss();
+        QVERIFY(!controller.anchor_ && !controller.menu_);
     }
     void menuConversationAndRegeneration()
     {

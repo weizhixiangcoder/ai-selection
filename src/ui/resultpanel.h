@@ -1,13 +1,15 @@
 #pragma once
 #include "domain/featurepreferences.h"
-#include <QWidget>
+#include <DMainWindow>
 
 class QComboBox;
+class QHBoxLayout;
 class QLabel;
 class QPlainTextEdit;
 class QPushButton;
+class QTimer;
 namespace Selection {
-class ResultPanel : public QWidget {
+class ResultPanel : public Dtk::Widget::DMainWindow {
     Q_OBJECT
 public:
     ResultPanel(const QString &skill, const QString &selection, const FeaturePreferences &preferences = {});
@@ -38,7 +40,12 @@ private:
     void chooseTask();
     void updateTaskControls();
     void fitContent();
+    void updateResponsiveLayout();
+    void updateTheme();
+    void fitText(QPlainTextEdit *editor, int minimumHeight, int maximumHeight = 0);
     QWidget *content_ = nullptr;
+    QWidget *translationParameters_ = nullptr;
+    QLabel *heading_ = nullptr;
     QComboBox *skill_ = nullptr;
     QComboBox *target_ = nullptr;
     QComboBox *tone_ = nullptr;
@@ -49,6 +56,9 @@ private:
     QPlainTextEdit *question_ = nullptr;
     QWidget *composer_ = nullptr;
     QWidget *actions_ = nullptr;
+    QHBoxLayout *actionsLayout_ = nullptr;
+    QHBoxLayout *suggestionsLayout_ = nullptr;
+    QPushButton *followup_ = nullptr;
     QPushButton *send_ = nullptr;
     QPushButton *copy_ = nullptr;
     QPushButton *regenerate_ = nullptr;
@@ -58,6 +68,8 @@ private:
     bool writebackPending_ = false;
     bool busy_ = false;
     bool awaitingQuestion_ = false;
+    bool updatingTheme_ = false;
+    QTimer *fitTextTimer_ = nullptr;
     QString completedText_;
 };
 }

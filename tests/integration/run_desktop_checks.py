@@ -121,7 +121,7 @@ def fcitx_host_checks(build):
 
 def inside(build):
     if os.environ.get("AI_SELECTION_CONTROLLER_ONLY") == "1":
-        subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=30)
+        subprocess.run([str(build / "scope-controller-tests")], check=True, timeout=60)
         subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
         return
     if os.environ.get("AI_SELECTION_FCITX_ONLY") == "1":

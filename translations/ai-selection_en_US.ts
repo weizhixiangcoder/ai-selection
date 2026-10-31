@@ -583,6 +583,11 @@ DDE/X11 only. History is not saved. Replacement and insertion are disabled for u
 </context>
 <context>
     <name>Selection::ResultPanel</name>
+    <message><source>翻译语言</source><translation>Source language</translation></message>
+    <message><source>自动检测</source><translation>Auto-detect</translation></message>
+    <message><source>目标翻译语言</source><translation>Target language</translation></message>
+    <message><source>自动</source><translation>Auto</translation></message>
+    <message><source>引用词</source><translation>Selected text</translation></message>
     <message><source>核心观点</source><translation>Main point</translation></message>
     <message><source>举例说明</source><translation>Give examples</translation></message>
     <message><source>AI 划词</source><translation>AI Selection</translation></message>

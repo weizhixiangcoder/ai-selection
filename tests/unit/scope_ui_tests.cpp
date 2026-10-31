@@ -99,7 +99,7 @@ private slots:
         QCOMPARE(more->findChildren<QPushButton *>().size(), 3);
         SelectionAnchor anchor;
         anchor.show();
-        QCOMPARE(anchor.size(), QSize(40, 40));
+        QCOMPARE(anchor.size(), QSize(42, 42));
         QTRY_VERIFY(anchor.reveal() >= 0.99);
         QVERIFY(anchor.windowFlags() & Qt::WindowDoesNotAcceptFocus);
     }
@@ -111,7 +111,7 @@ private slots:
         QVERIFY(qobject_cast<QHBoxLayout *>(menu.layout()));
         QStringList labels;
         for (auto *button : menu.findChildren<QPushButton *>(QString(), Qt::FindDirectChildrenOnly)) labels << button->text();
-        QCOMPARE(labels, QStringList({QStringLiteral("⠿"), QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写"), QStringLiteral("更多"), QStringLiteral("关闭")}));
+        QCOMPARE(labels, QStringList({QStringLiteral("⠿"), QStringLiteral("解释"), QStringLiteral("翻译"), QStringLiteral("总结"), QStringLiteral("扩写"), QStringLiteral("更多"), QStringLiteral("×")}));
         auto *handle = menu.findChild<QPushButton *>("dragHandle");
         QCOMPARE(handle->toolTip(), QStringLiteral("拖拽移动划词窗口"));
         QCOMPARE(handle->cursor().shape(), Qt::OpenHandCursor);
@@ -147,8 +147,10 @@ private slots:
         auto *close = menu.findChild<QPushButton *>("closeButton", Qt::FindDirectChildrenOnly);
         QVERIFY(close);
         QVERIFY(close->isVisible());
-        QCOMPARE(close->text(), label);
+        QCOMPARE(close->text(), QStringLiteral("×"));
         QCOMPARE(close->accessibleName(), label);
+        QCOMPARE(close->toolTip(), label);
+        QCOMPARE(close->size(), QSize(32, 32));
         QCOMPARE(close->focusPolicy(), Qt::NoFocus);
         QCOMPARE(menu.layout()->itemAt(menu.layout()->count() - 1)->widget(), close);
         QVERIFY(menu.windowFlags() & Qt::WindowDoesNotAcceptFocus);
@@ -183,6 +185,28 @@ private slots:
         QVERIFY(!menu.isVisible());
         QVERIFY(!submenu->isVisible());
     }
+    void prototypeMenuMetricsAndHoverState()
+    {
+        SelectionMenu menu;
+        menu.openAt(QPoint(100, 100), QRect(0, 0, 1024, 768));
+        auto *handle = menu.findChild<QPushButton *>("dragHandle");
+        QCOMPARE(handle->size(), QSize(32, 32));
+        QVERIFY(menu.testAttribute(Qt::WA_TranslucentBackground));
+        QVERIFY(menu.styleSheet().contains("border-radius"));
+        menu.findChild<QPushButton *>("moreButton")->click();
+        auto *more = menu.findChild<QWidget *>("selectionMoreMenu");
+        QVERIFY(more->width() >= 198);
+        QVERIFY(more->testAttribute(Qt::WA_TranslucentBackground));
+        const QPoint before = more->pos();
+        QTest::mousePress(handle, Qt::LeftButton);
+        const QPoint global = handle->mapToGlobal(handle->rect().center()) + QPoint(80, 60);
+        QMouseEvent move(QEvent::MouseMove, handle->mapFromGlobal(global), global,
+            Qt::NoButton, Qt::LeftButton, Qt::NoModifier);
+        QApplication::sendEvent(handle, &move);
+        QVERIFY(more->isVisible());
+        QVERIFY(more->pos() != before);
+        QTest::mouseRelease(handle, Qt::LeftButton);
+    }
     void moreMenuIsGroupedAndScreenBounded()
     {
         SelectionMenu menu;
@@ -204,6 +228,19 @@ private slots:
         QCOMPARE(settings.size(), 1);
         menu.hide();
         QVERIFY(!submenu->isVisible());
+    }
+    void moreMenuFlipsAtHorizontalEdges()
+    {
+        for (const QPoint position : {QPoint(0, 240), QPoint(980, 240)}) {
+            SelectionMenu menu;
+            const QRect screen(0, 0, 1024, 768);
+            menu.openAt(position, screen);
+            auto *submenu = menu.findChild<QWidget *>("selectionMoreMenu");
+            menu.findChild<QPushButton *>("moreButton")->click();
+            QVERIFY(submenu->isVisible());
+            QVERIFY(screen.contains(submenu->geometry()));
+            QVERIFY(!submenu->geometry().intersects(QRect(menu.pos(), menu.size())));
+        }
     }
     void dragClampsToSourceAndResetsOnNewSelection()
     {

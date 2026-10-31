@@ -408,7 +408,7 @@ check(
 )
 check(
     "requirement_coverage",
-    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 39)},
+    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 40)},
     f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
 )
 check(
@@ -423,13 +423,13 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 40)}, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 41)}, f"{len(acceptance_ids)} test groups")
 
 panel = contract["result_panel_interactions"]
 check(
     "result_panel_selection_scoped_tasks",
     panel["design_id"] == "D22" and panel["requirement_id"] == "R38" and panel["acceptance_id"] == "T39"
-    and panel["native_window_restorable"] and panel["initial_size"] == [460, 560] and panel["skill_count"] == 6
+    and panel["native_window_restorable"] and panel["initial_size"] == [420, 560] and panel["skill_count"] == 6
     and panel["content_scrollable"] and panel["minimum_question_height"] == 68
     and panel["translation_targets"] == ["auto", "zh_CN", "en_US"]
     and panel["polish_tones"] == ["preserve", "formal", "concise", "casual", "business", "academic"]
@@ -441,6 +441,20 @@ check(
     and not panel["menu_close_takes_focus"] and "D22." in design["02-detailed-design.md"]
     and "ADR-032" in design["05-decisions-and-risks.md"],
     "panel operations preserve selection scope, explicit AI intent, current-task context and existing guards",
+)
+
+floating = contract["prototype_floating_ui"]
+check(
+    "prototype_floating_ui_without_settings_or_capability_expansion",
+    floating["design_id"] == "D23" and floating["requirement_id"] == "R39"
+    and floating["acceptance_id"] == "T40" and floating["decision_id"] == "ADR-033"
+    and floating["implementation"] == "native_qt_dtk" and floating["anchor_size"] == [42, 42]
+    and all(floating[field] for field in ("anchor_visible_with_menu", "anchor_toggle_collapses_menu",
+        "group_drag_preserves_anchor_offset", "more_follows_drag", "result_restorable",
+        "header_and_actions_outside_body_scroll", "capture_and_model_guards_unchanged"))
+    and not any(floating[field] for field in ("menu_takes_focus", "settings_redesign_included", "new_language_or_write_capabilities"))
+    and "D23." in design["02-detailed-design.md"] and "ADR-033" in design["05-decisions-and-risks.md"],
+    "native prototype floating layout retains focus safety and restoration; settings and new model/write abilities excluded",
 )
 
 uos_review = contract["uos_ai_review"]
