@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Remove desktop-distribution branding from application-authored UI,
+    translations, launcher and package descriptions; retain real diagnostic
+    backend values and the existing supported-session integration requirements.
+  * Add bilingual cloud-test phase descriptions while retaining safe diagnostic
+    codes; cover both languages and all settings pages with focused regressions.
+
   * Record installed-package verification for settings navigation, deferred
     skill initialization and the model configuration entry in isolated X11.
 

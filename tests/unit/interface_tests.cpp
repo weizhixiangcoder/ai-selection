@@ -16,6 +16,7 @@
 #include <QCheckBox>
 #include <QLabel>
 #include <QTemporaryDir>
+#include <QRegularExpression>
 #include <QtTest>
 
 using namespace Selection;
@@ -47,6 +48,10 @@ private slots:
         QCOMPARE(features.findChild<QComboBox *>("translationTarget")->itemText(2), "English");
         QVERIFY(features.findChild<QCheckBox *>("primaryCompatibility")->text().startsWith("Enable PRIMARY"));
         QCOMPARE(QCoreApplication::translate("Selection::Controller", "首次使用兼容取词"), "First use of compatibility capture");
+        const auto overview = QCoreApplication::translate("Selection::Controller", "登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅面向已适配的 X11 桌面会话，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。");
+        QVERIFY(overview.startsWith("Runs in the background"));
+        QVERIFY(!overview.contains(QRegularExpression(QStringLiteral("\\bDDE\\b"), QRegularExpression::CaseInsensitiveOption)));
+        QVERIFY(!overview.contains("deepin", Qt::CaseInsensitive));
         QVERIFY(features.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->text().startsWith("I understand"));
         SelectionAnchor anchor;
         QCOMPARE(anchor.accessibleName(), "Open AI selection menu");

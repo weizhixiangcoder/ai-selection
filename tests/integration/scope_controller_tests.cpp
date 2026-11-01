@@ -122,6 +122,43 @@ private slots:
         emit controller.connectionTest_.failed("PROTOCOL_INVALID");
         QVERIFY(controller.modelStatus_->text().startsWith("Cloud test failed (PROTOCOL_INVALID)"));
     }
+    void cloudTestPhaseDescriptions_data()
+    {
+        QTest::addColumn<QString>("language");
+        QTest::addColumn<QString>("phase");
+        QTest::addColumn<QString>("label");
+        for (const auto &language : {QString("zh_CN"), QString("en_US")}) {
+            const bool english = language == "en_US";
+            for (const auto &entry : QList<QStringList>{
+                     {"validated", "配置校验通过", "Configuration validated"},
+                     {"request_started", "正在连接服务", "Connecting to service"},
+                     {"response_headers", "已收到响应头", "Response headers received"},
+                     {"streaming", "正在接收模型输出", "Receiving model output"},
+                     {"completed", "测试完成", "Test completed"},
+                     {"failed", "测试失败", "Test failed"}}) {
+                QTest::newRow(qPrintable(language + '-' + entry.at(0))) << language << entry.at(0) << entry.at(english ? 2 : 1);
+            }
+        }
+    }
+    void cloudTestPhaseDescriptions()
+    {
+        QFETCH(QString, language);
+        QFETCH(QString, phase);
+        QFETCH(QString, label);
+        QTranslator translator;
+        const auto removeTranslator = qScopeGuard([&translator] { qApp->removeTranslator(&translator); });
+        if (language == "en_US") {
+            QVERIFY(translator.load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+            QVERIFY(qApp->installTranslator(&translator));
+        }
+        Controller controller(true);
+        emit controller.connectionTest_.phaseChanged(phase, 200, 0, 12);
+        QVERIFY2(controller.modelStatus_->text().contains(label), qPrintable(controller.modelStatus_->text()));
+        QVERIFY(controller.modelStatus_->text().contains(phase));
+        emit controller.connectionTest_.failed("PROTOCOL_INVALID");
+        QVERIFY2(controller.modelStatus_->text().contains(label), qPrintable(controller.modelStatus_->text()));
+        QVERIFY(controller.modelStatus_->text().contains("PROTOCOL_INVALID"));
+    }
     void settingsTargetsPreserveDraftAndWritebackGuard()
     {
         Controller controller(false);

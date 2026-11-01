@@ -171,7 +171,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
             QTimer::singleShot(0, this, [this] { ensureFeatureSettings(); });
     });
     navigation->setCurrentRow(0);
-    auto *notice = new QLabel(tr("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅支持 DDE/X11，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。"));
+    auto *notice = new QLabel(tr("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅面向已适配的 X11 桌面会话，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。"));
     notice->setWordWrap(true);
     layout->addWidget(notice);
     auto *autostart = new QCheckBox(tr("登录桌面时自动启动，常驻后台"));
@@ -385,8 +385,8 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         cloudTestElapsedMs_ = elapsedMs;
         Log::write(Log::Level::Info, "settings.test.phase", {{"phase", phase}, {"http_status", httpStatus},
             {"network_error", networkError}, {"elapsed_ms", elapsedMs}});
-        modelStatus_->setText(tr("云端测试阶段：%1 · HTTP %2 · 网络错误 %3 · %4 ms")
-            .arg(phase).arg(httpStatus).arg(networkError).arg(elapsedMs));
+        modelStatus_->setText(tr("云端测试阶段：%1（%2） · HTTP %3 · 网络错误 %4 · %5 ms")
+            .arg(cloudPhaseLabel(phase), phase).arg(httpStatus).arg(networkError).arg(elapsedMs));
     });
     connect(&connectionTest_, &OpenAIProvider::completed, this, [this] {
         Log::write(Log::Level::Info, "settings.test.completed");
@@ -394,8 +394,9 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     });
     connect(&connectionTest_, &OpenAIProvider::failed, this, [this](const QString &code) {
         Log::write(Log::Level::Error, "settings.test.failed", {{"code", code}});
-        modelStatus_->setText(tr("云端测试失败（%1）；阶段 %2 · HTTP %3 · 网络错误 %4 · %5 ms。检查地址、模型、Key、余额及网络；不会显示服务原始正文。")
-            .arg(code, cloudTestPhase_).arg(cloudTestHttpStatus_).arg(cloudTestNetworkError_).arg(cloudTestElapsedMs_));
+        modelStatus_->setText(tr("云端测试失败（%1）；阶段 %2（%3） · HTTP %4 · 网络错误 %5 · %6 ms。检查地址、模型、Key、余额及网络；不会显示服务原始正文。")
+            .arg(code, cloudPhaseLabel(cloudTestPhase_), cloudTestPhase_).arg(cloudTestHttpStatus_)
+            .arg(cloudTestNetworkError_).arg(cloudTestElapsedMs_));
     });
     if (!diagnosticOnly_) QTimer::singleShot(0, this, [this] {
         credentials_.load(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()).toString());
@@ -539,6 +540,16 @@ void Controller::showSettings(SettingsPage page)
     window_.show();
     window_.raise();
     window_.activateWindow();
+}
+QString Controller::cloudPhaseLabel(const QString &phase) const
+{
+    if (phase == "validated") return tr("配置校验通过");
+    if (phase == "request_started") return tr("正在连接服务");
+    if (phase == "response_headers") return tr("已收到响应头");
+    if (phase == "streaming") return tr("正在接收模型输出");
+    if (phase == "completed") return tr("测试完成");
+    if (phase == "failed") return tr("测试失败");
+    return tr("处理中");
 }
 FeatureSettings *Controller::ensureFeatureSettings()
 {

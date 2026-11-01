@@ -45,6 +45,7 @@ private:
     void generate(const QString &skill);
     void request(const QString &skill, const QString &question = {}, bool regenerate = false);
     bool save();
+    QString cloudPhaseLabel(const QString &phase) const;
     void applySettings();
     void resetSettingsDraft();
     void saveSettingsDraft(bool closeAfterSave);

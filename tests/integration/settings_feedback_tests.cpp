@@ -18,6 +18,7 @@
 #include <QScrollBar>
 #include <QTranslator>
 #include <QScopeGuard>
+#include <QRegularExpression>
 #include <QJsonDocument>
 #include <QTemporaryFile>
 #include <cstdio>
@@ -58,6 +59,85 @@ private:
 class SettingsFeedbackTests : public QObject {
     Q_OBJECT
 private slots:
+    void settingsUiDoesNotExposeDdeBrand_data()
+    {
+        QTest::addColumn<QString>("language");
+        QTest::newRow("zh_CN") << QStringLiteral("zh_CN");
+        QTest::newRow("en_US") << QStringLiteral("en_US");
+    }
+    void settingsUiDoesNotExposeDdeBrand()
+    {
+        QFETCH(QString, language);
+        struct TranslatorCleanup {
+            QTranslator *translation = nullptr;
+            ~TranslatorCleanup()
+            {
+                if (!translation) return;
+                qApp->removeTranslator(translation);
+                delete translation;
+            }
+        } cleanup;
+        if (language == QStringLiteral("en_US")) {
+            cleanup.translation = new QTranslator;
+            QVERIFY(cleanup.translation->load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+            QVERIFY(qApp->installTranslator(cleanup.translation));
+        }
+
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "synthetic-model");
+        settings.setValue("ui/language", language);
+        settings.sync();
+
+        Controller controller(true);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        auto *navigation = window->findChild<QListWidget *>("settingsNavigation");
+        auto *pages = window->findChild<QStackedWidget *>("settingsStack");
+        QVERIFY(navigation && pages);
+        QCOMPARE(navigation->count(), 5);
+
+        for (int page = 0; page < navigation->count(); ++page) {
+            navigation->setCurrentRow(page);
+            QTest::qWait(20);
+            QCOMPARE(pages->currentIndex(), page);
+        }
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+
+        if (language == QStringLiteral("en_US")) QCOMPARE(navigation->item(3)->text(), "Model configuration");
+        else QCOMPARE(navigation->item(3)->text(), QStringLiteral("模型配置"));
+
+        auto widgets = window->findChildren<QWidget *>();
+        widgets.prepend(window);
+        const QRegularExpression branding(QStringLiteral("\\bDDE\\b|deepin"), QRegularExpression::CaseInsensitiveOption);
+        for (auto *widget : widgets) {
+            QStringList texts;
+            for (const auto *property : {"text", "title", "windowTitle", "plainText", "placeholderText", "toolTip", "accessibleName"})
+                texts.append(widget->property(property).toString());
+            if (auto *comboBox = qobject_cast<QComboBox *>(widget)) {
+                for (int index = 0; index < comboBox->count(); ++index) {
+                    for (const auto role : {Qt::DisplayRole, Qt::ToolTipRole, Qt::AccessibleTextRole})
+                        texts.append(comboBox->itemData(index, role).toString());
+                }
+            }
+            if (auto *list = qobject_cast<QListWidget *>(widget)) {
+                for (int index = 0; index < list->count(); ++index) {
+                    for (const auto role : {Qt::DisplayRole, Qt::ToolTipRole, Qt::AccessibleTextRole})
+                        texts.append(list->item(index)->data(role).toString());
+                }
+            }
+            for (const auto &text : texts) {
+                QVERIFY2(!branding.match(text).hasMatch(),
+                    qPrintable(QString("%1 (%2): %3").arg(widget->metaObject()->className(), widget->objectName(), text)));
+            }
+        }
+    }
     void skillsPageInitializationIsDeferredAndLogged()
     {
         QSettings settings("internal.ai-selection", "ai-selection-dev");

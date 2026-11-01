@@ -8,12 +8,40 @@
         <translation>Loading skill settings…</translation>
     </message>
     <message>
-        <source>云端测试阶段：%1 · HTTP %2 · 网络错误 %3 · %4 ms</source>
-        <translation>Cloud test phase: %1 · HTTP %2 · Network error %3 · %4 ms</translation>
+        <source>云端测试阶段：%1（%2） · HTTP %3 · 网络错误 %4 · %5 ms</source>
+        <translation>Cloud test phase: %1 (%2) · HTTP %3 · Network error %4 · %5 ms</translation>
     </message>
     <message>
-        <source>云端测试失败（%1）；阶段 %2 · HTTP %3 · 网络错误 %4 · %5 ms。检查地址、模型、Key、余额及网络；不会显示服务原始正文。</source>
-        <translation>Cloud test failed (%1); phase %2 · HTTP %3 · Network error %4 · %5 ms. Check the endpoint, model, key, quota, and network. Raw server responses are not displayed.</translation>
+        <source>云端测试失败（%1）；阶段 %2（%3） · HTTP %4 · 网络错误 %5 · %6 ms。检查地址、模型、Key、余额及网络；不会显示服务原始正文。</source>
+        <translation>Cloud test failed (%1); phase %2 (%3) · HTTP %4 · Network error %5 · %6 ms. Check the endpoint, model, key, quota, and network. Raw server responses are not displayed.</translation>
+    </message>
+    <message>
+        <source>配置校验通过</source>
+        <translation>Configuration validated</translation>
+    </message>
+    <message>
+        <source>正在连接服务</source>
+        <translation>Connecting to service</translation>
+    </message>
+    <message>
+        <source>已收到响应头</source>
+        <translation>Response headers received</translation>
+    </message>
+    <message>
+        <source>正在接收模型输出</source>
+        <translation>Receiving model output</translation>
+    </message>
+    <message>
+        <source>测试完成</source>
+        <translation>Test completed</translation>
+    </message>
+    <message>
+        <source>测试失败</source>
+        <translation>Test failed</translation>
+    </message>
+    <message>
+        <source>处理中</source>
+        <translation>Processing</translation>
     </message>
     <message>
         <source>写回前目标已变化，未提交；请重新划词或复制结果。</source>
@@ -126,10 +154,10 @@
     <message>
         <source>登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。
 只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。
-当前仅支持 DDE/X11，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。</source>
+当前仅面向已适配的 X11 桌面会话，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。</source>
         <translation>Runs in the background after login, using cloud GPT by default; local Ollama is also available.
 Selections and questions are sent only when you select a skill or send a question. Follow-ups include completed turns from this session. Cloud requests may incur API charges.
-DDE/X11 only. No persistent history. Compatible Fcitx writeback requires the bridge addon and does not guarantee atomic replacement. Independent insertion is not implemented.</translation>
+For supported X11 desktop sessions only. No persistent history. Compatible Fcitx writeback requires the bridge addon and does not guarantee atomic replacement. Independent insertion is not implemented.</translation>
     </message>
     <message>
         <source>启用Fcitx5兼容写回（需插件，提交前确认）</source>
@@ -218,10 +246,10 @@ This has no conditional host transaction or acknowledgement of a successful edit
         <location filename="../src/app/controller.cpp" line="57"/>
         <source>登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。
 只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。
-当前仅支持 DDE/X11，不保存历史；未经认证的宿主不开放替换或插入。</source>
+当前仅面向已适配的 X11 桌面会话，不保存历史；未经认证的宿主不开放替换或插入。</source>
         <translation>Runs in the background after desktop login. Cloud GPT is the default; local Ollama is also available.
 Selected text and questions are sent only when you choose a skill or send a question. Follow-ups include completed turns in this session. Cloud API charges may apply.
-DDE/X11 only. History is not saved. Replacement and insertion are disabled for uncertified targets.</translation>
+For supported X11 desktop sessions only. History is not saved. Replacement and insertion are disabled for uncertified targets.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="60"/>
