@@ -124,10 +124,13 @@ void OpenAIProvider::start(const QUrl &endpoint, const QString &model, const QSt
     requestId_ = Log::nextRequestId();
     elapsed_.start();
     firstOutput_ = false;
+    headersReported_ = false;
+    streamingReported_ = false;
     terminal_ = false;
     Log::write(Log::Level::Info, "model.request.start", {{"request_id", requestId_}, {"mode", "cloud"}});
     if (!validCloudEndpoint(endpoint) || model.trimmed().isEmpty() || key.trimmed().isEmpty()
         || key.contains('\r') || key.contains('\n')) { fail("CONFIG_INVALID"); return; }
+    if (!reportPhase(Phase::Validated)) return;
     QNetworkRequest request(endpoint);
     request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
     request.setRawHeader("Accept", "text/event-stream");
@@ -141,31 +144,71 @@ void OpenAIProvider::start(const QUrl &endpoint, const QString &model, const QSt
     reply_ = transport_->post(request, QJsonDocument(payload).toJson(QJsonDocument::Compact));
     reply_->setReadBufferSize(512 * 1024);
     auto *current = reply_;
-    connect(current, &QNetworkReply::readyRead, this, [this, current] {
-        if (reply_ != current) return;
+    const auto requestId = requestId_;
+    connect(current, &QNetworkReply::metaDataChanged, this, [this, current, requestId] {
+        if (reply_ != current || terminal_ || requestId_ != requestId) return;
+        reportHeaders(current);
+    });
+    connect(current, &QNetworkReply::readyRead, this, [this, current, requestId] {
+        if (reply_ != current || terminal_ || requestId_ != requestId || !reportHeaders(current)) return;
         const auto status = current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        if (status != 200) { fail(httpError(status)); return; }
-        if (!decoder_.feed(current->readAll())) { fail(decoder_.error()); return; }
+        if (status != 200) { fail(status ? httpError(status) : "CLOUD_UNAVAILABLE"); return; }
+        if (!readResponse(current)) return;
         if (!firstOutput_ && !decoder_.text().isEmpty()) {
             firstOutput_ = true;
             Log::write(Log::Level::Debug, "model.request.first_output", {{"request_id", requestId_}, {"mode", "cloud"}, {"elapsed_ms", elapsed_.elapsed()}});
         }
         emit textChanged(decoder_.text());
     });
-    connect(current, &QNetworkReply::finished, this, [this, current] {
-        if (reply_ != current) return;
+    connect(current, &QNetworkReply::finished, this, [this, current, requestId] {
+        if (reply_ != current || terminal_ || requestId_ != requestId || !reportHeaders(current)) return;
         const auto status = current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
         if (status && status != 200) { fail(httpError(status)); return; }
         if (current->error() != QNetworkReply::NoError) { fail("CLOUD_UNAVAILABLE"); return; }
-        if (!decoder_.feed(current->readAll()) || !decoder_.finish()) { fail(decoder_.error()); return; }
+        if (!readResponse(current)) return;
+        if (!decoder_.finish()) { fail(decoder_.error()); return; }
         const auto text = decoder_.text();
         terminal_ = true;
         Log::write(Log::Level::Info, "model.request.completed", {{"request_id", requestId_}, {"mode", "cloud"},
             {"elapsed_ms", elapsed_.elapsed()}, {"http_status", status}});
+        if (!reportPhase(Phase::Completed)) return;
         cancel();
         emit completed(text);
     });
     deadline_.start(60000);
+    reportPhase(Phase::RequestStarted);
+}
+bool OpenAIProvider::reportPhase(Phase phase)
+{
+    static const char *const names[] = {"validated", "request_started", "response_headers", "streaming", "completed", "failed"};
+    const auto name = QString::fromLatin1(names[int(phase)]);
+    const auto requestId = requestId_;
+    auto *current = reply_;
+    const auto terminal = terminal_;
+    const auto elapsedMs = elapsed_.isValid() ? elapsed_.elapsed() : 0;
+    const auto httpStatus = current ? current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() : 0;
+    const auto networkError = current ? int(current->error()) : 0;
+    Log::write(phase == Phase::Failed ? Log::Level::Error : Log::Level::Info, "model.request.phase",
+        {{"request_id", requestId}, {"mode", "cloud"}, {"phase", name}, {"elapsed_ms", elapsedMs},
+            {"http_status", httpStatus}, {"network_error", networkError}});
+    emit phaseChanged(name, httpStatus, networkError, elapsedMs);
+    return requestId_ == requestId && reply_ == current && terminal_ == terminal;
+}
+bool OpenAIProvider::reportHeaders(QNetworkReply *current)
+{
+    if (headersReported_ || current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() <= 0) return true;
+    headersReported_ = true;
+    return reportPhase(Phase::ResponseHeaders);
+}
+bool OpenAIProvider::readResponse(QNetworkReply *current)
+{
+    const auto bytes = current->readAll();
+    if (!bytes.isEmpty() && !streamingReported_) {
+        streamingReported_ = true;
+        if (!reportPhase(Phase::Streaming)) return false;
+    }
+    if (!decoder_.feed(bytes)) { fail(decoder_.error()); return false; }
+    return true;
 }
 void OpenAIProvider::cancel()
 {
@@ -183,11 +226,13 @@ void OpenAIProvider::cancel()
 }
 void OpenAIProvider::fail(const QString &code)
 {
+    if (terminal_) return;
     terminal_ = true;
     Log::write(Log::Level::Error, "model.request.failed", {{"request_id", requestId_}, {"mode", "cloud"}, {"code", code},
         {"elapsed_ms", elapsed_.isValid() ? elapsed_.elapsed() : 0},
         {"http_status", reply_ ? reply_->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt() : 0},
         {"network_error", reply_ ? int(reply_->error()) : 0}});
+    if (!reportPhase(Phase::Failed)) return;
     cancel();
     emit failed(code);
 }

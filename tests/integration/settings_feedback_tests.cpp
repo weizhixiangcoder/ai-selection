@@ -1,5 +1,6 @@
 #include "app/controller.h"
 #include "ui/applicationinit.h"
+#include "ui/featuresettings.h"
 #include <DApplication>
 #include <QtTest>
 #include <QFile>
@@ -17,11 +18,195 @@
 #include <QScrollBar>
 #include <QTranslator>
 #include <QScopeGuard>
+#include <QJsonDocument>
+#include <QTemporaryFile>
+#include <cstdio>
+#include <unistd.h>
 
 using namespace Selection;
+class SettingsLogCapture {
+public:
+    SettingsLogCapture()
+    {
+        if (!file_.open()) return;
+        std::fflush(stderr);
+        previous_ = ::dup(STDERR_FILENO);
+        if (previous_ >= 0) ::dup2(file_.handle(), STDERR_FILENO);
+    }
+    ~SettingsLogCapture()
+    {
+        if (previous_ < 0) return;
+        std::fflush(stderr);
+        ::dup2(previous_, STDERR_FILENO);
+        ::close(previous_);
+    }
+    QList<QJsonObject> records()
+    {
+        std::fflush(stderr);
+        file_.seek(0);
+        QList<QJsonObject> records;
+        for (const auto &line : file_.readAll().split('\n')) {
+            const auto record = QJsonDocument::fromJson(line).object();
+            if (record.value("event").toString().startsWith("settings.skills.init.")) records.append(record);
+        }
+        return records;
+    }
+private:
+    QTemporaryFile file_;
+    int previous_ = -1;
+};
 class SettingsFeedbackTests : public QObject {
     Q_OBJECT
 private slots:
+    void skillsPageInitializationIsDeferredAndLogged()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.sync();
+        SettingsLogCapture logs;
+        Controller controller(true);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        auto *navigation = window->findChild<QListWidget *>("settingsNavigation");
+        auto *pages = window->findChild<QStackedWidget *>("settingsStack");
+        QVERIFY(navigation && pages);
+        QTest::qWait(20);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        QVERIFY(logs.records().isEmpty());
+        controller.showSettings(Controller::SettingsPage::Model);
+        QCOMPARE(navigation->currentRow(), 3);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        controller.showSettings();
+        QCOMPARE(navigation->currentRow(), 0);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        QCOMPARE(navigation->currentRow(), 2);
+        QCOMPARE(pages->currentIndex(), 2);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+        auto *features = window->findChild<FeatureSettings *>();
+        QVERIFY(!features->isEnabled());
+        const auto records = logs.records();
+        QCOMPARE(records.size(), 2);
+        QCOMPARE(records.at(0).value("event").toString(), "settings.skills.init.start");
+        QCOMPARE(records.at(1).value("event").toString(), "settings.skills.init.completed");
+        QVERIFY(records.at(1).value("elapsed_ms").isDouble());
+        QVERIFY(records.at(1).value("elapsed_ms").toDouble() >= 0);
+        for (const auto &record : records) {
+            QVERIFY(!record.contains("text") && !record.contains("prompt") && !record.contains("widget_count"));
+        }
+        navigation->setCurrentRow(0);
+        navigation->setCurrentRow(2);
+        QTest::qWait(20);
+        QCOMPARE(window->findChild<FeatureSettings *>(), features);
+        QCOMPARE(logs.records().size(), 2);
+    }
+    void savingBeforeSkillsInitializationInitializesOnce()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("local/model", "synthetic-model");
+        settings.sync();
+        SettingsLogCapture logs;
+        Controller controller(false);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        window->findChild<QLineEdit *>("localModel")->setText("saved-before-skills");
+        window->findChild<QPushButton *>("saveSettings")->click();
+        auto *features = window->findChild<FeatureSettings *>();
+        QVERIFY(features);
+        QCOMPARE(settings.value("local/model").toString(), "saved-before-skills");
+        QVERIFY(!window->isVisible());
+        QCOMPARE(logs.records().size(), 2);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        controller.showSettings(Controller::SettingsPage::Privacy);
+        QTest::qWait(20);
+        QCOMPARE(window->findChild<FeatureSettings *>(), features);
+        QCOMPARE(logs.records().size(), 2);
+    }
+    void enteringPrivacyFirstInitializesOnce()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "local");
+        settings.sync();
+        SettingsLogCapture logs;
+        Controller controller(true);
+        controller.showSettings(Controller::SettingsPage::Privacy);
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        QCOMPARE(window->findChild<QListWidget *>("settingsNavigation")->currentRow(), 4);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+        auto *features = window->findChild<FeatureSettings *>();
+        auto *privacy = window->findChild<QWidget *>("privacySettingsCard");
+        QVERIFY(privacy);
+        QVERIFY(!privacy->isEnabled());
+        QVERIFY(!window->findChild<QWidget *>("skillsPlaceholder"));
+        QCOMPARE(logs.records().size(), 2);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        controller.showSettings(Controller::SettingsPage::Privacy);
+        QTest::qWait(20);
+        QCOMPARE(window->findChild<FeatureSettings *>(), features);
+        QCOMPARE(logs.records().size(), 2);
+    }
+    void missingModelConfigurationTargetsModelPage()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "cloud");
+        settings.sync();
+        Credentials credentials;
+        credentials.save({}, {});
+        Controller controller(false);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        auto *navigation = window->findChild<QListWidget *>("settingsNavigation");
+        QVERIFY(navigation);
+        QTRY_COMPARE(navigation->currentRow(), 3);
+        controller.showSettings();
+        QCOMPARE(navigation->currentRow(), 0);
+    }
+    void closingOverviewDoesNotInitializeSkills()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.sync();
+        Controller controller(true);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        window->findChild<QPushButton *>("cancelSettings")->click();
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        QVERIFY(!window->isVisible());
+    }
     void buttonVisualStates_data()
     {
         QTest::addColumn<bool>("dark");
@@ -69,6 +254,9 @@ private slots:
             QVERIFY(button->isDown());
             const auto pressed = button->grab().toImage();
             QVERIFY2(hovered != pressed, name);
+            if (button->objectName() != "saveSettings")
+                QCOMPARE(pressed.pixelColor(pressed.width() / 2, pressed.height() - 7).rgb(),
+                    button->palette().color(QPalette::Highlight).rgb());
             QTest::mouseRelease(button, Qt::LeftButton, {}, QPoint(-10, -10));
             QCOMPARE(clicked.size(), 0);
             QVERIFY(window->isVisible());
@@ -115,6 +303,8 @@ private slots:
         QVERIFY(save->styleSheet().contains("QPushButton:pressed"));
         QVERIFY(save->styleSheet().contains("QPushButton:disabled"));
         QCOMPARE(navigation->count(), 5);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
         navigation->setCurrentRow(3);
         QCOMPARE(pages->currentIndex(), 3);
         auto *model = window->findChild<QLineEdit *>("localModel");
@@ -172,6 +362,8 @@ private slots:
             if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
         }
         QVERIFY(window);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
         auto *save = window->findChild<QPushButton *>("saveSettings");
         auto *prompt = window->findChild<QPlainTextEdit *>("promptTemplate");
         auto *navigation = window->findChild<QListWidget *>("settingsNavigation");

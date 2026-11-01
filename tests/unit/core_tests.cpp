@@ -1,6 +1,7 @@
 #include "domain/contracts.h"
 #include "ai/ollamaprovider.h"
 #include "ai/openaiprovider.h"
+#include "diagnostics/logging.h"
 #include <QtTest>
 
 using namespace Selection;
@@ -120,6 +121,31 @@ private slots:
         const auto line = QByteArray("{\"message\":{\"content\":\"") + QByteArray(MaximumOutputBytes + 1, 'a') + "\"},\"done\":false}\n";
         QVERIFY(!output.feed(line));
         QCOMPARE(output.error(), "OUTPUT_LIMIT");
+    }
+    void cloudPhaseLoggingIsAllowlistedAndRedacted()
+    {
+        const auto valid = QJsonDocument::fromJson(Log::encode(Log::Level::Info, "model.request.phase", {
+            {"request_id", 42}, {"phase", "response_headers"}, {"http_status", 200}, {"network_error", 0},
+            {"elapsed_ms", 17}, {"url", "https://private.invalid/v1/responses"}, {"model", "private-model"},
+            {"api_key", "private-key"}, {"body", "private-body"}})).object();
+        QCOMPARE(valid.value("phase").toString(), "response_headers");
+        QVERIFY(!valid.contains("url"));
+        QVERIFY(!valid.contains("model"));
+        QVERIFY(!valid.contains("api_key"));
+        QVERIFY(!valid.contains("body"));
+        for (const auto &phase : {"validated", "request_started", "response_headers", "streaming", "completed", "failed"}) {
+            const auto record = QJsonDocument::fromJson(Log::encode(Log::Level::Info, "settings.test.phase", {{"phase", phase}})).object();
+            QCOMPARE(record.value("phase").toString(), QString(phase));
+        }
+        for (const auto &phase : {"preflight", "credentials_verified"}) {
+            const auto record = QJsonDocument::fromJson(Log::encode(Log::Level::Info, "model.request.phase", {{"phase", phase}})).object();
+            QCOMPARE(record.value("phase").toString(), QString(phase));
+        }
+        for (const auto &value : {QJsonValue("cancelled"), QJsonValue("completed\n"), QJsonValue("Completed"),
+            QJsonValue("private-model"), QJsonValue(1), QJsonValue(true), QJsonValue(), QJsonValue(QJsonArray{"failed"})}) {
+            const auto invalid = QJsonDocument::fromJson(Log::encode(Log::Level::Info, "model.request.phase", {{"phase", value}})).object();
+            QVERIFY(!invalid.contains("phase"));
+        }
     }
 };
 QTEST_GUILESS_MAIN(CoreTests)

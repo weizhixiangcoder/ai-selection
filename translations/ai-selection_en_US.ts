@@ -4,6 +4,18 @@
 <context>
     <name>Selection::Controller</name>
     <message>
+        <source>正在加载技能设置…</source>
+        <translation>Loading skill settings…</translation>
+    </message>
+    <message>
+        <source>云端测试阶段：%1 · HTTP %2 · 网络错误 %3 · %4 ms</source>
+        <translation>Cloud test phase: %1 · HTTP %2 · Network error %3 · %4 ms</translation>
+    </message>
+    <message>
+        <source>云端测试失败（%1）；阶段 %2 · HTTP %3 · 网络错误 %4 · %5 ms。检查地址、模型、Key、余额及网络；不会显示服务原始正文。</source>
+        <translation>Cloud test failed (%1); phase %2 · HTTP %3 · Network error %4 · %5 ms. Check the endpoint, model, key, quota, and network. Raw server responses are not displayed.</translation>
+    </message>
+    <message>
         <source>写回前目标已变化，未提交；请重新划词或复制结果。</source>
         <translation>The target changed before writeback; nothing was submitted. Select the text again or copy the result.</translation>
     </message>

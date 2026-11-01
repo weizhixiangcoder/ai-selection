@@ -44,6 +44,8 @@ QByteArray encode(Level severity, const char *event, const QJsonObject &fields)
     static const QSet<QString> numbers = {"request_id", "elapsed_ms", "http_status", "network_error", "exit_code", "exit_status",
         "x11_timestamp", "selection_timestamp", "observed_ms"};
     static const QSet<QString> flags = {"enabled", "known", "locked", "available", "diagnostic", "success", "key_present"};
+    static const QSet<QString> phases = {"preflight", "credentials_verified", "validated", "request_started", "response_headers",
+        "streaming", "completed", "failed"};
     const auto monotonic = std::chrono::duration_cast<std::chrono::milliseconds>(
         std::chrono::steady_clock::now().time_since_epoch()).count();
     QJsonObject record{{"timestamp", QDateTime::currentDateTimeUtc().toString(Qt::ISODateWithMs)}, {"monotonic_ms", double(monotonic)},
@@ -55,6 +57,7 @@ QByteArray encode(Level severity, const char *event, const QJsonObject &fields)
         else if (field.key() == "code" && field.value().isString())
             record.insert(field.key(), codePattern.match(field.value().toString()).hasMatch() ? field.value().toString() : "REDACTED");
         else if (field.key() == "mode" && (field.value() == "local" || field.value() == "cloud")) record.insert(field.key(), field.value());
+        else if (field.key() == "phase" && field.value().isString() && phases.contains(field.value().toString())) record.insert(field.key(), field.value());
         else if (field.key() == "method" && (field.value() == "atspi" || field.value() == "primary" || field.value() == "primary-compat")) record.insert(field.key(), field.value());
     }
     return QJsonDocument(record).toJson(QJsonDocument::Compact) + char(10);

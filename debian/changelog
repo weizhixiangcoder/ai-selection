@@ -1,5 +1,12 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Make ordinary settings actions visibly highlight while pressed, lazily
+    initialize skill controls with first-entry timing, and support targeted
+    settings navigation from the result panel's model settings action.
+  * Expose safe cloud-test phase, HTTP, network-error and elapsed-time
+    diagnostics without logging credentials, endpoints or response bodies;
+    add focused navigation, initialization and provider regressions.
+
   * Add visible hover and pressed states to the settings footer actions and
     preserve the highlighted save-button states when using its custom style.
   * Align the native Qt/DTK settings window with the prototype using five

@@ -9,12 +9,14 @@
 #include <QFileInfo>
 #include <QJsonDocument>
 #include <QLabel>
+#include <QLineEdit>
 #include <QMessageBox>
 #include <QMouseEvent>
 #include <QListWidget>
 #include <QPlainTextEdit>
 #include <QPushButton>
 #include <QToolButton>
+#include <QTranslator>
 #include <QScopeGuard>
 #include <QTcpServer>
 #include <QTcpSocket>
@@ -71,6 +73,82 @@ private:
         return nullptr;
     }
 private slots:
+    void resultModelSettingsTargetsModelPage()
+    {
+        Controller controller(false);
+        controller.snapshot_ = snapshot();
+        controller.session_ = "synthetic-session";
+        controller.generate("问 AI");
+        QVERIFY(controller.result_);
+        auto *settingsButton = button(controller.result_, QStringLiteral("模型设置"));
+        QVERIFY(settingsButton);
+        settingsButton->click();
+        QVERIFY(controller.window_.isVisible());
+        auto *navigation = controller.window_.findChild<QListWidget *>("settingsNavigation");
+        QVERIFY(navigation);
+        QCOMPARE(navigation->currentRow(), 3);
+        QVERIFY(controller.result_);
+        controller.showSettings();
+        QCOMPARE(navigation->currentRow(), 0);
+    }
+    void cloudTestPhaseFeedback()
+    {
+        Controller controller(false);
+        for (const auto &phase : {QString("validated"), QString("request_started"), QString("response_headers"), QString("streaming")}) {
+            QVERIFY(QMetaObject::invokeMethod(&controller.connectionTest_, "phaseChanged", Qt::DirectConnection,
+                Q_ARG(QString, phase), Q_ARG(int, 200), Q_ARG(int, 0), Q_ARG(qint64, 12)));
+            QVERIFY2(controller.modelStatus_->text().contains(phase), qPrintable(phase));
+        }
+        QVERIFY(QMetaObject::invokeMethod(&controller.connectionTest_, "phaseChanged", Qt::DirectConnection,
+            Q_ARG(QString, QString("failed")), Q_ARG(int, 401), Q_ARG(int, 204), Q_ARG(qint64, 25)));
+        emit controller.connectionTest_.failed("AUTH_FAILED");
+        const auto status = controller.modelStatus_->text();
+        QVERIFY(status.contains("AUTH_FAILED"));
+        QVERIFY(status.contains("401"));
+        QVERIFY(status.contains("204"));
+        QVERIFY(status.contains("25"));
+        QVERIFY(status.contains("failed"));
+    }
+    void cloudTestDiagnosticsAreTranslated()
+    {
+        QTranslator translator;
+        QVERIFY(translator.load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+        qApp->installTranslator(&translator);
+        const auto removeTranslator = qScopeGuard([&translator] { qApp->removeTranslator(&translator); });
+        Controller controller(false);
+        QVERIFY(QMetaObject::invokeMethod(&controller.connectionTest_, "phaseChanged", Qt::DirectConnection,
+            Q_ARG(QString, QString("response_headers")), Q_ARG(int, 200), Q_ARG(int, 0), Q_ARG(qint64, 12)));
+        QVERIFY(controller.modelStatus_->text().startsWith("Cloud test phase:"));
+        emit controller.connectionTest_.failed("PROTOCOL_INVALID");
+        QVERIFY(controller.modelStatus_->text().startsWith("Cloud test failed (PROTOCOL_INVALID)"));
+    }
+    void settingsTargetsPreserveDraftAndWritebackGuard()
+    {
+        Controller controller(false);
+        controller.showSettings(Controller::SettingsPage::Model);
+        controller.keyInput_->setText("synthetic-unsaved-key");
+        auto *navigation = controller.window_.findChild<QListWidget *>("settingsNavigation");
+        QCOMPARE(navigation->currentRow(), 3);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        QTRY_VERIFY(controller.window_.findChild<FeatureSettings *>());
+        controller.showSettings(Controller::SettingsPage::Privacy);
+        QCOMPARE(navigation->currentRow(), 4);
+        QCOMPARE(controller.keyInput_->text(), "synthetic-unsaved-key");
+        controller.writeTransaction_ = "synthetic-pending-writeback";
+        controller.showSettings(Controller::SettingsPage::Model);
+        QCOMPARE(navigation->currentRow(), 4);
+        QCOMPARE(controller.keyInput_->text(), "synthetic-unsaved-key");
+        controller.writeTransaction_.clear();
+    }
+    void cancellingUnvisitedSkillsDoesNotInitialize()
+    {
+        Controller controller(false);
+        controller.showSettings();
+        QVERIFY(!controller.window_.findChild<FeatureSettings *>());
+        controller.window_.findChild<QPushButton *>("cancelSettings")->click();
+        QVERIFY(!controller.window_.findChild<FeatureSettings *>());
+        QVERIFY(!controller.window_.isVisible());
+    }
     void wpsLateCapabilitiesPreserveCapture_data()
     {
         QTest::addColumn<QString>("stage");
@@ -713,6 +791,8 @@ private slots:
     {
         QFETCH(bool, writer);
         Controller controller(false);
+        controller.showSettings(Controller::SettingsPage::Privacy);
+        QTRY_VERIFY(controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
         auto selection = writer ? wpsSnapshot() : snapshot();
         selection.insert("selection_id", "synthetic-compatibility");
         selection.insert("capture_method", "primary-compat");
@@ -762,6 +842,9 @@ private slots:
         QTRY_COMPARE(requests_.size(), 4);
         QTRY_VERIFY(!restarted.conversation_.active());
         QCOMPARE(confirmations, 2);
+        restarted.showSettings();
+        restarted.window_.findChild<QListWidget *>("settingsNavigation")->setCurrentRow(4);
+        QTRY_VERIFY(restarted.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
         restarted.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->setChecked(false);
         restarted.window_.findChild<QPushButton *>("saveFeatureSettings")->click();
         QVERIFY(!restarted.preferences_.primaryCompatibilityAcknowledged);
@@ -835,6 +918,8 @@ private slots:
     void compatibilityConsentSaveFailureDoesNotSend()
     {
         Controller controller(false);
+        controller.showSettings(Controller::SettingsPage::Privacy);
+        QTRY_VERIFY(controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
         const auto filename = controller.settings_.fileName();
         QVERIFY(!controller.preferences_.primaryCompatibilityAcknowledged);
         const auto directory = QFileInfo(filename).absolutePath();
@@ -996,6 +1081,9 @@ private slots:
     void featureSettingsSaveAndPrivacyGates()
     {
         Controller controller(false);
+        controller.showSettings();
+        controller.window_.findChild<QListWidget *>("settingsNavigation")->setCurrentRow(2);
+        QTRY_VERIFY(controller.window_.findChild<FeatureSettings *>("featureSettings"));
         auto *features = controller.window_.findChild<FeatureSettings *>("featureSettings");
         QVERIFY(features);
         features->findChild<QPlainTextEdit *>("promptTemplate")->setPlainText("Synthetic saved template");

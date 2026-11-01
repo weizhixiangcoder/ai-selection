@@ -35,19 +35,21 @@ settings_window:
   state: draft_apply_save_cancel_runtime_separation_implemented
   latest_fix:
     date: 2026-11-01
-    issue: settings_footer_buttons_missing_hover_pressed_feedback
-    status: fixed_and_tested
-    files: [src/app/controller.cpp, tests/integration/settings_feedback_tests.cpp]
+    issue: pressed_feedback_lazy_skills_target_page_cloud_test_diagnostics
+    status: implemented_focused_regressions_passed_unrelated_controller_width_failure
+    baseline_commit: 2154612
+    evidence: docs/research/settings-diagnostics-validation-20261101.md
+    files: [src/app/controller.cpp, src/ai/openaiprovider.cpp, tests/integration/settings_feedback_tests.cpp, tests/integration/scope_controller_tests.cpp]
   immediate_actions: [page_save, delete_saved_key, runtime_logging]
   hidden_restore: staged_until_apply_or_save
-  validation: focused_passed_full_desktop_failed_recorded
-  settings_tests: 13_of_13_passed_at_scales_100_150_200
+  validation: focused_passed_full_desktop_has_unrelated_result_skill_width_failure
+  settings_tests: 20_of_20_passed_isolated_offscreen
   translator_cleanup: per_case_explicit_removal_and_destruction_all_three_scales_exit_0
   non_desktop_tests: 11_of_11_passed
-  controller_tests: earlier_55_of_56_width_failure_latest_run_60_second_timeout_no_final_count
+  controller_tests: 75_of_76_passed; unrelated_result_skill_width_assertion_failed
   full_debug_tests: 11_of_12_latest_ATSPI_fixture_initialization_failure_earlier_cancelled_candidate_timeout_preserved
-  design_checks: 57_of_57_passed
-  debian_build: original_command_passed_package_0_1_15_amd64_11_of_11_tests
+  design_checks: 59_of_59_passed
+  debian_build: passed_dpkg_buildpackage_0_1_15_package_tests_11_of_11
   installed: false
   source_archive_refresh: final_documentation_refresh_via_full_no_clean_build_verified_against_worktree
   openspec_cli: unavailable_not_installed_without_confirmation

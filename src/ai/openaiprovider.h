@@ -31,11 +31,16 @@ public:
     void start(const QUrl &endpoint, const QString &model, const QString &key, const QJsonArray &messages);
     void cancel();
 signals:
+    void phaseChanged(QString phase, int httpStatus, int networkError, qint64 elapsedMs);
     void textChanged(const QString &text);
     void completed(const QString &text);
     void failed(const QString &code);
 private:
     void fail(const QString &code);
+    enum class Phase { Validated, RequestStarted, ResponseHeaders, Streaming, Completed, Failed };
+    bool reportPhase(Phase phase);
+    bool reportHeaders(QNetworkReply *current);
+    bool readResponse(QNetworkReply *current);
     QNetworkAccessManager network_;
     QNetworkAccessManager *transport_;
     QNetworkReply *reply_ = nullptr;
@@ -44,6 +49,8 @@ private:
     QElapsedTimer elapsed_;
     qint64 requestId_ = 0;
     bool firstOutput_ = false;
+    bool headersReported_ = false;
+    bool streamingReported_ = false;
     bool terminal_ = true;
 };
 }

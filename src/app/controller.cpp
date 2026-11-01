@@ -14,6 +14,7 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QFileInfo>
+#include <QElapsedTimer>
 #include <QFormLayout>
 #include <QGuiApplication>
 #include <QJsonArray>
@@ -52,6 +53,27 @@ static void place(QWidget *widget, const QPoint &point)
     widget->move(qBound(bounds.left(), point.x(), qMax(bounds.left(), bounds.right() - widget->width() + 1)),
         qBound(bounds.top(), point.y(), qMax(bounds.top(), bounds.bottom() - widget->height() + 1)));
 }
+static void wrapSettingsToggles(QWidget *root)
+{
+    for (auto *control : root->findChildren<QCheckBox *>()) {
+        auto *parentLayout = control->parentWidget()->layout();
+        if (!parentLayout || control->text().isEmpty()) continue;
+        auto *row = new QWidget(control->parentWidget());
+        auto *item = parentLayout->replaceWidget(control, row, Qt::FindDirectChildrenOnly);
+        if (!item) { delete row; continue; }
+        delete item;
+        auto *rowLayout = new QHBoxLayout(row);
+        rowLayout->setContentsMargins(0, 0, 0, 0);
+        auto *label = new QLabel(control->text(), row);
+        label->setWordWrap(true);
+        label->setBuddy(control);
+        label->setProperty("settingsToggleLabel", true);
+        control->setAccessibleName(control->text());
+        control->setText({});
+        rowLayout->addWidget(control, 0, Qt::AlignTop);
+        rowLayout->addWidget(label, 1);
+    }
+}
 Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &selectionBackend, bool uosCompatibilityExperiment)
     : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly), uosCompatibilityExperiment_(uosCompatibilityExperiment), selectionBackend_(selectionBackend)
 {
@@ -61,7 +83,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     window_.setMinimumSize(700, 500);
     auto *central = new QWidget(&window_);
     central->setObjectName("settingsRoot");
-    central->setStyleSheet("QWidget#settingsRoot { background: palette(window); } QFrame#settingsCard { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; } QGroupBox { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; margin-top: 12px; padding: 16px 12px 12px; } QGroupBox::title { subcontrol-origin: margin; left: 14px; padding: 0 5px; } QPushButton { background: palette(button); color: palette(button-text); border: 1px solid palette(midlight); border-radius: 9px; padding: 7px 12px; } QPushButton:hover:enabled { background: palette(light); border-color: palette(highlight); } QPushButton:pressed:enabled { background: palette(mid); border-color: palette(dark); } QPushButton:disabled { color: palette(mid); } QFrame#settingsFooter { border-top: 1px solid palette(midlight); }");
+    central->setStyleSheet("QWidget#settingsRoot { background: palette(window); } QFrame#settingsCard { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; } QGroupBox { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; margin-top: 12px; padding: 16px 12px 12px; } QGroupBox::title { subcontrol-origin: margin; left: 14px; padding: 0 5px; } QPushButton { background: palette(button); color: palette(button-text); border: 1px solid palette(midlight); border-radius: 9px; padding: 7px 12px; } QPushButton:hover:enabled { background: palette(light); border-color: palette(highlight); } QPushButton:pressed:enabled { background: palette(highlight); color: palette(highlighted-text); border-color: palette(highlight); } QPushButton:disabled { color: palette(mid); } QFrame#settingsFooter { border-top: 1px solid palette(midlight); }");
     auto *outer = new QVBoxLayout(central);
     outer->setContentsMargins(0, 0, 0, 0);
     outer->setSpacing(0);
@@ -85,6 +107,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     bodyLayout->setContentsMargins(0, 0, 0, 0);
     bodyLayout->setSpacing(0);
     auto *navigation = new QListWidget(central);
+    settingsNavigation_ = navigation;
     navigation->setObjectName("settingsNavigation");
     navigation->setFixedWidth(190);
     navigation->setWordWrap(true);
@@ -135,9 +158,18 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     auto *skillsLayout = makePage(tr("技能管理"), false);
     auto *modelLayout = makePage(tr("模型配置"));
     auto *privacyLayout = makePage(tr("隐私与数据"));
+    skillsLayout_ = skillsLayout;
+    privacyLayout_ = privacyLayout;
+    skillsPlaceholder_ = new QLabel(tr("正在加载技能设置…"), skillsLayout->parentWidget());
+    skillsPlaceholder_->setObjectName("skillsPlaceholder");
+    skillsLayout->addWidget(skillsPlaceholder_);
     bodyLayout->addWidget(stack, 1);
     outer->addLayout(bodyLayout, 1);
     connect(navigation, &QListWidget::currentRowChanged, stack, &QStackedWidget::setCurrentIndex);
+    connect(navigation, &QListWidget::currentRowChanged, this, [this](int row) {
+        if (row == int(SettingsPage::Skills) || row == int(SettingsPage::Privacy))
+            QTimer::singleShot(0, this, [this] { ensureFeatureSettings(); });
+    });
     navigation->setCurrentRow(0);
     auto *notice = new QLabel(tr("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅支持 DDE/X11，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。"));
     notice->setWordWrap(true);
@@ -295,7 +327,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         cloudKey_ = key;
         keyStatus_->setText(!success ? tr("API Key 配置读取失败（%1）；请重新填写并保存。").arg(credentials_.error())
             : key.isEmpty() ? tr("尚未配置 API Key；请填写后保存。") : tr("已读取 API Key 配置；输入框留空保持原 Key 不变。"));
-        if (key.isEmpty() && settings_.value("ai/mode", "cloud").toString() == "cloud") showSettings();
+        if (key.isEmpty() && settings_.value("ai/mode", "cloud").toString() == "cloud") showSettings(SettingsPage::Model);
     });
     connect(&credentials_, &Credentials::saved, this, [this](bool success) {
         save_->setEnabled(!diagnosticOnly_);
@@ -319,7 +351,13 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     });
     connect(test_, &QPushButton::clicked, this, [this] {
         Log::write(Log::Level::Info, "settings.test.start");
+        cloudTestPhase_ = "preflight";
+        cloudTestHttpStatus_ = 0;
+        cloudTestNetworkError_ = 0;
+        cloudTestElapsedMs_ = 0;
+        Log::write(Log::Level::Info, "settings.test.phase", {{"phase", cloudTestPhase_}});
         if (diagnosticOnly_ || uosCompatibilityExperiment_) {
+            Log::write(Log::Level::Error, "settings.test.rejected", {{"code", "DIAGNOSTIC_MODE"}});
             modelStatus_->setText(tr("诊断模式禁止模型请求。"));
             return;
         }
@@ -332,10 +370,23 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
             modelStatus_->setText(tr("请先填写并保存 API Key。")); return;
         }
         connectionTest_.cancel();
+        cloudTestPhase_ = "credentials_verified";
+        Log::write(Log::Level::Info, "settings.test.phase", {{"phase", cloudTestPhase_}});
         modelStatus_->setText(tr("正在测试云端连接…"));
         connectionTest_.start(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()),
             settings_.value("cloud/model", "gpt-5-mini").toString(), cloudKey_,
             {QJsonObject{{"role", "user"}, {"content", "Reply with OK."}}});
+    });
+    connect(&connectionTest_, &OpenAIProvider::phaseChanged, this,
+        [this](const QString &phase, int httpStatus, int networkError, qint64 elapsedMs) {
+        cloudTestPhase_ = phase;
+        cloudTestHttpStatus_ = httpStatus;
+        cloudTestNetworkError_ = networkError;
+        cloudTestElapsedMs_ = elapsedMs;
+        Log::write(Log::Level::Info, "settings.test.phase", {{"phase", phase}, {"http_status", httpStatus},
+            {"network_error", networkError}, {"elapsed_ms", elapsedMs}});
+        modelStatus_->setText(tr("云端测试阶段：%1 · HTTP %2 · 网络错误 %3 · %4 ms")
+            .arg(phase).arg(httpStatus).arg(networkError).arg(elapsedMs));
     });
     connect(&connectionTest_, &OpenAIProvider::completed, this, [this] {
         Log::write(Log::Level::Info, "settings.test.completed");
@@ -343,7 +394,8 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     });
     connect(&connectionTest_, &OpenAIProvider::failed, this, [this](const QString &code) {
         Log::write(Log::Level::Error, "settings.test.failed", {{"code", code}});
-        modelStatus_->setText(tr("云端测试失败（%1）；检查地址、模型、Key、余额及网络。不会显示服务原始正文。").arg(code));
+        modelStatus_->setText(tr("云端测试失败（%1）；阶段 %2 · HTTP %3 · 网络错误 %4 · %5 ms。检查地址、模型、Key、余额及网络；不会显示服务原始正文。")
+            .arg(code, cloudTestPhase_).arg(cloudTestHttpStatus_).arg(cloudTestNetworkError_).arg(cloudTestElapsedMs_));
     });
     if (!diagnosticOnly_) QTimer::singleShot(0, this, [this] {
         credentials_.load(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()).toString());
@@ -362,40 +414,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         delete item;
     });
     privacyLayout->addWidget(restore);
-    auto *features = new FeatureSettings(preferences_, central);
-    features->setEnabled(!diagnosticOnly_);
-    skillsLayout->addWidget(features);
-    auto *privacyCard = features->findChild<QWidget *>("privacySettingsCard");
-    privacyLayout->insertWidget(1, privacyCard);
-    privacyCard->setEnabled(!diagnosticOnly_);
-    features->findChild<QPushButton *>("saveFeatureSettings")->setToolTip(tr("立即保存技能和隐私设置；取消不会撤销。"));
     for (auto *pageLayout : {layout, wakeLayout, skillsLayout, modelLayout, privacyLayout}) pageLayout->addStretch();
-    connect(features, &FeatureSettings::saveRequested, this, [this, features] {
-        const auto next = features->preferences();
-        const auto error = next.validate();
-        if (!error.isEmpty()) {
-            status_->setText(tr("未保存划词设置（%1）：默认菜单须恰好 4 项且不重复；模板须为 1–4000 字符。").arg(error));
-            features->showFeedback(status_->text());
-            return;
-        }
-        dismiss();
-        QVariantMap previousValues;
-        for (const auto &key : settings_.allKeys()) previousValues.insert(key, settings_.value(key));
-        QSettings destination(settings_.fileName(), settings_.format());
-        if (!next.save(destination)) {
-            for (const auto &key : settings_.allKeys()) if (!previousValues.contains(key)) settings_.remove(key);
-            for (auto entry = previousValues.begin(); entry != previousValues.end(); ++entry) settings_.setValue(entry.key(), entry.value());
-            status_->setText(tr("保存划词功能设置失败。"));
-            features->showFeedback(status_->text());
-            settingsFeedback_->setText(status_->text());
-            return;
-        }
-        preferences_ = next;
-        updatePolicy();
-        status_->setText(tr("划词功能设置已保存，下次划词生效。"));
-        features->showFeedback(status_->text());
-        settingsFeedback_->setText(status_->text());
-    });
     auto *logLevel = new QComboBox(central);
     logLevel->setToolTip(tr("立即调整本次运行的日志等级，不随取消恢复。"));
     logLevel->setObjectName("diagnosticLogLevel");
@@ -441,24 +460,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     connect(applySettings, &QPushButton::clicked, this, [this] { saveSettingsDraft(false); });
     connect(saveSettings, &QPushButton::clicked, this, [this] { saveSettingsDraft(true); });
     window_.setCentralWidget(central);
-    for (auto *control : central->findChildren<QCheckBox *>()) {
-        auto *parentLayout = control->parentWidget()->layout();
-        if (!parentLayout || control->text().isEmpty()) continue;
-        auto *row = new QWidget(control->parentWidget());
-        auto *item = parentLayout->replaceWidget(control, row, Qt::FindDirectChildrenOnly);
-        if (!item) { delete row; continue; }
-        delete item;
-        auto *rowLayout = new QHBoxLayout(row);
-        rowLayout->setContentsMargins(0, 0, 0, 0);
-        auto *label = new QLabel(control->text(), row);
-        label->setWordWrap(true);
-        label->setBuddy(control);
-        label->setProperty("settingsToggleLabel", true);
-        control->setAccessibleName(control->text());
-        control->setText({});
-        rowLayout->addWidget(control, 0, Qt::AlignTop);
-        rowLayout->addWidget(label, 1);
-    }
+    wrapSettingsToggles(central);
     qApp->installEventFilter(this);
     connect(&provider_, &OllamaProvider::textChanged, this, [this](const QString &text) {
         if (result_ && conversation_.active()) result_->updateText(text);
@@ -485,7 +487,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
         auto *tray = new QSystemTrayIcon(QIcon::fromTheme("preferences-system"), this);
         auto *trayMenu = new QMenu(&window_);
-        trayMenu->addAction(tr("设置"), this, &Controller::showSettings);
+        trayMenu->addAction(tr("设置"), this, [this] { showSettings(); });
         trayMenu->addAction(tr("恢复当前结果"), this, &Controller::restoreResult);
         trayMenu->addAction(tr("关闭划词"), this, [this] {
             captureEnabled_ = false;
@@ -529,13 +531,60 @@ Controller::~Controller()
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("Shutdown", generation_));
     if (!agent_.waitForFinished(1500)) { agent_.kill(); agent_.waitForFinished(1500); }
 }
-void Controller::showSettings()
+void Controller::showSettings(SettingsPage page)
 {
     if (!writeTransaction_.isEmpty()) return;
+    settingsNavigation_->setCurrentRow(int(page));
     Log::write(Log::Level::Debug, "settings.open");
     window_.show();
     window_.raise();
     window_.activateWindow();
+}
+FeatureSettings *Controller::ensureFeatureSettings()
+{
+    if (featureSettings_) return featureSettings_;
+    QElapsedTimer elapsed;
+    elapsed.start();
+    Log::write(Log::Level::Info, "settings.skills.init.start");
+    auto *features = new FeatureSettings(preferences_, skillsLayout_->parentWidget());
+    features->setEnabled(!diagnosticOnly_);
+    featureSettings_ = features;
+    if (skillsPlaceholder_) delete skillsPlaceholder_;
+    skillsLayout_->insertWidget(1, features);
+    auto *privacyCard = features->findChild<QWidget *>("privacySettingsCard");
+    privacyLayout_->insertWidget(1, privacyCard);
+    privacyCard->setEnabled(!diagnosticOnly_);
+    features->findChild<QPushButton *>("saveFeatureSettings")->setToolTip(tr("立即保存技能和隐私设置；取消不会撤销。"));
+    connect(features, &FeatureSettings::saveRequested, this, [this, features] {
+        const auto next = features->preferences();
+        const auto error = next.validate();
+        if (!error.isEmpty()) {
+            status_->setText(tr("未保存划词设置（%1）：默认菜单须恰好 4 项且不重复；模板须为 1–4000 字符。").arg(error));
+            features->showFeedback(status_->text());
+            return;
+        }
+        dismiss();
+        QVariantMap previousValues;
+        for (const auto &key : settings_.allKeys()) previousValues.insert(key, settings_.value(key));
+        QSettings destination(settings_.fileName(), settings_.format());
+        if (!next.save(destination)) {
+            for (const auto &key : settings_.allKeys()) if (!previousValues.contains(key)) settings_.remove(key);
+            for (auto entry = previousValues.begin(); entry != previousValues.end(); ++entry) settings_.setValue(entry.key(), entry.value());
+            status_->setText(tr("保存划词功能设置失败。"));
+            features->showFeedback(status_->text());
+            settingsFeedback_->setText(status_->text());
+            return;
+        }
+        preferences_ = next;
+        updatePolicy();
+        status_->setText(tr("划词功能设置已保存，下次划词生效。"));
+        features->showFeedback(status_->text());
+        settingsFeedback_->setText(status_->text());
+    });
+    wrapSettingsToggles(features);
+    wrapSettingsToggles(privacyCard);
+    Log::write(Log::Level::Info, "settings.skills.init.completed", {{"elapsed_ms", elapsed.elapsed()}});
+    return features;
 }
 void Controller::restoreResult()
 {
@@ -843,7 +892,7 @@ void Controller::generate(const QString &skill)
         conversation_.cancel();
         if (result_) result_->fail(tr("已停止生成，部分结果不可复制；可以重试或继续提问。"), conversation_.canRegenerate());
     });
-    connect(panel, &ResultPanel::settingsRequested, this, &Controller::showSettings);
+    connect(panel, &ResultPanel::settingsRequested, this, [this] { showSettings(SettingsPage::Model); });
     connect(panel, &ResultPanel::dismissRequested, this, [this] { dismiss(); });
     place(panel, QCursor::pos());
     panel->show();
@@ -875,7 +924,7 @@ void Controller::request(const QString &skill, const QString &question, bool reg
                 return;
             }
             preferences_.primaryCompatibilityAcknowledged = true;
-            if (auto *features = window_.findChild<FeatureSettings *>()) features->setCompatibilityAcknowledged(true);
+            ensureFeatureSettings()->setCompatibilityAcknowledged(true);
         }
     }
     const auto original = snapshot_.value("text").toString();
@@ -1138,7 +1187,7 @@ void Controller::resetSettingsDraft()
     fcitxWriteback_->setChecked(writebackEnabled_);
     autostart_->setChecked(autostartEnabled());
     language_->setCurrentIndex(qMax(0, language_->findData(settings_.value("ui/language", "system"))));
-    if (auto *features = window_.findChild<FeatureSettings *>()) {
+    if (auto *features = featureSettings_.data()) {
         features->setPreferences(preferences_);
         features->showFeedback({});
     }
@@ -1151,7 +1200,7 @@ void Controller::saveSettingsDraft(bool closeAfterSave)
         settingsFeedback_->setText(tr("诊断模式不能保存设置。"));
         return;
     }
-    auto *features = window_.findChild<FeatureSettings *>();
+    auto *features = ensureFeatureSettings();
     pendingPreferences_ = features->preferences();
     const auto error = pendingPreferences_.validate();
     if (!error.isEmpty()) {

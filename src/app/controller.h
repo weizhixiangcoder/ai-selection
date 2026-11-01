@@ -22,16 +22,20 @@ class QPlainTextEdit;
 class QPushButton;
 class QListWidget;
 class QComboBox;
+class QVBoxLayout;
 namespace Selection {
+class FeatureSettings;
 class Controller : public QObject {
     Q_OBJECT
 public:
+    enum class SettingsPage { Overview = 0, WakeCompatibility = 1, Skills = 2, Model = 3, Privacy = 4 };
     explicit Controller(bool diagnosticOnly, QObject *parent = nullptr, const QString &selectionBackend = "x11", bool uosCompatibilityExperiment = false);
     ~Controller() override;
-    void showSettings();
+    void showSettings(SettingsPage page = SettingsPage::Overview);
     void setLogLevel(Log::Level level);
 private:
     friend class ScopeTests;
+    FeatureSettings *ensureFeatureSettings();
     void startAgent();
     void message(const QJsonObject &message);
     void updatePolicy();
@@ -55,6 +59,11 @@ private:
     QSettings settings_;
     FeaturePreferences preferences_;
     Dtk::Widget::DMainWindow window_;
+    QListWidget *settingsNavigation_ = nullptr;
+    QVBoxLayout *skillsLayout_ = nullptr;
+    QVBoxLayout *privacyLayout_ = nullptr;
+    QPointer<FeatureSettings> featureSettings_;
+    QPointer<QWidget> skillsPlaceholder_;
     QCheckBox *enabled_ = nullptr;
     QCheckBox *fcitxWriteback_ = nullptr;
     QLineEdit *endpoint_ = nullptr;
@@ -68,6 +77,10 @@ private:
     QLabel *settingsFeedback_ = nullptr;
     QPushButton *save_ = nullptr;
     QPushButton *test_ = nullptr;
+    QString cloudTestPhase_;
+    int cloudTestHttpStatus_ = 0;
+    int cloudTestNetworkError_ = 0;
+    qint64 cloudTestElapsedMs_ = 0;
     Credentials credentials_;
     QString cloudKey_;
     QString pendingKey_;
