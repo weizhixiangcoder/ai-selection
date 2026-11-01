@@ -22,6 +22,68 @@ using namespace Selection;
 class SettingsFeedbackTests : public QObject {
     Q_OBJECT
 private slots:
+    void buttonVisualStates_data()
+    {
+        QTest::addColumn<bool>("dark");
+        QTest::newRow("light") << false;
+        QTest::newRow("dark") << true;
+    }
+    void buttonVisualStates()
+    {
+        QFETCH(bool, dark);
+        const auto originalPalette = qApp->palette();
+        const auto restorePalette = qScopeGuard([originalPalette] { qApp->setPalette(originalPalette); });
+        if (dark) {
+            auto palette = originalPalette;
+            palette.setColor(QPalette::Window, QColor("#22242a"));
+            palette.setColor(QPalette::Button, QColor("#353842"));
+            palette.setColor(QPalette::ButtonText, QColor("#e8e9ef"));
+            palette.setColor(QPalette::Light, QColor("#454955"));
+            palette.setColor(QPalette::Mid, QColor("#292c34"));
+            qApp->setPalette(palette);
+        }
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.sync();
+        Controller controller(false);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        for (const auto *name : {"cancelSettings", "applySettings", "saveSettings"}) {
+            auto *button = window->findChild<QPushButton *>(name);
+            QVERIFY(button && button->isEnabled());
+            button->setFocusPolicy(Qt::NoFocus);
+            QSignalSpy clicked(button, &QPushButton::clicked);
+            QTest::mouseMove(window, QPoint(10, 100));
+            QTRY_VERIFY(!button->underMouse());
+            const auto normal = button->grab().toImage();
+            QTest::mouseMove(button, button->rect().center());
+            QTRY_VERIFY(button->underMouse());
+            const auto hovered = button->grab().toImage();
+            QVERIFY2(normal != hovered, name);
+            QTest::mousePress(button, Qt::LeftButton, {}, button->rect().center());
+            QVERIFY(button->isDown());
+            const auto pressed = button->grab().toImage();
+            QVERIFY2(hovered != pressed, name);
+            QTest::mouseRelease(button, Qt::LeftButton, {}, QPoint(-10, -10));
+            QCOMPARE(clicked.size(), 0);
+            QVERIFY(window->isVisible());
+            button->setEnabled(false);
+            QTest::mouseMove(window, QPoint(10, 100));
+            QTRY_VERIFY(!button->underMouse());
+            const auto disabled = button->grab().toImage();
+            QTest::mouseMove(button, button->rect().center());
+            QTRY_VERIFY(button->underMouse());
+            QVERIFY2(normal != disabled, name);
+            QCOMPARE(button->grab().toImage(), disabled);
+            QTest::mouseClick(button, Qt::LeftButton);
+            QCOMPARE(clicked.size(), 0);
+        }
+    }
     void navigationAndDraftActions()
     {
         QSettings settings("internal.ai-selection", "ai-selection-dev");
@@ -44,6 +106,14 @@ private slots:
         auto *save = window->findChild<QPushButton *>("saveSettings");
         auto *cancel = window->findChild<QPushButton *>("cancelSettings");
         QVERIFY(navigation && pages && apply && save && cancel);
+        const auto settingsRoot = window->findChild<QWidget *>("settingsRoot");
+        QVERIFY(settingsRoot);
+        QVERIFY(settingsRoot->styleSheet().contains("QPushButton:hover"));
+        QVERIFY(settingsRoot->styleSheet().contains("QPushButton:pressed"));
+        QVERIFY(settingsRoot->styleSheet().contains("QPushButton:disabled"));
+        QVERIFY(save->styleSheet().contains("QPushButton:hover"));
+        QVERIFY(save->styleSheet().contains("QPushButton:pressed"));
+        QVERIFY(save->styleSheet().contains("QPushButton:disabled"));
         QCOMPARE(navigation->count(), 5);
         navigation->setCurrentRow(3);
         QCOMPARE(pages->currentIndex(), 3);

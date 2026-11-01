@@ -61,7 +61,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     window_.setMinimumSize(700, 500);
     auto *central = new QWidget(&window_);
     central->setObjectName("settingsRoot");
-    central->setStyleSheet("QWidget#settingsRoot { background: palette(window); } QFrame#settingsCard { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; } QGroupBox { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; margin-top: 12px; padding: 16px 12px 12px; } QGroupBox::title { subcontrol-origin: margin; left: 14px; padding: 0 5px; } QPushButton { background: palette(button); color: palette(button-text); border: 1px solid palette(midlight); border-radius: 9px; padding: 7px 12px; } QPushButton:disabled { color: palette(mid); } QFrame#settingsFooter { border-top: 1px solid palette(midlight); }");
+    central->setStyleSheet("QWidget#settingsRoot { background: palette(window); } QFrame#settingsCard { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; } QGroupBox { background: palette(base); border: 1px solid palette(midlight); border-radius: 14px; margin-top: 12px; padding: 16px 12px 12px; } QGroupBox::title { subcontrol-origin: margin; left: 14px; padding: 0 5px; } QPushButton { background: palette(button); color: palette(button-text); border: 1px solid palette(midlight); border-radius: 9px; padding: 7px 12px; } QPushButton:hover:enabled { background: palette(light); border-color: palette(highlight); } QPushButton:pressed:enabled { background: palette(mid); border-color: palette(dark); } QPushButton:disabled { color: palette(mid); } QFrame#settingsFooter { border-top: 1px solid palette(midlight); }");
     auto *outer = new QVBoxLayout(central);
     outer->setContentsMargins(0, 0, 0, 0);
     outer->setSpacing(0);
@@ -435,7 +435,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     footerLayout->addWidget(cancelSettings);
     footerLayout->addWidget(applySettings);
     footerLayout->addWidget(saveSettings);
-    saveSettings->setStyleSheet("QPushButton { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #5b73ff, stop:1 #783dff); color: white; border-radius: 9px; padding: 8px 18px; }");
+    saveSettings->setStyleSheet("QPushButton { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #5b73ff, stop:1 #783dff); color: white; border-radius: 9px; padding: 8px 18px; } QPushButton:hover:enabled { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #6c82ff, stop:1 #8d5fff); } QPushButton:pressed:enabled { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #4a5fd6, stop:1 #642fc5); } QPushButton:disabled { background: palette(midlight); color: palette(mid); border-color: palette(midlight); }");
     outer->addWidget(footer);
     connect(cancelSettings, &QPushButton::clicked, this, [this] { resetSettingsDraft(); window_.hide(); });
     connect(applySettings, &QPushButton::clicked, this, [this] { saveSettingsDraft(false); });

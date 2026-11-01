@@ -33,6 +33,11 @@ settings_window:
   contract: D24_R40_ADR034_T41
   pages: [overview, wake_compatibility, skills, models, privacy_data]
   state: draft_apply_save_cancel_runtime_separation_implemented
+  latest_fix:
+    date: 2026-11-01
+    issue: settings_footer_buttons_missing_hover_pressed_feedback
+    status: fixed_and_tested
+    files: [src/app/controller.cpp, tests/integration/settings_feedback_tests.cpp]
   immediate_actions: [page_save, delete_saved_key, runtime_logging]
   hidden_restore: staged_until_apply_or_save
   validation: focused_passed_full_desktop_failed_recorded

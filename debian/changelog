@@ -1,5 +1,7 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Add visible hover and pressed states to the settings footer actions and
+    preserve the highlighted save-button states when using its custom style.
   * Align the native Qt/DTK settings window with the prototype using five
     navigation pages, scrollable content, grouped controls and a fixed footer.
   * Add discard, apply and save-and-close actions with validation, separate
