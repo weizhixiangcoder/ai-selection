@@ -67,12 +67,14 @@ private:
     Foreground pressed_;
     FcitxWriter fcitxWriter_;
     Foreground writeSource_;
+    Foreground writeHost_;
     QString writeSelection_;
     QString writeTransaction_;
     QString writeText_;
     qint64 writeDeadline_ = 0;
     bool fcitxEnabled_ = true;
     bool fcitxDispatched_ = false;
+    bool writeCompatibility_ = false;
     qint64 pressedAt_ = 0;
     qint64 captureDeadline_ = 0;
     int horizontal_ = 0;

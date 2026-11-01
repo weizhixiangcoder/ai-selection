@@ -102,3 +102,12 @@ LEASE_INVALID
 继续开发前仍需产品明确接受以下风险：Fcitx `surroundingText` 在当前 WPS 场景不可依赖时，旧文档选区变化可能无法被发现；`COMMIT_SENT` 不是宿主 `Applied`；无选区时可能插入 caret；结果未知时不能自动重试。
 
 若继续采用严格需求口径，下一步不是直接解除 `read_only` 门禁，而是寻找 WPS 专用宿主事务/文档接口，至少取得文档对象身份、选区范围、版本、只读状态、提交确认和失败结果。若接受 UOS 风格非原子语义，则应另立 WPS 专用兼容能力、风险提示、默认确认和失败提示，不能将按钮命名为认证“替换”。
+
+
+## 6. 源码 0.1.15 安装版取词链路复核（2026-11-01）
+
+使用 `dpkg-buildpackage -us -uc -j8` 生成并通过正常 Polkit 安装 `ai-selection 0.1.15` 后，在已打开的 WPS Writer 临时文档中运行安装版 `/usr/bin/ai-selection --background --debug`。真实日志依次出现 `WPS_WRITER_PRIMARY`、`PRIMARY_FRESH`、`capture.ready`、`selection.ready`，并报告 `writeback.capability available=true`；这证明源码安装版已能完成 WPS Writer 的只读取词、候选固定和兼容写回能力协商。
+
+本轮自动化没有形成可信的“结果面板→确认→FcitxCommit→WPS可见替换”证据：第一次坐标落在空白行，第二次 WPS PRIMARY 更新晚于固定1200ms截止，后续自动化因 WPS 窗口焦点/键名环境不稳定未点击到入口。故安装版 UI 写回仍记为 **NOT VERIFIED**，不把 `writeback.capability` 或合成 Controller 测试替代真实写回验收。临时文档未保存，未使用云端 Key；保留截图与日志路径：`/tmp/ai-selection-wps-full-menu-20261101.png`、`/tmp/ai-selection-wps-live-20261101.jsonl`。
+
+另：`dpkg-query -W ai-selection` 显示系统版本为 `0.1.15`，安装文件与构建暂存文件的 GUI/Agent SHA-256 一致。

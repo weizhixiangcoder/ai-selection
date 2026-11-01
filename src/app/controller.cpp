@@ -165,10 +165,36 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     wakeLayout->insertWidget(1, wakeNotice);
     writeTimeout_.setSingleShot(true);
     connect(&writeTimeout_, &QTimer::timeout, this, [this] {
+        if (!writeTransaction_.isEmpty())
+            finishWriteback(tr("写回结果无法确认，请检查原应用；不会自动重试。"));
+    });
+    writeDispatch_.setSingleShot(true);
+    connect(&writeDispatch_, &QTimer::timeout, this, [this] {
         if (writeTransaction_.isEmpty()) return;
-        writeTransaction_.clear();
-        fcitxAvailable_ = false;
-        if (result_) result_->writebackFinished(tr("写回结果无法确认，请检查原应用；不会自动重试。"));
+        const auto transaction = writeTransaction_;
+        const auto text = pendingWriteText_;
+        const auto selection = pendingWriteSelection_;
+        const auto session = pendingWriteSession_;
+        pendingWriteText_.clear();
+        pendingWriteSelection_.clear();
+        pendingWriteSession_.clear();
+        const bool valid = result_ && channel_ && channel_->isOpen() && !generation_.isEmpty() && fcitxAvailable_
+            && session == session_ && selection == snapshot_.value("selection_id")
+            && effectiveSelection_ == snapshot_.value("text").toString()
+            && !text.isEmpty() && text.toUtf8().size() <= MaximumOutputBytes;
+        if (!valid) {
+            if (channel_ && !generation_.isEmpty()) channel_->send(envelope("CancelFcitx", generation_,
+                {{"session_generation", session}, {"selection_id", selection}}));
+            finishWriteback(tr("写回条件已失效或连接不可用，未提交；请重新划词或复制结果。"));
+            return;
+        }
+        writeDispatched_ = true;
+        if (!channel_->send(envelope("FcitxCommit", generation_, {{"transaction_id", transaction},
+            {"session_generation", session}, {"selection_id", selection}, {"text", text}}))) {
+            finishWriteback(tr("写回结果无法确认，请检查原应用；不会自动重试。"));
+            return;
+        }
+        writeTimeout_.start(4000);
     });
     auto *form = new QFormLayout;
     auto *language = new QComboBox;
@@ -484,7 +510,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         Log::write(stopping_ ? Log::Level::Info : Log::Level::Error, "agent.exited", {{"exit_code", exitCode}, {"exit_status", int(exitStatus)}});
         if (stopping_) return;
         handshake_.stop();
-        dismiss();
+        agentUnavailable();
         generation_.clear();
         captureEnabled_ = false;
         enabled_->setChecked(false);
@@ -503,9 +529,17 @@ Controller::~Controller()
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("Shutdown", generation_));
     if (!agent_.waitForFinished(1500)) { agent_.kill(); agent_.waitForFinished(1500); }
 }
-void Controller::showSettings() { Log::write(Log::Level::Debug, "settings.open"); window_.show(); window_.raise(); window_.activateWindow(); }
+void Controller::showSettings()
+{
+    if (!writeTransaction_.isEmpty()) return;
+    Log::write(Log::Level::Debug, "settings.open");
+    window_.show();
+    window_.raise();
+    window_.activateWindow();
+}
 void Controller::restoreResult()
 {
+    if (!writeTransaction_.isEmpty()) return;
     if (!result_ || snapshot_.isEmpty()) { status_->setText(tr("没有可恢复的当前结果，请重新划词。")); return; }
     if (!result_->isVisible() || result_->isMinimized()) result_->showNormal();
     if (!QGuiApplication::screenAt(result_->frameGeometry().center())) place(result_, QCursor::pos());
@@ -553,6 +587,7 @@ void Controller::startAgent()
     });
     agent_.setStandardOutputFile(QProcess::nullDevice());
     agent_.setProcessChannelMode(QProcess::ForwardedErrorChannel);
+    agentUnavailableHandled_ = false;
     connect(&agent_, &QProcess::started, this, [this, childDescriptor] {
         Log::write(Log::Level::Info, "agent.started");
         close(childDescriptor);
@@ -566,7 +601,7 @@ void Controller::startAgent()
     connect(channel_, &Channel::messageReceived, this, &Controller::message);
     connect(channel_, &Channel::failed, this, [this](const QString &code) {
         if (stopping_) return;
-        dismiss();
+        agentUnavailable();
         status_->setText(code);
         captureEnabled_ = false;
         enabled_->setChecked(false);
@@ -593,6 +628,7 @@ void Controller::message(const QJsonObject &message)
     if (type == "Candidate") {
         Log::write(Log::Level::Debug, "selection.candidate");
         if (payload.value("session_generation").toString() == session_) {
+            writebackCapabilityClosed_ = true;
             fcitxAvailable_ = false;
             if (result_) result_->setWritebackAvailable(false);
             if (!result_) dismiss(false);
@@ -608,21 +644,23 @@ void Controller::message(const QJsonObject &message)
         anchor(payload);
         Log::write(Log::Level::Debug, "selection.ready");
     } else if (type == "FcitxCapability") {
-        if (payload.value("session_generation").toString() == session_
+        if (!writebackCapabilityClosed_
+            && payload.value("session_generation").toString() == session_
             && payload.value("selection_id") == snapshot_.value("selection_id")) {
-            fcitxAvailable_ = !uosCompatibilityExperiment_ && !snapshot_.value("read_only").toBool()
+            const bool compatibility = payload.value("compatibility").toBool()
+                && snapshot_.value("capture_route").toString() == "wps-writer-primary";
+            fcitxCompatibility_ = compatibility;
+            fcitxAvailable_ = !uosCompatibilityExperiment_
+                && (!snapshot_.value("read_only").toBool() || compatibility)
                 && payload.value("available").toBool() && writebackEnabled_;
             if (result_) result_->setWritebackAvailable(fcitxAvailable_ && (effectiveSelection_.isEmpty()
                 || effectiveSelection_ == snapshot_.value("text").toString()));
         }
     } else if (type == "FcitxOutcome") {
         if (!writeTransaction_.isEmpty() && payload.value("transaction_id").toString() == writeTransaction_) {
-            writeTimeout_.stop();
-            writeTransaction_.clear();
-            fcitxAvailable_ = false;
             const auto code = payload.value("code").toString();
             Log::write(Log::Level::Info, "writeback.result", {{"code", code}});
-            if (result_) result_->writebackFinished(code == "COMMIT_SENT"
+            finishWriteback(code == "COMMIT_SENT"
                 ? tr("已通过Fcitx提交，请检查原输入框；应用可能替换选区或插入，不代表编辑成功确认。")
                 : code == "OUTCOME_UNKNOWN" ? tr("写回结果无法确认，请检查原应用；不会自动重试。")
                 : tr("未提交写回（%1），请重新划词或复制结果。").arg(code));
@@ -632,6 +670,7 @@ void Controller::message(const QJsonObject &message)
             Log::write(Log::Level::Debug, "selection.rejected", {{"code", payload.value("error")}});
             pendingCandidate_.clear();
             pendingCaptureRoute_.clear();
+            writebackCapabilityClosed_ = true;
             status_->setText(tr("本次未获得安全可读选区（%1）").arg(payload.value("error").toString()));
             if (payload.value("error").toString() == "SELECTION_TOO_LONG")
                 QToolTip::showText(QCursor::pos(), tr("选区超过 20000 字符或安全读取上限，请缩小选区。"), nullptr, {}, 3500);
@@ -663,8 +702,14 @@ void Controller::message(const QJsonObject &message)
         }
     } else if (type == "TargetInvalidated" || type == "OutsideClick") {
         if (payload.value("session_generation").toString() == session_) {
+            writebackCapabilityClosed_ = true;
             fcitxAvailable_ = false;
             if (result_) result_->setWritebackAvailable(false);
+            if (!writeTransaction_.isEmpty() && !writeDispatched_) {
+                if (channel_ && !generation_.isEmpty()) channel_->send(envelope("CancelFcitx", generation_,
+                    {{"session_generation", session_}, {"selection_id", snapshot_.value("selection_id")}}));
+                finishWriteback(tr("写回前目标已变化，未提交；请重新划词或复制结果。"));
+            }
             pendingCandidate_.clear();
             pendingCaptureRoute_.clear();
             if (!result_) dismiss(false);
@@ -693,8 +738,16 @@ void Controller::dismiss(bool cancelCapture)
     if (channel_ && !generation_.isEmpty() && !snapshot_.isEmpty())
         channel_->send(envelope("CancelFcitx", generation_, {{"session_generation", session_},
             {"selection_id", snapshot_.value("selection_id")}}));
+    writebackCapabilityClosed_ = true;
+    writebackTerminal_ = false;
+    writeDispatch_.stop();
     writeTimeout_.stop();
     writeTransaction_.clear();
+    writeDispatched_ = false;
+    fcitxCompatibility_ = false;
+    pendingWriteText_.clear();
+    pendingWriteSelection_.clear();
+    pendingWriteSession_.clear();
     fcitxAvailable_ = false;
     if (cancelCapture && channel_ && !generation_.isEmpty() && !pendingCandidate_.isEmpty())
         channel_->send(envelope("CancelRead", generation_, {{"candidate_id", pendingCandidate_}, {"session_generation", session_}}));
@@ -716,6 +769,8 @@ void Controller::dismiss(bool cancelCapture)
 void Controller::anchor(const QJsonObject &snapshot)
 {
     dismiss(false);
+    writebackCapabilityClosed_ = false;
+    writebackTerminal_ = false;
     snapshot_ = snapshot;
     auto *button = new SelectionAnchor;
     button->setWindowFlags(Qt::Tool | Qt::FramelessWindowHint | Qt::WindowDoesNotAcceptFocus);
@@ -883,7 +938,10 @@ void Controller::request(const QString &skill, const QString &question, bool reg
 }
 void Controller::writeback(const QString &text)
 {
-    if (!result_ || diagnosticOnly_ || uosCompatibilityExperiment_ || snapshot_.value("read_only").toBool()
+    const bool compatibility = fcitxCompatibility_
+        && snapshot_.value("capture_route").toString() == "wps-writer-primary";
+    if (!result_ || diagnosticOnly_ || uosCompatibilityExperiment_
+        || (snapshot_.value("read_only").toBool() && !compatibility)
         || !fcitxAvailable_ || !writebackEnabled_
         || !writeTransaction_.isEmpty() || conversation_.active() || !channel_ || generation_.isEmpty()
         || text.isEmpty() || text.toUtf8().size() > MaximumOutputBytes
@@ -896,16 +954,51 @@ void Controller::writeback(const QString &text)
         QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
     if (answer != QMessageBox::Yes || !panel || panel != result_ || !fcitxAvailable_
         || session != session_ || snapshot_.value("selection_id") != selection || !writeTransaction_.isEmpty()) return;
+    writebackCapabilityClosed_ = true;
     writeTransaction_ = newId();
+    writeDispatched_ = false;
+    pendingWriteText_ = text;
+    pendingWriteSelection_ = selection.toString();
+    pendingWriteSession_ = session;
     panel->setWritebackPending(true);
-    if (!channel_->send(envelope("FcitxCommit", generation_, {{"transaction_id", writeTransaction_},
-        {"session_generation", session_}, {"selection_id", selection}, {"text", text}}))) {
-        writeTransaction_.clear();
-        fcitxAvailable_ = false;
-        panel->writebackFinished(tr("写回结果无法确认，请检查原应用；不会自动重试。"));
+    panel->hide();
+    writeDispatch_.start(200);
+}
+void Controller::finishWriteback(const QString &status)
+{
+    writebackCapabilityClosed_ = true;
+    writebackTerminal_ = true;
+    writeDispatch_.stop();
+    writeTimeout_.stop();
+    writeTransaction_.clear();
+    pendingWriteText_.clear();
+    pendingWriteSelection_.clear();
+    pendingWriteSession_.clear();
+    writeDispatched_ = false;
+    fcitxAvailable_ = false;
+    fcitxCompatibility_ = false;
+    if (result_) {
+        result_->writebackFinished(status);
+        result_->showNormal();
+    }
+}
+void Controller::agentUnavailable()
+{
+    if (agentUnavailableHandled_) return;
+    agentUnavailableHandled_ = true;
+    if (writeTransaction_.isEmpty() && writebackTerminal_) {
+        provider_.cancel();
+        cloud_.cancel();
+        conversation_.cancel();
         return;
     }
-    writeTimeout_.start(4000);
+    if (writeTransaction_.isEmpty()) { dismiss(); return; }
+    finishWriteback(writeDispatched_
+        ? tr("写回结果无法确认，请检查原应用；不会自动重试。")
+        : tr("写回条件已失效或连接不可用，未提交；请重新划词或复制结果。"));
+    provider_.cancel();
+    cloud_.cancel();
+    conversation_.cancel();
 }
 bool Controller::save()
 {

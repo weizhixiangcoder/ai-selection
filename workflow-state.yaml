@@ -2,17 +2,17 @@ parent_jira_key: null
 mode: implement
 current_role: Coordinator
 completed_stage: wps_minimal_host_writeback_validation
-status: complete
-completion_scope: minimal_wps_host_validation_and_documentation_only_not_full_writeback_acceptance
-acceptance_status: wps_compat_commit_mechanism_verified_production_writeback_and_atomic_replacement_not_verified
+status: in_progress
+completion_scope: wps_compatibility_implementation_installed_read_chain_verified_ui_writeback_pending_state_latches_verified
+acceptance_status: installed_wps_read_chain_and_capability_verified_ui_writeback_not_verified_atomic_replacement_not_verified
 blocker: null
 baseline_commit: 652e610
 runtime_version: 0.1.15
 writeback_minimal_host_validation:
   date: 2026-11-01
   scope: real_wps_writer_docx_fcitx_compatibility_mechanism
-  installed_version: 0.1.14
-  source_version: 0.1.15_not_installed
+  installed_version: 0.1.15
+  source_version: 0.1.15_installed
   environment: dde_xorg_wps_writer_fcitx5
   capture_check_commit: passed
   selection_replacement_observed: passed
@@ -23,6 +23,7 @@ writeback_minimal_host_validation:
   host_ack: not_available
   native_undo: not_verified
   production_ui_path: not_verified_read_only_gate_retained
+  state_latch_regressions: passed_late_capability_invalidations_and_repeated_agent_unavailable
   atomic_replace: not_verified
   independent_insert: not_verified
   evidence: docs/research/wps-fcitx-minimal-host-writeback-validation-20261101.md
@@ -80,6 +81,7 @@ verification:
   writer_source_red_green: red_82_pass_2_fail_then_green_84_of_84
   writer_agent_red_green: red_48_pass_11_fail_then_final_green_67_of_67
   writer_controller_red_green: red_38_pass_9_fail_then_green_47_of_47
+  writer_state_latch_regressions: late_capability_terminal_and_invalidations_plus_repeated_agent_unavailable_passed
   writer_debug_first: 10_of_11_existing_ActiveSelection_changedSelectionWithoutEventOrPrimary_empty_text
   writer_debug_repeat: 11_of_11_passed_91_53_seconds
   writer_independent_review: no_blocker_direct_flag_tests_and_masked_negative_attribute_coverage_limits_recorded
@@ -284,7 +286,7 @@ open_questions:
   - Reader/PDF interface gaps remain historical deferred work, not a prerequisite for this WPS Writer DOC/DOCX increment.
   - The general production lifecycle remains deferred; design 17 is a limited user-approved experimental exception, not formal host certification.
   - The 2026-11-01 real WPS Writer DOCX bridge probe verified UOS-style compatible commit; editable-focus invalidation was not verified because the same-caller focus-switch precondition was not established. It bypassed UI/Controller and did not verify atomic replacement, stale-selection rejection, host ACK, or native undo.
-  - The installed system remained ai-selection 0.1.14; source HEAD 0.1.15 was not installed during the WPS writeback probe.
+  - The 0.1.15 install was verified byte-for-byte against the build staging files; UI writeback automation remained unverified because WPS focus/PRIMARY timing was unstable.
 prohibited_actions:
   - Latest user approval allows design 18 default Writer-module PRIMARY path without AT-SPI preflight/active-host equality; no body-control/privacy certification claimed. Other hosts keep prior guards.
   - Experimental processes must not request models or perform writeback, even with compatibility disabled.

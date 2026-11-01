@@ -120,6 +120,16 @@ def fcitx_host_checks(build):
 
 
 def inside(build):
+    if os.environ.get("AI_SELECTION_WRITEBACK_ONLY") == "1":
+        subprocess.run([str(build / "agent-wake-tests")], check=True, timeout=60)
+        subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation",
+                        "wpsReadOnlyCompatibilityCapabilityAllowsDelayedWriteback",
+                        "lateFcitxCapabilityAfterWritebackTerminalIsIgnored",
+                        "invalidatedSelectionRejectsLateFcitxCapability",
+                        "agentUnavailableAfterUnknownPreservesWritebackResult",
+                        "repeatedAgentUnavailablePreservesUnknownWritebackResult"], check=True, timeout=60)
+        fcitx_host_checks(build)
+        return
     if os.environ.get("AI_SELECTION_SETTINGS_ONLY") == "1":
         subprocess.run([str(build / "settings-feedback-tests")], check=True, timeout=45)
         return
@@ -129,8 +139,12 @@ def inside(build):
         subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
         return
     if os.environ.get("AI_SELECTION_FCITX_ONLY") == "1":
-        subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation"],
-                       check=True, timeout=15)
+        subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation",
+                        "lateFcitxCapabilityAfterWritebackTerminalIsIgnored",
+                        "invalidatedSelectionRejectsLateFcitxCapability",
+                        "agentUnavailableAfterUnknownPreservesWritebackResult",
+                        "repeatedAgentUnavailablePreservesUnknownWritebackResult"],
+                       check=True, timeout=30)
         fcitx_host_checks(build)
         return
     if os.environ.get("AI_SELECTION_HOSTS_ONLY") == "1":
@@ -212,6 +226,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--inside", action="store_true")
+    parser.add_argument("--writeback-only", action="store_true", help="Check writeback guards and delayed UI in an isolated desktop")
     parser.add_argument("--fcitx-only", action="store_true", help="Only check the actual Fcitx5 addon with a synthetic Qt host")
     parser.add_argument("--controller-only", action="store_true", help="Only check controller and bilingual UI with synthetic model responses")
     parser.add_argument("--settings-only", action="store_true", help="Only check settings with isolated configuration and synthetic credentials")
@@ -257,6 +272,7 @@ def main():
                                XDG_CURRENT_DESKTOP="", QT_QPA_PLATFORMTHEME="generic", QT_STYLE_OVERRIDE="Fusion",
                                GIO_USE_VFS="local", GTK_USE_PORTAL="0")
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
+            environment["AI_SELECTION_WRITEBACK_ONLY"] = "1" if arguments.writeback_only else "0"
             environment["AI_SELECTION_FCITX_ONLY"] = "1" if arguments.fcitx_only else "0"
             environment["AI_SELECTION_CONTROLLER_ONLY"] = "1" if arguments.controller_only else "0"
             environment["AI_SELECTION_SETTINGS_ONLY"] = "1" if arguments.settings_only else "0"

@@ -18,24 +18,27 @@
 
 Agent用统一`primaryFirst()`选择“显式实验或正式Writer”且兼容开启的读取分支：释放和新PRIMARY汇合后立即安排一次异步转换，不启动本次AT-SPI基线；原来源/XRes/父链/坐标、同源新owner/revision、release+1200ms、单个在途及取消/锁屏/隐藏/结构失效保留。仅单纯活动窗口变化不撤销原绑定只读快照，不认证浮窗同属宿主。新PRIMARY不更新已完成快照。
 
-Candidate和SelectionReady携带固定元数据`capture_route=wps-writer-primary`。最终快照仍为`capture_method=primary-compat`、`privacy_verified=false`、`read_only=true`、`write_capability=unsupported`。Agent禁止此路线建立Fcitx租约；Controller对所有只读快照拒绝能力和写回执行，防止误恢复写权限。
+Candidate和SelectionReady携带固定元数据`capture_route=wps-writer-primary`。最终快照仍为`capture_method=primary-compat`、`privacy_verified=false`、`read_only=true`、`write_capability=unsupported`；只读capture和认证writeback均不因本例外改变。只有在独立配置`writeback/fcitxEnabled`开启、正常模式、结果完整且路线仍为精确Writer匹配时，Agent才建立带`compatibility=true`标记的Fcitx compatibility lease。普通embedded、普通read_only和`--uos-compat-experiment`均拒绝。Controller只接受同一路由的兼容能力，不把它升级为认证原子替换。
+
+Writer兼容租约只允许`X11SelectionSource::wpsWriter()`精确匹配，必须同时冻结document和host身份。document `/opt/kingsoft/wps-office/office6/wps` 用于Capture的program basename `wps`、原文档存活及来源绑定；host `/opt/kingsoft/wps-office/office6/wpsoffice` 用于active窗口判断和受控激活。两者必须是非零且不同PID/窗口；重验`valid()`、XRes PID/启动时间/可执行文件、可见父链和捕获的双身份精确匹配，保留取词原坐标命中、双应用隐藏及结构变化守卫。不得用document窗口激活，也不得因active短暂变化就重新绑定到新窗口。200ms隐藏延迟仅为交互时序，不保证焦点恢复；最终仍由Agent执行Check、来源存活和host active guard，unknown结果不得自动重试。
 
 Controller保留实验进程的统一模型阻断；正式Writer不带实验flag，复用正常请求和现有授权/云端/敏感策略。pending Candidate或Ready快照是Writer路线时，迟到AT-SPI能力通知不重新下发策略清空选区。显式设置变更/锁屏/取消仍清理，不把所有Capabilities或TargetInvalidated都忽略。AT-SPI不可用提示不得谎称所有划词已关闭，新增可见文案须有英文翻译。
 
 ## 验证、回退和不承诺
 
-先红后绿：模块身份组合正反例、真实非WPS夹具即使伪造类名仍拒绝；正式Writer零AT-SPI等待、读前/Ready后焦点变化可保留、取消/隐藏/锁屏/超时/旧revision仍拒绝、关闭兼容回严格路径，候选不能泄漏路线到下一手势。Controller在无实验flag时用假服务验证AI请求/追问、持久同意不重复弹窗、迟到能力不清候选及快照、只读写回硬拒绝；现有实验进程禁模型与全部其他回归保持。
+先红后绿：模块身份组合正反例、真实非WPS夹具即使伪造类名仍拒绝；正式Writer零AT-SPI等待、读前/Ready后焦点变化可保留、取消/隐藏/锁屏/超时/旧revision仍拒绝、关闭兼容回严格路径，候选不能泄漏路线到下一手势。Controller在无实验flag时用假服务验证AI请求/追问、持久同意不重复弹窗、迟到能力不清候选及快照、WPS兼容写回默认No确认和延迟单次提交；普通只读写回仍硬拒绝；现有实验进程禁模型与全部其他回归保持。
+本轮补充验证了写回终态闩锁：`COMMIT_SENT`与`OUTCOME_UNKNOWN`之后的迟到能力通知、以及Candidate/SelectionRejected/TargetInvalidated/OutsideClick后的旧能力通知均不会重新启用写回；IPC失败与代理退出重复到达时，unknown结果面板保持可见且不会被第二次故障清理。
 
-完整构建deb、正常管理员认证安装、核对包/系统GUI与agent散列。在既有WPS独立合成DOCX以普通启动验证拖选20次/双击20次：每次清空确认有效选区，同入口多次采样超过2秒并点击菜单；再使用临时无Key配置和本地假服务验证真实菜单→AI结果→追问链路。只操作合成材料，不测试修改用户文件或点击写回；假服务不能冒充真实云模型质量认证。保留完整Debug既有偶发失败，不通过延时或修改无关用例掩盖。
+完整构建deb、正常管理员认证安装，核对包/系统GUI与agent散列。在既有WPS独立合成DOCX以普通启动验证拖选20次/双击20次：每次清空确认有效选区，同入口多次采样超过2秒并点击菜单；再使用临时无Key配置和本地假服务验证真实菜单→AI结果→追问链路。只操作合成材料，不测试修改用户文件或点击写回；假服务不能冒充真实云模型质量认证。当前不得宣称已安装WPS compatibility lease 或完整入口到宿主的E2E写回通过，必须另行执行并记录该验证。保留完整Debug既有偶发失败，不通过延时或修改无关用例掩盖。
 
-关闭PRIMARY兼容设置立即撤销当前候选/快照并恢复严格读取；实验flag关闭不再是正式Writer功能的回退方法。正式模块识别不确定则使用原路径。本轮不推广浏览器/PDF、其他安装布局、全键盘失效、正文控件认证、加密历史或写回；普通DOC/所有DOCX布局也不得由单个合成DOCX推导认证。
+关闭PRIMARY兼容设置立即撤销当前候选/快照并恢复严格读取；关闭独立Fcitx写回配置撤销兼容租约，恢复只读结果不恢复写权限。实验flag关闭不再是正式Writer功能的回退方法。正式模块识别不确定则使用原路径。本例外不推广浏览器/PDF、其他安装布局、全键盘失效、正文控件认证、加密历史或认证写回；普通DOC/所有DOCX布局也不得由单个合成DOCX推导认证。
 
 ## 流程说明
 
 用户已明确批准上述单一接入改动，当前按现有缺陷取词的有限修复推进，无Jira读写。OpenSpec可用性检查发现CLI缺失，未擅自安装、未创建仿OpenSpec文件；本轮不执行OpenSpec分解阶段。实现计划沿用项目既有Superpowers计划目录，不将其冒充OpenSpec产物。
 
-## 实施及限定验证结论
+## 历史取词实施及限定验证结论（非兼容写回E2E）
 
 0.1.12已实现并正常认证安装。Source84/84、Agent67/67、Controller47/47；完整Debug复跑11/11，首轮既有AT-SPI时序失败保留。普通启动在真实WPS独立合成DOCX拖选20/20、双击20/20，自动识别正式路线，同入口8–9次采样跨2126–2413ms且菜单可点击；独立初筛3+3也通过。真实菜单“扩写”→假本地模型结果→追问及可见结果链路通过，不使用真实Key/云模型。只读、持久同意和模型策略没有因此转为写回/隐私认证。
 
-详见[验证记录](../research/wps-writer-normal-start-validation.md)及[结构化证据](../research/wps-writer-normal-start-trials-20261030.json)。独立审查指出matcher正例和Agent私有标记测试不能单独证明自动路由、非WPS属性负例可能被路径拒绝遮蔽；现场已补自动路由链路，属性守卫另经源码核对，不将其描述成独立变异认证。未穷举全部T38交错，不推广其他安装布局、PDF/表格/演示或Writer写回。
+详见[验证记录](../research/wps-writer-normal-start-validation.md)及[结构化证据](../research/wps-writer-normal-start-trials-20261030.json)。独立审查指出matcher正例和Agent私有标记测试不能单独证明自动路由、非WPS属性负例可能被路径拒绝遮蔽；现场已补自动路由链路，属性守卫另经源码核对，不将其描述成独立变异认证。未穷举全部T38交错，不推广其他安装布局、PDF/表格/演示；这些历史证据不证明新批准的Writer兼容租约已完成安装后E2E写回。

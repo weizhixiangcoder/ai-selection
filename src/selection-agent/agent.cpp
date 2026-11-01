@@ -229,9 +229,15 @@ void Agent::finishSelection(const QJsonObject &captured)
 void Agent::captureWriteTarget(const QJsonObject &snapshot)
 {
     cancelFcitx();
-    if (uosCompatibilityExperiment_ || wpsWriterPrimary_ || !fcitxEnabled_ || (selectionSource_ && selectionSource_->embedded()) || snapshot.value("read_only").toBool()
+    const bool compatibility = wpsWriterPrimary_ && selectionSource_ && selectionSource_->wpsWriter()
+        && snapshot.value("read_only").toBool();
+    if (uosCompatibilityExperiment_ || !fcitxEnabled_ || (wpsWriterPrimary_ && !compatibility)
+        || (selectionSource_ && selectionSource_->embedded() && !compatibility)
+        || (snapshot.value("read_only").toBool() && !compatibility)
         || pressed_.executable.contains("terminal", Qt::CaseInsensitive)) return;
+    writeCompatibility_ = compatibility;
     writeSource_ = pressed_;
+    writeHost_ = compatibility ? selectionSource_->host() : pressed_;
     writeSelection_ = snapshot.value("selection_id").toString();
     const auto selection = writeSelection_;
     const auto session = session_;
@@ -240,21 +246,37 @@ void Agent::captureWriteTarget(const QJsonObject &snapshot)
             if (writeSelection_ != selection || session_ != session || !enabled_) return;
             drainXEvents();
             if (writeSelection_ != selection || !writeSourceAlive()) return;
-            send("FcitxCapability", {{"selection_id", selection}, {"session_generation", session}, {"available", available}});
+            send("FcitxCapability", {{"selection_id", selection}, {"session_generation", session},
+                {"available", available}, {"compatibility", writeCompatibility_}});
             Log::write(Log::Level::Debug, "writeback.capability", {{"available", available}});
         });
 }
 bool Agent::writeSourceAlive() const
 {
-    if (uosCompatibilityExperiment_ || wpsWriterPrimary_ || !enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
-        || hidden_.contains(writeSource_.executable) || !x11_ || xcb_connection_has_error(x11_)
-        || property(writeSource_.window, pidAtom_) != writeSource_.pid
-        || QFileInfo(QString("/proc/%1/exe").arg(writeSource_.pid)).symLinkTarget() != writeSource_.executable) return false;
-    QFile stat(QString("/proc/%1/stat").arg(writeSource_.pid));
-    if (!stat.open(QIODevice::ReadOnly)) return false;
-    const auto bytes = stat.readAll();
-    const auto fields = bytes.mid(bytes.lastIndexOf(')') + 2).split(' ');
-    return fields.size() > 19 && QString::fromLatin1(fields.at(19)) == writeSource_.startTime;
+    if (uosCompatibilityExperiment_ || !enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
+        || hidden_.contains(writeSource_.executable) || hidden_.contains(writeHost_.executable)
+        || !x11_ || xcb_connection_has_error(x11_)) return false;
+    if (property(writeSource_.window, pidAtom_) != writeSource_.pid
+        || QFileInfo(QString("/proc/%1/exe").arg(writeSource_.pid)).symLinkTarget() != writeSource_.executable)
+        return false;
+    QFile sourceStat(QString("/proc/%1/stat").arg(writeSource_.pid));
+    if (!sourceStat.open(QIODevice::ReadOnly)) return false;
+    const auto sourceBytes = sourceStat.readAll();
+    const auto sourceFields = sourceBytes.mid(sourceBytes.lastIndexOf(')') + 2).split(' ');
+    if (sourceFields.size() <= 19 || QString::fromLatin1(sourceFields.at(19)) != writeSource_.startTime)
+        return false;
+    if (!writeCompatibility_) return true;
+    if (!selectionSource_ || !selectionSource_->valid() || !selectionSource_->wpsWriter()) return false;
+    if (writeHost_.window != selectionSource_->host().window || writeSource_.window != selectionSource_->document().window)
+        return false;
+    if (property(writeHost_.window, pidAtom_) != writeHost_.pid
+        || QFileInfo(QString("/proc/%1/exe").arg(writeHost_.pid)).symLinkTarget() != writeHost_.executable)
+        return false;
+    QFile hostStat(QString("/proc/%1/stat").arg(writeHost_.pid));
+    if (!hostStat.open(QIODevice::ReadOnly)) return false;
+    const auto hostBytes = hostStat.readAll();
+    const auto hostFields = hostBytes.mid(hostBytes.lastIndexOf(')') + 2).split(' ');
+    return hostFields.size() > 19 && QString::fromLatin1(hostFields.at(19)) == writeHost_.startTime;
 }
 void Agent::commitFcitx(const QJsonObject &payload)
 {
@@ -270,7 +292,7 @@ void Agent::commitFcitx(const QJsonObject &payload)
     }
     drainXEvents();
     const auto active = property(root_, activeAtom_);
-    if (!writeSourceAlive() || (active != writeSource_.window && !windowIsOurs(active))) {
+    if (!writeSourceAlive() || (active != writeHost_.window && !windowIsOurs(active))) {
         send("FcitxOutcome", {{"transaction_id", transaction}, {"code", "TARGET_CHANGED"}});
         cancelFcitx();
         return;
@@ -278,11 +300,11 @@ void Agent::commitFcitx(const QJsonObject &payload)
     writeTransaction_ = transaction;
     writeText_ = text;
     writeDeadline_ = Accessibility::monotonicMs() + 1500;
-    if (active != writeSource_.window) {
+    if (active != writeHost_.window) {
         xcb_client_message_event_t event{};
         event.response_type = XCB_CLIENT_MESSAGE;
         event.format = 32;
-        event.window = writeSource_.window;
+        event.window = writeHost_.window;
         event.type = activeAtom_;
         event.data.data32[0] = 1;
         event.data.data32[1] = XCB_CURRENT_TIME;
@@ -301,7 +323,7 @@ void Agent::pollFcitx()
     if (!writeSourceAlive()) { finishFcitx("TARGET_CHANGED"); return; }
     if (Accessibility::monotonicMs() >= writeDeadline_) { finishFcitx("FOCUS_TIMEOUT"); return; }
     const auto active = property(root_, activeAtom_);
-    if (active != writeSource_.window) {
+    if (active != writeHost_.window) {
         if (!windowIsOurs(active)) { finishFcitx("TARGET_CHANGED"); return; }
         QTimer::singleShot(50, this, &Agent::pollFcitx);
         return;
@@ -313,7 +335,7 @@ void Agent::pollFcitx()
         drainXEvents();
         if (writeTransaction_ != transaction) return;
         if (status != "READY") { finishFcitx(status); return; }
-        if (!writeSourceAlive() || property(root_, activeAtom_) != writeSource_.window
+        if (!writeSourceAlive() || property(root_, activeAtom_) != writeHost_.window
             || Accessibility::monotonicMs() >= writeDeadline_) { finishFcitx("TARGET_CHANGED"); return; }
         fcitxDispatched_ = true;
         fcitxWriter_.commit(writeText_, [this, transaction](const QString &outcome) {
@@ -332,6 +354,8 @@ void Agent::finishFcitx(const QString &status)
     fcitxWriter_.cancel();
     writeSelection_.clear();
     writeSource_ = {};
+    writeHost_ = {};
+    writeCompatibility_ = false;
 }
 void Agent::cancelFcitx()
 {
@@ -339,6 +363,8 @@ void Agent::cancelFcitx()
     fcitxWriter_.cancel();
     writeSelection_.clear();
     writeSource_ = {};
+    writeHost_ = {};
+    writeCompatibility_ = false;
 }
 void Agent::send(const QString &type, const QJsonObject &payload)
 {

@@ -14,11 +14,29 @@ ai-selection (0.1.15) UNRELEASED; urgency=medium
   * Preserve an unchanged cloud credential after an unrelated settings write
     failure and retain the visible partial-save warning after model saves.
 
+  * Replicate the UOS AI writeback sequence for the validated WPS Writer route:
+    hide the result panel, wait about 200 ms, revalidate the bound target, and
+    send exactly one Fcitx-compatible commit. Keep ordinary read-only targets,
+    the UOS experiment, terminal targets and embedded sources blocked.
+  * Distinguish WPS compatibility capability from certified replacement, restore
+    the result panel on pre-submit failure or final outcome, and add focused
+    Controller/Agent regression coverage.
   * Record the minimal real WPS Writer DOCX Fcitx-host validation: compatible
     selection submission works, while authenticated replacement and independent
     insertion remain gated and unverified.
+  * Bind WPS Writer compatibility writeback to separate document and host identities;
+    use the top-level wpsoffice window for focus and the wps document process for Fcitx.
+  * Add delayed-submit cancellation, pending-window activation guards, explicit
+    pre-submit versus unknown-outcome handling, bilingual status text and focused regressions.
+  * Build and install 0.1.15 for real WPS read-chain verification; record that UI
+    writeback was not yet proven by the unstable desktop automation harness.
+  * Close the Fcitx capability latch after terminal or invalidation events so
+    delayed capability messages cannot revive an old writeback button.
+  * Make agent-unavailable handling idempotent across IPC failure and process
+    exit notifications, preserving terminal or unknown writeback results instead
+    of dismissing them; add focused controller and desktop regression cases.
 
- -- AI Selection Maintainers <ai-selection@localhost>  Sat, 31 Oct 2026 22:00:00 +0800
+ -- AI Selection Maintainers <ai-selection@localhost>  Sun, 01 Nov 2026 14:00:00 +0800
 
 ai-selection (0.1.14) UNRELEASED; urgency=medium
 

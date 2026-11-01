@@ -4,6 +4,14 @@
 <context>
     <name>Selection::Controller</name>
     <message>
+        <source>写回前目标已变化，未提交；请重新划词或复制结果。</source>
+        <translation>The target changed before writeback; nothing was submitted. Select the text again or copy the result.</translation>
+    </message>
+    <message>
+        <source>写回条件已失效或连接不可用，未提交；请重新划词或复制结果。</source>
+        <translation>Writeback is no longer available or the connection is unavailable; nothing was submitted. Select the text again or copy the result.</translation>
+    </message>
+    <message>
         <source>AI 划词</source>
         <translation>AI Selection</translation>
     </message>

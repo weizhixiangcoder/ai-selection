@@ -394,6 +394,315 @@ private slots:
         controller.writeback("must-not-submit");
         QVERIFY(controller.writeTransaction_.isEmpty());
     }
+    void lateFcitxCapabilityAfterWritebackTerminalIsIgnored_data()
+    {
+        QTest::addColumn<QString>("outcome");
+        QTest::newRow("sent") << QStringLiteral("COMMIT_SENT");
+        QTest::newRow("unknown") << QStringLiteral("OUTCOME_UNKNOWN");
+    }
+    void lateFcitxCapabilityAfterWritebackTerminalIsIgnored()
+    {
+        QFETCH(QString, outcome);
+        Controller controller(false);
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = wpsSnapshot();
+        selection.insert("selection_id", "synthetic-wps-selection");
+        selection.insert("session_generation", controller.session_);
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.message(envelope("FcitxCapability", controller.generation_,
+            {{"available", true}, {"compatibility", true}, {"session_generation", controller.session_},
+                {"selection_id", selection.value("selection_id")} }));
+        controller.result_->finish("synthetic-result", "done");
+        auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
+        QVERIFY(button && button->isEnabled());
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                dialog->button(QMessageBox::Yes)->click();
+        });
+        response.start(10);
+        QTest::mouseClick(button, Qt::LeftButton);
+        response.stop();
+        QTRY_VERIFY_WITH_TIMEOUT(!controller.writeTransaction_.isEmpty(), 500);
+        auto commitCount = [&] {
+            int count = 0;
+            for (const auto &row : messages)
+                if (row.first().toJsonObject().value("type") == "FcitxCommit") ++count;
+            return count;
+        };
+        QTRY_COMPARE_WITH_TIMEOUT(commitCount(), 1, 1000);
+        QString transaction;
+        for (const auto &row : messages) {
+            const auto message = row.first().toJsonObject();
+            if (message.value("type") == "FcitxCommit")
+                transaction = message.value("payload").toObject().value("transaction_id").toString();
+        }
+        controller.message(envelope("FcitxOutcome", controller.generation_,
+            {{"transaction_id", transaction}, {"code", outcome}}));
+        QVERIFY(!controller.fcitxAvailable_);
+        controller.message(envelope("FcitxCapability", controller.generation_,
+            {{"available", true}, {"compatibility", true}, {"session_generation", controller.session_},
+                {"selection_id", selection.value("selection_id")} }));
+        QVERIFY(!controller.fcitxAvailable_);
+        QVERIFY(!button->isEnabled());
+        controller.writeback("must-not-repeat");
+        QTest::qWait(250);
+        QCOMPARE(commitCount(), 1);
+    }
+    void invalidatedSelectionRejectsLateFcitxCapability_data()
+    {
+        QTest::addColumn<QString>("event");
+        for (const auto &event : {"Candidate", "TargetInvalidated", "OutsideClick"})
+            QTest::newRow(event) << QString::fromLatin1(event);
+    }
+    void invalidatedSelectionRejectsLateFcitxCapability()
+    {
+        QFETCH(QString, event);
+        Controller controller(false);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = wpsSnapshot();
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.result_->finish("synthetic-result", "done");
+        const auto capability = envelope("FcitxCapability", controller.generation_,
+            {{"available", true}, {"compatibility", true}, {"session_generation", controller.session_},
+                {"selection_id", selection.value("selection_id")}});
+        controller.message(capability);
+        QVERIFY(controller.fcitxAvailable_);
+        controller.message(envelope(event, controller.generation_,
+            {{"session_generation", controller.session_}, {"candidate_id", "new-candidate"}}));
+        controller.message(capability);
+        QVERIFY(!controller.fcitxAvailable_);
+        QVERIFY(!controller.result_->findChild<QPushButton *>("fcitxWriteback")->isEnabled());
+        selection.insert("selection_id", "new-selection");
+        controller.anchor(selection);
+        controller.message(envelope("FcitxCapability", controller.generation_,
+            {{"available", true}, {"compatibility", true}, {"session_generation", controller.session_},
+                {"selection_id", selection.value("selection_id")}}));
+        QVERIFY(controller.fcitxAvailable_);
+    }
+    void agentUnavailableAfterUnknownPreservesWritebackResult()
+    {
+        Controller controller(false);
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = wpsSnapshot();
+        selection.insert("selection_id", "synthetic-wps-selection");
+        selection.insert("session_generation", controller.session_);
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.message(envelope("FcitxCapability", controller.generation_,
+            {{"available", true}, {"compatibility", true}, {"session_generation", controller.session_},
+                {"selection_id", selection.value("selection_id")} }));
+        controller.result_->finish("synthetic-result", "done");
+        auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
+        QVERIFY(button && button->isEnabled());
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                dialog->button(QMessageBox::Yes)->click();
+        });
+        response.start(10);
+        QTest::mouseClick(button, Qt::LeftButton);
+        response.stop();
+        QTRY_VERIFY_WITH_TIMEOUT(!controller.writeTransaction_.isEmpty(), 500);
+        auto commitCount = [&] {
+            int count = 0;
+            for (const auto &row : messages)
+                if (row.first().toJsonObject().value("type") == "FcitxCommit") ++count;
+            return count;
+        };
+        QTRY_COMPARE_WITH_TIMEOUT(commitCount(), 1, 1000);
+        QString transaction;
+        for (const auto &row : messages) {
+            const auto message = row.first().toJsonObject();
+            if (message.value("type") == "FcitxCommit")
+                transaction = message.value("payload").toObject().value("transaction_id").toString();
+        }
+        controller.message(envelope("FcitxOutcome", controller.generation_,
+            {{"transaction_id", transaction}, {"code", "OUTCOME_UNKNOWN"}}));
+        QVERIFY(controller.writeTransaction_.isEmpty());
+        QVERIFY(controller.writebackTerminal_);
+        auto *panel = controller.result_.data();
+        const auto status = controller.result_->findChild<QLabel *>("resultStatus")->text();
+        controller.agentUnavailable();
+        QCOMPARE(controller.result_.data(), panel);
+        QVERIFY(controller.result_->isVisible());
+        QCOMPARE(controller.result_->findChild<QLabel *>("resultStatus")->text(), status);
+        QVERIFY(status.contains(QStringLiteral("无法确认")));
+    }
+    void repeatedAgentUnavailablePreservesUnknownWritebackResult()
+    {
+        Controller controller(false);
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = wpsSnapshot();
+        selection.insert("selection_id", "synthetic-wps-selection");
+        selection.insert("session_generation", controller.session_);
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.message(envelope("FcitxCapability", controller.generation_,
+            {{"available", true}, {"compatibility", true}, {"session_generation", controller.session_},
+                {"selection_id", selection.value("selection_id")} }));
+        controller.result_->finish("synthetic-result", "done");
+        auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
+        QVERIFY(button && button->isEnabled());
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
+                dialog->button(QMessageBox::Yes)->click();
+        });
+        response.start(10);
+        QTest::mouseClick(button, Qt::LeftButton);
+        response.stop();
+        QTRY_VERIFY_WITH_TIMEOUT(!controller.writeTransaction_.isEmpty(), 500);
+        auto commitCount = [&] {
+            int count = 0;
+            for (const auto &row : messages)
+                if (row.first().toJsonObject().value("type") == "FcitxCommit") ++count;
+            return count;
+        };
+        QTRY_COMPARE_WITH_TIMEOUT(commitCount(), 1, 1000);
+        auto *panel = controller.result_.data();
+        controller.agentUnavailable();
+        QVERIFY(panel && controller.result_ == panel);
+        QVERIFY(controller.result_->isVisible());
+        const auto status = controller.result_->findChild<QLabel *>("resultStatus")->text();
+        QVERIFY(status.contains(QStringLiteral("无法确认")));
+        controller.agentUnavailable();
+        QVERIFY(controller.result_ == panel);
+        QVERIFY(controller.result_->isVisible());
+        QCOMPARE(controller.result_->findChild<QLabel *>("resultStatus")->text(), status);
+        QCOMPARE(commitCount(), 1);
+    }
+    void wpsReadOnlyCompatibilityCapabilityAllowsDelayedWriteback_data()
+    {
+        QTest::addColumn<QString>("action");
+        for (const auto &action : {"success", "restore", "invalidate", "dismiss", "timeout", "unknown", "disconnect-before", "disconnect-after"})
+            QTest::newRow(action) << QString::fromLatin1(action);
+    }
+    void wpsReadOnlyCompatibilityCapabilityAllowsDelayedWriteback()
+    {
+        QFETCH(QString, action);
+        Controller controller(false);
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = wpsSnapshot();
+        selection.insert("selection_id", "synthetic-wps-selection");
+        selection.insert("session_generation", controller.session_);
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.message(envelope("FcitxCapability", controller.generation_,
+            {{"available", true}, {"compatibility", true}, {"session_generation", controller.session_},
+                {"selection_id", selection.value("selection_id")} }));
+        QVERIFY(controller.fcitxAvailable_);
+        controller.result_->finish("synthetic-result", "done");
+        auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
+        QVERIFY(button && button->isEnabled());
+        messages.clear();
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                QCOMPARE(dialog->defaultButton(), dialog->button(QMessageBox::No));
+                dialog->button(QMessageBox::Yes)->click();
+            }
+        });
+        response.start(10);
+        QTest::mouseClick(button, Qt::LeftButton);
+        response.stop();
+        QVERIFY(!controller.writeTransaction_.isEmpty());
+        QVERIFY(!controller.result_->isVisible());
+        const auto transaction = controller.writeTransaction_;
+        if (action == "restore") {
+            controller.restoreResult();
+            controller.showSettings();
+            QVERIFY(!controller.result_->isVisible());
+            QVERIFY(!controller.window_.isVisible());
+        } else if (action == "invalidate") {
+            controller.message(envelope("TargetInvalidated", controller.generation_,
+                {{"session_generation", controller.session_}}));
+            QVERIFY(controller.writeTransaction_.isEmpty());
+            QVERIFY(!controller.writeDispatch_.isActive());
+            QVERIFY(controller.result_->isVisible());
+        } else if (action == "disconnect-before") {
+            controller.agentUnavailable();
+            QVERIFY(controller.writeTransaction_.isEmpty());
+            QVERIFY(controller.result_->isVisible());
+            QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("未提交")));
+        } else if (action == "dismiss") {
+            controller.dismiss();
+            QVERIFY(!controller.result_);
+        }
+        auto commitCount = [&] {
+            int count = 0;
+            for (const auto &row : messages)
+                if (row.first().toJsonObject().value("type") == "FcitxCommit") ++count;
+            return count;
+        };
+        QTest::qWait(100);
+        QCOMPARE(commitCount(), 0);
+        if (action == "invalidate" || action == "dismiss" || action == "disconnect-before") {
+            QTest::qWait(250);
+            QCOMPARE(commitCount(), 0);
+            return;
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(commitCount(), 1, 1000);
+        QVERIFY(controller.pendingWriteText_.isEmpty());
+        for (const auto &row : messages) {
+            const auto message = row.first().toJsonObject();
+            if (message.value("type") != "FcitxCommit") continue;
+            const auto payload = message.value("payload").toObject();
+            QCOMPARE(payload.value("session_generation").toString(), controller.session_);
+            QCOMPARE(payload.value("selection_id"), selection.value("selection_id"));
+            QCOMPARE(payload.value("text").toString(), QStringLiteral("synthetic-result"));
+        }
+        if (action == "timeout") {
+            controller.writeTimeout_.setInterval(10);
+            QTRY_VERIFY(controller.writeTransaction_.isEmpty());
+        } else if (action == "disconnect-after") {
+            controller.agentUnavailable();
+        } else {
+            controller.message(envelope("FcitxOutcome", controller.generation_,
+                {{"transaction_id", transaction}, {"code", action == "unknown" ? "OUTCOME_UNKNOWN" : "COMMIT_SENT"}}));
+        }
+        QVERIFY(controller.result_->isVisible());
+        QVERIFY(!controller.fcitxAvailable_ && controller.writeTransaction_.isEmpty());
+        QVERIFY(!button->isEnabled());
+        const auto status = controller.result_->findChild<QLabel *>("resultStatus")->text();
+        QVERIFY(status.contains(action == "timeout" || action == "unknown" || action == "disconnect-after"
+            ? QStringLiteral("无法确认") : QStringLiteral("不代表编辑成功确认")));
+        controller.writeback("must-not-repeat");
+        QTest::qWait(250);
+        QCOMPARE(commitCount(), 1);
+    }
     void compatibilityConsentPersistsAndCanBeRevoked_data()
     {
         QTest::addColumn<bool>("writer");

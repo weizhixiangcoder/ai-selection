@@ -7,17 +7,26 @@
 - 五导航固定为“AI划词 / 唤醒与兼容 / 技能管理 / 模型配置 / 隐私与数据”；窗口880×640、最小700×500、左190，各页独立滚动、固定反馈footer。PRIMARY兼容开关及风险同意整体在隐私与数据页；唤醒页为自动说明/Fcitx/日志/结果恢复/退出，保留其他既有能力。
 - 草稿与已保存配置、启用/写回运行态分离；切页留草稿，取消/关闭丢未保存编辑，应用落盘不关，保存全部成功才关。隐藏应用恢复仅删除UI条目形成草稿，底部应用/保存成功才更新hidden_与磁盘，取消恢复列表。普通QSettings写盘失败恢复提交前内存配置快照，避免运行/取消基线污染，但多文件磁盘部分写入不承诺回滚；凭据已写而配置失败清空运行cloudKey禁云，留窗明确部分保存。
 - 模型页立即保存只模型；技能页立即保存技能+隐私，跨两页并以tooltip明确范围，不提交隐藏列表等无关草稿。即时操作仅页内保存/删除Key/日志/已保存模型测试/结果恢复；取消新草稿不回滚已明确保存或执行结果。凭据当前同步发送saved信号，不称异步，不据此宣称全流程保存完成。
-- 不改取词或IPC；Writer只读、实验禁模型/写回、原模型/隐私及Fcitx确认门禁保持，不开放未认证替换/插入、快捷键或自动端云回退。
+- 不改取词协议；Writer读取快照仍只读，WPS专用Fcitx兼容写回仅在显式用户确认后开放，实验禁模型/写回、原模型/隐私及Fcitx确认门禁保持，不开放未认证原子替换/独立插入、快捷键或自动端云回退。
 - 最终设置专项13/13、100%/150%/200%各13/13且正常退出、非桌面CTest 11/11、设计57/57与完整Debian构建（包内11/11）通过，采集20张中英文亮暗合成截图。Controller早轮55/56为未修改的结果面板技能框宽度断言失败，末轮60秒超时未完成；完整Debug末轮11/12停在AT-SPI夹具初始化，前轮取消候选得到TEST_TIMEOUT而非SELECTION_NOT_FRESH仍保留，不因专项通过标整组成功。未安装本轮包、未操作用户后台或文档，真实DDE主题/WM/混合DPI和宿主现场验收未完成；详见[0.1.15证据](../research/settings-window-validation-20261031.md)，含一次未隔离测试覆盖普通用户设置事件及防误运行门禁。
 
 changelog、版本、根README、workflow和JSON合同/校验器已统一到0.1.15/D24。后续接手以本节、D24/T41和验证证据为当前事实，下面“延期/待评审”段落为历史状态；不要抹掉失败或扩大认证范围。
+
+## UOS AI写回交互复刻切片（2026-11-01，源码实现并已安装，UI写回仍待真实确认）
+
+- 已按UOS AI时序接入WPS Writer兼容写回：用户确认后隐藏结果面板，延迟约200ms，重新检查会话、选区、目标和能力，再通过现有Fcitx5 bridge发送一次提交。
+- WPS Writer的`read_only=true`快照现在可以建立独立标记的兼容写回租约；普通只读快照、普通嵌入来源、终端、实验模式仍不建立租约。WPS例外分开保存document与host身份，active/激活使用顶层`wpsoffice`，Fcitx Capture使用正文进程`wps`。该能力仍不是认证原子替换或独立插入。
+- `COMMIT_SENT`仍只表示bridge已调用输入法提交；提交前目标变化会恢复结果面板并提示未提交，提交后超时/异常按`OUTCOME_UNKNOWN`处理且不自动重试；pending期间禁止恢复结果/设置窗口抢焦点。
+- 本轮补齐两个P0状态边界：当前选区的能力终态闩锁会阻断终态后及Candidate/SelectionRejected/TargetInvalidated/OutsideClick后的迟到`FcitxCapability`，代理IPC失败与进程退出的重复通知由一次性闩锁处理；写回已进入`OUTCOME_UNKNOWN`后再发生的首次代理故障也不会清掉终态结果。新增Controller回归覆盖`COMMIT_SENT`/`OUTCOME_UNKNOWN`、失效事件、终态后故障和重复断连；桌面写回专项入口已同步执行这些用例。
+- Agent 67/67、写回状态专项新增回归通过、非桌面CTest 11/11、设计校验59/59、Debian构建和正常安装均通过；直接运行完整Controller合成套件时65项通过、1项既存offscreen字体宽度断言失败（`panelReferenceExpansionAndRetryAfterTaskFailure`，与本轮状态机改动无关），不得将其写成整套Controller通过；安装版真实WPS已验证`PRIMARY_FRESH`→`capture.ready`→`selection.ready`→`writeback.capability available=true`。
+- 安装版“AI结果→确认→写回→WPS可见替换”本轮仍未形成可信证据，原因是WPS自动化坐标/焦点和PRIMARY更新时间不稳定；详见[最小宿主验证报告](../research/wps-fcitx-minimal-host-writeback-validation-20261101.md)。不得把本轮写回入口标为完成。
 
 ## WPS Writer兼容写回最小宿主验证（2026-11-01，机制通过，生产写回未开放）
 
 - 在当前 Xorg/DDE、WPS Writer DOCX 和已安装 Fcitx5 bridge 中，同一 D-Bus caller 完成 `Capture -> Check -> Commit`，WPS 实际替换选区；重复 token 被拒绝；跨应用焦点失效本轮未形成可采信证据；中文、emoji、换行和缩进可见保留。
 - 合成 `fcitx-writeback` 1/1 与真实 Fcitx5 + Qt 宿主测试均通过；真实 WPS 证据见[验证报告](../research/wps-fcitx-minimal-host-writeback-validation-20261101.md)。
-- 本轮直接调用 bridge，绕过正常 UI/Controller；系统安装 `0.1.14`，源码 `0.1.15` 未安装。WPS 选区变化拒绝、宿主 ACK、原生撤销完整恢复、文档 revision 和正常产品端到端写回仍未验证。
-- 结论限定为“UOS 风格兼容提交机制可行”，不得写成认证原子替换或独立插入已完成；Writer `read_only` 门禁、默认确认和 `COMMIT_SENT` 非 `Applied` 语义保持。
+- 本轮直接调用 bridge，绕过正常 UI/Controller；系统安装 `0.1.14`，源码 `0.1.15` 未安装。WPS 选区变化拒绝、宿主 ACK、原生撤销完整恢复和文档 revision 仍未验证。
+- 结论限定为“UOS 风格兼容提交机制可行”；后续源码切片已开放WPS专用兼容租约，但不得写成认证原子替换或独立插入已完成；默认确认和`COMMIT_SENT`非`Applied`语义保持。
 
 ## 原型浮动界面复刻完成（2026-10-31，0.1.14未发布）
 

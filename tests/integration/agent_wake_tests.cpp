@@ -399,6 +399,7 @@ private slots:
         QVERIFY(agent_->writeSelection_.isEmpty());
         agent_->writeSource_ = agent_->pressed_;
         agent_->writeSelection_ = ready.value("selection_id").toString();
+        agent_->writeCompatibility_ = writer;
         QVERIFY(!agent_->writeSourceAlive());
         emit agent_->channel_.messageReceived(envelope("FcitxCommit", agent_->generation_,
             {{"transaction_id", "uos-no-write"}, {"selection_id", ready.value("selection_id")},

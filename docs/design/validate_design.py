@@ -140,6 +140,7 @@ writer_model = writer.get("model_policy", {})
 writer_risks = writer.get("risk_limits", {})
 writer_verification = writer.get("verification", {})
 writer_evidence = json.loads((ROOT / writer_verification["evidence"]).read_text())
+writer_compatibility_lease = writer_capture.get("compatibility_lease", {})
 check(
     "wps_writer_normal_start_and_strict_rollback",
     all(writer.get(field) is True for field in (
@@ -182,7 +183,37 @@ check(
         "read_before_release", "automatic_retry", "deadline_extension", "privacy_verified",
         "focus_change_alone_invalidates_ready", "later_primary_updates_snapshot", "rebind_to_new_active_window",
         "fcitx_lease_allowed", "writeback_allowed")),
-    "one primaryFirst read after release/new PRIMARY without AT-SPI or active-host equality; fixed route and unverified read-only snapshot, no Fcitx",
+    "one primaryFirst read after release/new PRIMARY without AT-SPI or active-host equality; capture stays read-only with no certified write, compatibility lease checked separately",
+)
+check(
+    "wps_writer_compatibility_lease_is_narrow_exception",
+    writer_capture.get("read_only") is True
+    and writer_capture.get("fcitx_lease_allowed") is False
+    and writer_capture.get("writeback_allowed") is False
+    and writer_compatibility_lease.get("allowed") is True
+    and writer_compatibility_lease.get("scope") == "normal_mode_exact_wps_writer_route_only"
+    and writer_compatibility_lease.get("capture_remains_read_only") is True
+    and writer_compatibility_lease.get("authenticated_writeback") is False
+    and writer_compatibility_lease.get("independent_configuration") == "writeback/fcitxEnabled"
+    and writer_compatibility_lease.get("independent_configuration") == contract["fcitx_compatible_writeback"]["configuration_key"]
+    and writer_compatibility_lease.get("configuration_required") is True
+    and writer_compatibility_lease.get("marker") == "compatibility=true"
+    and writer_compatibility_lease.get("identity_matcher") == "X11SelectionSource::wpsWriter"
+    and writer_compatibility_lease.get("host_executable") == writer_identity.get("host_executable")
+    and writer_compatibility_lease.get("document_executable") == writer_identity.get("document_executable")
+    and writer_compatibility_lease.get("host_document_dual_binding_required") is True
+    and writer_compatibility_lease.get("bound_identities_revalidated") is True
+    and writer_compatibility_lease.get("valid_xres_parent_chain_match_required") is True
+    and writer_compatibility_lease.get("active_and_activation_identity") == "host"
+    and writer_compatibility_lease.get("capture_program_identity") == "document_basename"
+    and writer_compatibility_lease.get("capture_program_basename") == "wps"
+    and all(writer_compatibility_lease.get(field) is True for field in (
+        "ordinary_embedded_rejected", "ordinary_read_only_rejected", "experiment_rejected",
+        "final_agent_check_and_active_guard"))
+    and writer_compatibility_lease.get("hide_delay_ms") == 200
+    and writer_compatibility_lease.get("hide_delay_is_focus_guarantee") is False
+    and writer_compatibility_lease.get("unknown_outcome_retries") is False,
+    "normal-mode exact WPS alone may open an explicit compatibility lease; capture stays read-only, host/document checks remain separate, and final agent guards plus no-retry unknown semantics remain required",
 )
 check(
     "wps_writer_preserves_source_and_terminal_guards",
@@ -228,6 +259,13 @@ check(
     and not writer_verification["real_cloud_model_verified"]
     and not writer_verification["experiment_evidence_reused_as_acceptance"],
     "installed synthetic DOCX and fake-model chain passed; first regression failure and privacy limits retained, not host/cloud certification",
+)
+check(
+    "wps_writer_compatibility_verification_not_overclaimed",
+    writer_verification.get("installed_writer_compatibility_writeback_verified") is False
+    and writer_verification.get("installed_end_to_end_claim") is False
+    and writer.get("status") == "installed_synthetic_docx_and_fake_model_passed_not_certified",
+    "installed Writer compatibility writeback E2E remains explicitly unverified and is not claimed by synthetic capture/model evidence",
 )
 check(
     "wps_writer_independent_installed_trial_evidence",
