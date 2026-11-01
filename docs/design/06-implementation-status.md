@@ -6,6 +6,8 @@
 
 设计与验证细节见[本轮记录](../research/settings-diagnostics-validation-20261101.md)。源码实现已完成；完整 Controller 回归仍保留一个与本轮无关的历史宽度断言失败，不能据此宣称全量桌面回归通过。
 
+安装版验证见[安装版设置交互验证](../research/installed-settings-atspi-validation-20261101.md)：`0.1.15` 安装包在隔离 X11/Xephyr/AT-SPI 环境中完成设置窗口启动、五页导航、技能延迟初始化和模型配置页入口验证。该证据不扩大到真实 DDE 主题、真实云端服务、WPS、浏览器或 PDF。
+
 ## 配置窗口原型风格改造（2026-10-31，0.1.15，聚焦验证完成，完整桌面未通过）
 
 用户已批准[D24](02-detailed-design.md)/ADR-034/R40/T41，当前推进[20章4.4节](20-prototype-visual-alignment-draft.md)配置窗口切片，不再等待方案确认。0.1.14仅浮动界面完成的记录保留；本节描述批准合同与研发状态，不把并行源码改动或文档同步称为已交付。

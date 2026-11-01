@@ -1,5 +1,8 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Record installed-package verification for settings navigation, deferred
+    skill initialization and the model configuration entry in isolated X11.
+
   * Make ordinary settings actions visibly highlight while pressed, lazily
     initialize skill controls with first-entry timing, and support targeted
     settings navigation from the result panel's model settings action.

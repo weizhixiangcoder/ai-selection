@@ -50,7 +50,18 @@ settings_window:
   full_debug_tests: 11_of_12_latest_ATSPI_fixture_initialization_failure_earlier_cancelled_candidate_timeout_preserved
   design_checks: 59_of_59_passed
   debian_build: passed_dpkg_buildpackage_0_1_15_package_tests_11_of_11
-  installed: false
+  installed: true
+  installed_version: 0.1.15
+  installed_payload_hashes_match: true
+  installed_atspi_validation:
+    status: passed
+    environment: isolated_x11_xephyr_dbus_atspi
+    pages: passed
+    deferred_skills: passed
+    model_page_navigation: passed
+    diagnostics: passed
+    evidence: docs/research/installed-settings-atspi-validation-20261101.md
+    limitations: [not_real_dde_theme, not_real_wps_or_browser, no_real_cloud_request]
   source_archive_refresh: final_documentation_refresh_via_full_no_clean_build_verified_against_worktree
   openspec_cli: unavailable_not_installed_without_confirmation
   evidence: docs/research/settings-window-validation-20261031.md
