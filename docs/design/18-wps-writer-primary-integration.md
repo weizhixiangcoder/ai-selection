@@ -34,6 +34,8 @@ Controller保留实验进程的统一模型阻断；正式Writer不带实验flag
 
 ## 验证、回退和不承诺
 
+2026-11-02 安装后复核又发现确认框/结果窗关闭后的0焦点空窗。Controller 在本应用有 native 焦点的主动确认及原会话重验后，关闭浮窗，再通过 `_NET_ACTIVE_WINDOW` 请求冻结 host；不使用会延后激活的外部 QWindow 包装，不在 document 或工具栏上恢复。第三应用切入阻止恢复请求；0只允许此次确认的恢复请求，不能绕过 Agent 的最终活动 host/双身份/Bridge Check。详见[14章](14-fcitx-compatible-writeback.md)及[新证据](../research/wps-writeback-installed-focus-validation-20261102.md)。当前安装切片现场失败与新源码可见替换分别记录；原生单次撤销仅部分生效，不能宣称撤销完整通过。
+
 先红后绿：模块身份组合正反例、真实非WPS夹具即使伪造类名仍拒绝；正式Writer零AT-SPI等待、读前/Ready后焦点变化可保留、取消/隐藏/锁屏/超时/旧revision仍拒绝、关闭兼容回严格路径，候选不能泄漏路线到下一手势。Controller在无实验flag时用假服务验证AI请求/追问、持久同意不重复弹窗、迟到能力不清候选及快照、WPS兼容写回默认No确认和延迟单次提交；普通只读写回仍硬拒绝；现有实验进程禁模型与全部其他回归保持。
 本轮补充验证了写回终态闩锁：`COMMIT_SENT`与`OUTCOME_UNKNOWN`之后的迟到能力通知、以及Candidate/SelectionRejected/TargetInvalidated/OutsideClick后的旧能力通知均不会重新启用写回；IPC失败与代理退出重复到达时，unknown结果面板保持可见且不会被第二次故障清理。
 

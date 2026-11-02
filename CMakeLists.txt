@@ -55,7 +55,7 @@ foreach(icon_size IN LISTS application_icon_sizes)
 endforeach()
 qt_add_resources(selection-ui application_icon PREFIX "/icons" BASE "${CMAKE_CURRENT_SOURCE_DIR}/assets/icons" FILES ${application_icons})
 add_library(selection-app-support STATIC src/app/appidentity.cpp src/app/appidentity.h)
-target_link_libraries(selection-app-support PUBLIC selection-core)
+target_link_libraries(selection-app-support PUBLIC selection-core PkgConfig::XCB)
 add_executable(ai-selection src/app/main.cpp src/app/controller.cpp src/app/controller.h
     src/app/credentials.cpp src/app/credentials.h src/app/startup.cpp src/app/startup.h)
 target_compile_definitions(ai-selection PRIVATE SELECTION_VERSION="${PROJECT_VERSION}")
@@ -112,7 +112,7 @@ if(BUILD_TESTING)
     add_executable(scope-controller-tests tests/integration/scope_controller_tests.cpp
         src/app/controller.cpp src/app/controller.h src/app/credentials.cpp src/app/credentials.h
         src/app/startup.cpp src/app/startup.h)
-    target_link_libraries(scope-controller-tests PRIVATE selection-ui selection-app-support selection-ai Dtk6::Widget Qt6::DBus Qt6::Test)
+    target_link_libraries(scope-controller-tests PRIVATE selection-ui selection-app-support selection-ai Dtk6::Widget Qt6::DBus Qt6::Test PkgConfig::XCB)
     target_compile_definitions(scope-controller-tests PRIVATE SELECTION_TESTING)
     add_executable(core-tests tests/unit/core_tests.cpp)
     target_link_libraries(core-tests PRIVATE selection-core selection-ai Qt6::Test)

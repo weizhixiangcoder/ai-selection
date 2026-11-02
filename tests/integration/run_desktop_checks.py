@@ -120,6 +120,27 @@ def fcitx_host_checks(build):
 
 
 def inside(build):
+    if os.environ.get("AI_SELECTION_FOCUS_TEST") == "1":
+        manager = None
+        try:
+            with tempfile.TemporaryFile() as diagnostics:
+                manager = subprocess.Popen(["kwin_x11", "--no-lockscreen"], stdout=diagnostics, stderr=diagnostics)
+                deadline = time.monotonic() + 10
+                while time.monotonic() < deadline:
+                    if manager.poll() is not None:
+                        raise RuntimeError("Private window manager exited before focus validation")
+                    supported = subprocess.run(["xprop", "-root", "_NET_SUPPORTING_WM_CHECK"],
+                                               capture_output=True, timeout=2)
+                    if b"window id #" in supported.stdout:
+                        break
+                    time.sleep(0.05)
+                else:
+                    raise RuntimeError("Private window manager did not become ready")
+                subprocess.run([str(build / "scope-controller-tests"), "writebackRequestsOriginalHostFocus"],
+                               check=True, timeout=45)
+        finally:
+            terminate(manager)
+        return
     if os.environ.get("AI_SELECTION_WRITEBACK_ONLY") == "1":
         subprocess.run([str(build / "agent-wake-tests")], check=True, timeout=60)
         subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation",
@@ -227,6 +248,7 @@ def main():
     parser.add_argument("--build", type=Path, required=True)
     parser.add_argument("--inside", action="store_true")
     parser.add_argument("--writeback-only", action="store_true", help="Check writeback guards and delayed UI in an isolated desktop")
+    parser.add_argument("--focus-only", action="store_true", help="Check original-host focus using a private X11 window manager")
     parser.add_argument("--fcitx-only", action="store_true", help="Only check the actual Fcitx5 addon with a synthetic Qt host")
     parser.add_argument("--controller-only", action="store_true", help="Only check controller and bilingual UI with synthetic model responses")
     parser.add_argument("--settings-only", action="store_true", help="Only check settings with isolated configuration and synthetic credentials")
@@ -273,6 +295,7 @@ def main():
                                GIO_USE_VFS="local", GTK_USE_PORTAL="0")
             environment["AI_SELECTION_REAL_HOST_CHECKS"] = "1" if arguments.real_hosts else "0"
             environment["AI_SELECTION_WRITEBACK_ONLY"] = "1" if arguments.writeback_only else "0"
+            environment["AI_SELECTION_FOCUS_TEST"] = "1" if arguments.focus_only else "0"
             environment["AI_SELECTION_FCITX_ONLY"] = "1" if arguments.fcitx_only else "0"
             environment["AI_SELECTION_CONTROLLER_ONLY"] = "1" if arguments.controller_only else "0"
             environment["AI_SELECTION_SETTINGS_ONLY"] = "1" if arguments.settings_only else "0"

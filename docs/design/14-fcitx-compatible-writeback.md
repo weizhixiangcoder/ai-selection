@@ -12,7 +12,7 @@
 SelectionReady -> agent FcitxWriter -> Bridge.Capture(selectedText, executable basename)
               <- 原输入上下文的一次性token（只留在agent）
               -> FcitxCapability(selection_id, available, compatibility) -> UI
-完整结果 -> 默认No确认 -> 隐藏结果窗 -> 延迟约200ms -> FcitxCommit(selection_id, transaction_id, plain text)
+完整结果 -> 默认No确认 -> 重验并隐藏结果窗 -> 请求激活冻结原host -> 延迟约200ms -> FcitxCommit(selection_id, transaction_id, plain text)
         -> agent重验来源/锁屏/隐藏 -> 受控激活原窗口 -> Check(token)
         -> Bridge.Commit(token, text) -> 原IC.commitString(text)
         <- COMMIT_SENT / 固定拒绝码 / OUTCOME_UNKNOWN
@@ -61,6 +61,14 @@ T32验收计划覆盖上下文/来源变化、一次性、取消/默认No、错�
 本轮非桌面10/10及`--fcitx-only`定向实际输入模块通过；新增Controller延迟隐藏/单次提交回归通过。完整桌面套件仍存在AT-SPI取词/生命周期不稳定失败，**没有完成完整回归放行**。当前没有宣称已安装源码入口到WPS宿主的端到端写回通过；WPS compatibility lease 的安装后E2E仍待执行，具体证据与阻塞以[06当前迭代](06-implementation-status.md)为准。
 
 ## 6. 使用与故障定位
+
+### 2026-11-02 安装后焦点空窗修复
+
+安装旧切片后真实新鲜选区出现 `TARGET_CHANGED`：确认框关闭和结果窗隐藏会使 `_NET_ACTIVE_WINDOW=0`，被最终 Agent 正确拒绝。不能仅等待200ms或把0/工具栏加入可信目标。Qt6.8.2 的外部 `QWindow::fromWinId()->requestActivate()` 在未映射包装对象下可能延后激活，不作为恢复实现；Controller 使用与 Agent 相同的 `_NET_ACTIVE_WINDOW` XCB 消息，仅请求冻结 `source_window`（host），不请求 document/工具栏。
+
+“是”按钮 pressed 时记录 native 活动窗口确实属于本应用；确认返回后再检查原 panel/session/selection/能力，且当前活动窗口只可为本应用、刚关闭确认窗、原 host 或这次确认后的0空窗。第三应用活动时不发恢复请求。随后关闭确认框、隐藏结果窗、发送一次恢复请求并等待约200ms。日志 `writeback.focus.request success=true` 只表示已发请求，不是焦点或编辑成功；`writeback.focus.guard` 只记录固定原因码，不含窗口标识。
+
+0只允许这次用户确认后的恢复请求，绝不允许 Agent 向无焦点目标提交。Agent 身份/锁屏/隐藏/原IC/Bridge Check/最终 host active 检查完全不变；宿主不接受恢复则保守拒绝，未知结果不重试。私有焦点回归入口为 `python3 tests/integration/run_desktop_checks.py --build build --focus-only`，需要 Xephyr/KWin/xdotool，仅操作合成宿主。现场证据见[安装后复核](../research/wps-writeback-installed-focus-validation-20261102.md)。
 
 安装0.1.10并退出旧应用后台，重启Fcitx5或重新登录；新选中文字、生成完整结果，符合条件时点击兼容按钮并确认。设置可关闭该能力。插件缺失或目标未通过Capture时按钮隐藏，仍可复制，不要反复点击尝试未知结果。
 

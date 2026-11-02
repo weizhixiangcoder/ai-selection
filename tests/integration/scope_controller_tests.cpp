@@ -17,12 +17,17 @@
 #include <QPushButton>
 #include <QToolButton>
 #include <QTranslator>
+#include <QWindow>
 #include <QScopeGuard>
+#include <QTemporaryFile>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QtTest>
 #include <memory>
 #include <sys/socket.h>
+#include <unistd.h>
+#include <cstdio>
+#include <xcb/xcb.h>
 
 namespace Selection {
 class ScopeTests : public QObject {
@@ -711,6 +716,126 @@ private slots:
         QVERIFY(controller.result_->isVisible());
         QCOMPARE(controller.result_->findChild<QLabel *>("resultStatus")->text(), status);
         QCOMPARE(commitCount(), 1);
+    }
+    void writebackRequestsOriginalHostFocus_data()
+    {
+        QTest::addColumn<QString>("action");
+        for (const auto &action : {"confirm", "cancel", "invalidate", "external-focus"})
+            QTest::newRow(action) << QString::fromLatin1(action);
+    }
+    void writebackRequestsOriginalHostFocus()
+    {
+        if (qEnvironmentVariable("AI_SELECTION_FOCUS_TEST") != "1" || QGuiApplication::platformName() != "xcb")
+            QSKIP("Requires a private X11 display with an EWMH window manager");
+        QFETCH(QString, action);
+        Log::setLevel(Log::Level::Debug);
+        const auto resetLogging = qScopeGuard([] { Log::setLevel(Log::Level::Off); });
+        QTemporaryFile diagnostics;
+        QVERIFY(diagnostics.open());
+        std::fflush(stderr);
+        const int previousError = ::dup(STDERR_FILENO);
+        QVERIFY(previousError >= 0);
+        const auto restoreError = qScopeGuard([&] {
+            std::fflush(stderr);
+            ::dup2(previousError, STDERR_FILENO);
+            ::close(previousError);
+        });
+        QVERIFY(::dup2(diagnostics.handle(), STDERR_FILENO) >= 0);
+        auto *connection = xcb_connect(nullptr, nullptr);
+        QVERIFY(connection && !xcb_connection_has_error(connection));
+        const auto disconnect = qScopeGuard([&] { xcb_disconnect(connection); });
+        const auto root = xcb_setup_roots_iterator(xcb_get_setup(connection)).data->root;
+        auto *reply = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, false, 18, "_NET_ACTIVE_WINDOW"), nullptr);
+        QVERIFY(reply);
+        const auto activeAtom = reply->atom;
+        free(reply);
+        auto activeWindow = [&] {
+            auto *property = xcb_get_property_reply(connection,
+                xcb_get_property(connection, false, root, activeAtom, XCB_ATOM_WINDOW, 0, 1), nullptr);
+            const auto active = property && xcb_get_property_value_length(property) == 4
+                ? *static_cast<xcb_window_t *>(xcb_get_property_value(property)) : xcb_window_t(0);
+            free(property);
+            return active;
+        };
+        QProcess host;
+        host.start(QCoreApplication::applicationDirPath() + "/selection-fixture", {"--embedded-shell"});
+        const auto stopHost = qScopeGuard([&] { host.terminate(); host.waitForFinished(); });
+        QVERIFY(host.waitForStarted());
+        QVERIFY(host.waitForReadyRead());
+        const auto hostId = host.readLine().trimmed().toUInt();
+        QVERIFY(hostId);
+        QTRY_VERIFY(host.canReadLine());
+        const auto otherId = host.readLine().trimmed().toUInt();
+        QVERIFY(otherId && otherId != hostId);
+        Controller controller(false);
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM, 0, descriptors) == 0);
+        controller.channel_ = new Channel(descriptors[0], &controller);
+        Channel peer(descriptors[1]);
+        QSignalSpy messages(&peer, &Channel::messageReceived);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        auto selection = wpsSnapshot();
+        selection.insert("source_window", double(hostId));
+        controller.anchor(selection);
+        controller.generate("问 AI");
+        controller.effectiveSelection_ = selection.value("text").toString();
+        controller.fcitxAvailable_ = true;
+        controller.fcitxCompatibility_ = true;
+        controller.result_->finish("synthetic-result", "done");
+        QTimer response;
+        connect(&response, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                response.stop();
+                dialog->activateWindow();
+                QVERIFY(QTest::qWaitForWindowActive(dialog));
+                QTRY_COMPARE(activeWindow(), xcb_window_t(dialog->winId()));
+                QCOMPARE(dialog->defaultButton(), dialog->button(QMessageBox::No));
+                if (action == "external-focus") {
+                    xcb_map_window(connection, otherId);
+                    xcb_flush(connection);
+                    QCOMPARE(QProcess::execute("xdotool", {"windowactivate", "--sync", QString::number(otherId)}), 0);
+                    QTRY_COMPARE(activeWindow(), otherId);
+                }
+                if (action == "invalidate") controller.fcitxAvailable_ = false;
+                auto *answer = dialog->button(action == "cancel" ? QMessageBox::No : QMessageBox::Yes);
+                answer->click();
+            }
+        });
+        response.start(10);
+        controller.writeback("synthetic-result");
+        response.stop();
+        std::fflush(stderr);
+        diagnostics.seek(0);
+        bool focusRequested = false;
+        const auto diagnosticOutput = diagnostics.readAll();
+        for (const auto &line : diagnosticOutput.split('\n')) {
+            const auto record = QJsonDocument::fromJson(line).object();
+            if (record.value("event") == "writeback.focus.request")
+                focusRequested = record.value("success").toBool();
+        }
+        QVERIFY2(focusRequested == (action == "confirm"), diagnosticOutput.constData());
+        if (action == "confirm") {
+            QVERIFY(!controller.result_->isVisible());
+            QVERIFY(controller.writeDispatch_.isActive());
+            QTRY_COMPARE_WITH_TIMEOUT(activeWindow(), hostId, 1000);
+            QTRY_VERIFY_WITH_TIMEOUT(!controller.writeDispatch_.isActive(), 1000);
+            int commits = 0;
+            for (const auto &row : messages)
+                if (row.first().toJsonObject().value("type") == "FcitxCommit") ++commits;
+            QCOMPARE(commits, 1);
+        } else if (action == "external-focus") {
+            QTest::qWait(300);
+            QCOMPARE(activeWindow(), otherId);
+        } else {
+            QTest::qWait(100);
+            QVERIFY(activeWindow() != hostId);
+            QVERIFY(controller.writeTransaction_.isEmpty());
+            QVERIFY(controller.result_->isVisible());
+        }
+        if (action == "cancel" || action == "invalidate")
+            for (const auto &row : messages)
+                QVERIFY(row.first().toJsonObject().value("type") != "FcitxCommit");
     }
     void wpsReadOnlyCompatibilityCapabilityAllowsDelayedWriteback_data()
     {

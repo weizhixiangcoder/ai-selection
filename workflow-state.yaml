@@ -1,17 +1,26 @@
 parent_jira_key: null
 mode: implement
 current_role: Coordinator
-completed_stage: source_and_extracted_payload_wps_minimal_writeback_verified
-status: ready_for_review
+completed_stage: installed_payload_audited_focus_gap_reproduced_source_fix_verified
+status: complete
 latest_task:
   date: 2026-11-02
-  scope: wps_selection_toolbar_lease_lifecycle_minimal_fix
+  scope: original_host_focus_restore_after_writeback_confirmation
   implementation: completed
-  focused_regression: agent_69_of_69_controller_18_of_18_real_fcitx_qt_host_passed
+  focused_regression: focus_6_of_6_twice_agent_69_of_69_controller_18_of_18_real_fcitx_qt_host_passed
   source_build_wps_ui_replacement: observed_once
-  extracted_deb_wps_ui_replacement: observed_once
-  installed_payload_verification: pending_normal_administrator_authentication
-  evidence: docs/research/wps-writeback-minimal-validation-20261102.md
+  extracted_deb_wps_ui_replacement: visible_once_20261102_184905_another_fresh_selection_FOCUS_TIMEOUT_retained
+  installed_payload_verification: prior_package_hashes_match_live_ui_target_changed_reproduced
+  native_undo: partial_only_not_passed
+  fixed_package_installed_e2e: not_run_normal_polkit_authentication_timed_out_exit_124_system_hashes_still_prior_payload
+  enabled_ctest: 11_of_11_desktop_suite_not_enabled
+  settings_regression: 28_of_28
+  design_checks: 59_of_59
+  independent_review: no_blocking_findings
+  resume_verification: design_59_of_59_ctest_11_of_11_focus_6_of_6_passed
+  debian_build: binary_only_full_build_passed_with_package_ctest_11_of_11
+  package_sha256: 949ef5fdf45d0b1aeeff643528a1b393c9813a07f7a71273462e28ed92b71311
+  evidence: docs/research/wps-writeback-installed-focus-validation-20261102.md
 previous_icon_task:
   date: 2026-11-02
   scope: dedicated_application_icon_and_skills_page_prewarm
@@ -26,9 +35,9 @@ previous_icon_task:
   package_install_verification: pending
   live_xorg_dock_tray_verification: pending
   evidence: docs/research/settings-icon-skills-prewarm-validation-20261102.md
-completion_scope: source_build_and_extracted_deb_wps_ui_writeback_observed_installed_payload_retest_pending
+completion_scope: installed_prior_slice_failure_reproduced_source_focus_fix_visible_replacement_new_package_pending
 acceptance_status: source_and_extracted_payload_ui_replacement_passed_atomic_replacement_and_independent_insert_not_verified
-blocker: normal_administrator_authentication_required_for_new_package_installation
+blocker: normal_administrator_authentication_required_for_current_package_installation
 writeback_minimal_validation:
   date: 2026-11-02
   status: source_build_live_product_ui_replacement_passed_once
@@ -37,7 +46,7 @@ writeback_minimal_validation:
   controller_writeback: 18_of_18
   fcitx_qt_host: passed
   design_checks: 59_of_59
-  installed_product_ui_to_wps: not_verified_new_package_polkit_authentication_timed_out_exit_124
+  installed_product_ui_to_wps: prior_payload_matched_but_fresh_selection_TARGET_CHANGED_focus_gap_reproduced
   source_build_ui_read_model_result: passed_once_with_temporary_docx_and_loopback_fixture
   source_build_ui_writeback: passed_once_visible_synthetic_text_replacement_20261102_152623_local
   extracted_deb_ui_writeback: passed_once_visible_synthetic_text_replacement_20261102_155128_local
@@ -48,7 +57,7 @@ writeback_minimal_validation:
   regression_red_green: two_new_failures_before_fix_69_of_69_after_fix
   final_package: full_dpkg_buildpackage_passed_package_ctest_11_of_11_design_59_of_59
   final_package_sha256: e0e4af684088a13c2befca08c4c6f43bd20aa65937c1a4dedb24fc6931fc05d6
-  final_package_installation: not_installed_normal_polkit_authentication_timed_out_existing_system_hashes_differ
+  final_package_installation: user_installed_prior_package_both_system_hashes_match_20261102
   temporary_processes: stopped_product_fixture_and_xprop_temporary_docx_closed
   evidence: docs/research/wps-writeback-minimal-validation-20261102.md
 baseline_commit: 652e610

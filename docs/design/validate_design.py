@@ -212,6 +212,11 @@ check(
         "final_agent_check_and_active_guard"))
     and writer_compatibility_lease.get("hide_delay_ms") == 200
     and writer_compatibility_lease.get("hide_delay_is_focus_guarantee") is False
+    and writer_compatibility_lease.get("explicit_original_host_activation_request") is True
+    and writer_compatibility_lease.get("activation_transport") == "x11_net_active_window"
+    and writer_compatibility_lease.get("focused_user_confirmation_required_for_restore") is True
+    and writer_compatibility_lease.get("external_active_window_blocks_restore") is True
+    and writer_compatibility_lease.get("focus_gap_authorizes_commit") is False
     and writer_compatibility_lease.get("focus_only_change_cancels_lease") is False
     and writer_compatibility_lease.get("outside_click_cancels_lease") is True
     and writer_compatibility_lease.get("auxiliary_windows_authorized_as_target") is False

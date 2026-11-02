@@ -17,6 +17,7 @@
 #include <QElapsedTimer>
 #include <QFormLayout>
 #include <QGuiApplication>
+#include <QtGui/qguiapplication_platform.h>
 #include <QJsonArray>
 #include <QLabel>
 #include <QLineEdit>
@@ -30,6 +31,7 @@
 #include <QToolTip>
 #include <QWindow>
 #include <QScopedPointer>
+#include <QScopeGuard>
 #include <QScrollArea>
 #include <QStackedWidget>
 #include <QSignalBlocker>
@@ -40,9 +42,62 @@
 #include <fcntl.h>
 #include <sys/socket.h>
 #include <unistd.h>
+#include <xcb/xcb.h>
 
 namespace Selection {
 static QString newId() { return QUuid::createUuid().toString(QUuid::WithoutBraces); }
+static bool applicationOwnsActiveWindow(WId restoringHost = 0, WId confirmingWindow = 0)
+{
+    auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
+    if (!native) { Log::write(Log::Level::Debug, "writeback.focus.guard", {{"code", "NO_NATIVE"}}); return false; }
+    auto *connection = native->connection();
+    const auto root = xcb_setup_roots_iterator(xcb_get_setup(connection)).data->root;
+    auto *atom = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, true, 18, "_NET_ACTIVE_WINDOW"), nullptr);
+    if (!atom) return false;
+    const auto atomId = atom->atom;
+    free(atom);
+    auto *reply = xcb_get_property_reply(connection,
+        xcb_get_property(connection, false, root, atomId, XCB_ATOM_WINDOW, 0, 1), nullptr);
+    if (!reply) return false;
+    if (reply->type != XCB_ATOM_WINDOW || reply->format != 32 || xcb_get_property_value_length(reply) != 4) {
+        free(reply);
+        return false;
+    }
+    const auto active = *static_cast<xcb_window_t *>(xcb_get_property_value(reply));
+    free(reply);
+    if (!active) { Log::write(Log::Level::Debug, "writeback.focus.guard", {{"code", "FOCUS_GAP"}}); return restoringHost != 0; }
+    if (active == restoringHost || (confirmingWindow && active == confirmingWindow)) return true;
+    for (auto *widget : QApplication::topLevelWidgets())
+        if (widget->testAttribute(Qt::WA_WState_Created) && widget->winId() == active) {
+            Log::write(Log::Level::Debug, "writeback.focus.guard", {{"code", "OWN_APPLICATION"}});
+            return true;
+        }
+    Log::write(Log::Level::Debug, "writeback.focus.guard", {{"code", "THIRD_APPLICATION"}});
+    return false;
+}
+static bool requestHostActivation(WId host)
+{
+    auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
+    if (!native || !host) return false;
+    auto *connection = native->connection();
+    auto *atom = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, true, 18, "_NET_ACTIVE_WINDOW"), nullptr);
+    if (!atom) return false;
+    const auto atomId = atom->atom;
+    free(atom);
+    if (!atomId) return false;
+    xcb_client_message_event_t event{};
+    event.response_type = XCB_CLIENT_MESSAGE;
+    event.format = 32;
+    event.window = xcb_window_t(host);
+    event.type = atomId;
+    event.data.data32[0] = 1;
+    event.data.data32[1] = XCB_CURRENT_TIME;
+    xcb_send_event(connection, false, xcb_setup_roots_iterator(xcb_get_setup(connection)).data->root,
+        XCB_EVENT_MASK_SUBSTRUCTURE_REDIRECT | XCB_EVENT_MASK_SUBSTRUCTURE_NOTIFY,
+        reinterpret_cast<const char *>(&event));
+    xcb_flush(connection);
+    return true;
+}
 static void place(QWidget *widget, const QPoint &point)
 {
     auto *screen = QGuiApplication::screenAt(point);
@@ -1033,9 +1088,19 @@ void Controller::writeback(const QString &text)
     const QPointer<ResultPanel> panel = result_;
     const auto selection = snapshot_.value("selection_id");
     const auto session = session_;
-    const auto answer = QMessageBox::question(panel, tr("确认Fcitx兼容写回"),
+    QPointer<QMessageBox> confirmation = new QMessageBox(QMessageBox::Question, tr("确认Fcitx兼容写回"),
         tr("将向捕获时的原输入框提交当前完整回答。若原选区仍有效，应用通常会替换选区；否则可能插入文本。\n此方式没有宿主原子事务或编辑成功确认，不提供独立插入。请确认原文位置，提交后检查结果；不会自动重试。是否继续？"),
-        QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
+        QMessageBox::Yes | QMessageBox::No, panel);
+    confirmation->setDefaultButton(QMessageBox::No);
+    const auto closeConfirmation = qScopeGuard([&] { delete confirmation.data(); });
+    bool restoreHost = false;
+    WId confirmingWindow = 0;
+    connect(confirmation->button(QMessageBox::Yes), &QPushButton::pressed, this,
+        [&] {
+            restoreHost = applicationOwnsActiveWindow();
+            confirmingWindow = confirmation ? confirmation->winId() : 0;
+        });
+    const auto answer = confirmation->exec();
     if (answer != QMessageBox::Yes || !panel || panel != result_ || !fcitxAvailable_
         || session != session_ || snapshot_.value("selection_id") != selection || !writeTransaction_.isEmpty()) return;
     writebackCapabilityClosed_ = true;
@@ -1045,7 +1110,12 @@ void Controller::writeback(const QString &text)
     pendingWriteSelection_ = selection.toString();
     pendingWriteSession_ = session;
     panel->setWritebackPending(true);
+    const auto hostId = WId(snapshot_.value("source_window").toDouble());
+    restoreHost = restoreHost && applicationOwnsActiveWindow(hostId, confirmingWindow);
+    delete confirmation.data();
     panel->hide();
+    const bool requested = restoreHost && requestHostActivation(hostId);
+    Log::write(Log::Level::Debug, "writeback.focus.request", {{"success", requested}});
     writeDispatch_.start(200);
 }
 void Controller::finishWriteback(const QString &status)

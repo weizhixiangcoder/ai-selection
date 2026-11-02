@@ -1,5 +1,13 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Reproduce installed WPS writeback focus-gap rejection, then restore only
+    the captured host through an X11 activation request after hiding overlays;
+    retain final Agent/Bridge checks and reject focus restoration after an
+    external application takes focus. Keep default-No confirmation and no retry.
+  * Add private Xephyr/KWin original-host focus regressions and a --focus-only
+    runner; record source UI replacement and the incomplete native-undo result
+    separately from installed-package and atomic-replacement acceptance.
+
   * Add privacy-filtered writeback target and commit-rejection diagnostics,
     retain boolean decision metadata in the logging whitelist, and cover
     selection/key redaction with focused logging regressions.
