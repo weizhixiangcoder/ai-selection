@@ -69,7 +69,13 @@ settings_window:
     date: 2026-11-01
     scope: neutral_UI_and_bilingual_cloud_phase_feedback
     runtime_version: 0.1.15
-    installed: false
+    installed: true
+    installed_validation_date: 2026-11-02
+    installed_code_commit: bea1448
+    installed_payload_matches_deb: true
+    installed_validation: isolated_x11_zh_en_five_pages_neutral_and_loopback_failure_feedback_passed
+    installed_validation_evidence: docs/research/installed-neutral-ui-validation-20261102.md
+    limitations: [not_real_desktop_theme, no_real_cloud_success, no_wps_ui_writeback_validation]
     prior_installed_validation: previous_83ad870_record_only_not_this_increment
     evidence: docs/research/settings-diagnostics-validation-20261101.md
   source_archive_refresh: final_documentation_refresh_via_full_no_clean_build_verified_against_worktree
@@ -218,7 +224,7 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-11-01
-next_role: install_latest_UI_package_then_real_session_review_and_WPS_UI_writeback_validation
+next_role: real_session_review_and_WPS_UI_writeback_validation
 current_scope:
   target: approved_prototype_settings_window_native_Qt_DTK
   production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
