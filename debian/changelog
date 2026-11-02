@@ -1,5 +1,13 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Add a dedicated AI Selection icon for the application, settings window,
+    tray and desktop launcher; install SVG and hicolor PNG sizes in the
+    Debian package and set the matching startup window class.
+  * Prewarm the skills page after the settings window becomes visible, cancel
+    pending initialization when it closes, and record first-paint/readiness
+    timings; add isolated 8/8 regression coverage and document the Xorg/DDE
+    taskbar verification still required after installation.
+
   * Record installed-payload equality and isolated bilingual verification of
     neutral settings text and loopback cloud-failure diagnostics; do not imply
     real cloud success or WPS writeback acceptance.

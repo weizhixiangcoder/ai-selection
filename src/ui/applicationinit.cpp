@@ -7,6 +7,7 @@
 static void initializeTranslationResources()
 {
     Q_INIT_RESOURCE(translations);
+    Q_INIT_RESOURCE(application_icon);
 }
 namespace Selection {
 void configureHighDpi()
@@ -18,6 +19,17 @@ void configureHighDpi()
     else if (value == "floor") QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::Floor);
     else if (value == "roundpreferfloor") QGuiApplication::setHighDpiScaleFactorRoundingPolicy(Qt::HighDpiScaleFactorRoundingPolicy::RoundPreferFloor);
     qunsetenv("QT_SCALE_FACTOR_ROUNDING_POLICY");
+}
+QIcon applicationIcon()
+{
+    initializeTranslationResources();
+    static const QIcon icon = [] {
+        QIcon result;
+        for (const auto size : {16, 24, 32, 48, 64, 128, 256, 512})
+            result.addFile(QStringLiteral(":/icons/%1x%1/ai-selection.png").arg(size), QSize(size, size));
+        return result;
+    }();
+    return icon;
 }
 QString interfaceLanguage(const QString &preference)
 {

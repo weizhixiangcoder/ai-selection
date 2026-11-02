@@ -14,6 +14,7 @@
 #include <QTimer>
 #include <DMainWindow>
 #include <QPointer>
+#include <QElapsedTimer>
 
 class QCheckBox;
 class QLineEdit;
@@ -36,6 +37,7 @@ public:
 private:
     friend class ScopeTests;
     FeatureSettings *ensureFeatureSettings();
+    void startSkillsPageTiming();
     void startAgent();
     void message(const QJsonObject &message);
     void updatePolicy();
@@ -65,6 +67,12 @@ private:
     QVBoxLayout *privacyLayout_ = nullptr;
     QPointer<FeatureSettings> featureSettings_;
     QPointer<QWidget> skillsPlaceholder_;
+    QTimer skillsPrewarm_;
+    quint64 skillsPageRevision_ = 0;
+    QElapsedTimer skillsPageTimer_;
+    bool skillsPageSelected_ = false;
+    bool skillsPagePainted_ = false;
+    bool skillsPageReady_ = false;
     QCheckBox *enabled_ = nullptr;
     QCheckBox *fcitxWriteback_ = nullptr;
     QLineEdit *endpoint_ = nullptr;

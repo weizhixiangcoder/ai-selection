@@ -1,4 +1,5 @@
 #include "app/controller.h"
+#include "app/startup.h"
 #include "ui/applicationinit.h"
 #include "ui/featuresettings.h"
 #include <DApplication>
@@ -21,6 +22,7 @@
 #include <QRegularExpression>
 #include <QJsonDocument>
 #include <QTemporaryFile>
+#include <QIcon>
 #include <cstdio>
 #include <unistd.h>
 
@@ -41,14 +43,14 @@ public:
         ::dup2(previous_, STDERR_FILENO);
         ::close(previous_);
     }
-    QList<QJsonObject> records()
+    QList<QJsonObject> records(const QString &prefix = "settings.skills.init.")
     {
         std::fflush(stderr);
         file_.seek(0);
         QList<QJsonObject> records;
         for (const auto &line : file_.readAll().split('\n')) {
             const auto record = QJsonDocument::fromJson(line).object();
-            if (record.value("event").toString().startsWith("settings.skills.init.")) records.append(record);
+            if (record.value("event").toString().startsWith(prefix)) records.append(record);
         }
         return records;
     }
@@ -56,9 +58,153 @@ private:
     QTemporaryFile file_;
     int previous_ = -1;
 };
+class CloseSettingsAfterPaint : public QObject {
+public:
+    explicit CloseSettingsAfterPaint(QWidget *window) : window_(window) {}
+    bool eventFilter(QObject *, QEvent *event) override
+    {
+        if (event->type() == QEvent::Paint && !scheduled_) {
+            scheduled_ = true;
+            window_->hide();
+        }
+        return false;
+    }
+private:
+    QWidget *window_;
+    bool scheduled_ = false;
+};
 class SettingsFeedbackTests : public QObject {
     Q_OBJECT
 private slots:
+    void settingsHaveDedicatedApplicationIcon()
+    {
+        Controller controller(true);
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        QVERIFY(!window->windowIcon().isNull());
+        QVERIFY(!applicationIcon().isNull());
+        for (const auto size : {16, 24, 32, 48, 64, 128, 256, 512}) {
+            const auto pixmap = window->windowIcon().pixmap(size, size);
+            QVERIFY(!pixmap.isNull());
+            QVERIFY(pixmap.width() <= size && pixmap.height() <= size);
+            QVERIFY(pixmap.width() >= size && pixmap.height() >= size);
+        }
+    }
+    void autostartUsesDedicatedApplicationIcon()
+    {
+        QVERIFY(setAutostartEnabled(true));
+        const auto path = qEnvironmentVariable("XDG_CONFIG_HOME") + "/autostart/ai-selection.desktop";
+        QFile file(path);
+        QVERIFY(file.open(QIODevice::ReadOnly));
+        QVERIFY(QString::fromUtf8(file.readAll()).contains("Icon=ai-selection"));
+        QVERIFY(QFile::remove(path));
+    }
+    void skillsPrewarmOnlyAfterSettingsAreShown()
+    {
+        SettingsLogCapture logs;
+        Controller controller(true);
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        QTest::qWait(250);
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        controller.showSettings();
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+        auto *features = window->findChild<FeatureSettings *>();
+        QCOMPARE(window->findChild<QListWidget *>("settingsNavigation")->currentRow(), 0);
+        QCOMPARE(logs.records().size(), 2);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        QTest::qWait(250);
+        QCOMPARE(window->findChild<FeatureSettings *>(), features);
+        QCOMPARE(logs.records().size(), 2);
+    }
+    void closingSettingsCancelsPendingPrewarm()
+    {
+        Controller controller(true);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        window->findChild<QPushButton *>("cancelSettings")->click();
+        QTest::qWait(250);
+        QVERIFY(!window->isVisible());
+        QVERIFY(!window->findChild<FeatureSettings *>());
+        controller.showSettings();
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+    }
+    void closingSkillsPageInvalidatesReadyCallback()
+    {
+        SettingsLogCapture logs;
+        Controller controller(true);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+        CloseSettingsAfterPaint closeAfterPaint(window);
+        window->findChild<FeatureSettings *>()->installEventFilter(&closeAfterPaint);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        auto pageRecords = [&logs] {
+            QList<QJsonObject> result;
+            for (const auto &record : logs.records("settings.page."))
+                if (record.value("code") == "SKILLS") result.append(record);
+            return result;
+        };
+        QTRY_VERIFY(!window->isVisible());
+        QTest::qWait(50);
+        QCOMPARE(pageRecords().size(), 2);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        QTRY_COMPARE(pageRecords().size(), 5);
+        QCOMPARE(pageRecords().at(2).value("event"), "settings.page.selected");
+        QCOMPARE(pageRecords().at(3).value("event"), "settings.page.first_paint");
+        QCOMPARE(pageRecords().at(4).value("event"), "settings.page.ready");
+    }
+    void cachedSkillsPageReportsPaintAndReady()
+    {
+        SettingsLogCapture logs;
+        Controller controller(true);
+        controller.showSettings();
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        controller.showSettings(Controller::SettingsPage::Skills);
+        auto readyRecords = [&logs] {
+            QList<QJsonObject> result;
+            for (const auto &record : logs.records("settings.page."))
+                if (record.value("code") == "SKILLS") result.append(record);
+            return result;
+        };
+        QTRY_COMPARE(readyRecords().size(), 3);
+        const auto records = readyRecords();
+        QCOMPARE(records.at(0).value("event"), "settings.page.selected");
+        QCOMPARE(records.at(1).value("event"), "settings.page.first_paint");
+        QCOMPARE(records.at(2).value("event"), "settings.page.ready");
+        QVERIFY(records.at(2).value("elapsed_ms").toInteger() >= records.at(1).value("elapsed_ms").toInteger());
+        for (const auto &record : records) {
+            if (record.value("event") != "settings.page.selected") {
+                QVERIFY(record.value("elapsed_ms").isDouble());
+            }
+            QVERIFY(!record.contains("text") && !record.contains("prompt"));
+        }
+        const auto *features = window->findChild<FeatureSettings *>();
+        controller.showSettings();
+        controller.showSettings(Controller::SettingsPage::Skills);
+        QTest::qWait(250);
+        QCOMPARE(window->findChild<FeatureSettings *>(), features);
+        QCOMPARE(logs.records().size(), 2);
+    }
     void settingsUiDoesNotExposeDdeBrand_data()
     {
         QTest::addColumn<QString>("language");
@@ -158,18 +304,17 @@ private slots:
         auto *pages = window->findChild<QStackedWidget *>("settingsStack");
         QVERIFY(navigation && pages);
         QTest::qWait(20);
-        QVERIFY(!window->findChild<FeatureSettings *>());
-        QVERIFY(logs.records().isEmpty());
+        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+        QCOMPARE(logs.records().size(), 2);
         controller.showSettings(Controller::SettingsPage::Model);
         QCOMPARE(navigation->currentRow(), 3);
-        QVERIFY(!window->findChild<FeatureSettings *>());
+        QVERIFY(window->findChild<FeatureSettings *>());
         controller.showSettings();
         QCOMPARE(navigation->currentRow(), 0);
         controller.showSettings(Controller::SettingsPage::Skills);
         QCOMPARE(navigation->currentRow(), 2);
         QCOMPARE(pages->currentIndex(), 2);
-        QVERIFY(!window->findChild<FeatureSettings *>());
-        QTRY_VERIFY(window->findChild<FeatureSettings *>());
+        QVERIFY(window->findChild<FeatureSettings *>());
         auto *features = window->findChild<FeatureSettings *>();
         QVERIFY(!features->isEnabled());
         const auto records = logs.records();

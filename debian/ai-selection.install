@@ -2,5 +2,6 @@ usr/bin/ai-selection
 usr/bin/ai-selection-agent
 usr/lib/*/fcitx5/libai-selection-fcitx.so
 usr/share/fcitx5/addon/ai-selection-bridge.conf
+usr/share/icons/hicolor
 debian/ai-selection.desktop usr/share/applications
 debian/autostart/ai-selection.desktop etc/xdg/autostart

@@ -79,6 +79,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
 {
     preferences_ = FeaturePreferences::load(settings_);
     window_.setWindowTitle(tr("AI 划词 · 设置"));
+    window_.setWindowIcon(applicationIcon());
     window_.resize(880, 640);
     window_.setMinimumSize(700, 500);
     auto *central = new QWidget(&window_);
@@ -165,10 +166,20 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     skillsLayout->addWidget(skillsPlaceholder_);
     bodyLayout->addWidget(stack, 1);
     outer->addLayout(bodyLayout, 1);
+    skillsPrewarm_.setSingleShot(true);
+    connect(&skillsPrewarm_, &QTimer::timeout, this, [this] {
+        if (window_.isVisible()) ensureFeatureSettings();
+    });
     connect(navigation, &QListWidget::currentRowChanged, stack, &QStackedWidget::setCurrentIndex);
     connect(navigation, &QListWidget::currentRowChanged, this, [this](int row) {
+        if (row == int(SettingsPage::Skills)) {
+            startSkillsPageTiming();
+        } else {
+            ++skillsPageRevision_;
+            skillsPageSelected_ = false;
+        }
         if (row == int(SettingsPage::Skills) || row == int(SettingsPage::Privacy))
-            QTimer::singleShot(0, this, [this] { ensureFeatureSettings(); });
+            skillsPrewarm_.start(0);
     });
     navigation->setCurrentRow(0);
     auto *notice = new QLabel(tr("登录桌面后后台运行，默认云端 GPT；也可切换本地 Ollama。\n只有点击技能/发送问题时才发送选区和问题；追问会携带本次会话已完成的问答。云端请求可能产生 API 费用。\n当前仅面向已适配的 X11 桌面会话，不保存历史。Fcitx兼容写回需桥接插件，不保证原子替换；独立插入尚未实现。"));
@@ -486,7 +497,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         if (result_) result_->fail(tr("云端请求失败（%1）；检查 Key、模型、余额及网络。部分结果不可复制。").arg(code), true);
     });
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
-        auto *tray = new QSystemTrayIcon(QIcon::fromTheme("preferences-system"), this);
+        auto *tray = new QSystemTrayIcon(applicationIcon(), this);
         auto *trayMenu = new QMenu(&window_);
         trayMenu->addAction(tr("设置"), this, [this] { showSettings(); });
         trayMenu->addAction(tr("恢复当前结果"), this, &Controller::restoreResult);
@@ -527,6 +538,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
 }
 Controller::~Controller()
 {
+    qApp->removeEventFilter(this);
     stopping_ = true;
     dismiss();
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("Shutdown", generation_));
@@ -535,11 +547,23 @@ Controller::~Controller()
 void Controller::showSettings(SettingsPage page)
 {
     if (!writeTransaction_.isEmpty()) return;
+    if (!window_.isVisible() && settingsNavigation_->currentRow() == int(SettingsPage::Skills)
+        && page == SettingsPage::Skills) startSkillsPageTiming();
     settingsNavigation_->setCurrentRow(int(page));
     Log::write(Log::Level::Debug, "settings.open");
     window_.show();
     window_.raise();
     window_.activateWindow();
+    if (!featureSettings_) skillsPrewarm_.start(0);
+}
+void Controller::startSkillsPageTiming()
+{
+    ++skillsPageRevision_;
+    skillsPageSelected_ = true;
+    skillsPagePainted_ = false;
+    skillsPageReady_ = false;
+    skillsPageTimer_.start();
+    Log::write(Log::Level::Debug, "settings.page.selected", {{"code", "SKILLS"}});
 }
 QString Controller::cloudPhaseLabel(const QString &phase) const
 {
@@ -1241,6 +1265,27 @@ void Controller::hideSource()
 }
 bool Controller::eventFilter(QObject *object, QEvent *event)
 {
+    if (object == &window_ && event->type() == QEvent::Hide) {
+        skillsPrewarm_.stop();
+        ++skillsPageRevision_;
+        skillsPageSelected_ = false;
+        skillsPagePainted_ = false;
+        skillsPageReady_ = false;
+        skillsPageTimer_.invalidate();
+    }
+    if (object == featureSettings_ && event->type() == QEvent::Paint && window_.isVisible()
+        && skillsPageSelected_ && !skillsPagePainted_) {
+        skillsPagePainted_ = true;
+        Log::write(Log::Level::Debug, "settings.page.first_paint", { {"code", "SKILLS"},
+            {"elapsed_ms", skillsPageTimer_.isValid() ? skillsPageTimer_.elapsed() : 0} });
+        const auto revision = skillsPageRevision_;
+        QTimer::singleShot(0, this, [this, revision] {
+            if (revision != skillsPageRevision_ || !window_.isVisible() || !skillsPageSelected_ || skillsPageReady_) return;
+            skillsPageReady_ = true;
+            Log::write(Log::Level::Debug, "settings.page.ready", { {"code", "SKILLS"},
+                {"elapsed_ms", skillsPageTimer_.isValid() ? skillsPageTimer_.elapsed() : 0} });
+        });
+    }
     const auto *widget = qobject_cast<QWidget *>(object);
     if (widget && widget->property("settingsToggleLabel").toBool() && event->type() == QEvent::MouseButtonRelease) {
         auto *label = qobject_cast<QLabel *>(object);

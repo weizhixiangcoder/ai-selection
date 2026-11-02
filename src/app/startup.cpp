@@ -22,7 +22,7 @@ bool setAutostartEnabled(bool enabled)
     QSaveFile file(autostartPath());
     if (!file.open(QIODevice::WriteOnly)) return false;
     const QByteArray entry = "[Desktop Entry]\nType=Application\nName=AI Selection\nName[zh_CN]=AI 划词\n"
-        "Exec=ai-selection --background\nTryExec=ai-selection\nIcon=accessories-text-editor\nTerminal=false\n"
+        "Exec=ai-selection --background\nTryExec=ai-selection\nIcon=ai-selection\nTerminal=false\n"
         "Hidden=" + QByteArray(enabled ? "false" : "true") + "\n";
     return file.write(entry) == entry.size() && file.commit();
 }

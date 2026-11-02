@@ -7,6 +7,6 @@ StartupNotify=false
 Comment[zh_CN]=在桌面会话中后台运行 AI 划词
 Exec=ai-selection --background
 TryExec=ai-selection
-Icon=accessories-text-editor
+Icon=ai-selection
 Terminal=false
 X-GNOME-Autostart-enabled=true

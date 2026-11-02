@@ -179,7 +179,7 @@ E1.1已完整clean构建、正常安装并核对GUI/agent与包一致；包SHA25
 | `debian/ai-selection.install` | 两个程序和 desktop 文件的显式安装清单 |
 | `debian/ai-selection.docs`、`debian/README.Debian`、`debian/README.source` | 包使用说明及源码维护说明 |
 | `debian/ai-selection.manpages`、两个 `.1` 文件 | GUI 与私有代理的命令手册 |
-| `debian/ai-selection.desktop` | 打开现有设置的启动器；暂用主题通用图标 |
+| `debian/ai-selection.desktop` | 打开现有设置的启动器；使用项目自带 `ai-selection` 图标及 `StartupWMClass` |
 | `debian/tests/control` | 已安装布局及代理帮助的 superficial autopkgtest |
 
 未伪造 Homepage、Vcs 或上游发布源，故没有 watch；不存在需维护的系统服务、配置迁移脚本或提权安装操作，故不创建空的 maintainer scripts、conffiles、dirs、init 或 service 文件。compat 通过 control 的 Build-Depends 声明，不另建 `debian/compat`。不添加 lintian override 掩盖问题。
