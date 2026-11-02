@@ -20,6 +20,17 @@ latest_task:
 completion_scope: wps_compatibility_implementation_installed_read_chain_verified_ui_writeback_pending_state_latches_verified
 acceptance_status: installed_wps_read_chain_and_capability_verified_ui_writeback_not_verified_atomic_replacement_not_verified
 blocker: null
+writeback_minimal_validation:
+  date: 2026-11-02
+  status: regression_passed_product_ui_blocked_by_existing_user_wps
+  ctest: 11_of_11
+  agent_writeback: 67_of_67
+  controller_writeback: 18_of_18
+  fcitx_qt_host: passed
+  design_checks: 59_of_59
+  installed_product_ui_to_wps: not_verified
+  reason: existing_user_wps_process_detected_and_test_refused_without_touching_user_document
+  evidence: docs/research/wps-writeback-minimal-validation-20261102.md
 baseline_commit: 652e610
 runtime_version: 0.1.15
 writeback_minimal_host_validation:

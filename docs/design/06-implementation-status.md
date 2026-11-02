@@ -1,5 +1,13 @@
 # 06 实现状态与 AI 接手指南
 
+## 写回/替换最小验证（2026-11-02）
+
+本轮完成写回专项回归：`ctest` 11/11、Agent 67/67、Controller 写回专项 18/18，以及真实 Fcitx5 插件 + Qt 宿主夹具均通过。覆盖默认 No 确认、WPS 兼容租约、约 200ms 延迟、失焦/失效/取消/超时、一次性提交、`COMMIT_SENT`/`OUTCOME_UNKNOWN` 和断连守卫。真实宿主验证仍遵守“`COMMIT_SENT` 不等于宿主成功确认”的口径。
+
+本轮尝试运行仓库 WPS 现场检查时，发现桌面已有用户 WPS 进程，检查按设计拒绝运行：`Refusing WPS test while another WPS process exists`。为避免关闭用户实例或写入真实文档，未执行产品 UI 到 WPS 的写回操作；该项仍为 **未验证**。完整证据见 `docs/research/wps-writeback-minimal-validation-20261102.md`。
+
+当前写回状态不变：Fcitx 机制、真实 Qt 宿主替换、Controller/Agent 守卫和此前 WPS 直接兼容提交通过；AI Selection 产品 UI 到 WPS 的 E2E、认证原子替换和独立插入未完成。
+
 ## 统一应用图标与技能页预热（2026-11-02，0.1.15）
 
 本轮完成两项体验修正：设置窗口、应用窗口和系统托盘统一使用项目自带的“AI 划词”图标；设置窗口显示后在空闲事件中预创建技能控件，通常可将首次点击“技能管理”的初始化成本移到点击前；不代表取消了该成本，立即直达技能页仍可能承担初始化。技能页记录 `settings.page.selected`、`settings.page.first_paint` 和 `settings.page.ready` 三个阶段日志；`ready` 只代表绘制后的事件循环检查点，不证明实际输入延迟或合成器呈现。日志不包含用户选区、问题或凭据。

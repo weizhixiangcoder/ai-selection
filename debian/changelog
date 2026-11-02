@@ -1,5 +1,13 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Run the minimal Fcitx-compatible writeback regression: CTest 11/11,
+    Agent 67/67, Controller writeback 18/18 and the real Fcitx5 Qt host
+    fixture pass; retain the distinction between COMMIT_SENT and host
+    confirmation.
+  * Record that installed-product WPS UI writeback remains unverified because
+    the existing user WPS process caused the isolated host check to refuse
+    running; no user document was touched.
+
   * Add a dedicated AI Selection icon for the application, settings window,
     tray and desktop launcher; install SVG and hicolor PNG sizes in the
     Debian package and set the matching startup window class.
