@@ -2,11 +2,13 @@
 
 ## 写回/替换最小验证（2026-11-02）
 
-本轮完成写回专项回归：`ctest` 11/11、Agent 67/67、Controller 写回专项 18/18，以及真实 Fcitx5 插件 + Qt 宿主夹具均通过。覆盖默认 No 确认、WPS 兼容租约、约 200ms 延迟、失焦/失效/取消/超时、一次性提交、`COMMIT_SENT`/`OUTCOME_UNKNOWN` 和断连守卫。真实宿主验证仍遵守“`COMMIT_SENT` 不等于宿主成功确认”的口径。
+最新源码最小修复已在真实 WPS 临时 DOCX 完成产品 UI 写回一次：入口→扩写→回环假 Ollama→完整结果→默认 No 确认→主动选择“是”，正文选区可见替换为“替换验证结果”。2026-11-02 15:26:23（本地时间）收到 `COMMIT_SENT`，并独立观察到正文变化；这不是宿主 ACK、认证原子替换、独立插入或全应用兼容认证。当前是 `build/` GUI/Agent 验证，不冒充安装版。
 
-本轮尝试运行仓库 WPS 现场检查时，发现桌面已有用户 WPS 进程，检查按设计拒绝运行：`Refusing WPS test while another WPS process exists`。为避免关闭用户实例或写入真实文档，未执行产品 UI 到 WPS 的写回操作；该项仍为 **未验证**。完整证据见 `docs/research/wps-writeback-minimal-validation-20261102.md`。
+根因：WPS 的选区迷你工具栏成为 `_NET_ACTIVE_WINDOW`，虽属于原正文进程却不是捕获 host；旧 `primaryFirst()` 活动变化分支立即取消租约，而 UI 可能仍显示能力可用。最小修复仅将该分支改为记录 `writeback.active.deferred`，不重绑目标、不把 WPS 浮窗加入本应用窗口。外部点击、来源结构/身份失效、锁屏、取消与策略变化仍撤销；最终提交仍只接受原 host/本应用窗口并执行 host 激活、Bridge Check 和原 IC 校验。无 surroundingText 时无法证明选区未变，风险提示保持。
 
-当前写回状态不变：Fcitx 机制、真实 Qt 宿主替换、Controller/Agent 守卫和此前 WPS 直接兼容提交通过；AI Selection 产品 UI 到 WPS 的 E2E、认证原子替换和独立插入未完成。
+新增两个代理回归先红后绿：焦点变化保留租约但不授权非 host 提交、保留后的租约仍被外部点击撤销。专项 Agent 69/69、Controller 18/18、真实 Fcitx5+Qt 宿主通过；前序包内与非桌面 CTest 11/11，最终打包及安装结果另见验证记录。日志仅白名单布尔量和固定原因码，覆盖隐私过滤。未使用真实 Key、云模型或用户文档。
+
+最终精确 `dpkg-buildpackage -us -uc -j8` 退出0，包内11/11、设计59/59；deb SHA256 `e0e4af684088a13c2befca08c4c6f43bd20aa65937c1a4dedb24fc6931fc05d6`。最终 deb 解包 GUI/Agent 又在真实同一临时 DOCX 完成一次可见替换（15:51:28），不只是 Debug 成功。正常 Polkit 认证90秒未完成，系统 GUI/Agent 散列仍为旧包，故安装版未复测。历史脚本拒绝和 `WRITE_REJECTED` 失败记录保留，不被最新成功覆盖。下一门禁为新包正常安装后同链路复测及更多宿主/撤销验证，详见 `docs/research/wps-writeback-minimal-validation-20261102.md` 第5–6节。
 
 ## 统一应用图标与技能页预热（2026-11-02，0.1.15）
 

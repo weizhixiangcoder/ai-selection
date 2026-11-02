@@ -1,5 +1,15 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Add privacy-filtered writeback target and commit-rejection diagnostics,
+    retain boolean decision metadata in the logging whitelist, and cover
+    selection/key redaction with focused logging regressions.
+  * Retain the original Writer lease across focus-only changes caused by
+    WPS selection toolbars; keep outside-click cancellation, original-target
+    checks and the final active-host guard. Add two red/green regressions.
+  * Verify a source-build product-UI replacement in a temporary WPS DOCX
+    using a loopback model fixture; retain the installed-payload and atomic
+    replacement acceptance boundaries.
+
   * Run the minimal Fcitx-compatible writeback regression: CTest 11/11,
     Agent 67/67, Controller writeback 18/18 and the real Fcitx5 Qt host
     fixture pass; retain the distinction between COMMIT_SENT and host

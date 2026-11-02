@@ -43,7 +43,9 @@ QByteArray encode(Level severity, const char *event, const QJsonObject &fields)
     static const QRegularExpression codePattern("\\A[A-Z][A-Z0-9_]{0,63}\\z");
     static const QSet<QString> numbers = {"request_id", "elapsed_ms", "http_status", "network_error", "exit_code", "exit_status",
         "x11_timestamp", "selection_timestamp", "observed_ms"};
-    static const QSet<QString> flags = {"enabled", "known", "locked", "available", "diagnostic", "success", "key_present"};
+    static const QSet<QString> flags = {"enabled", "known", "locked", "available", "diagnostic", "success", "key_present",
+        "compatibility_route", "wps_writer_match", "read_only", "fcitx_enabled", "embedded", "blocked",
+        "session_match", "selection_match", "source_alive", "text_valid"};
     static const QSet<QString> phases = {"preflight", "credentials_verified", "validated", "request_started", "response_headers",
         "streaming", "completed", "failed"};
     const auto monotonic = std::chrono::duration_cast<std::chrono::milliseconds>(

@@ -65,6 +65,33 @@ private slots:
         QVERIFY(!second.contains("selection_timestamp"));
         QVERIFY(!second.contains("observed_ms"));
     }
+    void writebackTargetDiagnostics()
+    {
+        const auto record = QJsonDocument::fromJson(Log::encode(Log::Level::Debug, "writeback.target.check", {
+            {"compatibility_route", true}, {"wps_writer_match", true}, {"read_only", true},
+            {"fcitx_enabled", true}, {"embedded", true}, {"blocked", true},
+            {"code", "WRITER_ROUTE_INVALID"}, {"text", "synthetic-private-text"},
+            {"api_key", "synthetic-private-key"}})).object();
+        QVERIFY(record.value("compatibility_route").toBool());
+        QVERIFY(record.value("wps_writer_match").toBool());
+        QVERIFY(record.value("read_only").toBool());
+        QVERIFY(record.value("fcitx_enabled").toBool());
+        QVERIFY(record.value("embedded").toBool());
+        QVERIFY(record.value("blocked").toBool());
+        QCOMPARE(record.value("code").toString(), "WRITER_ROUTE_INVALID");
+        QVERIFY(!record.contains("text"));
+        QVERIFY(!record.contains("api_key"));
+        const auto commit = QJsonDocument::fromJson(Log::encode(Log::Level::Debug, "writeback.commit.check", {
+            {"compatibility_route", true}, {"session_match", true}, {"selection_match", false},
+            {"source_alive", true}, {"text_valid", true}, {"code", "SELECTION_MISMATCH"},
+            {"text", "synthetic-private-text"}})).object();
+        QVERIFY(commit.value("session_match").toBool());
+        QVERIFY(!commit.value("selection_match").toBool());
+        QVERIFY(commit.value("source_alive").toBool());
+        QVERIFY(commit.value("text_valid").toBool());
+        QCOMPARE(commit.value("code").toString(), "SELECTION_MISMATCH");
+        QVERIFY(!commit.contains("text"));
+    }
     void levels()
     {
         QCOMPARE(Log::level(), Log::Level::Off);

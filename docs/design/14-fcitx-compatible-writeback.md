@@ -29,7 +29,7 @@ SelectionReady -> agent FcitxWriter -> Bridge.Capture(selectedText, executable b
 2. 插件只接受当前有焦点且program basename与来源可执行名一致的IC；记录原IC UUID，不在提交时随意选择另一个“当前输入框”。程序名来自客户端，**不是不可伪造的进程认证**；agent同时保留X窗口/PID/启动时间/路径交叉检查。包装器/不同程序名可能导致保守拒绝。
 3. 若IC提供有效surroundingText，仅访问其缓存的**selectedText、cursor、anchor**匹配原选区；不向宿主额外索取全文，不把周边上下文送入模型。提交前重比对范围/选区；已验证的缓存失效则拒绝。无有效surroundingText允许兼容提交，但无法证明选区/文档未变化，必须在确认中披露，不能标记原子替换或完整控件隐私已验证。
 4. 128bit随机token绑定D-Bus唯一调用者、原IC、原选区（若可验证）和5分钟有效期；每调用者最多一个、全局最多64个，每秒清理过期项。token和选区只在私有内存，不入配置/历史/普通日志。会话总线不是同UID恶意进程隔离边界。
-5. agent捕获时固定桥服务的唯一owner；重启后不能把旧token发给新实例。关闭面板、取消、新选区、外部点击、第三应用激活、锁屏、策略变化或源退出使token失效；恢复只读结果不恢复写权限。
+5. agent捕获时固定桥服务的唯一owner；重启后不能把旧token发给新实例。关闭面板、取消、新选区、外部点击、锁屏、策略变化或源退出使token失效；恢复只读结果不恢复写权限。普通路线的第三应用激活仍撤销；第18章 Writer PRIMARY 路线只因活动窗口变化不立即销毁租约，以容忍 WPS 选区工具栏，不重绑或信任该浮窗。最终提交时若活动窗口既非原 host 也非本应用，仍拒绝并取消；隐藏延迟、host 激活、Bridge Check 与原 IC 守卫不变。焦点离开后返回且无其它失效证据不单独证明选区仍有效，无 surroundingText 的兼容风险继续披露。
 6. 点击后默认No确认，返回时重验面板QPointer、selection/session及能力；确认后结果窗先隐藏，约200ms后再次重验并只发送一次提交。截断输入、部分/失败/取消结果、诊断模式均不得提交。设置`writeback/fcitxEnabled`默认true，可关闭；关闭使现有会话及token失效。
 7. 正常模式且由`X11SelectionSource::wpsWriter()`精确匹配的WPS Writer路线（`capture_route=wps-writer-primary`）是唯一允许`read_only=true`快照建立兼容租约的例外；读取快照仍为只读，认证writeback仍为false。该例外由独立配置`writeback/fcitxEnabled`控制，并以`compatibility=true`标记。普通只读、普通embedded、实验进程、终端及其他宿主不因本例外放宽。
 8. WPS embedded来源必须冻结host/document双身份绑定：host为`/opt/kingsoft/wps-office/office6/wpsoffice`，document为`/opt/kingsoft/wps-office/office6/wps`，二者PID/窗口必须非零且不同；重验`valid()`、XRes、可见父链和捕获的双身份精确匹配，并保留取词原坐标命中及双应用隐藏守卫。Fcitx Capture的program使用document basename `wps`；提交前最终Agent Check、来源存活校验和active guard不可省略。激活和active窗口判断只使用host窗口，不能把document窗口当作宿主焦点。

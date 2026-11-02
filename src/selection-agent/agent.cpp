@@ -229,12 +229,24 @@ void Agent::finishSelection(const QJsonObject &captured)
 void Agent::captureWriteTarget(const QJsonObject &snapshot)
 {
     cancelFcitx();
-    const bool compatibility = wpsWriterPrimary_ && selectionSource_ && selectionSource_->wpsWriter()
-        && snapshot.value("read_only").toBool();
-    if (uosCompatibilityExperiment_ || !fcitxEnabled_ || (wpsWriterPrimary_ && !compatibility)
-        || (selectionSource_ && selectionSource_->embedded() && !compatibility)
-        || (snapshot.value("read_only").toBool() && !compatibility)
-        || pressed_.executable.contains("terminal", Qt::CaseInsensitive)) return;
+    const bool readOnly = snapshot.value("read_only").toBool();
+    const bool embedded = selectionSource_ && selectionSource_->embedded();
+    const bool wpsWriterMatch = selectionSource_ && selectionSource_->wpsWriter();
+    const bool compatibility = wpsWriterPrimary_ && wpsWriterMatch && readOnly;
+    const bool terminalSource = pressed_.executable.contains("terminal", Qt::CaseInsensitive);
+    QString blockReason;
+    if (uosCompatibilityExperiment_) blockReason = "EXPERIMENT_MODE";
+    else if (!fcitxEnabled_) blockReason = "FCITX_DISABLED";
+    else if (wpsWriterPrimary_ && !compatibility) blockReason = "WRITER_ROUTE_INVALID";
+    else if (embedded && !compatibility) blockReason = "EMBEDDED_NOT_COMPATIBLE";
+    else if (readOnly && !compatibility) blockReason = "READ_ONLY_NOT_COMPATIBLE";
+    else if (terminalSource) blockReason = "TERMINAL_SOURCE";
+    const bool blocked = !blockReason.isEmpty();
+    Log::write(Log::Level::Debug, "writeback.target.check", {{
+        {"compatibility_route", wpsWriterPrimary_}, {"wps_writer_match", wpsWriterMatch},
+        {"read_only", readOnly}, {"fcitx_enabled", fcitxEnabled_}, {"embedded", embedded},
+        {"blocked", blocked}, {"code", blocked ? blockReason : QStringLiteral("NONE")}}});
+    if (blocked) return;
     writeCompatibility_ = compatibility;
     writeSource_ = pressed_;
     writeHost_ = compatibility ? selectionSource_->host() : pressed_;
@@ -243,9 +255,15 @@ void Agent::captureWriteTarget(const QJsonObject &snapshot)
     const auto session = session_;
     fcitxWriter_.capture(snapshot.value("text").toString(), QFileInfo(pressed_.executable).fileName(),
         [this, selection, session](bool available) {
-            if (writeSelection_ != selection || session_ != session || !enabled_) return;
+            if (writeSelection_ != selection || session_ != session || !enabled_) {
+                Log::write(Log::Level::Debug, "writeback.capability.ignored", {{"code", "CALLBACK_STALE"}});
+                return;
+            }
             drainXEvents();
-            if (writeSelection_ != selection || !writeSourceAlive()) return;
+            if (writeSelection_ != selection || !writeSourceAlive()) {
+                Log::write(Log::Level::Debug, "writeback.capability.ignored", {{"code", "SOURCE_INVALID_AFTER_DRAIN"}});
+                return;
+            }
             send("FcitxCapability", {{"selection_id", selection}, {"session_generation", session},
                 {"available", available}, {"compatibility", writeCompatibility_}});
             Log::write(Log::Level::Debug, "writeback.capability", {{"available", available}});
@@ -284,9 +302,21 @@ void Agent::commitFcitx(const QJsonObject &payload)
     const auto text = payload.value("text").toString();
     if (!writeTransaction_.isEmpty()) return;
     if (transaction.isEmpty() || transaction.size() > 64) return;
-    if (payload.value("session_generation").toString() != session_
-        || payload.value("selection_id").toString() != writeSelection_ || !writeSourceAlive()
-        || text.isEmpty() || text.contains(QChar::Null) || text.toUtf8().size() > MaximumOutputBytes) {
+    const bool sessionMatch = payload.value("session_generation").toString() == session_;
+    const bool selectionMatch = payload.value("selection_id").toString() == writeSelection_;
+    const bool sourceAlive = writeSourceAlive();
+    const bool textValid = !text.isEmpty() && !text.contains(QChar::Null)
+        && text.toUtf8().size() <= MaximumOutputBytes;
+    if (!sessionMatch || !selectionMatch || !sourceAlive || !textValid) {
+        QString reason;
+        if (!sessionMatch) reason = "SESSION_MISMATCH";
+        else if (!selectionMatch) reason = "SELECTION_MISMATCH";
+        else if (!sourceAlive) reason = "SOURCE_NOT_ALIVE";
+        else reason = "TEXT_INVALID";
+        Log::write(Log::Level::Debug, "writeback.commit.check", {{
+            {"compatibility_route", writeCompatibility_}, {"session_match", sessionMatch},
+            {"selection_match", selectionMatch}, {"source_alive", sourceAlive},
+            {"text_valid", textValid}, {"code", reason}}});
         send("FcitxOutcome", {{"transaction_id", transaction}, {"code", "WRITE_REJECTED"}});
         return;
     }
@@ -692,7 +722,7 @@ void Agent::drainXEvents()
                 const auto active = property(root_, activeAtom_);
                 if (active != watched && !windowIsOurs(active)) {
                     if (primaryFirst()) {
-                        cancelFcitx();
+                        Log::write(Log::Level::Debug, "writeback.active.deferred", {{"code", "ACTIVE_HOST_CHANGED"}});
                         free(event);
                         continue;
                     }

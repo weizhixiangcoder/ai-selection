@@ -212,6 +212,9 @@ check(
         "final_agent_check_and_active_guard"))
     and writer_compatibility_lease.get("hide_delay_ms") == 200
     and writer_compatibility_lease.get("hide_delay_is_focus_guarantee") is False
+    and writer_compatibility_lease.get("focus_only_change_cancels_lease") is False
+    and writer_compatibility_lease.get("outside_click_cancels_lease") is True
+    and writer_compatibility_lease.get("auxiliary_windows_authorized_as_target") is False
     and writer_compatibility_lease.get("unknown_outcome_retries") is False,
     "normal-mode exact WPS alone may open an explicit compatibility lease; capture stays read-only, host/document checks remain separate, and final agent guards plus no-retry unknown semantics remain required",
 )

@@ -24,6 +24,14 @@ Writer兼容租约只允许`X11SelectionSource::wpsWriter()`精确匹配，必�
 
 Controller保留实验进程的统一模型阻断；正式Writer不带实验flag，复用正常请求和现有授权/云端/敏感策略。pending Candidate或Ready快照是Writer路线时，迟到AT-SPI能力通知不重新下发策略清空选区。显式设置变更/锁屏/取消仍清理，不把所有Capabilities或TargetInvalidated都忽略。AT-SPI不可用提示不得谎称所有划词已关闭，新增可见文案须有英文翻译。
 
+### WPS 工具栏与写回租约生命周期（2026-11-02 最小修复）
+
+现场已确认 Writer 选中后的迷你工具栏可成为活动窗口，但不属于捕获的 host、也没有 `WM_TRANSIENT_FOR`；旧活动窗口变化即取消租约导致 UI 能力过时和 `WRITE_REJECTED`。正式 Writer PRIMARY 路线的焦点变化现只记录 `writeback.active.deferred`，保留原租约直至真实失效事件或提交检查；实验路线仍没有写回租约。此为生命周期修正，不增加浮窗目标白名单，不修改 `windowIsOurs()`/`pointerIsOurs()`，不把相同 PID 或类名当作写回授权。
+
+外部鼠标点击、新选区、显式取消、隐藏应用、锁屏、策略变化、来源销毁/重父化/取消映射/身份改变仍撤销。提交前活动窗口必须是原 host 或本应用，随后仍只能激活原 host，重验来源和 Bridge Check 后一次性向原 IC 提交；任意浮窗或第三应用保持活动时不允许提交。焦点变化本身不证明选区有效，无 surroundingText 时的兼容限制不变；不承诺全键盘编辑检测或原子替换。
+
+新增两个合成代理回归先红后绿，专项 Agent 69/69、Controller 18/18 通过。源码 `build/` 产品已在真实独立临时 DOCX 完成 UI→模型夹具→确认→可见正文替换一次，详见[现场记录第6节](../research/wps-writeback-minimal-validation-20261102.md)。此证据不替代安装版复测或全部 T38 验收，后文“未验证”指历史/安装版边界。
+
 ## 验证、回退和不承诺
 
 先红后绿：模块身份组合正反例、真实非WPS夹具即使伪造类名仍拒绝；正式Writer零AT-SPI等待、读前/Ready后焦点变化可保留、取消/隐藏/锁屏/超时/旧revision仍拒绝、关闭兼容回严格路径，候选不能泄漏路线到下一手势。Controller在无实验flag时用假服务验证AI请求/追问、持久同意不重复弹窗、迟到能力不清候选及快照、WPS兼容写回默认No确认和延迟单次提交；普通只读写回仍硬拒绝；现有实验进程禁模型与全部其他回归保持。

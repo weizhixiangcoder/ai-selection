@@ -77,6 +77,9 @@
         "experiment_rejected": true,
         "hide_delay_ms": 200,
         "hide_delay_is_focus_guarantee": false,
+        "focus_only_change_cancels_lease": false,
+        "outside_click_cancels_lease": true,
+        "auxiliary_windows_authorized_as_target": false,
         "final_agent_check_and_active_guard": true,
         "unknown_outcome_retries": false
       },

@@ -143,6 +143,35 @@ private slots:
         messages_.reset();
         peer_.reset();
     }
+    void writerActiveChangeRetainsLeaseButCannotAuthorizeCommit()
+    {
+        agent_->wpsWriterPrimary_ = true;
+        agent_->fcitxEnabled_ = true;
+        agent_->lockKnown_ = true;
+        agent_->locked_ = false;
+        agent_->writeSource_ = agent_->pressed_;
+        agent_->writeHost_ = agent_->selectionSource_->host();
+        agent_->writeSelection_ = "original-selection";
+        QVERIFY(agent_->writeSourceAlive());
+        clearActiveWindow();
+        QCOMPARE(agent_->writeSelection_, QStringLiteral("original-selection"));
+        QVERIFY(agent_->writeSourceAlive());
+        agent_->commitFcitx({{"transaction_id", "unfocused-write"}, {"session_generation", agent_->session_},
+            {"selection_id", "original-selection"}, {"text", "synthetic-result"}});
+        QTRY_COMPARE(count("FcitxOutcome"), 1);
+        QCOMPARE(payload("FcitxOutcome").value("code").toString(), QStringLiteral("TARGET_CHANGED"));
+        QVERIFY(agent_->writeSelection_.isEmpty());
+        QVERIFY(!agent_->fcitxDispatched_);
+    }
+    void writerOutsideClickStillCancelsRetainedLease()
+    {
+        agent_->wpsWriterPrimary_ = true;
+        agent_->writeSelection_ = "original-selection";
+        clearActiveWindow();
+        QCOMPARE(agent_->writeSelection_, QStringLiteral("original-selection"));
+        agent_->beginSelection(1, 900, 650, {}, false);
+        QVERIFY(agent_->writeSelection_.isEmpty());
+    }
     void schedulingReplacesRetryAndActuallyRuns()
     {
         agent_->debounce_.start(1000);
