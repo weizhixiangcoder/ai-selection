@@ -69,6 +69,11 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 | 选区 | selection.candidate/ready/rejected、capture.rejected、capture.policy/monitor/atspi相关事件 | 是否收到候选、安全读取是否拒绝、代理能力是否可用 |
 | 锁屏 | session.lock、session.lock.changed/unavailable | 是否因锁屏或状态未知暂停 |
 | 模型 | model.request.start/first_output/completed/failed/cancelled | 模式、请求序号、耗时；失败时HTTP状态与Qt网络错误整数 |
+| 兼容写回焦点 | writeback.focus.wait/final、writeback.finished | 最后观测的等待阶段、累计毫秒及独立终态；阶段切换才记录，不逐轮刷屏 |
+
+兼容写回使用 debug 日志区分窗口焦点与原输入上下文焦点。`writeback.focus.wait` 的固定 `code` 为 `HOST_ACTIVE_WAIT`（原 host 尚未活动）、`BRIDGE_CHECK_WAIT`（初次/重新进入 Bridge Check）、`ORIGINAL_IC_WAIT`（Check 返回原 IC 未聚焦）、`CHECK_DEADLINE`（READY 回调到达时预算已过）或 `COMMIT_DISPATCHED`（开始调用兼容提交，不是宿主编辑确认）。`writeback.focus.final` 记录同一事务最后阶段及 `elapsed_ms`，随后 `writeback.finished` 仍记录原协议终态。相邻同阶段不重复输出；没有事务标识、正文、token、路径或窗口ID。
+
+`FOCUS_TIMEOUT` 应结合最后阶段定位：host 等待和原 IC 等待不是同一个条件；READY 回调超预算仍沿用 `TARGET_CHANGED`，但会记录 `CHECK_DEADLINE`。final 的兜底码 `NOT_WAITING` 仅表示结束前尚未观测到等待阶段，不是成功或额外等待条件。这些日志只证明当时哪个条件未通过，不能直接证明窗口管理器或宿主 IC 是唯一根因。1500ms预算、约200ms隐藏时序、最终守卫和未知结果不重试策略不变。
 
 成功和失败的清理不会额外记为取消；用户取消或新请求替换旧请求才产生cancelled。无逐token日志；切换开启前的历史事件不会补记，不能以“没看到start”推断未发过请求。
 

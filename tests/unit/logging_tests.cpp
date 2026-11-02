@@ -92,6 +92,19 @@ private slots:
         QCOMPARE(commit.value("code").toString(), "SELECTION_MISMATCH");
         QVERIFY(!commit.contains("text"));
     }
+    void writebackFocusDiagnostics()
+    {
+        for (const auto *stage : {"HOST_ACTIVE_WAIT", "ORIGINAL_IC_WAIT", "BRIDGE_CHECK_WAIT", "CHECK_DEADLINE", "COMMIT_DISPATCHED"}) {
+            const auto bytes = Log::encode(Log::Level::Debug, "writeback.focus.final", {{"code", stage}, {"elapsed_ms", 1500},
+                {"text", "synthetic-private-text"}, {"token", "synthetic-private-token"},
+                {"window", 123}, {"path", "synthetic-private-path"}, {"api_key", "synthetic-private-key"}});
+            const auto record = QJsonDocument::fromJson(bytes).object();
+            QCOMPARE(record.value("code").toString(), QString::fromLatin1(stage));
+            QCOMPARE(record.value("elapsed_ms").toInt(), 1500);
+            QVERIFY(!bytes.contains("synthetic-private"));
+            QVERIFY(!record.contains("window"));
+        }
+    }
     void levels()
     {
         QCOMPARE(Log::level(), Log::Level::Off);

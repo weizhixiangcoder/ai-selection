@@ -329,7 +329,9 @@ void Agent::commitFcitx(const QJsonObject &payload)
     }
     writeTransaction_ = transaction;
     writeText_ = text;
-    writeDeadline_ = Accessibility::monotonicMs() + 1500;
+    writeStartedAt_ = Accessibility::monotonicMs();
+    writeDeadline_ = writeStartedAt_ + 1500;
+    writeFocusStage_.clear();
     if (active != writeHost_.window) {
         xcb_client_message_event_t event{};
         event.response_type = XCB_CLIENT_MESSAGE;
@@ -345,6 +347,13 @@ void Agent::commitFcitx(const QJsonObject &payload)
     }
     pollFcitx();
 }
+void Agent::traceFcitxFocus(const QString &stage)
+{
+    if (writeFocusStage_ == stage) return;
+    writeFocusStage_ = stage;
+    Log::write(Log::Level::Debug, "writeback.focus.wait", {{"code", stage},
+        {"elapsed_ms", qMax(qint64(0), Accessibility::monotonicMs() - writeStartedAt_)}});
+}
 void Agent::pollFcitx()
 {
     if (writeTransaction_.isEmpty()) return;
@@ -355,18 +364,29 @@ void Agent::pollFcitx()
     const auto active = property(root_, activeAtom_);
     if (active != writeHost_.window) {
         if (!windowIsOurs(active)) { finishFcitx("TARGET_CHANGED"); return; }
+        traceFcitxFocus("HOST_ACTIVE_WAIT");
         QTimer::singleShot(50, this, &Agent::pollFcitx);
         return;
     }
+    if (writeFocusStage_ != "ORIGINAL_IC_WAIT") traceFcitxFocus("BRIDGE_CHECK_WAIT");
     const auto transaction = writeTransaction_;
     fcitxWriter_.check([this, transaction](const QString &status) {
         if (writeTransaction_ != transaction) return;
-        if (status == "TARGET_NOT_FOCUSED") { QTimer::singleShot(50, this, &Agent::pollFcitx); return; }
+        if (status == "TARGET_NOT_FOCUSED") {
+            traceFcitxFocus("ORIGINAL_IC_WAIT");
+            QTimer::singleShot(50, this, &Agent::pollFcitx);
+            return;
+        }
         drainXEvents();
         if (writeTransaction_ != transaction) return;
         if (status != "READY") { finishFcitx(status); return; }
         if (!writeSourceAlive() || property(root_, activeAtom_) != writeHost_.window
-            || Accessibility::monotonicMs() >= writeDeadline_) { finishFcitx("TARGET_CHANGED"); return; }
+            || Accessibility::monotonicMs() >= writeDeadline_) {
+            if (Accessibility::monotonicMs() >= writeDeadline_) traceFcitxFocus("CHECK_DEADLINE");
+            finishFcitx("TARGET_CHANGED");
+            return;
+        }
+        traceFcitxFocus("COMMIT_DISPATCHED");
         fcitxDispatched_ = true;
         fcitxWriter_.commit(writeText_, [this, transaction](const QString &outcome) {
             if (writeTransaction_ == transaction) finishFcitx(outcome);
@@ -376,9 +396,13 @@ void Agent::pollFcitx()
 void Agent::finishFcitx(const QString &status)
 {
     if (writeTransaction_.isEmpty()) return;
+    Log::write(Log::Level::Debug, "writeback.focus.final", {{"code", writeFocusStage_.isEmpty() ? "NOT_WAITING" : writeFocusStage_},
+        {"elapsed_ms", qMax(qint64(0), Accessibility::monotonicMs() - writeStartedAt_)}});
     Log::write(Log::Level::Info, "writeback.finished", {{"code", status}});
     send("FcitxOutcome", {{"transaction_id", writeTransaction_}, {"code", status}});
     writeTransaction_.clear();
+    writeFocusStage_.clear();
+    writeStartedAt_ = 0;
     writeText_.clear();
     fcitxDispatched_ = false;
     fcitxWriter_.cancel();

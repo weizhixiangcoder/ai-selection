@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Distinguish original-host activation, original-input-context focus and late
+    Check deadlines with bounded, content-free writeback diagnostics. Preserve
+    all target guards, the existing timeout budget and no-retry outcomes.
+  * Cover host/IC timeouts, focus recovery, late or cancelled Check replies,
+    unknown outcomes and diagnostic redaction with isolated regressions.
+
   * Reproduce installed WPS writeback focus-gap rejection, then restore only
     the captured host through an X11 activation request after hiding overlays;
     retain final Agent/Bridge checks and reject focus restoration after an

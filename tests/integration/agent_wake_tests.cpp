@@ -3,6 +3,7 @@
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
+#include <QDBusContext>
 #include <QDBusMessage>
 #include <QEvent>
 #include <QFile>
@@ -19,6 +20,27 @@
 #include <xcb/xfixes.h>
 
 namespace Selection {
+class FocusCheckBridge : public QObject, protected QDBusContext {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.deepin.AISelection.FcitxBridge1")
+public:
+    QString status = "TARGET_NOT_FOCUSED";
+    QString outcome = "COMMIT_SENT";
+    bool hold = false;
+    int checks = 0;
+    int commits = 0;
+    QDBusMessage pending;
+public slots:
+    QString Capture(const QString &, const QString &) { return QStringLiteral("0123456789abcdef0123456789abcdef"); }
+    QString Check(const QString &)
+    {
+        ++checks;
+        if (hold) { setDelayedReply(true); pending = message(); return {}; }
+        return status;
+    }
+    QString Commit(const QString &, const QString &) { ++commits; return outcome; }
+    QString Cancel(const QString &) { return "CANCELLED"; }
+};
 class AgentWakeTests : public QObject {
     Q_OBJECT
 private:
@@ -171,6 +193,144 @@ private slots:
         QCOMPARE(agent_->writeSelection_, QStringLiteral("original-selection"));
         agent_->beginSelection(1, 900, 650, {}, false);
         QVERIFY(agent_->writeSelection_.isEmpty());
+    }
+    void writebackFocusDiagnostics_data()
+    {
+        QTest::addColumn<QString>("scenario");
+        QTest::addColumn<QString>("stage");
+        QTest::addColumn<QString>("outcome");
+        QTest::newRow("host-timeout") << QString("host") << QString("HOST_ACTIVE_WAIT") << QString("FOCUS_TIMEOUT");
+        QTest::newRow("ic-timeout") << QString("ic") << QString("ORIGINAL_IC_WAIT") << QString("FOCUS_TIMEOUT");
+        QTest::newRow("ic-recovers") << QString("recovers") << QString("COMMIT_DISPATCHED") << QString("COMMIT_SENT");
+        QTest::newRow("unknown-no-retry") << QString("unknown") << QString("COMMIT_DISPATCHED") << QString("OUTCOME_UNKNOWN");
+        QTest::newRow("late-check") << QString("late") << QString("CHECK_DEADLINE") << QString("TARGET_CHANGED");
+        QTest::newRow("cancelled-check") << QString("cancel") << QString("BRIDGE_CHECK_WAIT") << QString("WRITE_CANCELLED");
+        QTest::newRow("superseded-check") << QString("supersede") << QString("COMMIT_DISPATCHED") << QString("COMMIT_SENT");
+    }
+    void writebackFocusDiagnostics()
+    {
+        QFETCH(QString, scenario);
+        QFETCH(QString, stage);
+        QFETCH(QString, outcome);
+        FocusCheckBridge bridge;
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "focus-diagnostic-bridge");
+        QVERIFY(bus.registerService("org.deepin.AISelection.FcitxBridge1"));
+        const auto unregister = qScopeGuard([&] {
+            bus.unregisterObject("/org/deepin/AISelection/FcitxBridge1");
+            bus.unregisterService("org.deepin.AISelection.FcitxBridge1");
+            QDBusConnection::disconnectFromBus("focus-diagnostic-bridge");
+        });
+        QVERIFY(bus.registerObject("/org/deepin/AISelection/FcitxBridge1", &bridge, QDBusConnection::ExportAllSlots));
+        bool captured = false;
+        agent_->fcitxWriter_.capture("synthetic-private-selection", "synthetic-host", [&](bool success) { captured = success; });
+        QTRY_VERIFY(captured);
+        agent_->fcitxEnabled_ = true;
+        agent_->lockKnown_ = true;
+        agent_->locked_ = false;
+        agent_->writeSource_ = agent_->pressed_;
+        agent_->writeHost_ = agent_->selectionSource_->host();
+        agent_->writeSelection_ = "synthetic-private-selection";
+        QVERIFY(agent_->writeSourceAlive());
+        const auto ownWindow = xcb_generate_id(agent_->x11_);
+        xcb_create_window(agent_->x11_, XCB_COPY_FROM_PARENT, ownWindow, agent_->root_, 0, 0, 10, 10, 0,
+            XCB_WINDOW_CLASS_INPUT_OUTPUT, XCB_COPY_FROM_PARENT, 0, nullptr);
+        const auto destroyWindow = qScopeGuard([&] { xcb_destroy_window(agent_->x11_, ownWindow); xcb_flush(agent_->x11_); });
+        agent_->internalWindows_.insert(ownWindow);
+        if (scenario == "host")
+            xcb_change_property(agent_->x11_, XCB_PROP_MODE_REPLACE, agent_->root_, agent_->activeAtom_, XCB_ATOM_WINDOW, 32, 1, &ownWindow);
+        bridge.hold = scenario == "late" || scenario == "cancel" || scenario == "supersede";
+        if (scenario == "unknown") bridge.outcome = "OUTCOME_UNKNOWN";
+        auto *temporary = std::tmpfile();
+        QVERIFY(temporary);
+        const int saved = dup(STDERR_FILENO);
+        QVERIFY(saved >= 0);
+        const auto previousLevel = Log::level();
+        const auto restore = qScopeGuard([&] { dup2(saved, STDERR_FILENO); close(saved); std::fclose(temporary); Log::setLevel(previousLevel); });
+        QVERIFY(dup2(fileno(temporary), STDERR_FILENO) >= 0);
+        Log::setLevel(Log::Level::Debug);
+        agent_->commitFcitx({{"transaction_id", "synthetic-private-transaction"}, {"session_generation", agent_->session_},
+            {"selection_id", agent_->writeSelection_}, {"text", "synthetic-private-result"}});
+        if (scenario != "host") QTRY_VERIFY(bridge.checks > 0);
+        if (scenario == "recovers" || scenario == "unknown") bridge.status = "READY";
+        if (scenario == "late" || scenario == "cancel") {
+            QTRY_VERIFY(bridge.pending.type() == QDBusMessage::MethodCallMessage);
+            if (scenario == "late") agent_->writeDeadline_ = Accessibility::monotonicMs() - 1;
+            else agent_->cancelFcitx();
+            QVERIFY(bus.send(bridge.pending.createReply(QVariant("READY"))));
+        }
+        if (scenario == "supersede") {
+            QTRY_VERIFY(bridge.pending.type() == QDBusMessage::MethodCallMessage);
+            const auto oldReply = bridge.pending.createReply(QVariant("READY"));
+            agent_->cancelFcitx();
+            QTRY_COMPARE(count("FcitxOutcome"), 1);
+            QCOMPARE(payload("FcitxOutcome").value("code").toString(), QStringLiteral("WRITE_CANCELLED"));
+            captured = false;
+            agent_->fcitxWriter_.capture("synthetic-private-new-selection", "synthetic-host", [&](bool success) { captured = success; });
+            QTRY_VERIFY(captured);
+            agent_->writeSource_ = agent_->pressed_;
+            agent_->writeHost_ = agent_->selectionSource_->host();
+            agent_->writeSelection_ = "synthetic-private-new-selection";
+            agent_->commitFcitx({{"transaction_id", "synthetic-private-new-transaction"}, {"session_generation", agent_->session_},
+                {"selection_id", agent_->writeSelection_}, {"text", "synthetic-private-new-result"}});
+            QTRY_COMPARE(bridge.checks, 2);
+            QVERIFY(bus.send(oldReply));
+            QTest::qWait(50);
+            QCOMPARE(count("FcitxOutcome"), 1);
+            QCOMPARE(bridge.commits, 0);
+            QCOMPARE(agent_->writeTransaction_, QStringLiteral("synthetic-private-new-transaction"));
+            QVERIFY(bus.send(bridge.pending.createReply(QVariant("READY"))));
+        }
+        const int expectedOutcomes = scenario == "supersede" ? 2 : 1;
+        QTRY_COMPARE_WITH_TIMEOUT(count("FcitxOutcome"), expectedOutcomes, 2500);
+        QCOMPARE(messages_->last().first().toJsonObject().value("payload").toObject().value("code").toString(), outcome);
+        const bool submitted = scenario == "recovers" || scenario == "unknown" || scenario == "supersede";
+        QCOMPARE(bridge.commits, submitted ? 1 : 0);
+        const int checksBeforeIdle = bridge.checks;
+        QTest::qWait(100);
+        agent_->pollFcitx();
+        QCOMPARE(count("FcitxOutcome"), expectedOutcomes);
+        QCOMPARE(bridge.commits, submitted ? 1 : 0);
+        QCOMPARE(bridge.checks, checksBeforeIdle);
+        QVERIFY(agent_->writeTransaction_.isEmpty());
+        QVERIFY(agent_->writeFocusStage_.isEmpty());
+        QCOMPARE(agent_->writeStartedAt_, qint64(0));
+        std::fflush(temporary);
+        std::rewind(temporary);
+        QFile diagnostics;
+        QVERIFY(diagnostics.open(fileno(temporary), QIODevice::ReadOnly));
+        const auto bytes = diagnostics.readAll();
+        QVERIFY(!bytes.contains("synthetic-private"));
+        int terminalRecords = 0;
+        QStringList waitingStages;
+        qint64 lastElapsed = 0;
+        for (const auto &line : bytes.split(char(10))) {
+            const auto record = QJsonDocument::fromJson(line).object();
+            const auto event = record.value("event").toString();
+            if (event != "writeback.focus.wait" && event != "writeback.focus.final") continue;
+            QVERIFY(record.value("elapsed_ms").isDouble());
+            const auto elapsed = record.value("elapsed_ms").toInteger();
+            QVERIFY(elapsed >= lastElapsed);
+            lastElapsed = elapsed;
+            QVERIFY(!record.contains("window") && !record.contains("token") && !record.contains("text"));
+            if (event == "writeback.focus.wait") waitingStages.append(record.value("code").toString());
+            else {
+                ++terminalRecords;
+                const auto expected = scenario == "supersede" && terminalRecords == 1 ? QString("BRIDGE_CHECK_WAIT") : stage;
+                QCOMPARE(record.value("code").toString(), expected);
+                if (scenario == "host" || scenario == "ic") QVERIFY(elapsed >= 1000);
+                lastElapsed = 0;
+            }
+        }
+        QCOMPARE(terminalRecords, expectedOutcomes);
+        QStringList expectedStages;
+        if (scenario == "host") expectedStages = {"HOST_ACTIVE_WAIT"};
+        else if (scenario == "ic") expectedStages = {"BRIDGE_CHECK_WAIT", "ORIGINAL_IC_WAIT"};
+        else if (scenario == "cancel") expectedStages = {"BRIDGE_CHECK_WAIT"};
+        else if (scenario == "late") expectedStages = {"BRIDGE_CHECK_WAIT", "CHECK_DEADLINE"};
+        else if (scenario == "supersede") expectedStages = {"BRIDGE_CHECK_WAIT", "BRIDGE_CHECK_WAIT", "COMMIT_DISPATCHED"};
+        else expectedStages = {"BRIDGE_CHECK_WAIT", "ORIGINAL_IC_WAIT", "COMMIT_DISPATCHED"};
+        QCOMPARE(waitingStages, expectedStages);
+        if (scenario == "host") QCOMPARE(bridge.checks, 0);
     }
     void schedulingReplacesRetryAndActuallyRuns()
     {

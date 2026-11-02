@@ -42,6 +42,7 @@ private:
     void captureWriteTarget(const QJsonObject &snapshot);
     void commitFcitx(const QJsonObject &payload);
     void pollFcitx();
+    void traceFcitxFocus(const QString &stage);
     void finishFcitx(const QString &status);
     void cancelFcitx();
     bool writeSourceAlive() const;
@@ -72,6 +73,8 @@ private:
     QString writeTransaction_;
     QString writeText_;
     qint64 writeDeadline_ = 0;
+    qint64 writeStartedAt_ = 0;
+    QString writeFocusStage_;
     bool fcitxEnabled_ = true;
     bool fcitxDispatched_ = false;
     bool writeCompatibility_ = false;

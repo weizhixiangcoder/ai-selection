@@ -1,9 +1,28 @@
 parent_jira_key: null
 mode: implement
 current_role: Coordinator
-completed_stage: installed_payload_audited_focus_gap_reproduced_source_fix_verified
+completed_stage: writeback_focus_diagnostics_reviewed_packaged_release_regressions_passed
 status: complete
 latest_task:
+  date: 2026-11-02
+  scope: bounded_writeback_focus_stage_diagnostics_without_guard_changes
+  implementation: completed
+  tdd: six_new_cases_failed_for_missing_final_diagnostic_then_passed
+  focused_regression: agent_76_of_76_controller_18_of_18_actual_fcitx_qt_host_passed_after_review
+  earlier_repeat: agent_75_of_75_controller_18_of_18_twice
+  review_hardening: stage_sequence_monotonic_elapsed_cleanup_and_superseded_transaction_callback_covered
+  focus_regression: 6_of_6
+  enabled_ctest: 11_of_11_full_desktop_suite_not_enabled
+  design_checks: 59_of_59
+  independent_review: no_blocking_findings_three_nonblocking_items_addressed_and_rereviewed
+  debian_build: binary_only_full_build_passed_after_review_no_test_skip
+  release_regression: agent_76_of_76_controller_18_of_18_focus_6_of_6_actual_fcitx_qt_host_passed
+  package_sha256: b9267099773a656ecc79e5a3196d80025025523dc60effd8507a25d532898f1f
+  noninteractive_admin_auth: unavailable_sudo_requires_password_no_bypass_attempted
+  installed_wps_validation: not_run_current_system_still_prior_focus_fix_payload
+  native_undo: historical_partial_only_not_passed
+  evidence: docs/research/wps-focus-diagnostics-validation-20261102.md
+previous_focus_restore_task:
   date: 2026-11-02
   scope: original_host_focus_restore_after_writeback_confirmation
   implementation: completed
@@ -35,7 +54,7 @@ previous_icon_task:
   package_install_verification: pending
   live_xorg_dock_tray_verification: pending
   evidence: docs/research/settings-icon-skills-prewarm-validation-20261102.md
-completion_scope: installed_prior_slice_failure_reproduced_source_focus_fix_visible_replacement_new_package_pending
+completion_scope: source_focus_restore_committed_bounded_diagnostics_focused_verified_installation_pending
 acceptance_status: source_and_extracted_payload_ui_replacement_passed_atomic_replacement_and_independent_insert_not_verified
 blocker: normal_administrator_authentication_required_for_current_package_installation
 writeback_minimal_validation:
@@ -278,7 +297,7 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-11-02
-next_role: installed_payload_WPS_UI_writeback_retest
+next_role: normal_administrator_installation_then_installed_payload_WPS_UI_writeback_retest
 current_scope:
   target: approved_minimal_Writer_writeback_validation_and_lease_lifecycle_fix
   production_changes_allowed_before_review: minimal_evidence_driven_lease_fix_and_safe_diagnostics
@@ -368,6 +387,7 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - Add separate coverage for third-application activation between Yes pressed and confirmation return; current focus regression covers activation before Yes pressed only (non-blocking review finding).
   - D24 is implemented and focused validated; real DDE theme/WM and mixed-DPI acceptance remain unverified. Full desktop and unrelated result width failures are recorded separately.
   - System 0.1.12 is authenticated installed and hashes verified; normal-start 3+3 and independent 20+20 passed, live menu expansion and fake-model followup completed. Validation instances exited.
   - Latest user approval and design 18 authorize normal-start Writer capture plus explicit AI; writeback and broader lifecycle/host certification remain deferred.

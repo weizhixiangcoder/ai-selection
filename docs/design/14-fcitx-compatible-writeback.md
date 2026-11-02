@@ -70,6 +70,20 @@ T32验收计划覆盖上下文/来源变化、一次性、取消/默认No、错�
 
 0只允许这次用户确认后的恢复请求，绝不允许 Agent 向无焦点目标提交。Agent 身份/锁屏/隐藏/原IC/Bridge Check/最终 host active 检查完全不变；宿主不接受恢复则保守拒绝，未知结果不重试。私有焦点回归入口为 `python3 tests/integration/run_desktop_checks.py --build build --focus-only`，需要 Xephyr/KWin/xdotool，仅操作合成宿主。现场证据见[安装后复核](../research/wps-writeback-installed-focus-validation-20261102.md)。
 
+### 2026-11-02 分阶段焦点诊断
+
+原 `FOCUS_TIMEOUT` 同时覆盖“host 未活动”和“host 活动但原 IC 未聚焦”，不能单凭终态推断原因。Agent 新增仅用于诊断的事务开始时间和最后等待阶段，不参与权限判断。`writeback.focus.wait` 仅在阶段变化时记录固定 `code` 与累计 `elapsed_ms`，结束时用 `writeback.focus.final` 记录最后阶段；原 `writeback.finished` 和 IPC 终态不变。
+
+- `HOST_ACTIVE_WAIT`：活动窗口仍属于本应用，等待冻结 host 成为 active。
+- `BRIDGE_CHECK_WAIT`：进入初次 Check，或从 host 等待重新进入 Check。
+- `ORIGINAL_IC_WAIT`：Bridge Check 返回 `TARGET_NOT_FOCUSED`；后续同条件轮询不重复记录。
+- `CHECK_DEADLINE`：READY 回调到达时已过截止，仍按既有 `TARGET_CHANGED` 拒绝，不提交。
+- `COMMIT_DISPATCHED`：开始一次兼容提交调用，不表示 host 已接收、原子替换或撤销成功。
+
+若结束前尚未观测到任何等待阶段，final 使用 `NOT_WAITING` 兜底；它不是成功或第六种等待条件。
+
+1500ms预算、50ms既有条件轮询、原IC/token绑定、host/document双身份、第三应用拒绝和未知结果不重试均不改。取消/结束清理诊断状态；迟到Check回调不能写入旧事务阶段或提交正文。私有独立D-Bus连接的可控桥仅供合成测试，不安装、不替换生产桥。真实WPS间歇失败及单步撤销不完整的边界保持。
+
 安装0.1.10并退出旧应用后台，重启Fcitx5或重新登录；新选中文字、生成完整结果，符合条件时点击兼容按钮并确认。设置可关闭该能力。插件缺失或目标未通过Capture时按钮隐藏，仍可复制，不要反复点击尝试未知结果。
 
 可只读检查服务是否存在，不读取输入上下文或发送文本：
