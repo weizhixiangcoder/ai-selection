@@ -1,0 +1,69 @@
+{
+  "date": "2026-11-03",
+  "code_baseline": "8b37acb",
+  "production_code_changed": false,
+  "package_sha256": "0d889b6a570fddb128debf09b0b7647cdad9fc30339bba4bf521ba2e1fef8758",
+  "installed_agent_sha256": "6403356f0001b6be4ee6474120cce00bca85127e937cbcbf41b4e43053c9d1e8",
+  "installed_bridge_sha256": "f20ca02fbad62dd447c3bcf2df81773d398b722fbd02ad7ce89dc690f969eb5e",
+  "installed_gui_sha256": "bb64022ef631a1b91359316f021e11c4482ddba3a772a639931f25a79c53ec64",
+  "actual_session_bus": true,
+  "actual_session_lock": true,
+  "synthetic_services": false,
+  "private_display": true,
+  "model": "loopback_fixture",
+  "full_main_display_acceptance": false,
+  "fixed_batch": {
+    "attempts": 10,
+    "capture_ready": 8,
+    "no_context": 2,
+    "focus_timeout": 1,
+    "visible_replacements": 7
+  },
+  "extra_chinese": {
+    "visible_replacements": 1,
+    "native_single_undo": false,
+    "fixture_includes_trailing_newline": true
+  },
+  "extra_default_no": {
+    "attempts": 1,
+    "no_submission": true
+  },
+  "selection_only_probes": {
+    "attempts": 20,
+    "capture_ready": 20
+  },
+  "ui_focus_trace": {
+    "attempts": 10,
+    "capture_ready": 7,
+    "no_context": 3,
+    "no_submission": true
+  },
+  "ui_x_focus_trace": {
+    "attempts": 10,
+    "capture_ready": 9,
+    "no_context": 1,
+    "no_submission": true
+  },
+  "total": {
+    "capture_attempts": 52,
+    "owner_ready": 52,
+    "capture_ready": 46,
+    "no_context": 6,
+    "product_ready": 52,
+    "model_completed": 32,
+    "model_failed": 0,
+    "commit_sent": 8,
+    "focus_timeout": 1
+  },
+  "historical_two_failures_explained": false,
+  "native_fcitx_dispatch_order_verified": false,
+  "shared_bus_change_implemented": false,
+  "guard_relaxation": false,
+  "automatic_retry": false,
+  "cleanup": {
+    "synthetic_docx_cmp_unchanged": true,
+    "private_processes_stopped": true,
+    "user_background_preserved": true,
+    "user_fcitx_preserved": true
+  }
+}

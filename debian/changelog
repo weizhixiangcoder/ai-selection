@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Verify the installed Capture diagnostics after a system restart with the
+    live Bridge and isolated WPS product UI: seven visible replacements in
+    ten fresh selections, two no-context rejections and one original-context
+    focus timeout. Preserve separate focus controls and incomplete native undo;
+    do not infer native dispatch order from bus headers or relax target guards.
+
   * Add content-free owner-query and Capture-stage diagnostics with local
     request IDs, elapsed times and bounded Bridge rejection codes; retain
     legacy empty-reply compatibility, pinned owners and both 500ms budgets.

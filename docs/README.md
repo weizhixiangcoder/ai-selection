@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新实际安装复核：[Capture诊断包重启后WPS定位](research/fcitx-diagnostics-installed-validation-20261103.md)。新插件已加载，固定10次7次正文替换、2次Capture无IC、1次提交前原IC超时；未随意改捕获策略或声称稳定性已修复。前序待安装为历史。
+
 最新源码增量：[Capture分阶段诊断](research/fcitx-capture-diagnostics-validation-20261103.md)。区分owner缺席/通信失败/Bridge固定拒绝原因，日志无正文；未把诊断交付称为WPS偶发失败或中文撤销已修复，安装版采样另记。
 
 最新安装后事实：[真实会话Bridge与WPS复核](research/fcitx-installed-session-validation-20261103.md)。Queue修复已安装，用户重启后的实际Bridge可用；隔离显示使用真实会话服务，固定10次8次替换、2次能力不可用，中文撤销仍失败。前序“待安装/服务缺席”为历史，不重复要求重启。

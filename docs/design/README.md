@@ -1,5 +1,7 @@
 # AI 划词：整体架构与详细设计
 
+2026-11-03最新：[诊断包实际安装及焦点对照](../research/fcitx-diagnostics-installed-validation-20261103.md)。固定10次7次替换、2次Capture无IC、1次提交焦点超时；后续验证原生事件分发顺序，不凭线上方法头放宽守卫或自动重试。
+
 2026-11-03诊断增量：[Capture阶段诊断](../research/fcitx-capture-diagnostics-validation-20261103.md)/[14章](14-fcitx-compatible-writeback.md)。固定拒绝码、阶段耗时和本地ID，不增加Capture/重试，不改写回守卫；尚未解释历史两次WPS能力失败。
 
 2026-11-03后续：[实际会话Bridge与WPS复核](../research/fcitx-installed-session-validation-20261103.md)。修复包已安装并由用户重启，Bridge已恢复；真实会话服务/隔离显示固定10次8次替换、2次能力不可用，中文撤销失败。旧待安装/服务缺席为历史，完整认证仍未通过。

@@ -10,7 +10,7 @@
 - 0.1.11兼容取词使用可撤回的首次持久风险同意，不再逐选区弹窗；控件隐私未核实标记及来源/敏感守卫保持。关闭兼容清除同意，Fcitx写回确认独立保留，见docs/design/15-continuous-compatibility-capture.md。
 - 新增功能必须同时更新实现状态、设计偏差及相应用例；不要把桩或夹具结果标为真实应用兼容。
 - 设计调整同步 `docs/design/` 的相关章节、需求矩阵及结构化合同（涉及约束时）；原始需求和原型归档在 `docs/reference/`，不直接修改来掩盖冲突。
-- 正式Writer的主动AI仍复用已有持久同意和模型策略；兼容写回独立配置为`writeback/fcitxEnabled`，关闭即撤销租约。Queue修复安装并由用户重启后，实际会话Bridge已恢复；隔离显示中使用真实总线/锁屏服务和假模型验证WPS完整入口，固定10次8次替换、2次能力不可用，中文撤销仍失败，见`docs/research/fcitx-installed-session-validation-20261103.md`。前序私有服务9/10与待安装/Bridge缺席是历史；不得把有限样本、取词或桥接直调宣称主显示日常启动、原子替换或全宿主认证。
+- 正式Writer的主动AI仍复用已有持久同意和模型策略；兼容写回独立配置为`writeback/fcitxEnabled`，关闭即撤销租约。新诊断包已由用户安装并系统重启，Fcitx3344持有Bridge；真实会话/隔离显示/假模型固定10次为7次正文替换、2次CAPTURE_NO_CONTEXT、1次原IC恢复超时，中文撤销仍失败，见`docs/research/fcitx-diagnostics-installed-validation-20261103.md`。前轮真实会话8/10及私有服务9/10分别为历史，不合并分母；方法头顺序不是原生IC处理顺序，不能据此放宽守卫或自动重试。不得把有限样本、取词或桥接直调宣称主显示日常启动、原子替换或全宿主认证。
 - 未认证宿主适配器不得启用认证替换/独立插入；Fcitx兼容按钮是单独能力，必须默认No确认、绑定原上下文、一次性提交，不得冒充原子事务或宿主编辑成功。除18章明确批准的取词与精确Writer兼容租约例外外，不可扩大权限或省略其余隐私及目标守卫；详见docs/design/14-fcitx-compatible-writeback.md。
 - 构建：`cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug`，`cmake --build build -j2`。
 - 测试：`ctest --test-dir build --output-on-failure`；桌面测试只操作隔离显示中的合成材料。

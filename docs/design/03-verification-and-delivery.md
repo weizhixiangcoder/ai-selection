@@ -259,6 +259,8 @@ PRIMARY合成协议回归验证：新旧owner、来源PID、UTF8_STRING正确结
 
 ### T32. Fcitx5兼容写回
 
+2026-11-03诊断包已安装并系统重启：真实用户Bridge/隔离WPS固定10次为7正文替换、2NO_CONTEXT、1原IC恢复超时；独立仅划选20、完整UI默认No两组10各自计数，不合并成功率。无正文Focus方法头/X焦点对照尚未证明Fcitx内部处理顺序，不作为修复通过；[证据](../research/fcitx-diagnostics-installed-validation-20261103.md)保留原生撤销失败和下一验证门槛。
+
 2026-11-03追加Capture诊断：`fcitx-capture-diagnostics`在私有总线核对owner缺席、Capture错误/超时/错误签名、固定拒绝码、旧插件空回复、未知回复脱敏、非法token、日志关闭/运行时切换、阶段耗时及ID、取消/新epoch/销毁/owner换主；不重试。`fcitx-writeback`以真实桥接类核对输入/保护/终端/程序/无IC/选区拒绝码及旧客户端误Cancel原因码无害。隔离实际Fcitx+Qt宿主另行回归，不将协议夹具或源码测试称为安装版WPS修复；覆盖与未覆盖分支见[诊断记录](../research/fcitx-capture-diagnostics-validation-20261103.md)。
 
 2026-11-03增加重启生命周期专项：私有总线双实例验证旧owner不被抢占、旧进程退出后新服务提升、旧token不迁移、新租约一次提交、排队进程退出不遗留名称；桌面专项增加真实`fcitx5 -r`后owner PID核对及Qt宿主复测。排队不等于已持名，不把此结果当作普通会话/WPS单步撤销通过，见[重启验证记录](../research/fcitx-bridge-restart-validation-20261103.md)。

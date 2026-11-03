@@ -1,0 +1,10 @@
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 5, "entry_visible": true, "request_id": 43, "round": 1}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 10, "entry_visible": true, "request_id": 44, "round": 2}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 4, "entry_visible": true, "request_id": 45, "round": 3}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 2, "entry_visible": true, "request_id": 46, "round": 4}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 6, "entry_visible": true, "request_id": 47, "round": 5}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 7, "entry_visible": true, "request_id": 48, "round": 6}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 6, "entry_visible": true, "request_id": 49, "round": 7}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 2, "entry_visible": true, "request_id": 50, "round": 8}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 5, "entry_visible": true, "request_id": 51, "round": 9}
+{"capture_code": "CAPTURE_NO_CONTEXT", "capture_elapsed_ms": 6, "entry_visible": true, "no_submission": true, "request_id": 52, "round": 10}

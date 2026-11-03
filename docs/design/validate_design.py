@@ -726,6 +726,67 @@ check(
     "bounded capture-stage diagnostics preserve timeout, protocol compatibility, original guards and historical failure boundaries",
 )
 
+installed_diagnostics_path = ROOT.parent / "research/assets/fcitx-diagnostics-installed-20261103"
+installed_diagnostics = json.loads((installed_diagnostics_path / "manifest.json").read_text())
+installed_diagnostics_rounds = [json.loads(line) for line in (installed_diagnostics_path / "rounds.jsonl").read_text().splitlines()]
+installed_diagnostics_events = [json.loads(line) for line in (installed_diagnostics_path / "safe-events.jsonl").read_text().splitlines()]
+installed_diagnostics_fixed = [row for row in installed_diagnostics_rounds if row["group"] == "fixed_batch"]
+installed_diagnostics_owner = [row for row in installed_diagnostics_events if row["event"] == "writeback.capture.owner"]
+installed_diagnostics_reply = [row for row in installed_diagnostics_events if row["event"] == "writeback.capture.reply"]
+installed_diagnostics_sent = [row for row in installed_diagnostics_events if row["event"] == "writeback.finished"]
+installed_diagnostics_controls = [
+    ("probes.jsonl", "code", 20, 20, 0),
+    ("trace-ui-rounds.jsonl", "capture_code", 10, 7, 3),
+    ("xtrace-ui-rounds.jsonl", "capture_code", 10, 9, 1),
+]
+check(
+    "installed_capture_diagnostics_keep_failure_denominators_and_causal_limits",
+    installed_diagnostics["code_baseline"] == "8b37acb"
+    and all(installed_diagnostics[field] is True for field in (
+        "actual_session_bus", "actual_session_lock", "private_display",
+    ))
+    and all(installed_diagnostics[field] is False for field in (
+        "production_code_changed", "synthetic_services", "full_main_display_acceptance",
+        "historical_two_failures_explained", "native_fcitx_dispatch_order_verified",
+        "shared_bus_change_implemented", "guard_relaxation", "automatic_retry",
+    ))
+    and installed_diagnostics["fixed_batch"] == {
+        "attempts": 10, "capture_ready": 8, "no_context": 2, "focus_timeout": 1, "visible_replacements": 7,
+    }
+    and installed_diagnostics["total"] == {
+        "capture_attempts": 52, "owner_ready": 52, "capture_ready": 46, "no_context": 6,
+        "product_ready": 52, "model_completed": 32, "model_failed": 0, "commit_sent": 8, "focus_timeout": 1,
+    }
+    and installed_diagnostics["extra_chinese"]["native_single_undo"] is False
+    and all(installed_diagnostics["cleanup"].values())
+    and len(installed_diagnostics_fixed) == 10
+    and {row["round"] for row in installed_diagnostics_fixed} == set(range(1, 11))
+    and all(row["entry_visible"] for row in installed_diagnostics_fixed)
+    and sum(row["visible_replacement"] for row in installed_diagnostics_fixed) == 7
+    and {row["round"] for row in installed_diagnostics_fixed if row["capture_code"] == "CAPTURE_NO_CONTEXT"} == {1, 6}
+    and {row["round"] for row in installed_diagnostics_fixed if row.get("outcome") == "FOCUS_TIMEOUT"} == {9}
+    and len(installed_diagnostics_owner) == len(installed_diagnostics_reply) == 52
+    and all(row["code"] == "OWNER_READY" for row in installed_diagnostics_owner)
+    and {row["request_id"] for row in installed_diagnostics_owner} == set(range(1, 53))
+    and {row["request_id"] for row in installed_diagnostics_reply} == set(range(1, 53))
+    and sum(row["code"] == "CAPTURE_NO_CONTEXT" for row in installed_diagnostics_reply) == 6
+    and sum(row["code"] == "CAPTURE_READY" for row in installed_diagnostics_reply) == 46
+    and sum(row["code"] == "COMMIT_SENT" for row in installed_diagnostics_sent) == 8
+    and sum(row["code"] == "FOCUS_TIMEOUT" for row in installed_diagnostics_sent) == 1
+    and all(set(row) <= {
+        "event", "component", "timestamp", "monotonic_ms", "code", "request_id", "elapsed_ms",
+        "available", "success", "known", "locked", "mode",
+    } for row in installed_diagnostics_events)
+    and all(
+        len(rows) == count
+        and sum(row[field] == "CAPTURE_READY" for row in rows) == ready
+        and sum(row[field] == "CAPTURE_NO_CONTEXT" for row in rows) == missing
+        for filename, field, count, ready, missing in installed_diagnostics_controls
+        for rows in [[json.loads(line) for line in (installed_diagnostics_path / filename).read_text().splitlines()]]
+    ),
+    "installed live Bridge/private-display WPS: fixed 7 replacements, 2 no-context, 1 focus timeout; separate controls, no causal or undo overclaim",
+)
+
 known_sections = set()
 for text in design.values():
     known_sections.update(re.findall(r"^## ([ADVP]\d+)\.", text, re.MULTILINE))

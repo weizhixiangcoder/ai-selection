@@ -1,9 +1,40 @@
 parent_jira_key: null
 mode: test
 current_role: Tester
-completed_stage: content_free_capture_stage_diagnostics_verified_reviewed_and_packaged
+completed_stage: installed_capture_diagnostics_live_WPS_validated_no_context_and_focus_gap_identified
 status: complete
 latest_task:
+  date: 2026-11-03
+  scope: installed_diagnostic_package_after_user_system_restart_actual_session_WPS_and_focus_controls
+  production_code_changed: false
+  installed_diagnostics_loaded: true
+  package_sha256: 0d889b6a570fddb128debf09b0b7647cdad9fc30339bba4bf521ba2e1fef8758
+  installed_agent_sha256: 6403356f0001b6be4ee6474120cce00bca85127e937cbcbf41b4e43053c9d1e8
+  installed_bridge_sha256: f20ca02fbad62dd447c3bcf2df81773d398b722fbd02ad7ce89dc690f969eb5e
+  user_Fcitx_pid: 3344
+  user_Fcitx_started: 2026-11-03T12:16:20+08:00
+  user_background_pid_preserved: 3153
+  Bridge_and_controller_owner: same_user_Fcitx_pid_current_inode_661983
+  environment: private_Xephyr_WPS_installed_GUI_Agent_actual_session_bus_lock_and_Fcitx_temporary_config_fake_model
+  actual_bridge_Qt: 3_of_3
+  WPS_fixed_batch: 10_fresh_selections_7_visible_replacements_2_no_context_1_original_IC_focus_timeout
+  WPS_extra_Chinese: visible_replacement_single_undo_partial_failed_fixture_trailing_newline
+  WPS_extra_default_No: return_no_activation_or_submission
+  selection_only_control: 20_ready_of_20_not_submissions
+  product_UI_default_No_control: 7_ready_3_no_context_of_10_no_submissions
+  additional_X_focus_control: 9_ready_1_no_context_of_10_no_submissions
+  whole_session: 52_owner_ready_46_capture_ready_6_no_context_8_commit_sent_1_focus_timeout
+  focus_evidence: body_free_profile_headers_and_anonymous_X_focus_categories_only
+  native_dispatch_order: not_verified_different_connections_may_process_in_different_order
+  historical_two_failures_explained: false
+  production_fix_implemented: false
+  guards_relaxed_or_retry_added: false
+  enabled_ctest: 12_of_12
+  design_checks: 61_of_61_plus_6_overclaim_negative_mutations
+  independent_review: no_blockers_counts_privacy_screenshots_and_causal_limits_verified_design_61_of_61_rerun
+  cleanup: private_processes_stopped_synthetic_DOCX_not_saved_cmp_unchanged_user_background_and_Fcitx_preserved
+  evidence: docs/research/fcitx-diagnostics-installed-validation-20261103.md
+previous_capture_diagnostics_task:
   date: 2026-11-03
   scope: minimal_content_free_owner_capture_and_Bridge_rejection_diagnostics
   production_code_changed: true
@@ -402,11 +433,11 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-11-03
-next_role: Tester_verify_new_package_after_user_install_and_Fcitx_restart_then_sample_WPS_Capture_reasons
+next_role: Investigator_private_Fcitx_native_focus_event_order_before_any_bus_or_Capture_wait_change
 current_scope:
-  target: minimal_capture_diagnostics_only_no_guard_or_retry_changes
+  target: installed_capture_diagnostics_validation_then_native_event_order_minimal_reproducer
   production_changes_allowed_before_review: no_guard_relaxation_or_automatic_capture_commit_retry
-  evidence: docs/research/fcitx-capture-diagnostics-validation-20261103.md
+  evidence: docs/research/fcitx-diagnostics-installed-validation-20261103.md
 previous_settings_scope:
   target: approved_prototype_settings_window_native_Qt_DTK
   production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
@@ -432,6 +463,8 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/fcitx-diagnostics-installed-validation-20261103.md
+  - docs/research/assets/fcitx-diagnostics-installed-20261103/manifest.json
   - docs/research/fcitx-capture-diagnostics-validation-20261103.md
   - docs/research/fcitx-installed-session-validation-20261103.md
   - docs/research/fcitx-bridge-restart-validation-20261103.md
@@ -496,7 +529,8 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
-  - New Capture diagnostics are source/regression/package verified but not installed or loaded in the user Fcitx; obtain fresh product-UI WPS samples after normal installation and user restart. Historical two unavailable attempts remain unexplained; do not guess or retry them.
+  - New diagnostics are installed and loaded in user Fcitx3344 after system reboot. Fresh fixed WPS batch has 2 Capture NO_CONTEXT and 1 original-IC focus timeout among 10 attempts; candidate shared-bus/event-driven coordination requires private native-focus-order evidence before production changes. Historical previous failures remain unclassified.
+  - Historical pre-install diagnostics blocker is resolved by user system restart and current payload mapping; do not request reinstalling the same package. Earlier two unavailable attempts remain unexplained because they had no reason-code telemetry.
   - Capture diagnostics nonblocking coverage gaps: owner-query timeout injection, strict wall-clock timeout bound and owner-handover Check/Commit; late lost replies retain the existing lease TTL.
   - Add separate coverage for third-application activation between Yes pressed and confirmation return; current focus regression covers activation before Yes pressed only (non-blocking review finding).
   - D24 is implemented and focused validated; real DDE theme/WM and mixed-DPI acceptance remain unverified. Full desktop and unrelated result width failures are recorded separately.

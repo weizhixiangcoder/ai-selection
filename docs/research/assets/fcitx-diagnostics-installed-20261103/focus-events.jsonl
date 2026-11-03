@@ -1,0 +1,407 @@
+{"event": "Capture", "monotonic_ms": 7457376, "profile_timestamp": "1793685648.217805"}
+{"event": "FocusOut", "monotonic_ms": 7457378, "profile_timestamp": "1793685648.219236", "same_as_latest_focus_in": false}
+{"event": "FocusIn", "monotonic_ms": 7457381, "profile_timestamp": "1793685648.221699", "same_as_latest_focus_in": false}
+{"event": "FocusOut", "monotonic_ms": 7457382, "profile_timestamp": "1793685648.223924", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7457382, "profile_timestamp": "1793685648.223947", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7457496, "profile_timestamp": "1793685648.336719", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7457510, "profile_timestamp": "1793685648.351156", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7457519, "profile_timestamp": "1793685648.360925", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7457561, "profile_timestamp": "1793685648.402051", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7457563, "profile_timestamp": "1793685648.404080", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7457564, "profile_timestamp": "1793685648.405288", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7458583, "profile_timestamp": "1793685649.424873", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7458585, "profile_timestamp": "1793685649.425173", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7458586, "profile_timestamp": "1793685649.425185", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7458586, "profile_timestamp": "1793685649.425189", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7458657, "profile_timestamp": "1793685649.498839"}
+{"event": "FocusIn", "monotonic_ms": 7458793, "profile_timestamp": "1793685649.634194", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7458807, "profile_timestamp": "1793685649.648203", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7458822, "profile_timestamp": "1793685649.663833", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7458865, "profile_timestamp": "1793685649.706367", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7458868, "profile_timestamp": "1793685649.709078", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7458868, "profile_timestamp": "1793685649.709146", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7459838, "profile_timestamp": "1793685650.679078"}
+{"event": "FocusOut", "monotonic_ms": 7459855, "profile_timestamp": "1793685650.696244", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7459865, "profile_timestamp": "1793685650.706563", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7459865, "profile_timestamp": "1793685650.706591", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7459865, "profile_timestamp": "1793685650.706595", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7459974, "profile_timestamp": "1793685650.815056", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7459999, "profile_timestamp": "1793685650.840245", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7460004, "profile_timestamp": "1793685650.844066", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7460060, "profile_timestamp": "1793685650.901029", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7460060, "profile_timestamp": "1793685650.901113", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7460060, "profile_timestamp": "1793685650.901123", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7461014, "profile_timestamp": "1793685651.854965", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7461028, "profile_timestamp": "1793685651.869068", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7461030, "profile_timestamp": "1793685651.869436", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7461030, "profile_timestamp": "1793685651.869494", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7461050, "profile_timestamp": "1793685651.890049"}
+{"event": "FocusIn", "monotonic_ms": 7461262, "profile_timestamp": "1793685652.098945", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7461266, "profile_timestamp": "1793685652.107450", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7461280, "profile_timestamp": "1793685652.120877", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7461331, "profile_timestamp": "1793685652.172744", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7461331, "profile_timestamp": "1793685652.172856", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7461331, "profile_timestamp": "1793685652.172867", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7462264, "profile_timestamp": "1793685653.105400"}
+{"event": "FocusOut", "monotonic_ms": 7462284, "profile_timestamp": "1793685653.124979", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7462287, "profile_timestamp": "1793685653.128070", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7462288, "profile_timestamp": "1793685653.128870", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7462288, "profile_timestamp": "1793685653.128886", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7462404, "profile_timestamp": "1793685653.245747", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7462421, "profile_timestamp": "1793685653.262357", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7462498, "profile_timestamp": "1793685653.339175", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7462500, "profile_timestamp": "1793685653.341218", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7462500, "profile_timestamp": "1793685653.341253", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7463451, "profile_timestamp": "1793685654.291964"}
+{"event": "FocusOut", "monotonic_ms": 7463478, "profile_timestamp": "1793685654.319635", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7463486, "profile_timestamp": "1793685654.325579", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7463486, "profile_timestamp": "1793685654.325608", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7463486, "profile_timestamp": "1793685654.325614", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7463648, "profile_timestamp": "1793685654.489251", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7463663, "profile_timestamp": "1793685654.504227", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7463676, "profile_timestamp": "1793685654.517038", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7463726, "profile_timestamp": "1793685654.566969", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7463726, "profile_timestamp": "1793685654.567001", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7463726, "profile_timestamp": "1793685654.567007", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7464670, "profile_timestamp": "1793685655.511753"}
+{"event": "FocusOut", "monotonic_ms": 7464695, "profile_timestamp": "1793685655.535951", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7464701, "profile_timestamp": "1793685655.542139", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7464708, "profile_timestamp": "1793685655.549296", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7464708, "profile_timestamp": "1793685655.549324", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7464795, "profile_timestamp": "1793685655.635385", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7464805, "profile_timestamp": "1793685655.646455", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7464827, "profile_timestamp": "1793685655.667185", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7464874, "profile_timestamp": "1793685655.715754", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7464880, "profile_timestamp": "1793685655.718420", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7464880, "profile_timestamp": "1793685655.718600", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7465844, "profile_timestamp": "1793685656.683802", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7465846, "profile_timestamp": "1793685656.687097", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7465851, "profile_timestamp": "1793685656.692425", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7465851, "profile_timestamp": "1793685656.692458", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7465902, "profile_timestamp": "1793685656.743388"}
+{"event": "FocusIn", "monotonic_ms": 7466122, "profile_timestamp": "1793685656.963046", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7466129, "profile_timestamp": "1793685656.970826", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7466161, "profile_timestamp": "1793685657.001326", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7466184, "profile_timestamp": "1793685657.025965", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7466186, "profile_timestamp": "1793685657.027607", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7466186, "profile_timestamp": "1793685657.027635", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7467165, "profile_timestamp": "1793685658.006585", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7467166, "profile_timestamp": "1793685658.006624"}
+{"event": "FocusIn", "monotonic_ms": 7467185, "profile_timestamp": "1793685658.025908", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7467185, "profile_timestamp": "1793685658.025961", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7467185, "profile_timestamp": "1793685658.025966", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7467272, "profile_timestamp": "1793685658.113863", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7467273, "profile_timestamp": "1793685658.114275", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7467300, "profile_timestamp": "1793685658.141523", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7467316, "profile_timestamp": "1793685658.157026", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7467317, "profile_timestamp": "1793685658.157059", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7467317, "profile_timestamp": "1793685658.157067", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7468261, "profile_timestamp": "1793685659.102472", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7468277, "profile_timestamp": "1793685659.118064", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7468277, "profile_timestamp": "1793685659.118095", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7468277, "profile_timestamp": "1793685659.118100", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7468395, "profile_timestamp": "1793685659.235934"}
+{"event": "FocusIn", "monotonic_ms": 7468648, "profile_timestamp": "1793685659.486792", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7468666, "profile_timestamp": "1793685659.506127", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7468679, "profile_timestamp": "1793685659.520510", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7468701, "profile_timestamp": "1793685659.542280", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7468701, "profile_timestamp": "1793685659.542752", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7468701, "profile_timestamp": "1793685659.542908", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7469698, "profile_timestamp": "1793685660.537161", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7469698, "profile_timestamp": "1793685660.537181", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7469698, "profile_timestamp": "1793685660.537183", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7469698, "profile_timestamp": "1793685660.537185", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7469772, "profile_timestamp": "1793685660.613102"}
+{"event": "FocusIn", "monotonic_ms": 7469959, "profile_timestamp": "1793685660.800161", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7470013, "profile_timestamp": "1793685660.853889", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7471019, "profile_timestamp": "1793685661.860823", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7471028, "profile_timestamp": "1793685661.869324", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7471029, "profile_timestamp": "1793685661.869357", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7471029, "profile_timestamp": "1793685661.869615", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7471147, "profile_timestamp": "1793685661.988620"}
+{"event": "FocusIn", "monotonic_ms": 7471336, "profile_timestamp": "1793685662.176489", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7471359, "profile_timestamp": "1793685662.200124", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7471366, "profile_timestamp": "1793685662.207296", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7471421, "profile_timestamp": "1793685662.262229", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7471421, "profile_timestamp": "1793685662.262548", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7471422, "profile_timestamp": "1793685662.263711", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7472380, "profile_timestamp": "1793685663.221444", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7472383, "profile_timestamp": "1793685663.224572", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7472385, "profile_timestamp": "1793685663.226528", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7472386, "profile_timestamp": "1793685663.227425", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7472421, "profile_timestamp": "1793685663.262670", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7472468, "profile_timestamp": "1793685663.309793", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7472469, "profile_timestamp": "1793685663.309822", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7472469, "profile_timestamp": "1793685663.309828", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7472477, "profile_timestamp": "1793685663.318379"}
+{"event": "FocusIn", "monotonic_ms": 7472669, "profile_timestamp": "1793685663.509009", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7472696, "profile_timestamp": "1793685663.537093", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7473757, "profile_timestamp": "1793685664.598709", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7473758, "profile_timestamp": "1793685664.599370", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7473758, "profile_timestamp": "1793685664.599478", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7473758, "profile_timestamp": "1793685664.599680", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7473809, "profile_timestamp": "1793685664.650059"}
+{"event": "FocusIn", "monotonic_ms": 7473929, "profile_timestamp": "1793685664.770013", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7473948, "profile_timestamp": "1793685664.787232", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7473955, "profile_timestamp": "1793685664.796892", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7473998, "profile_timestamp": "1793685664.839838", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7473998, "profile_timestamp": "1793685664.839868", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7473999, "profile_timestamp": "1793685664.839873", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7474939, "profile_timestamp": "1793685665.780064", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7474949, "profile_timestamp": "1793685665.790535", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7474949, "profile_timestamp": "1793685665.790564", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7474949, "profile_timestamp": "1793685665.790570", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7474974, "profile_timestamp": "1793685665.815658"}
+{"event": "FocusIn", "monotonic_ms": 7475129, "profile_timestamp": "1793685665.969887", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7475158, "profile_timestamp": "1793685665.999002", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7475162, "profile_timestamp": "1793685666.002772", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7475216, "profile_timestamp": "1793685666.057350", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7475217, "profile_timestamp": "1793685666.058068", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7475217, "profile_timestamp": "1793685666.058088", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7476169, "profile_timestamp": "1793685667.009479"}
+{"event": "FocusOut", "monotonic_ms": 7476224, "profile_timestamp": "1793685667.065549", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7476234, "profile_timestamp": "1793685667.075155", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7476234, "profile_timestamp": "1793685667.075710", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7476234, "profile_timestamp": "1793685667.075737", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7476346, "profile_timestamp": "1793685667.187992", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7476348, "profile_timestamp": "1793685667.189008", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7476377, "profile_timestamp": "1793685667.218367", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7476454, "profile_timestamp": "1793685667.295301", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7476454, "profile_timestamp": "1793685667.295495", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7476454, "profile_timestamp": "1793685667.295504", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7477347, "profile_timestamp": "1793685668.188819", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7477350, "profile_timestamp": "1793685668.191697", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7477350, "profile_timestamp": "1793685668.191723", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7477350, "profile_timestamp": "1793685668.191727", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7477402, "profile_timestamp": "1793685668.242044"}
+{"event": "FocusIn", "monotonic_ms": 7477549, "profile_timestamp": "1793685668.390337", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7477559, "profile_timestamp": "1793685668.400192", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7477562, "profile_timestamp": "1793685668.403990", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7477614, "profile_timestamp": "1793685668.455042", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7477614, "profile_timestamp": "1793685668.455074", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7477614, "profile_timestamp": "1793685668.455080", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7478606, "profile_timestamp": "1793685669.444525", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7478624, "profile_timestamp": "1793685669.465053", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7478627, "profile_timestamp": "1793685669.468146", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7478631, "profile_timestamp": "1793685669.469804", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7478685, "profile_timestamp": "1793685669.525595"}
+{"event": "FocusIn", "monotonic_ms": 7478918, "profile_timestamp": "1793685669.759476", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7478933, "profile_timestamp": "1793685669.774353", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7478955, "profile_timestamp": "1793685669.793824", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7479018, "profile_timestamp": "1793685669.859608", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7479018, "profile_timestamp": "1793685669.859955", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7479018, "profile_timestamp": "1793685669.860019", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7479960, "profile_timestamp": "1793685670.801150", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7479966, "profile_timestamp": "1793685670.807050", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7479976, "profile_timestamp": "1793685670.813565", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7479976, "profile_timestamp": "1793685670.813594", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7480005, "profile_timestamp": "1793685670.846578"}
+{"event": "FocusIn", "monotonic_ms": 7480197, "profile_timestamp": "1793685671.037573", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7480224, "profile_timestamp": "1793685671.060843", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7480224, "profile_timestamp": "1793685671.061073", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7480304, "profile_timestamp": "1793685671.145113", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7480304, "profile_timestamp": "1793685671.145676", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7480305, "profile_timestamp": "1793685671.146133", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7481236, "profile_timestamp": "1793685672.076956", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7481250, "profile_timestamp": "1793685672.091718", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7481251, "profile_timestamp": "1793685672.092380", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7481251, "profile_timestamp": "1793685672.092517", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7481260, "profile_timestamp": "1793685672.101729"}
+{"event": "FocusIn", "monotonic_ms": 7481477, "profile_timestamp": "1793685672.317550", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7481492, "profile_timestamp": "1793685672.333419", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7481520, "profile_timestamp": "1793685672.359931", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7481548, "profile_timestamp": "1793685672.389237", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7481548, "profile_timestamp": "1793685672.389451", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7481548, "profile_timestamp": "1793685672.389461", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7524951, "profile_timestamp": "1793685715.791022", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7524956, "profile_timestamp": "1793685715.797251", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7524962, "profile_timestamp": "1793685715.803638", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7524962, "profile_timestamp": "1793685715.803700", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7525010, "profile_timestamp": "1793685715.851494"}
+{"event": "FocusOut", "monotonic_ms": 7526016, "profile_timestamp": "1793685716.855242", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7527947, "profile_timestamp": "1793685718.786337", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7527947, "profile_timestamp": "1793685718.788444", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7527947, "profile_timestamp": "1793685718.788469", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7529522, "profile_timestamp": "1793685720.363779", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7529522, "profile_timestamp": "1793685720.364034", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7529525, "profile_timestamp": "1793685720.366039", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7529525, "profile_timestamp": "1793685720.366092", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7529632, "profile_timestamp": "1793685720.473063"}
+{"event": "FocusOut", "monotonic_ms": 7530577, "profile_timestamp": "1793685721.416248", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7532447, "profile_timestamp": "1793685723.288590", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7532448, "profile_timestamp": "1793685723.289689", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7532448, "profile_timestamp": "1793685723.289889", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7534040, "profile_timestamp": "1793685724.880220", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7534054, "profile_timestamp": "1793685724.894651", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7534054, "profile_timestamp": "1793685724.894733", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7534054, "profile_timestamp": "1793685724.894745", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7534078, "profile_timestamp": "1793685724.919179"}
+{"event": "FocusOut", "monotonic_ms": 7535086, "profile_timestamp": "1793685725.926569", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7537186, "profile_timestamp": "1793685728.027457", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7537192, "profile_timestamp": "1793685728.031951", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7537193, "profile_timestamp": "1793685728.031988", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7538730, "profile_timestamp": "1793685729.571930", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7538735, "profile_timestamp": "1793685729.573730", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7538735, "profile_timestamp": "1793685729.573749", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7538735, "profile_timestamp": "1793685729.573755", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7538761, "profile_timestamp": "1793685729.602673", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7538776, "profile_timestamp": "1793685729.616844"}
+{"event": "FocusIn", "monotonic_ms": 7538843, "profile_timestamp": "1793685729.684507", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7538844, "profile_timestamp": "1793685729.684532", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7538844, "profile_timestamp": "1793685729.684538", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7539919, "profile_timestamp": "1793685730.760091", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7540962, "profile_timestamp": "1793685731.802855", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7540962, "profile_timestamp": "1793685731.802878", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7540962, "profile_timestamp": "1793685731.802883", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7542604, "profile_timestamp": "1793685733.445242"}
+{"event": "FocusOut", "monotonic_ms": 7542656, "profile_timestamp": "1793685733.497876", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7542685, "profile_timestamp": "1793685733.526211", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7542685, "profile_timestamp": "1793685733.526243", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7542685, "profile_timestamp": "1793685733.526248", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7543655, "profile_timestamp": "1793685734.496786", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7545696, "profile_timestamp": "1793685736.537799", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7545697, "profile_timestamp": "1793685736.537831", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7545697, "profile_timestamp": "1793685736.537837", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7547236, "profile_timestamp": "1793685738.077564", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7547249, "profile_timestamp": "1793685738.090651"}
+{"event": "FocusIn", "monotonic_ms": 7547249, "profile_timestamp": "1793685738.090898", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7547250, "profile_timestamp": "1793685738.091052", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7547250, "profile_timestamp": "1793685738.091289", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7548309, "profile_timestamp": "1793685739.150044", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7549455, "profile_timestamp": "1793685740.296846", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7549457, "profile_timestamp": "1793685740.298161", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7549457, "profile_timestamp": "1793685740.298232", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7551063, "profile_timestamp": "1793685741.904593", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7551069, "profile_timestamp": "1793685741.910052", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7551069, "profile_timestamp": "1793685741.910161", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7551069, "profile_timestamp": "1793685741.910167", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7551124, "profile_timestamp": "1793685741.964953"}
+{"event": "FocusOut", "monotonic_ms": 7552220, "profile_timestamp": "1793685743.061823", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7554280, "profile_timestamp": "1793685745.120004", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7554280, "profile_timestamp": "1793685745.120055", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7554280, "profile_timestamp": "1793685745.120060", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7555937, "profile_timestamp": "1793685746.779021", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7555943, "profile_timestamp": "1793685746.783838"}
+{"event": "FocusIn", "monotonic_ms": 7555943, "profile_timestamp": "1793685746.783864", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7555948, "profile_timestamp": "1793685746.789008", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7555950, "profile_timestamp": "1793685746.790554", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7556877, "profile_timestamp": "1793685747.718110", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7559010, "profile_timestamp": "1793685749.851201", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7559010, "profile_timestamp": "1793685749.851485", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7559011, "profile_timestamp": "1793685749.851494", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7560563, "profile_timestamp": "1793685751.404519", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7560575, "profile_timestamp": "1793685751.416117"}
+{"event": "FocusIn", "monotonic_ms": 7560575, "profile_timestamp": "1793685751.416142", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7560576, "profile_timestamp": "1793685751.417263", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7560576, "profile_timestamp": "1793685751.417300", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7561482, "profile_timestamp": "1793685752.323705", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7562517, "profile_timestamp": "1793685753.355466", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7562518, "profile_timestamp": "1793685753.355498", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7562518, "profile_timestamp": "1793685753.355503", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7564119, "profile_timestamp": "1793685754.960378", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7564119, "profile_timestamp": "1793685754.960960"}
+{"event": "FocusIn", "monotonic_ms": 7564126, "profile_timestamp": "1793685754.967333", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7564127, "profile_timestamp": "1793685754.967376", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7564127, "profile_timestamp": "1793685754.967379", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7565078, "profile_timestamp": "1793685755.919293", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7566966, "profile_timestamp": "1793685757.807777", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7566968, "profile_timestamp": "1793685757.809096", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7566968, "profile_timestamp": "1793685757.809112", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7731106, "profile_timestamp": "1793685921.944679"}
+{"event": "FocusOut", "monotonic_ms": 7731124, "profile_timestamp": "1793685921.965780", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7731146, "profile_timestamp": "1793685921.987428", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7731146, "profile_timestamp": "1793685921.987455", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7731146, "profile_timestamp": "1793685921.987459", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7732424, "profile_timestamp": "1793685923.265523", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7734403, "profile_timestamp": "1793685925.244161", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7734411, "profile_timestamp": "1793685925.249533", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7734411, "profile_timestamp": "1793685925.249550", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7736165, "profile_timestamp": "1793685927.005711", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7736180, "profile_timestamp": "1793685927.021551", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7736181, "profile_timestamp": "1793685927.022093", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7736181, "profile_timestamp": "1793685927.022105", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7736232, "profile_timestamp": "1793685927.072925"}
+{"event": "FocusOut", "monotonic_ms": 7737326, "profile_timestamp": "1793685928.166975", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7739615, "profile_timestamp": "1793685930.456351", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7739616, "profile_timestamp": "1793685930.457709", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7739618, "profile_timestamp": "1793685930.457988", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7741307, "profile_timestamp": "1793685932.147194"}
+{"event": "FocusOut", "monotonic_ms": 7741333, "profile_timestamp": "1793685932.174651", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7741344, "profile_timestamp": "1793685932.185391", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7741345, "profile_timestamp": "1793685932.186214", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7741345, "profile_timestamp": "1793685932.186827", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7742627, "profile_timestamp": "1793685933.464713", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7744893, "profile_timestamp": "1793685935.734444", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7744896, "profile_timestamp": "1793685935.736795", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7744897, "profile_timestamp": "1793685935.738573", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7746575, "profile_timestamp": "1793685937.416478"}
+{"event": "FocusOut", "monotonic_ms": 7746584, "profile_timestamp": "1793685937.424397", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7746602, "profile_timestamp": "1793685937.441888", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7746602, "profile_timestamp": "1793685937.441992", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7746602, "profile_timestamp": "1793685937.441998", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7747810, "profile_timestamp": "1793685938.651789", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7749557, "profile_timestamp": "1793685940.398085", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7749558, "profile_timestamp": "1793685940.399017", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7749559, "profile_timestamp": "1793685940.399700", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7751173, "profile_timestamp": "1793685942.013652"}
+{"event": "FocusOut", "monotonic_ms": 7751201, "profile_timestamp": "1793685942.039594", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7751204, "profile_timestamp": "1793685942.045774", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7751205, "profile_timestamp": "1793685942.046482", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7751208, "profile_timestamp": "1793685942.049882", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7752398, "profile_timestamp": "1793685943.239733", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7754526, "profile_timestamp": "1793685945.366857", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7754526, "profile_timestamp": "1793685945.366884", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7754526, "profile_timestamp": "1793685945.366891", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7756146, "profile_timestamp": "1793685946.987733", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7756188, "profile_timestamp": "1793685947.029025", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7756189, "profile_timestamp": "1793685947.029067", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7756191, "profile_timestamp": "1793685947.032137", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7756374, "profile_timestamp": "1793685947.215115"}
+{"event": "FocusOut", "monotonic_ms": 7757632, "profile_timestamp": "1793685948.471032", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7759592, "profile_timestamp": "1793685950.433441", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7759592, "profile_timestamp": "1793685950.433560", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7759592, "profile_timestamp": "1793685950.433565", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7761227, "profile_timestamp": "1793685952.068405", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7761228, "profile_timestamp": "1793685952.069340"}
+{"event": "FocusIn", "monotonic_ms": 7761270, "profile_timestamp": "1793685952.111074", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7761272, "profile_timestamp": "1793685952.112167", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7761273, "profile_timestamp": "1793685952.114550", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7762485, "profile_timestamp": "1793685953.326732", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7764576, "profile_timestamp": "1793685955.417060", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7764576, "profile_timestamp": "1793685955.417104", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7764576, "profile_timestamp": "1793685955.417108", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7766214, "profile_timestamp": "1793685957.055484"}
+{"event": "FocusOut", "monotonic_ms": 7766228, "profile_timestamp": "1793685957.066044", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7766235, "profile_timestamp": "1793685957.076798", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7766236, "profile_timestamp": "1793685957.076828", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7766236, "profile_timestamp": "1793685957.076833", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7767207, "profile_timestamp": "1793685958.047635", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7769362, "profile_timestamp": "1793685960.203229", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7769366, "profile_timestamp": "1793685960.205772", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7769366, "profile_timestamp": "1793685960.205804", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7771090, "profile_timestamp": "1793685961.931642"}
+{"event": "FocusOut", "monotonic_ms": 7771098, "profile_timestamp": "1793685961.938907", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7771116, "profile_timestamp": "1793685961.956788", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7771116, "profile_timestamp": "1793685961.956825", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7771116, "profile_timestamp": "1793685961.956835", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7772409, "profile_timestamp": "1793685963.250735", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7774477, "profile_timestamp": "1793685965.317772", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7774477, "profile_timestamp": "1793685965.318251", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7774477, "profile_timestamp": "1793685965.318259", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7776111, "profile_timestamp": "1793685966.951950", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7776120, "profile_timestamp": "1793685966.960684", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7776120, "profile_timestamp": "1793685966.961248", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7776120, "profile_timestamp": "1793685966.961376", "same_as_latest_focus_in": true}
+{"event": "Capture", "monotonic_ms": 7776123, "profile_timestamp": "1793685966.963761"}
+{"event": "FocusOut", "monotonic_ms": 7777306, "profile_timestamp": "1793685968.147200", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7778424, "profile_timestamp": "1793685969.265038", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 7778424, "profile_timestamp": "1793685969.265062", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7778424, "profile_timestamp": "1793685969.265065", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7981903, "profile_timestamp": "1793686172.744286", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7981922, "profile_timestamp": "1793686172.762822", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7981945, "profile_timestamp": "1793686172.786936", "same_as_latest_focus_in": true}
+{"event": "FocusIn", "monotonic_ms": 7981961, "profile_timestamp": "1793686172.802372", "same_as_latest_focus_in": true}
+{"event": "FocusOut", "monotonic_ms": 8020799, "profile_timestamp": "1793686211.640713", "same_as_latest_focus_in": true}
+{"event": "DestroyIC", "monotonic_ms": 8094571, "profile_timestamp": "1793686285.411993", "same_as_latest_focus_in": false}
+{"event": "DestroyIC", "monotonic_ms": 8095269, "profile_timestamp": "1793686286.110305", "same_as_latest_focus_in": false}
+{"event": "DestroyIC", "monotonic_ms": 8095275, "profile_timestamp": "1793686286.116833", "same_as_latest_focus_in": true}

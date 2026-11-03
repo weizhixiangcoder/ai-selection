@@ -1,5 +1,9 @@
 # 06 实现状态与 AI 接手指南
 
+## 诊断包安装并系统重启后的WPS定位（2026-11-03，最新）
+
+新诊断载荷已安装并映射，用户Fcitx3344/Bridge同owner，主显示自动启动后台3153保留。隔离显示/真实会话总线/安装GUI与Agent/假模型固定10次新选区：10次入口、7次正文替换、2次`CAPTURE_NO_CONTEXT`、1次提交前`ORIGINAL_IC_WAIT`超时；额外中文可写但单步撤销失败。另20次仅划选全部READY，10次UI默认No对照7READY/3NO_CONTEXT，再10次X焦点观察9READY/1NO_CONTEXT，分母分开。全会话52次owner成功、46READY/6NO_CONTEXT、8次发送可见正文/1超时；未改生产代码或守卫。焦点方法头与X焦点支持输入上下文瞬时空窗，但至少一个失败样本X焦点仍在WPS且线上FocusIn早于Capture，不能断言入口抢焦点或独立总线顺序已证实。下一步先验证原生Fcitx生命周期/分发顺序，不自动重捕获或取last-used IC；见[本轮证据及最小验证门槛](../research/fcitx-diagnostics-installed-validation-20261103.md)。以下诊断“待安装”为历史。
+
 ## Capture分阶段诊断增量（2026-11-03）
 
 已实现owner查询/Capture通信/Bridge固定拒绝码三类区分，复用运行期日志开关、独立本地请求ID和阶段耗时；不记录正文/token/原始错误或来源身份。`Capture`签名不变，成功token不变，旧插件正常空回复记LEGACY；旧回调隔离及晚到合法租约清理保持。默认No、原IC/双身份、敏感/终端、选区检查、500ms预算和不重试均不变。详见[14章](14-fcitx-compatible-writeback.md)及[验证记录](../research/fcitx-capture-diagnostics-validation-20261103.md)。这是诊断能力交付，不是WPS偶发能力不可用或中文撤销问题修复；以下真实会话8/10事实仍有效，新的安装/加载及WPS采样必须分别核对。

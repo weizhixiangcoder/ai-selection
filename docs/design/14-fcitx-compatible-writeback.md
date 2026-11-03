@@ -1,5 +1,9 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 新诊断安装后定位（最新）
+
+用户系统重启后新插件已加载。实际会话/隔离WPS固定10次：7次正文替换、2次`CAPTURE_NO_CONTEXT`且不提交、1次`ORIGINAL_IC_WAIT`超时；额外中文可见但单步撤销仍失败。只读焦点对照支持Capture执行时暂无焦点IC，不能证明AI入口抢焦点；方法到达顺序不等于Fcitx独立Bus间应用顺序。共享DBus模块或单次事件驱动等待仅为待验证候选，不属于本轮实现，也不授权重捕获/使用历史IC。计数、日志隐私与下一最小验证见[安装后记录](../research/fcitx-diagnostics-installed-validation-20261103.md)，当前捕获/目标/提交守卫保持。
+
 ## 2026-11-03 Capture能力不可用的最小诊断
 
 本切片只消除故障信息折叠，不修复或猜测前次WPS固定10次中2次能力不可用的根因。沿用原`Capture(ss) -> s`接口：成功仍返回32位小写hex租约；拒绝返回有限大写原因码，不抛带正文的D-Bus错误、不增加探测请求。拒绝优先级按现有检查顺序细分为`CAPTURE_CALLER_INVALID / INPUT_INVALID / NO_CONTEXT / PROTECTED / TERMINAL / NOT_FOCUSED / PROGRAM_MISMATCH / SELECTION_MISMATCH / CAPACITY / RANDOM_FAILED`（后九项同样带`CAPTURE_`前缀）。surrounding无效仍允许兼容租约，不改变拒绝条件、同caller旧租约清理位置或容量/随机数策略。原因码只表示最先命中的拒绝条件，不能反推其余条件都通过。
