@@ -1,0 +1,20 @@
+********* Start testing of FcitxTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : FcitxTests::initTestCase()
+PASS   : FcitxTests::captureCommitAndOneShot()
+PASS   : FcitxTests::contextAndSelectionChanges()
+PASS   : FcitxTests::protectedAndWrongProgram()
+PASS   : FcitxTests::invalidOutputAndCallerBinding()
+PASS   : FcitxTests::unverifiedSurroundingAndCancellation()
+PASS   : FcitxTests::lostReplyIsUnknownAndNoRetry()
+PASS   : FcitxTests::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 464ms
+********* Finished testing of FcitxTests *********
+********* Start testing of BridgeLifecycleTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : BridgeLifecycleTests::initTestCase()
+FAIL!  : BridgeLifecycleTests::overlappingRestartPreservesServiceWithoutTakingOver() '!owner().isEmpty() && owner() != originalOwner' returned FALSE. ()
+   Loc: [/home/wzx/ai-selection/tests/integration/fcitx_writeback_tests.cpp(61)]
+PASS   : BridgeLifecycleTests::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 9467ms
+********* Finished testing of BridgeLifecycleTests *********

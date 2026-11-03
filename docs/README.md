@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+用户重启后继续：[Fcitx Bridge名称竞争修复](research/fcitx-bridge-restart-validation-20261103.md)。新进程加载当前插件仍无服务，已红绿复现并最小改为Queue；不抢占、不迁移旧租约、不重试提交，安装/普通会话边界见记录。
+
 最新安装版验证：[2026-11-03 WPS 写回](research/wps-installed-writeback-validation-20261103.md)。隔离Xorg中的安装路径组件在真实WPS完成有限产品链路；10次新选区9次替换、1次能力不可用。普通会话Bridge缺席、中文撤销不完整仍待处理，不等同完整产品验收。
 
 成绩时间点：下文Controller 55/56为本轮早期记录；最终当前源码Controller运行60秒超时未完成，完整CTest仍11/12且停在AT-SPI夹具初始化。历史宽度/取消候选失败保留，详见验证记录，不把早轮计数写成末轮成绩。

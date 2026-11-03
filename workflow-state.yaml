@@ -1,9 +1,31 @@
 parent_jira_key: null
-mode: test
-current_role: Tester
-completed_stage: installed_payload_private_xorg_real_WPS_UI_validation_recorded
+mode: bugfix
+current_role: Coordinator
+completed_stage: fcitx_restart_name_race_reproduced_fixed_reviewed_packaged
 status: complete
 latest_task:
+  date: 2026-11-03
+  scope: minimal_Fcitx_Bridge_name_queue_fix_after_user_restart_still_no_owner
+  production_change: RequestNameFlag_None_to_Queue_only
+  observed_user_restart: pid_30060_current_plugin_mapped_but_Bridge_no_owner
+  tdd: old_None_fails_owner_handover_Queue_passes
+  bridge_regression: existing_8_of_8_lifecycle_4_of_4_three_repeats
+  actual_fcitx_restart: old_installed_plugin_failed_new_source_and_extracted_release_plugin_passed
+  qt_host_after_restart: replacement_undo_password_and_clipboard_sentinel_passed_synthetic_only
+  focused_controller: 10_of_10
+  enabled_ctest: 11_of_11
+  design_checks: 59_of_59_with_name_replacement_and_lease_transfer_negative_checks
+  independent_review: no_blocking_findings_test_cleanup_and_error_detail_followups_retained
+  debian_build: full_binary_build_passed_package_ctest_11_of_11
+  package_sha256: 79eb11c69f553996778cbb848b3f89fc68c9ecf135a9810ebab97e2e021ce1e2
+  package_bridge_sha256: c51b43d950268fcabe72a859e7982f2e1bd6555ade82d211e000907d1f90efda
+  normal_installation: pkexec_authentication_timeout_exit_124
+  installed_bridge_sha256: 56fb9160d743ac7476a0d13ab06c85087db52581f984e52afa0d231f102c1c35
+  regular_input_method_restarted_by_agent: false
+  regular_session_restored: not_verified_still_old_payload_no_owner
+  native_WPS_undo: historical_partial_failed_not_fixed_by_name_queue_change
+  evidence: docs/research/fcitx-bridge-restart-validation-20261103.md
+previous_installed_validation_task:
   date: 2026-11-03
   scope: installed_payload_real_WPS_product_UI_synthetic_document_validation
   production_code_changed: false
@@ -80,9 +102,9 @@ previous_icon_task:
   package_install_verification: pending
   live_xorg_dock_tray_verification: pending
   evidence: docs/research/settings-icon-skills-prewarm-validation-20261102.md
-completion_scope: installed_payload_private_xorg_WPS_UI_limited_validation_documented_no_production_changes
-acceptance_status: batch_9_of_10_visible_replacements_regular_session_blocked_atomic_replacement_and_independent_insert_not_verified
-blocker: regular_session_Fcitx_Bridge_no_owner_user_safe_input_method_restart_or_relogin_then_recheck_required
+completion_scope: minimal_name_queue_fix_reproduced_reviewed_packaged_not_installed
+acceptance_status: private_bus_and_actual_private_Fcitx_restart_passed_regular_session_pending_new_package_installation
+blocker: normal_administrator_installation_required_pkexec_authentication_timed_out_then_user_safe_Fcitx_restart
 writeback_minimal_validation:
   date: 2026-11-02
   status: source_build_live_product_ui_replacement_passed_once
@@ -323,11 +345,11 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-11-03
-next_role: user_safe_input_method_restart_then_Tester_regular_session_bridge_and_WPS_recheck
+next_role: normal_administrator_installation_then_user_safe_Fcitx_restart_then_Tester_regular_session_bridge_and_WPS_recheck
 current_scope:
-  target: approved_minimal_Writer_writeback_validation_and_lease_lifecycle_fix
-  production_changes_allowed_before_review: minimal_evidence_driven_lease_fix_and_safe_diagnostics
-  evidence: docs/research/wps-writeback-minimal-validation-20261102.md
+  target: minimal_Fcitx_Bridge_restart_name_queue_fix
+  production_changes_allowed_before_review: no_additional_runtime_changes_without_evidence
+  evidence: docs/research/fcitx-bridge-restart-validation-20261103.md
 previous_settings_scope:
   target: approved_prototype_settings_window_native_Qt_DTK
   production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
@@ -353,6 +375,7 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/fcitx-bridge-restart-validation-20261103.md
   - docs/research/wps-installed-writeback-validation-20261103.md
   - docs/design/20-prototype-visual-alignment-draft.md
   - docs/research/assets/prototype-visual-review-2026-10-30/README.md

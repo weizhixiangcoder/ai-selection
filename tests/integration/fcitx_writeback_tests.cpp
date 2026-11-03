@@ -11,6 +11,92 @@
 using namespace Selection;
 static QString fixturePath;
 static const QString Original = QStringLiteral("  原文🙂  ");
+class BridgeLifecycleTests final : public QObject {
+    Q_OBJECT
+    QProcess original_;
+    QProcess replacement_;
+    QTemporaryDir temporary_;
+    QString owner()
+    {
+        const QDBusReply<QString> reply = QDBusConnection::sessionBus().interface()->serviceOwner(
+            "org.deepin.AISelection.FcitxBridge1");
+        return reply.isValid() ? reply.value() : QString{};
+    }
+    void start(QProcess &process)
+    {
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.remove("DISPLAY");
+        environment.remove("WAYLAND_DISPLAY");
+        environment.insert("XDG_CONFIG_HOME", temporary_.path());
+        environment.insert("XDG_DATA_HOME", temporary_.path());
+        process.setProcessEnvironment(environment);
+        process.start(fixturePath, {"--disable=all"});
+        QVERIFY(process.waitForStarted());
+        QVERIFY2(process.waitForReadyRead(), process.readAllStandardError().constData());
+        QVERIFY(process.readAllStandardOutput().contains("READY"));
+    }
+    QString bridge(const QString &method, const QVariantList &arguments)
+    {
+        auto message = QDBusMessage::createMethodCall("org.deepin.AISelection.FcitxBridge1",
+            "/org/deepin/AISelection/FcitxBridge1", "org.deepin.AISelection.FcitxBridge1", method);
+        message.setArguments(arguments);
+        const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 1000);
+        return reply.isValid() ? reply.value() : QString{};
+    }
+private slots:
+    void overlappingRestartPreservesServiceWithoutTakingOver()
+    {
+        QVERIFY(temporary_.isValid());
+        QVERIFY(owner().isEmpty());
+        start(original_);
+        QTRY_VERIFY(!owner().isEmpty());
+        const auto originalOwner = owner();
+        const auto oldToken = bridge("Capture", {Original, "synthetic-editor"});
+        QVERIFY(!oldToken.isEmpty());
+        start(replacement_);
+        QCOMPARE(owner(), originalOwner);
+        QCOMPARE(bridge("Check", {oldToken}), "READY");
+        original_.terminate();
+        QVERIFY(original_.waitForFinished());
+        QTRY_VERIFY_WITH_TIMEOUT(!owner().isEmpty() && owner() != originalOwner, 3000);
+        const QDBusReply<uint> ownerPid = QDBusConnection::sessionBus().interface()->servicePid(
+            "org.deepin.AISelection.FcitxBridge1");
+        QVERIFY(ownerPid.isValid());
+        QCOMPARE(qint64(ownerPid.value()), replacement_.processId());
+        QCOMPARE(bridge("Check", {oldToken}), "LEASE_INVALID");
+        const auto newToken = bridge("Capture", {Original, "synthetic-editor"});
+        QVERIFY(!newToken.isEmpty());
+        QCOMPARE(bridge("Check", {newToken}), "READY");
+        QCOMPARE(bridge("Commit", {newToken, "synthetic replacement"}), "COMMIT_SENT");
+        QCOMPARE(bridge("Commit", {newToken, "must-not-repeat"}), "LEASE_INVALID");
+    }
+    void queuedInstanceExitDoesNotStealOrResurrectService()
+    {
+        QVERIFY(owner().isEmpty());
+        start(original_);
+        QTRY_VERIFY(!owner().isEmpty());
+        const auto originalOwner = owner();
+        start(replacement_);
+        QCOMPARE(owner(), originalOwner);
+        replacement_.terminate();
+        QVERIFY(replacement_.waitForFinished());
+        QCOMPARE(owner(), originalOwner);
+        original_.terminate();
+        QVERIFY(original_.waitForFinished());
+        QTRY_VERIFY(owner().isEmpty());
+        QTest::qWait(100);
+        QVERIFY(owner().isEmpty());
+    }
+    void cleanup()
+    {
+        for (auto *process : {&replacement_, &original_}) {
+            if (process->state() == QProcess::NotRunning) continue;
+            process->terminate();
+            QVERIFY(process->waitForFinished());
+        }
+        QTRY_VERIFY(owner().isEmpty());
+    }
+};
 class FcitxTests final : public QObject {
     Q_OBJECT
     QProcess fixture_;
@@ -148,6 +234,8 @@ int main(int argc, char **argv)
     QCoreApplication application(argc, argv);
     fixturePath = application.arguments().value(1);
     FcitxTests tests;
-    return QTest::qExec(&tests);
+    const auto result = QTest::qExec(&tests);
+    BridgeLifecycleTests lifecycle;
+    return QTest::qExec(&lifecycle) || result;
 }
 #include "fcitx_writeback_tests.moc"

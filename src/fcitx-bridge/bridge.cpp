@@ -21,7 +21,7 @@ FcitxBridge::FcitxBridge(fcitx::Instance *instance)
 {
     connection_.attachEventLoop(&instance_->eventLoop());
     if (!connection_.addObjectVTable("/org/deepin/AISelection/FcitxBridge1", Service, *this)
-        || !connection_.requestName(Service, fcitx::dbus::RequestNameFlag::None)) {
+        || !connection_.requestName(Service, fcitx::dbus::RequestNameFlag::Queue)) {
         releaseSlot();
         return;
     }

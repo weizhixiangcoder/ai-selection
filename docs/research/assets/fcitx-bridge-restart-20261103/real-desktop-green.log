@@ -1,0 +1,21 @@
+dbus-daemon[33185]: [session uid=1001 pid=33185 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.1' (uid=1001 pid=33187 comm="/home/wzx/ai-selection/build/scope-controller-test")
+dbus-daemon[33185]: [session uid=1001 pid=33185 pidfd=5] Successfully activated service 'org.a11y.Bus'
+********* Start testing of Selection::ScopeTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : Selection::ScopeTests::initTestCase()
+dbus-daemon[33198]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1001 pid=33187 comm="/home/wzx/ai-selection/build/scope-controller-test")
+dbus-daemon[33198]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+PASS   : Selection::ScopeTests::fcitxConfirmationOneShotAndInvalidation()
+PASS   : Selection::ScopeTests::lateFcitxCapabilityAfterWritebackTerminalIsIgnored(sent)
+PASS   : Selection::ScopeTests::lateFcitxCapabilityAfterWritebackTerminalIsIgnored(unknown)
+PASS   : Selection::ScopeTests::invalidatedSelectionRejectsLateFcitxCapability(Candidate)
+PASS   : Selection::ScopeTests::invalidatedSelectionRejectsLateFcitxCapability(TargetInvalidated)
+PASS   : Selection::ScopeTests::invalidatedSelectionRejectsLateFcitxCapability(OutsideClick)
+PASS   : Selection::ScopeTests::agentUnavailableAfterUnknownPreservesWritebackResult()
+PASS   : Selection::ScopeTests::repeatedAgentUnavailablePreservesUnknownWritebackResult()
+PASS   : Selection::ScopeTests::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 4393ms
+********* Finished testing of Selection::ScopeTests *********
+PASS actual Fcitx5 addon / synthetic Qt replacement / undo / password / CLIPBOARD unchanged
+PASS actual Fcitx5 -r handover / new Bridge owner / Qt replacement after restart

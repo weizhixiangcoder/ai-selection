@@ -1,0 +1,46 @@
+dbus-daemon[32823]: [session uid=1001 pid=32823 pidfd=5] Activating service name='org.a11y.Bus' requested by ':1.1' (uid=1001 pid=32825 comm="/tmp/ai-selection-bridge-restart-20261103/old-addo")
+dbus-daemon[32823]: [session uid=1001 pid=32823 pidfd=5] Successfully activated service 'org.a11y.Bus'
+********* Start testing of Selection::ScopeTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : Selection::ScopeTests::initTestCase()
+dbus-daemon[32836]: Activating service name='org.a11y.atspi.Registry' requested by ':1.0' (uid=1001 pid=32825 comm="/tmp/ai-selection-bridge-restart-20261103/old-addo")
+dbus-daemon[32836]: Successfully activated service 'org.a11y.atspi.Registry'
+SpiRegistry daemon is running with well-known name - org.a11y.atspi.Registry
+PASS   : Selection::ScopeTests::fcitxConfirmationOneShotAndInvalidation()
+PASS   : Selection::ScopeTests::lateFcitxCapabilityAfterWritebackTerminalIsIgnored(sent)
+PASS   : Selection::ScopeTests::lateFcitxCapabilityAfterWritebackTerminalIsIgnored(unknown)
+PASS   : Selection::ScopeTests::invalidatedSelectionRejectsLateFcitxCapability(Candidate)
+PASS   : Selection::ScopeTests::invalidatedSelectionRejectsLateFcitxCapability(TargetInvalidated)
+PASS   : Selection::ScopeTests::invalidatedSelectionRejectsLateFcitxCapability(OutsideClick)
+PASS   : Selection::ScopeTests::agentUnavailableAfterUnknownPreservesWritebackResult()
+PASS   : Selection::ScopeTests::repeatedAgentUnavailablePreservesUnknownWritebackResult()
+PASS   : Selection::ScopeTests::cleanupTestCase()
+Totals: 10 passed, 0 failed, 0 skipped, 0 blacklisted, 4274ms
+********* Finished testing of Selection::ScopeTests *********
+PASS actual Fcitx5 addon / synthetic Qt replacement / undo / password / CLIPBOARD unchanged
+Traceback (most recent call last):
+  File "/home/wzx/ai-selection/tests/integration/run_desktop_checks.py", line 342, in <module>
+    main()
+    ~~~~^^
+  File "/home/wzx/ai-selection/tests/integration/run_desktop_checks.py", line 288, in main
+    inside(build)
+    ~~~~~~^^^^^^^
+  File "/home/wzx/ai-selection/tests/integration/run_desktop_checks.py", line 191, in inside
+    fcitx_host_checks(build)
+    ~~~~~~~~~~~~~~~~~^^^^^^^
+  File "/home/wzx/ai-selection/tests/integration/run_desktop_checks.py", line 135, in fcitx_host_checks
+    raise RuntimeError("Replacement Fcitx did not acquire Bridge service")
+RuntimeError: Replacement Fcitx did not acquire Bridge service
+Traceback (most recent call last):
+  File "/home/wzx/ai-selection/tests/integration/run_desktop_checks.py", line 342, in <module>
+    main()
+    ~~~~^^
+  File "/home/wzx/ai-selection/tests/integration/run_desktop_checks.py", line 332, in main
+    subprocess.run(["dbus-run-session", f"--config-file={config}", "--", sys.executable, str(Path(__file__).resolve()),
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                    "--inside", "--build", str(build)], env=environment, check=True, timeout=180)
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.13/subprocess.py", line 577, in run
+    raise CalledProcessError(retcode, process.args,
+                             output=stdout, stderr=stderr)
+subprocess.CalledProcessError: Command '['dbus-run-session', '--config-file=/tmp/ai-selection-check-seu75bzo/session-bus.conf', '--', '/usr/bin/python3', '/home/wzx/ai-selection/tests/integration/run_desktop_checks.py', '--inside', '--build', '/tmp/ai-selection-bridge-restart-20261103/old-addon']' returned non-zero exit status 1.

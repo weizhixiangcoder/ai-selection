@@ -1,0 +1,20 @@
+********* Start testing of FcitxTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : FcitxTests::initTestCase()
+PASS   : FcitxTests::captureCommitAndOneShot()
+PASS   : FcitxTests::contextAndSelectionChanges()
+PASS   : FcitxTests::protectedAndWrongProgram()
+PASS   : FcitxTests::invalidOutputAndCallerBinding()
+PASS   : FcitxTests::unverifiedSurroundingAndCancellation()
+PASS   : FcitxTests::lostReplyIsUnknownAndNoRetry()
+PASS   : FcitxTests::cleanupTestCase()
+Totals: 8 passed, 0 failed, 0 skipped, 0 blacklisted, 450ms
+********* Finished testing of FcitxTests *********
+********* Start testing of BridgeLifecycleTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : BridgeLifecycleTests::initTestCase()
+PASS   : BridgeLifecycleTests::overlappingRestartPreservesServiceWithoutTakingOver()
+PASS   : BridgeLifecycleTests::queuedInstanceExitDoesNotStealOrResurrectService()
+PASS   : BridgeLifecycleTests::cleanupTestCase()
+Totals: 4 passed, 0 failed, 0 skipped, 0 blacklisted, 231ms
+********* Finished testing of BridgeLifecycleTests *********

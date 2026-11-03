@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Keep the Fcitx Bridge name queued during overlapping input-method restarts
+    instead of permanently dropping its interface when the old process owns it.
+    Do not replace the old owner, migrate leases or retry text submissions.
+  * Add private-bus owner handover, stale-token and queued-process cleanup
+    regressions, plus a real Fcitx -r / Qt-host restart check.
+
   * Record installed-path WPS Writer UI validation in a private Xorg session:
     nine visible replacements from ten fresh selections, one unavailable
     capability, separate Chinese replacement and default-No cancellation.

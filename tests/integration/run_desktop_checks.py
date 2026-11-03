@@ -92,6 +92,7 @@ def logging_checks(build):
 
 def fcitx_host_checks(build):
     process = None
+    replacement = None
     with tempfile.TemporaryDirectory(prefix="ai-selection-fcitx-") as directory:
         addon = Path(directory) / "fcitx5" / "addon"
         addon.mkdir(parents=True)
@@ -115,7 +116,28 @@ def fcitx_host_checks(build):
                     raise RuntimeError(f"Fcitx Qt host failed: {result.stdout.decode(errors='replace')} "
                                        f"{result.stderr.decode(errors='replace')} {logs.read().decode(errors='replace')}")
                 print("PASS actual Fcitx5 addon / synthetic Qt replacement / undo / password / CLIPBOARD unchanged", flush=True)
+                replacement = subprocess.Popen(["fcitx5", "-r", "--disable=all",
+                    "--enable=dbus,dbusfrontend,keyboard,ai-selection-bridge"], env=environment,
+                    stdout=logs, stderr=logs)
+                process.wait(timeout=10)
+                deadline = time.monotonic() + 5
+                while time.monotonic() < deadline:
+                    owner = subprocess.run(["gdbus", "call", "--session", "--dest", "org.freedesktop.DBus",
+                        "--object-path", "/org/freedesktop/DBus", "--method",
+                        "org.freedesktop.DBus.GetConnectionUnixProcessID",
+                        "org.deepin.AISelection.FcitxBridge1"], capture_output=True, text=True, timeout=2)
+                    if owner.returncode == 0 and owner.stdout.strip() == f"(uint32 {replacement.pid},)":
+                        break
+                    if replacement.poll() is not None:
+                        raise RuntimeError("Replacement Fcitx exited before Bridge ownership")
+                    time.sleep(0.05)
+                else:
+                    raise RuntimeError("Replacement Fcitx did not acquire Bridge service")
+                subprocess.run([str(build / "fcitx-host-tests")], env=environment,
+                               check=True, capture_output=True, timeout=30)
+                print("PASS actual Fcitx5 -r handover / new Bridge owner / Qt replacement after restart", flush=True)
         finally:
+            terminate(replacement)
             terminate(process)
 
 

@@ -668,6 +668,9 @@ check(
     and fcitx_writeback["configuration_key"] == "writeback/fcitxEnabled"
     and fcitx_writeback["backend"] == "bundled_fcitx5_addon"
     and fcitx_writeback["service"] == "org.deepin.AISelection.FcitxBridge1"
+    and fcitx_writeback["service_name_acquisition"] == "Queue"
+    and not fcitx_writeback["replace_existing_owner"]
+    and not fcitx_writeback["leases_transfer_across_restart"]
     and fcitx_writeback["confirmation_default"] == "No"
     and all(fcitx_writeback[field] for field in (
         "capture_independent_of_input_method", "original_context_uuid_required", "source_identity_revalidated",
