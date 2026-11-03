@@ -272,6 +272,20 @@ check(
     "wps_writer_compatibility_verification_not_overclaimed",
     writer_verification.get("installed_writer_compatibility_writeback_verified") is False
     and writer_verification.get("installed_end_to_end_claim") is False
+    and writer_verification.get("full_acceptance_distinct_from_observed_compatible_submission") is True
+    and writer_verification.get("actual_session_services_private_display_writeback") == {
+        "evidence": "../research/fcitx-installed-session-validation-20261103.md",
+        "fixed_package_installed": True,
+        "actual_session_bridge_owner_verified": True,
+        "actual_session_lock_service": True,
+        "private_display": True,
+        "fake_model": True,
+        "batch_fresh_selections": 10,
+        "batch_visible_replacements": 8,
+        "batch_capability_unavailable": 2,
+        "native_undo_passed": False,
+        "daily_main_display_full_acceptance": False,
+    }
     and writer_verification.get("installed_private_xorg_writeback") == {
         "evidence": "../research/wps-installed-writeback-validation-20261103.md",
         "product_ui_to_real_wps_observed": True,
@@ -283,7 +297,7 @@ check(
         "native_undo_redo_passed": False,
     }
     and writer.get("status") == "installed_synthetic_docx_and_fake_model_passed_not_certified",
-    "installed private-Xorg real-WPS UI evidence is limited to 9/10; regular-session and native undo/redo acceptance remain unverified or failed",
+    "private-services historical WPS 9/10 and actual-session-services private-display WPS 8/10 remain separate; Bridge restored, undo failed, no full acceptance",
 )
 check(
     "wps_writer_independent_installed_trial_evidence",

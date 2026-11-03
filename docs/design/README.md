@@ -1,5 +1,7 @@
 # AI 划词：整体架构与详细设计
 
+2026-11-03后续：[实际会话Bridge与WPS复核](../research/fcitx-installed-session-validation-20261103.md)。修复包已安装并由用户重启，Bridge已恢复；真实会话服务/隔离显示固定10次8次替换、2次能力不可用，中文撤销失败。旧待安装/服务缺席为历史，完整认证仍未通过。
+
 2026-11-03安装版有限复核：[WPS写回记录](../research/wps-installed-writeback-validation-20261103.md)。安装路径组件在隔离桌面真实WPS中10次新选区9次可见替换；普通会话Bridge无owner、中文撤销不完整仍待修复，不能覆盖为全量通过。
 
 成绩时间点：下文Controller 55/56为本轮早期记录；最终当前源码Controller运行60秒超时未完成，完整CTest仍11/12且停在AT-SPI夹具初始化。历史宽度/取消候选失败保留，详见验证记录，不把早轮计数写成末轮成绩。

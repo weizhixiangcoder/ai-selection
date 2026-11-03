@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Verify the installed restart fix against the user's live Fcitx Bridge and
+    actual session lock service using isolated synthetic Qt/WPS windows.
+    Record eight replacements in ten fresh WPS selections, two unavailable
+    capabilities, separate Chinese/reselection positives and incomplete undo;
+    clear the installation/service-owner blocker without claiming full acceptance.
+
   * Keep the Fcitx Bridge name queued during overlapping input-method restarts
     instead of permanently dropping its interface when the old process owns it.
     Do not replace the old owner, migrate leases or retry text submissions.

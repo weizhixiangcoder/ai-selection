@@ -1,0 +1,14 @@
+********* Start testing of FcitxHostTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : FcitxHostTests::initTestCase()
+X Error of failed request:  BadMatch (invalid parameter attributes)
+  Major opcode of failed request:  42 (X_SetInputFocus)
+  Serial number of failed request:  18
+  Current serial number in output stream:  18
+FAIL!  : FcitxHostTests::actualFcitxQtCommit() Compared values are not the same
+   Actual   (QProcess::execute("xdotool", {"windowfocus", QString::number(host.winId())})): 1
+   Expected (0)                                                                           : 0
+   Loc: [./tests/integration/fcitx_host_tests.cpp(27)]
+PASS   : FcitxHostTests::cleanupTestCase()
+Totals: 2 passed, 1 failed, 0 skipped, 0 blacklisted, 821ms
+********* Finished testing of FcitxHostTests *********

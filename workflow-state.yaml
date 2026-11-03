@@ -1,9 +1,41 @@
 parent_jira_key: null
-mode: bugfix
-current_role: Coordinator
-completed_stage: fcitx_restart_name_race_reproduced_fixed_reviewed_packaged
+mode: test
+current_role: Tester
+completed_stage: installed_fix_live_session_bridge_restored_private_display_WPS_verified_with_failures
 status: complete
 latest_task:
+  date: 2026-11-03
+  scope: installed_Queue_fix_actual_session_Bridge_and_lock_service_private_display_WPS_validation
+  production_code_changed: false
+  package_sha256: 79eb11c69f553996778cbb848b3f89fc68c9ecf135a9810ebab97e2e021ce1e2
+  installed_bridge_sha256: c51b43d950268fcabe72a859e7982f2e1bd6555ade82d211e000907d1f90efda
+  user_Fcitx_pid: 37404
+  user_Fcitx_started: 2026-11-03T10:49:01+08:00
+  Bridge_and_controller_owner: same_user_Fcitx_pid_verified
+  actual_session_lock: known_true_locked_false
+  environment: actual_session_bus_and_Fcitx_isolated_Xephyr_windows_private_KWin_bus_temporary_config_fake_model
+  synthetic_session_services: false
+  qt_actual_bridge: 3_of_3_replacement_focus_rejection_undo_password_clipboard_sentinel_passed
+  qt_preparation_failure: initial_WM_map_BadMatch_before_capture_retained
+  WPS_batch_fresh_selections: 10
+  WPS_batch_visible_replacements: 8
+  WPS_batch_capability_unavailable_no_submit: 2
+  WPS_extra_Chinese_selection: visible_replacement_passed
+  WPS_extra_independent_reselections: 2_visible_replacements_not_old_transaction_retry
+  total_dispatched_visible_replacements: 11
+  whole_session_ready: 15
+  whole_session_capability_available: 13
+  whole_session_capability_unavailable: 2
+  whole_session_nonbatch_capture_timeout: 2
+  default_no_return: no_activation_or_submission
+  native_Chinese_undo: partial_first_character_remains_failed
+  focus_final_elapsed_ms: [17, 44]
+  enabled_ctest: 11_of_11
+  design_checks: 59_of_59_with_count_privacy_and_overclaim_negative_checks
+  independent_review: count_privacy_scope_passed_screenshot_coverage_clarified_and_rereviewed_no_blockers
+  cleanup: private_processes_stopped_DOCX_not_saved_cmp_unchanged_actual_Fcitx_preserved
+  evidence: docs/research/fcitx-installed-session-validation-20261103.md
+previous_restart_fix_task:
   date: 2026-11-03
   scope: minimal_Fcitx_Bridge_name_queue_fix_after_user_restart_still_no_owner
   production_change: RequestNameFlag_None_to_Queue_only
@@ -102,9 +134,9 @@ previous_icon_task:
   package_install_verification: pending
   live_xorg_dock_tray_verification: pending
   evidence: docs/research/settings-icon-skills-prewarm-validation-20261102.md
-completion_scope: minimal_name_queue_fix_reproduced_reviewed_packaged_not_installed
-acceptance_status: private_bus_and_actual_private_Fcitx_restart_passed_regular_session_pending_new_package_installation
-blocker: normal_administrator_installation_required_pkexec_authentication_timed_out_then_user_safe_Fcitx_restart
+completion_scope: installed_fix_actual_Bridge_restored_limited_WPS_UI_samples_with_synthetic_materials_recorded
+acceptance_status: actual_session_services_private_display_WPS_8_of_10_full_acceptance_and_native_undo_not_passed
+blocker: intermittent_capture_capability_unavailable_and_WPS_native_undo_partial_no_longer_installation_or_missing_Bridge
 writeback_minimal_validation:
   date: 2026-11-02
   status: source_build_live_product_ui_replacement_passed_once
@@ -345,11 +377,11 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-11-03
-next_role: normal_administrator_installation_then_user_safe_Fcitx_restart_then_Tester_regular_session_bridge_and_WPS_recheck
+next_role: Implementer_minimal_content_free_capture_stage_diagnostics_before_any_guard_or_retry_changes
 current_scope:
-  target: minimal_Fcitx_Bridge_restart_name_queue_fix
-  production_changes_allowed_before_review: no_additional_runtime_changes_without_evidence
-  evidence: docs/research/fcitx-bridge-restart-validation-20261103.md
+  target: record_installed_actual_session_bridge_and_WPS_verification_then_diagnose_capture_unavailability
+  production_changes_allowed_before_review: no_guard_relaxation_or_automatic_capture_commit_retry
+  evidence: docs/research/fcitx-installed-session-validation-20261103.md
 previous_settings_scope:
   target: approved_prototype_settings_window_native_Qt_DTK
   production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
@@ -375,6 +407,7 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/fcitx-installed-session-validation-20261103.md
   - docs/research/fcitx-bridge-restart-validation-20261103.md
   - docs/research/wps-installed-writeback-validation-20261103.md
   - docs/design/20-prototype-visual-alignment-draft.md

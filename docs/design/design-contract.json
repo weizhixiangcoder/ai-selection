@@ -137,6 +137,20 @@
       "real_wps_verified": true,
       "installed_writer_compatibility_writeback_verified": false,
       "installed_end_to_end_claim": false,
+      "full_acceptance_distinct_from_observed_compatible_submission": true,
+      "actual_session_services_private_display_writeback": {
+        "evidence": "../research/fcitx-installed-session-validation-20261103.md",
+        "fixed_package_installed": true,
+        "actual_session_bridge_owner_verified": true,
+        "actual_session_lock_service": true,
+        "private_display": true,
+        "fake_model": true,
+        "batch_fresh_selections": 10,
+        "batch_visible_replacements": 8,
+        "batch_capability_unavailable": 2,
+        "native_undo_passed": false,
+        "daily_main_display_full_acceptance": false
+      },
       "installed_private_xorg_writeback": {
         "evidence": "../research/wps-installed-writeback-validation-20261103.md",
         "product_ui_to_real_wps_observed": true,

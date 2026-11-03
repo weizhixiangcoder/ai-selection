@@ -1,0 +1,189 @@
+{"component": "agent", "event": "session.lock.changed", "level": "info", "locked": false, "monotonic_ms": 45777551, "pid": 38180, "timestamp": "2026-11-03T02:54:48.806Z"}
+{"component": "app", "event": "session.lock", "known": true, "level": "debug", "locked": false, "monotonic_ms": 45777552, "pid": 38159, "timestamp": "2026-11-03T02:54:48.807Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45886016, "pid": 38180, "timestamp": "2026-11-03T02:56:37.271Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45886053, "pid": 38180, "timestamp": "2026-11-03T02:56:37.308Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 45886129, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:56:37.384Z", "wps_writer_match": true}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45886136, "pid": 38180, "timestamp": "2026-11-03T02:56:37.391Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 45886219, "pid": 38159, "timestamp": "2026-11-03T02:56:37.474Z"}
+{"available": false, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 45886225, "pid": 38180, "timestamp": "2026-11-03T02:56:37.480Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45941233, "pid": 38180, "timestamp": "2026-11-03T02:57:32.488Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45941238, "pid": 38180, "timestamp": "2026-11-03T02:57:32.493Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 45941249, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:57:32.504Z", "wps_writer_match": true}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 45941329, "pid": 38180, "timestamp": "2026-11-03T02:57:32.583Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 45941326, "pid": 38159, "timestamp": "2026-11-03T02:57:32.581Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 45944183, "pid": 38159, "timestamp": "2026-11-03T02:57:35.438Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 45944209, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:57:35.464Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45944210, "pid": 38180, "timestamp": "2026-11-03T02:57:35.465Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45944235, "pid": 38180, "timestamp": "2026-11-03T02:57:35.490Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 16, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 45944444, "pid": 38180, "timestamp": "2026-11-03T02:57:35.699Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 30, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 45944458, "pid": 38180, "timestamp": "2026-11-03T02:57:35.713Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 33, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 45944461, "pid": 38180, "timestamp": "2026-11-03T02:57:35.716Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 45944461, "pid": 38180, "timestamp": "2026-11-03T02:57:35.716Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 45944462, "pid": 38159, "timestamp": "2026-11-03T02:57:35.717Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45945281, "pid": 38180, "timestamp": "2026-11-03T02:57:36.536Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 45946464, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:57:37.719Z", "wps_writer_match": true}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 45946491, "pid": 38159, "timestamp": "2026-11-03T02:57:37.745Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 45946501, "pid": 38180, "timestamp": "2026-11-03T02:57:37.756Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45946511, "pid": 38180, "timestamp": "2026-11-03T02:57:37.765Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45946530, "pid": 38180, "timestamp": "2026-11-03T02:57:37.785Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 45948143, "pid": 38159, "timestamp": "2026-11-03T02:57:39.398Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 45948159, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:57:39.414Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45948193, "pid": 38180, "timestamp": "2026-11-03T02:57:39.448Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 18, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 45948420, "pid": 38180, "timestamp": "2026-11-03T02:57:39.675Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 42, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 45948444, "pid": 38180, "timestamp": "2026-11-03T02:57:39.698Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 44, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 45948446, "pid": 38180, "timestamp": "2026-11-03T02:57:39.701Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 45948446, "pid": 38180, "timestamp": "2026-11-03T02:57:39.701Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 45948447, "pid": 38159, "timestamp": "2026-11-03T02:57:39.702Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 45949276, "pid": 38180, "timestamp": "2026-11-03T02:57:40.530Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46048453, "pid": 38180, "timestamp": "2026-11-03T02:59:19.708Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46048461, "pid": 38180, "timestamp": "2026-11-03T02:59:19.716Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46048590, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:59:19.845Z", "wps_writer_match": true}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46048641, "pid": 38180, "timestamp": "2026-11-03T02:59:19.896Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46048643, "pid": 38159, "timestamp": "2026-11-03T02:59:19.898Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46050311, "pid": 38159, "timestamp": "2026-11-03T02:59:21.566Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46050342, "pid": 38180, "timestamp": "2026-11-03T02:59:21.597Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46050342, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:59:21.597Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46050380, "pid": 38180, "timestamp": "2026-11-03T02:59:21.635Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 8, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46050598, "pid": 38180, "timestamp": "2026-11-03T02:59:21.853Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 32, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46050623, "pid": 38180, "timestamp": "2026-11-03T02:59:21.877Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 36, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46050626, "pid": 38180, "timestamp": "2026-11-03T02:59:21.881Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46050626, "pid": 38180, "timestamp": "2026-11-03T02:59:21.881Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46050627, "pid": 38159, "timestamp": "2026-11-03T02:59:21.882Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46051578, "pid": 38180, "timestamp": "2026-11-03T02:59:22.833Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46052838, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:59:24.092Z", "wps_writer_match": true}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46052838, "pid": 38180, "timestamp": "2026-11-03T02:59:24.093Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46052840, "pid": 38180, "timestamp": "2026-11-03T02:59:24.095Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46052873, "pid": 38180, "timestamp": "2026-11-03T02:59:24.128Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46052875, "pid": 38159, "timestamp": "2026-11-03T02:59:24.130Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46054663, "pid": 38159, "timestamp": "2026-11-03T02:59:25.918Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46054682, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:59:25.937Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46054689, "pid": 38180, "timestamp": "2026-11-03T02:59:25.943Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 15, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46054919, "pid": 38180, "timestamp": "2026-11-03T02:59:26.174Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 37, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46054941, "pid": 38180, "timestamp": "2026-11-03T02:59:26.196Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 41, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46054945, "pid": 38180, "timestamp": "2026-11-03T02:59:26.200Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46054945, "pid": 38180, "timestamp": "2026-11-03T02:59:26.200Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46054946, "pid": 38159, "timestamp": "2026-11-03T02:59:26.201Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46055833, "pid": 38180, "timestamp": "2026-11-03T02:59:27.088Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46057060, "pid": 38180, "timestamp": "2026-11-03T02:59:28.315Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46057066, "pid": 38180, "timestamp": "2026-11-03T02:59:28.321Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46057076, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:59:28.330Z", "wps_writer_match": true}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46057086, "pid": 38180, "timestamp": "2026-11-03T02:59:28.341Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46057120, "pid": 38159, "timestamp": "2026-11-03T02:59:28.375Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46058977, "pid": 38159, "timestamp": "2026-11-03T02:59:30.232Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46059024, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:59:30.279Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46059031, "pid": 38180, "timestamp": "2026-11-03T02:59:30.286Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 19, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46059269, "pid": 38180, "timestamp": "2026-11-03T02:59:30.524Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 35, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46059285, "pid": 38180, "timestamp": "2026-11-03T02:59:30.540Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 40, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46059290, "pid": 38180, "timestamp": "2026-11-03T02:59:30.545Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46059290, "pid": 38180, "timestamp": "2026-11-03T02:59:30.545Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46059295, "pid": 38159, "timestamp": "2026-11-03T02:59:30.550Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46060229, "pid": 38180, "timestamp": "2026-11-03T02:59:31.484Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46061569, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:59:32.824Z", "wps_writer_match": true}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46061570, "pid": 38180, "timestamp": "2026-11-03T02:59:32.825Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46061583, "pid": 38180, "timestamp": "2026-11-03T02:59:32.838Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46061650, "pid": 38159, "timestamp": "2026-11-03T02:59:32.905Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46061651, "pid": 38180, "timestamp": "2026-11-03T02:59:32.906Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46063655, "pid": 38159, "timestamp": "2026-11-03T02:59:34.910Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46063704, "pid": 38180, "timestamp": "2026-11-03T02:59:34.959Z"}
+{"code": "FOCUS_GAP", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46063706, "pid": 38159, "timestamp": "2026-11-03T02:59:34.961Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46063711, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:59:34.966Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46063731, "pid": 38180, "timestamp": "2026-11-03T02:59:34.986Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 11, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46063949, "pid": 38180, "timestamp": "2026-11-03T02:59:35.204Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 26, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46063964, "pid": 38180, "timestamp": "2026-11-03T02:59:35.219Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 33, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46063971, "pid": 38180, "timestamp": "2026-11-03T02:59:35.226Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46063971, "pid": 38180, "timestamp": "2026-11-03T02:59:35.226Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46063973, "pid": 38159, "timestamp": "2026-11-03T02:59:35.228Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46064849, "pid": 38180, "timestamp": "2026-11-03T02:59:36.103Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46066059, "pid": 38180, "timestamp": "2026-11-03T02:59:37.314Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46066080, "pid": 38180, "timestamp": "2026-11-03T02:59:37.335Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46066148, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:59:37.403Z", "wps_writer_match": true}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46066191, "pid": 38159, "timestamp": "2026-11-03T02:59:37.446Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46066218, "pid": 38180, "timestamp": "2026-11-03T02:59:37.473Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46067937, "pid": 38159, "timestamp": "2026-11-03T02:59:39.192Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46067960, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:59:39.215Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46068003, "pid": 38180, "timestamp": "2026-11-03T02:59:39.258Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 13, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46068207, "pid": 38180, "timestamp": "2026-11-03T02:59:39.462Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 30, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46068224, "pid": 38180, "timestamp": "2026-11-03T02:59:39.479Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 32, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46068226, "pid": 38180, "timestamp": "2026-11-03T02:59:39.481Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46068226, "pid": 38180, "timestamp": "2026-11-03T02:59:39.481Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46068227, "pid": 38159, "timestamp": "2026-11-03T02:59:39.482Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46069097, "pid": 38180, "timestamp": "2026-11-03T02:59:40.352Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46070336, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:59:41.591Z", "wps_writer_match": true}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46070348, "pid": 38180, "timestamp": "2026-11-03T02:59:41.602Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46070363, "pid": 38180, "timestamp": "2026-11-03T02:59:41.618Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46070369, "pid": 38180, "timestamp": "2026-11-03T02:59:41.624Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46070374, "pid": 38159, "timestamp": "2026-11-03T02:59:41.629Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46072194, "pid": 38159, "timestamp": "2026-11-03T02:59:43.449Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46072213, "pid": 38180, "timestamp": "2026-11-03T02:59:43.468Z"}
+{"code": "FOCUS_GAP", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46072220, "pid": 38159, "timestamp": "2026-11-03T02:59:43.475Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46072224, "pid": 38159, "success": true, "timestamp": "2026-11-03T02:59:43.479Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46072243, "pid": 38180, "timestamp": "2026-11-03T02:59:43.497Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 16, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46072455, "pid": 38180, "timestamp": "2026-11-03T02:59:43.710Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 33, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46072472, "pid": 38180, "timestamp": "2026-11-03T02:59:43.727Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 36, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46072475, "pid": 38180, "timestamp": "2026-11-03T02:59:43.730Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46072475, "pid": 38180, "timestamp": "2026-11-03T02:59:43.730Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46072476, "pid": 38159, "timestamp": "2026-11-03T02:59:43.731Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46073264, "pid": 38180, "timestamp": "2026-11-03T02:59:44.519Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46074497, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T02:59:45.752Z", "wps_writer_match": true}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46074500, "pid": 38180, "timestamp": "2026-11-03T02:59:45.755Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46074502, "pid": 38180, "timestamp": "2026-11-03T02:59:45.757Z"}
+{"available": false, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46074531, "pid": 38180, "timestamp": "2026-11-03T02:59:45.786Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46074582, "pid": 38159, "timestamp": "2026-11-03T02:59:45.837Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46206192, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T03:01:57.447Z", "wps_writer_match": true}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46206223, "pid": 38159, "timestamp": "2026-11-03T03:01:57.478Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46206231, "pid": 38180, "timestamp": "2026-11-03T03:01:57.486Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46206233, "pid": 38180, "timestamp": "2026-11-03T03:01:57.488Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46206245, "pid": 38180, "timestamp": "2026-11-03T03:01:57.500Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46207897, "pid": 38159, "timestamp": "2026-11-03T03:01:59.152Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46207929, "pid": 38159, "success": true, "timestamp": "2026-11-03T03:01:59.184Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46207962, "pid": 38180, "timestamp": "2026-11-03T03:01:59.217Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 2, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46208149, "pid": 38180, "timestamp": "2026-11-03T03:01:59.404Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 10, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46208157, "pid": 38180, "timestamp": "2026-11-03T03:01:59.412Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 17, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46208164, "pid": 38180, "timestamp": "2026-11-03T03:01:59.419Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46208164, "pid": 38180, "timestamp": "2026-11-03T03:01:59.419Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46208167, "pid": 38159, "timestamp": "2026-11-03T03:01:59.422Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46209024, "pid": 38180, "timestamp": "2026-11-03T03:02:00.279Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46210538, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T03:02:01.793Z", "wps_writer_match": true}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46210552, "pid": 38180, "timestamp": "2026-11-03T03:02:01.806Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46210557, "pid": 38180, "timestamp": "2026-11-03T03:02:01.811Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46210558, "pid": 38159, "timestamp": "2026-11-03T03:02:01.813Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46210574, "pid": 38180, "timestamp": "2026-11-03T03:02:01.829Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46212436, "pid": 38180, "timestamp": "2026-11-03T03:02:03.691Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46213394, "pid": 38180, "timestamp": "2026-11-03T03:02:04.649Z"}
+{"code": "CAPTURE_TIMEOUT", "component": "app", "event": "selection.rejected", "level": "debug", "monotonic_ms": 46296387, "pid": 38159, "timestamp": "2026-11-03T03:03:27.642Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46331566, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T03:04:02.821Z", "wps_writer_match": true}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46331568, "pid": 38180, "timestamp": "2026-11-03T03:04:02.823Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46331584, "pid": 38180, "timestamp": "2026-11-03T03:04:02.839Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46331636, "pid": 38159, "timestamp": "2026-11-03T03:04:02.891Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46331660, "pid": 38180, "timestamp": "2026-11-03T03:04:02.915Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46333338, "pid": 38159, "timestamp": "2026-11-03T03:04:04.593Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46333366, "pid": 38180, "timestamp": "2026-11-03T03:04:04.621Z"}
+{"code": "FOCUS_GAP", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46333366, "pid": 38159, "timestamp": "2026-11-03T03:04:04.621Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46333371, "pid": 38159, "success": true, "timestamp": "2026-11-03T03:04:04.626Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46333385, "pid": 38180, "timestamp": "2026-11-03T03:04:04.640Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 12, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46333609, "pid": 38180, "timestamp": "2026-11-03T03:04:04.864Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 25, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46333622, "pid": 38180, "timestamp": "2026-11-03T03:04:04.877Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 37, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46333634, "pid": 38180, "timestamp": "2026-11-03T03:04:04.889Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46333634, "pid": 38180, "timestamp": "2026-11-03T03:04:04.889Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46333634, "pid": 38159, "timestamp": "2026-11-03T03:04:04.889Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46334471, "pid": 38180, "timestamp": "2026-11-03T03:04:05.726Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46335763, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T03:04:07.018Z", "wps_writer_match": true}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46335765, "pid": 38180, "timestamp": "2026-11-03T03:04:07.019Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46335767, "pid": 38180, "timestamp": "2026-11-03T03:04:07.022Z"}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46335811, "pid": 38159, "timestamp": "2026-11-03T03:04:07.066Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46335826, "pid": 38180, "timestamp": "2026-11-03T03:04:07.081Z"}
+{"code": "OWN_APPLICATION", "component": "app", "event": "writeback.focus.guard", "level": "debug", "monotonic_ms": 46337522, "pid": 38159, "timestamp": "2026-11-03T03:04:08.777Z"}
+{"component": "app", "event": "writeback.focus.request", "level": "debug", "monotonic_ms": 46337547, "pid": 38159, "success": true, "timestamp": "2026-11-03T03:04:08.802Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46337561, "pid": 38180, "timestamp": "2026-11-03T03:04:08.816Z"}
+{"code": "BRIDGE_CHECK_WAIT", "component": "agent", "elapsed_ms": 3, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46337777, "pid": 38180, "timestamp": "2026-11-03T03:04:09.032Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 20, "event": "writeback.focus.wait", "level": "debug", "monotonic_ms": 46337794, "pid": 38180, "timestamp": "2026-11-03T03:04:09.049Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 24, "event": "writeback.focus.final", "level": "debug", "monotonic_ms": 46337798, "pid": 38180, "timestamp": "2026-11-03T03:04:09.053Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "level": "info", "monotonic_ms": 46337798, "pid": 38180, "timestamp": "2026-11-03T03:04:09.053Z"}
+{"code": "COMMIT_SENT", "component": "app", "event": "writeback.result", "level": "info", "monotonic_ms": 46337799, "pid": 38159, "timestamp": "2026-11-03T03:04:09.053Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46338525, "pid": 38180, "timestamp": "2026-11-03T03:04:09.780Z"}
+{"blocked": false, "code": "NONE", "compatibility_route": true, "component": "agent", "embedded": true, "event": "writeback.target.check", "fcitx_enabled": true, "level": "debug", "monotonic_ms": 46398210, "pid": 38180, "read_only": true, "timestamp": "2026-11-03T03:05:09.465Z", "wps_writer_match": true}
+{"component": "app", "event": "selection.ready", "level": "debug", "monotonic_ms": 46398254, "pid": 38159, "timestamp": "2026-11-03T03:05:09.509Z"}
+{"available": true, "component": "agent", "event": "writeback.capability", "level": "debug", "monotonic_ms": 46398255, "pid": 38180, "timestamp": "2026-11-03T03:05:09.510Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46440705, "pid": 38180, "timestamp": "2026-11-03T03:05:51.960Z"}
+{"code": "ACTIVE_HOST_CHANGED", "component": "agent", "event": "writeback.active.deferred", "level": "debug", "monotonic_ms": 46440711, "pid": 38180, "timestamp": "2026-11-03T03:05:51.966Z"}
+{"code": "CAPTURE_TIMEOUT", "component": "app", "event": "selection.rejected", "level": "debug", "monotonic_ms": 46441630, "pid": 38159, "timestamp": "2026-11-03T03:05:52.885Z"}
