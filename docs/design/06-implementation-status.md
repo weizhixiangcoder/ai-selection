@@ -1,5 +1,11 @@
 # 06 实现状态与 AI 接手指南
 
+## 共享Bus安装后实际会话复核（2026-11-03，最新）
+
+用户已安装最终包并重启Fcitx；GUI/Agent/插件散列匹配，Fcitx34444映射新插件且Bridge/frontend同owner，安装门禁解除。安装GUI/Agent、实际会话总线/锁屏服务/用户Fcitx、隔离WPS合成DOCX与假模型固定10次：9次正文替换，round8返回NO_CONTEXT不提交。额外默认No取消通过；中文可见写入但单步Ctrl+Z仍失败。Qt实际宿主3/3通过。全会话12次Capture=11READY+1NO_CONTEXT、10次发送，无模型失败/取词或提交焦点超时；不与历史不同环境分母合并。
+
+主显示AI后台初检未发现；测试使用临时配置且结束退出，不代表主显示常驻通过。下一步定向调查真实WPS焦点IC空窗，禁止自动重捕获、历史IC或放宽守卫；中文撤销独立定位。细节、截图、有限样本边界和未保存清理见[实际会话报告](../research/fcitx-shared-installed-validation-20261103.md)。以下“待安装”和要求重复重启均为历史。
+
 ## 共享Bus最小生产接入（2026-11-03，最新）
 
 用户确认后factory已借用dbus模块连接，Bridge改注入Bus&，不attach/detach或关闭共享连接，显式释放本对象接口/定时器/Queue名称，模块硬依赖保证析构顺序。复用公开准确签名调用，无需复制第三方模块头或新增不可获取的开发包。Capture/Check/Commit/Cancel及Agent守卫/协议不变；新增共享caller、同owner旧租约、存活连接销毁重建、排队卸载及Check后原IC/cursor变化回归。安装与WPS现场结果以[本轮验证](../research/fcitx-shared-bus-integration-validation-20261103.md)为准，不将历史A/B或有限宿主样本当生产稳定性认证。

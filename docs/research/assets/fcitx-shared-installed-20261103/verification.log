@@ -1,0 +1,11 @@
+PASS actual installed package hashes, live Fcitx mapping and shared owner verified
+PASS enabled CTest 12/12; 11.02 seconds
+PASS design checks 65/65
+PASS content-free safe-event whitelist; 80 records
+PASS synthetic DOCX discarded and unchanged
+PASS private test processes exited; user Fcitx startup preserved
+PASS rejected inconsistent claim: actual_session_bus
+PASS rejected inconsistent claim: fixed_batch.visible_replacements
+PASS rejected inconsistent claim: native_Chinese_undo_fixed
+PASS rejected inconsistent claim: WPS_all_no_context_fixed
+PASS rejected inconsistent claim: full_main_display_acceptance

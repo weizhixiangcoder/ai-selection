@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Verify the shared-bus package after user installation and Fcitx restart:
+    installed payload hashes and live owner match; actual-session WPS has
+    nine visible replacements in ten selections with one no-context refusal.
+    Verify default-No cancellation and retain incomplete Chinese single undo;
+    do not change production code or merge historical sample denominators.
+
   * Reuse the Fcitx DBus module connection for the writeback Bridge instead
     of dispatching Capture on a separate connection. Borrow the bus without
     reattaching or closing it and release owned or queued names on teardown.

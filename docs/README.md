@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新安装复核：[共享连接实际会话验证](research/fcitx-shared-installed-validation-20261103.md)。新插件已安装且用户Fcitx34444实际加载；隔离WPS/真实会话首次10次为9次替换、1次NO_CONTEXT，默认No通过，中文撤销仍失败。安装门禁已解除，不再重复要求安装；主显示后台初检未发现，未验证其常驻。
+
 最新源码：[共享Fcitx Bus最小接入](research/fcitx-shared-bus-integration-validation-20261103.md)。明确借用连接、模块依赖和自身名称/槽清理，不增加重捕获或放宽守卫；安装及宿主结果分别记录，中文撤销未因此修复。
 
 前序最小机制验证：[原生焦点顺序A/B](research/fcitx-native-focus-order-validation-20261103.md)。私有Fcitx真实前端、每变体2001次Capture；共享Bus临时变体消除本轮排队/异步焦点循环空窗，显式失焦/其他program/销毁仍拒绝。当时生产未改，当前接入见首段；WPS历史原因与中文撤销未认证。

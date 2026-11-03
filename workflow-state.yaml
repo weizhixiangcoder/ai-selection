@@ -1,10 +1,43 @@
 parent_jira_key: null
-mode: resume
+mode: test
 current_role: Coordinator
-completed_stage: shared_bus_integration_packaging_and_isolated_host_validation
-status: blocked
-next_role: Tester
+completed_stage: installed_shared_bus_actual_session_WPS_validation
+status: complete
+next_role: Architect
 latest_task:
+  date: 2026-11-03
+  scope: installed_shared_bus_actual_session_Fcitx_Qt_and_WPS_revalidation
+  production_code_changed: false
+  installed_payload_matches_final_package: true
+  installed_bridge_sha256: 261a2be15df7b49a8dbd33116b0e2f1fbfd1c330395500e949cd4e476eb11ac0
+  user_Fcitx_pid: 34444
+  user_Fcitx_started: 2026-11-03T17:02:07+08:00
+  bridge_frontend_same_owner_and_PID: true
+  user_Fcitx_restarted_by_tester: false
+  actual_session_bus_and_lock_service: true
+  synthetic_session_services: false
+  environment: isolated_Xephyr_real_WPS_installed_GUI_Agent_temporary_config_fake_model
+  Qt_actual_bridge: 3_of_3
+  enabled_ctest: 12_of_12_11_02_seconds
+  design_checks: 65_of_65
+  negative_evidence_mutations: 5_rejected_restored
+  independent_review: no_blockers_counts_and_screenshots_consistent_evidence_binding_and_historical_instructions_improved
+  WPS_fixed_batch: 10_entries_9_visible_replacements_1_CAPTURE_NO_CONTEXT_no_submission
+  WPS_extra_default_No: passed_no_activation_or_submission
+  WPS_extra_Chinese: visible_replacement_single_undo_failed_fixture_trailing_newline
+  total: 12_owner_ready_11_CAPTURE_READY_1_NO_CONTEXT_12_model_completed_10_COMMIT_SENT
+  main_display_AI_background_observed_before_test: false
+  main_display_AI_background_started_by_tester: false
+  full_main_display_acceptance: false
+  WPS_all_no_context_fixed: false
+  native_Chinese_undo_fixed: false
+  automatic_retry_or_guard_relaxation: false
+  synthetic_DOCX_discarded_unchanged: true
+  test_processes_exited: true
+  installation_gate_resolved: true
+  next_gate: diagnose_real_WPS_remaining_native_IC_focus_gap_without_retry_or_last_used_context
+  evidence: docs/research/fcitx-shared-installed-validation-20261103.md
+previous_shared_bus_integration_task:
   date: 2026-11-03
   scope: approved_shared_Fcitx_module_Bus_production_integration_and_guard_regression
   production_code_changed: true
@@ -594,6 +627,9 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - Shared-bus final package is now installed and mapped by user Fcitx34444 with matching hashes/owner. Do not ask to reinstall or restart the same package. Earlier installation blockers below are historical.
+  - Actual-session shared-bus fixed WPS batch is 9 visible replacements of 10, with one Capture NO_CONTEXT. Isolate real WPS IC lifecycle timing before any production fix; native Chinese single undo still fails separately.
+  - Main-display AI background was not observed before this validation; isolated installed GUI/Agent used temporary config and exited. Main-display persistent startup remains unverified; do not start a real-config background without user need.
   - Latest shared-Bus integration is implemented and isolated validated, but the new system package is not installed because Polkit authorization timed out. User installation and restart are the next gate; older candidate-only statements below are historical.
   - Latest private WPS first-ten batch retains two pre-Capture PRIMARY timeouts and two extra failed cancel preparations. Do not merge its denominator with prior actual-session batches or claim original-format/native-undo acceptance.
   - Private native focus-order/shared-bus AB passed but is not real WPS causal proof. Next candidate must validate shared Bus slot lifetime, queued owner handover, caller and original-IC guards before production migration and installed WPS rerun; no extra Capture or last-used IC.

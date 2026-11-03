@@ -1,0 +1,12 @@
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 0, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 1, "round": 1, "visible_replacement": true}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 8, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 2, "round": 2, "visible_replacement": true}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 4, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 3, "round": 3, "visible_replacement": true}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 11, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 4, "round": 4, "visible_replacement": true}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 6, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 5, "round": 5, "visible_replacement": true}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 4, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 6, "round": 6, "visible_replacement": true}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 2, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 7, "round": 7, "visible_replacement": true}
+{"capture_code": "CAPTURE_NO_CONTEXT", "capture_elapsed_ms": 3, "entry_visible": true, "group": "fixed_batch", "no_submission": true, "request_id": 8, "round": 8}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 10, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 9, "round": 9, "visible_replacement": true}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 18, "entry_visible": true, "group": "fixed_batch", "outcome": "COMMIT_SENT", "request_id": 10, "round": 10, "visible_replacement": true}
+{"cancel_no_submit": true, "capture_code": "CAPTURE_READY", "capture_elapsed_ms": 2, "entry_visible": true, "group": "extra_default_no", "request_id": 11, "round": 11}
+{"capture_code": "CAPTURE_READY", "capture_elapsed_ms": 2, "entry_visible": true, "group": "extra_chinese", "outcome": "COMMIT_SENT", "request_id": 12, "round": 12, "visible_replacement": true}

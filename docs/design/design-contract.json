@@ -1,5 +1,18 @@
 {
   "schema_version": 1,
+  "fcitx_shared_installed_validation": {
+    "evidence": "../research/fcitx-shared-installed-validation-20261103.md",
+    "installed_payload_verified": true,
+    "actual_session_bus_and_lock": true,
+    "main_display_background_verified": false,
+    "fixed_batch_attempts": 10,
+    "visible_replacements": 9,
+    "capture_no_context": 1,
+    "default_No_verified": true,
+    "native_Chinese_undo_fixed": false,
+    "all_no_context_fixed": false,
+    "automatic_retry_or_guard_relaxation": false
+  },
   "fcitx_shared_bus_integration": {
     "dependency": "dbus",
     "exported_call": "DBusModule::bus",

@@ -1,5 +1,9 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 共享连接安装后实际会话验证
+
+最终共享载荷已安装，Fcitx34444实际映射新插件且Bridge/frontend同owner。实际会话/安装GUI与Agent/隔离WPS/假模型固定10次为9次可见替换、1次CAPTURE_NO_CONTEXT且不提交；额外默认No通过、中文可写但单步撤销仍失败。说明共享Bus并未消除全部真实WPS无IC空窗，不能将机制探针或9/10称完整修复。下一候选先做真实WPS焦点生命周期定向诊断，不自动重捕获、不取历史IC、不放宽原IC/敏感守卫。安装门禁解除、其余边界见[实际会话记录](../research/fcitx-shared-installed-validation-20261103.md)。
+
 ## 2026-11-03 共享DBus模块连接最小生产接入
 
 用户确认继续原生A/B后的下一步。本轮factory从硬依赖`dbus`模块取得借用Bus，通过已安装Fcitx公开`callWithSignature<fcitx::dbus::Bus *()>("DBusModule::bus")`调用；名称与签名已对照官方5.1.12模块头，与`call<IDBusModule::bus>()`最终展开相同，不复制模块头或引入当前镜像不可达的modules-dev依赖。构建仍用Fcitx5Core>=5.1.12；运行显式依赖fcitx5-modules>=5.1.12。缺模块/空或不可用Bus即不加载，不回退独立连接。

@@ -726,6 +726,74 @@ check(
     "bounded capture-stage diagnostics preserve timeout, protocol compatibility, original guards and historical failure boundaries",
 )
 
+live_shared = contract["fcitx_shared_installed_validation"]
+live_shared_root = ROOT.parent / "research/assets/fcitx-shared-installed-20261103"
+live_shared_manifest = json.loads((live_shared_root / "manifest.json").read_text())
+live_shared_rounds = [json.loads(line) for line in (live_shared_root / "rounds.jsonl").read_text().splitlines()]
+live_shared_events = [json.loads(line) for line in (live_shared_root / "safe-events.jsonl").read_text().splitlines()]
+live_shared_fixed = [row for row in live_shared_rounds if row["group"] == "fixed_batch"]
+live_shared_replies = [row for row in live_shared_events if row["event"] == "writeback.capture.reply"]
+live_shared_cancel_reply = next(row for row in live_shared_replies if row["request_id"] == 11)
+live_shared_next_reply = next(row for row in live_shared_replies if row["request_id"] == 12)
+live_shared_cancel_events = [row for row in live_shared_events
+                             if live_shared_cancel_reply["monotonic_ms"] <= row["monotonic_ms"]
+                             < live_shared_next_reply["monotonic_ms"]]
+live_shared_binding_ok = len(live_shared_rounds) == 12 and {row["round"] for row in live_shared_rounds} == set(range(1, 13))
+for row in live_shared_rounds:
+    replies = [event for event in live_shared_replies if event["request_id"] == row["request_id"]]
+    owners = [event for event in live_shared_events if event["event"] == "writeback.capture.owner"
+              and event["request_id"] == row["request_id"]]
+    live_shared_binding_ok &= (len(replies) == 1 and len(owners) == 1
+                               and owners[0]["code"] == "OWNER_READY" and replies[0]["code"] == row["capture_code"])
+check_events = {
+    "writeback.capture.owner": 12, "writeback.capture.reply": 12, "selection.ready": 12,
+    "model.request.completed": 12, "model.request.failed": 0, "writeback.finished": 10,
+    "selection.rejected": 0, "writeback.focus.request": 10,
+}
+live_shared_binding_ok &= all(sum(event["event"] == name for event in live_shared_events) == count
+                              for name, count in check_events.items())
+check(
+    "installed_shared_bus_preserves_remaining_failure_and_undo_boundaries",
+    live_shared_binding_ok and live_shared["installed_payload_verified"] and live_shared["actual_session_bus_and_lock"]
+    and live_shared["default_No_verified"] and live_shared["fixed_batch_attempts"] == 10
+    and live_shared["visible_replacements"] == 9 and live_shared["capture_no_context"] == 1
+    and all(live_shared[field] is False for field in (
+        "main_display_background_verified", "native_Chinese_undo_fixed", "all_no_context_fixed",
+        "automatic_retry_or_guard_relaxation"))
+    and all(live_shared_manifest[field] is True for field in (
+        "system_install_completed", "installed_payload_matches_final_package", "bridge_and_frontend_same_owner",
+        "bridge_owner_pid_matches_user_Fcitx", "actual_session_bus", "actual_session_lock", "private_display",
+        "temporary_product_config", "fake_model", "synthetic_DOCX_not_saved_unchanged", "private_test_processes_exited"))
+    and all(live_shared_manifest[field] is False for field in (
+        "production_code_changed", "synthetic_session_services", "user_Fcitx_restarted_by_tester",
+        "main_display_AI_background_observed_before_test", "native_Chinese_undo_fixed", "WPS_all_no_context_fixed",
+        "real_WPS_native_failure_cause_proven", "full_main_display_acceptance", "guard_relaxation", "automatic_retry"))
+    and live_shared_manifest["actual_bridge_Qt"] == "3_of_3"
+    and live_shared_manifest["fixed_batch"] == {
+        "attempts": 10, "entry_visible": 10, "capture_ready": 9, "capture_no_context": 1,
+        "visible_replacements": 9, "commit_sent": 9, "pre_capture_timeout": 0, "commit_focus_timeout": 0}
+    and len(live_shared_fixed) == 10 and {row["round"] for row in live_shared_fixed} == set(range(1, 11))
+    and sum(row.get("visible_replacement") is True and row.get("outcome") == "COMMIT_SENT"
+            for row in live_shared_fixed) == 9
+    and [row["round"] for row in live_shared_fixed if row["capture_code"] == "CAPTURE_NO_CONTEXT"
+         and row.get("no_submission") is True] == [8]
+    and live_shared_manifest["total"] == {
+        "owner_ready": 12, "capture_ready": 11, "capture_no_context": 1, "selection_ready": 12,
+        "model_completed": 12, "commit_sent": 10, "capture_timeout": 0, "commit_focus_timeout": 0}
+    and len(live_shared_replies) == 12
+    and sum(row["code"] == "CAPTURE_READY" for row in live_shared_replies) == 11
+    and sum(row["event"] == "writeback.finished" and row.get("code") == "COMMIT_SENT"
+            for row in live_shared_events) == 10
+    and [row["round"] for row in live_shared_rounds if row["group"] == "extra_default_no"
+         and row.get("cancel_no_submit") is True] == [11]
+    and not any(row["event"] in ("writeback.focus.request", "writeback.finished") for row in live_shared_cancel_events)
+    and [row["round"] for row in live_shared_rounds if row["group"] == "extra_chinese"
+         and row.get("visible_replacement") is True] == [12]
+    and live_shared_manifest["extra_chinese"]["single_undo_restored_original"] is False
+    and (ROOT / live_shared["evidence"]).exists(),
+    "installed actual-session WPS 9/10 keeps NO_CONTEXT, default-No cancellation and failed native undo separate from private-bus history",
+)
+
 shared_bus = contract["fcitx_shared_bus_integration"]
 shared_bridge = (PROJECT_ROOT / "src/fcitx-bridge/bridge.cpp").read_text()
 shared_factory = (PROJECT_ROOT / "src/fcitx-bridge/factory.cpp").read_text()

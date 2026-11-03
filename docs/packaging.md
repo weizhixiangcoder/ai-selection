@@ -1,5 +1,9 @@
 # Debian 打包说明
 
+## 0.1.15 共享连接已安装复核（2026-11-03）
+
+用户安装并重启后，系统GUI/Agent/插件散列与最终包一致，用户Fcitx34444实际映射插件并持有Bridge，安装门禁已解除，不再重复打包/安装同一生产二进制。实际会话隔离WPS为9/10正文替换、1次NO_CONTEXT；默认No通过但中文撤销仍失败。主显示后台未观察到，不等于主显示常驻已验收，详见[本轮报告](research/fcitx-shared-installed-validation-20261103.md)。以下安装超时为历史。
+
 ## 0.1.15 共享Fcitx Bus接入（2026-11-03）
 
 Bridge显式依赖dbus addon及运行包fcitx5-modules>=5.1.12，构建仍只需原Fcitx5Core开发依赖。通过公开`callWithSignature`使用已核对的DBusModule::bus，无第三方头副本或私有SDK。版本不变，正常安装并由用户重启Fcitx后才能加载新连接策略；代理不自动重启输入法或用户后台。生产factory加载、隔离宿主与实际安装分别记录在[本轮报告](research/fcitx-shared-bus-integration-validation-20261103.md)。

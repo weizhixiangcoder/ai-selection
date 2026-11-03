@@ -1,0 +1,12 @@
+{
+  "package_status": "install ok installed 0.1.15",
+  "GUI_sha256": "9c55ae4f6593e03d00c34b87b7e20c18b9d4c8e2ff73b22bc5e53a5c34c63c37",
+  "Agent_sha256": "1f22f04421ab32fa6bf9715beff907305625cba2a785737696fd916503e348f2",
+  "Bridge_sha256": "261a2be15df7b49a8dbd33116b0e2f1fbfd1c330395500e949cd4e476eb11ac0",
+  "Fcitx_pid": 34444,
+  "same_frontend_bridge_owner": true,
+  "plugin_disk_inode": 656637,
+  "plugin_mapped_inode_matches": true,
+  "plugin_deleted_mapping": false,
+  "Fcitx_start_preserved": true
+}
