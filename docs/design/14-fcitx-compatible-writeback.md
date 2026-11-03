@@ -1,5 +1,15 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 原生WPS空窗证据与修复门禁
+
+[40轮验证](../research/wps-native-focus-validation-20261103.md)中正常入口18/20 READY、
+暂停测试GUI17/20 READY；5次原生空IC均在FocusOut/下一FocusIn之间，无Destroy。
+因此不能仅归因入口展示，先Capture后SelectionReady不足以构成充分修复。
+布尔事件不证明下一FocusIn为原IC，禁止等任意同program、last-used回退或Capture重试。
+下一候选为更早且可认证的原IC预绑定/同事务恢复等待，未实现、未批准为生产修复；
+先证明身份连续、双来源/caller-owner、敏感/取消/销毁终止及一次提交边界再推进。
+本轮没有模型请求/写回，不替代实际会话验收，不解释全部历史失败，不解决中文撤销。
+
 ## 2026-11-03 共享连接安装后实际会话验证
 
 最终共享载荷已安装，Fcitx34444实际映射新插件且Bridge/frontend同owner。实际会话/安装GUI与Agent/隔离WPS/假模型固定10次为9次可见替换、1次CAPTURE_NO_CONTEXT且不提交；额外默认No通过、中文可写但单步撤销仍失败。说明共享Bus并未消除全部真实WPS无IC空窗，不能将机制探针或9/10称完整修复。下一候选先做真实WPS焦点生命周期定向诊断，不自动重捕获、不取历史IC、不放宽原IC/敏感守卫。安装门禁解除、其余边界见[实际会话记录](../research/fcitx-shared-installed-validation-20261103.md)。

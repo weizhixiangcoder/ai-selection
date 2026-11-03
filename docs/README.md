@@ -1,5 +1,9 @@
 # AI 划词项目文档
 
+最新诊断：[WPS原生焦点40轮对照](research/wps-native-focus-validation-20261103.md)。
+正常18/20、暂停GUI17/20 READY；5次原生空窗，入口未展示仍会失败，生产尚未修复。
+当前用户后台已在运行，下面“初检未发现”为历史；常驻稳定性仍未认证。
+
 最新安装复核：[共享连接实际会话验证](research/fcitx-shared-installed-validation-20261103.md)。新插件已安装且用户Fcitx34444实际加载；隔离WPS/真实会话首次10次为9次替换、1次NO_CONTEXT，默认No通过，中文撤销仍失败。安装门禁已解除，不再重复要求安装；主显示后台初检未发现，未验证其常驻。
 
 最新源码：[共享Fcitx Bus最小接入](research/fcitx-shared-bus-integration-validation-20261103.md)。明确借用连接、模块依赖和自身名称/槽清理，不增加重捕获或放宽守卫；安装及宿主结果分别记录，中文撤销未因此修复。

@@ -1,5 +1,18 @@
 {
   "schema_version": 1,
+  "wps_native_focus_validation": {
+    "evidence": "../research/wps-native-focus-validation-20261103.md",
+    "asset_directory": "../research/assets/wps-native-focus-20261103",
+    "attempts": 40,
+    "normal_ready": 18,
+    "paused_ready": 17,
+    "failed_rounds": [2, 3, 4, 14, 27],
+    "production_fix_implemented": false,
+    "same_original_IC_recovery_proven": false,
+    "capture_retry_added": false,
+    "native_Chinese_undo_fixed": false,
+    "next_candidate": "earlier_authenticated_original_IC_binding_same_transaction_recovery_design_only"
+  },
   "fcitx_shared_installed_validation": {
     "evidence": "../research/fcitx-shared-installed-validation-20261103.md",
     "installed_payload_verified": true,

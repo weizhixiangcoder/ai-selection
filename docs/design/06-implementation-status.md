@@ -1,5 +1,16 @@
 # 06 实现状态与 AI 接手指南
 
+## WPS原生空窗40轮对照（2026-11-03，最新）
+
+[原生验证报告](../research/wps-native-focus-validation-20261103.md)：私有总线/私有Fcitx/
+隔离显示/真实WPS合成DOCX，正常GUI18/20 READY，暂停测试GUI17/20 READY；
+5次NO_CONTEXT均原生FocusOut→Capture读空→FocusIn，无Destroy。模型请求0、Commit0。
+暂停入口仍失败，单纯把Capture移到SelectionReady前不能作为充分修复；生产未改。
+下一步只调查更早可认证原IC预绑定及同事务等待原IC恢复，不允许同program回退或重捕获。
+本轮不是全部历史原因/宿主替换认证，中文撤销仍失败。201次合成拒绝边界另计。
+当前用户GUI2901/Agent3088/Fcitx3194已在运行，旧“未见后台”为历史，不代表当前状态。
+常驻稳定性仍未认证；不需再次安装相同包。版本保持0.1.15。
+
 ## 共享Bus安装后实际会话复核（2026-11-03，最新）
 
 用户已安装最终包并重启Fcitx；GUI/Agent/插件散列匹配，Fcitx34444映射新插件且Bridge/frontend同owner，安装门禁解除。安装GUI/Agent、实际会话总线/锁屏服务/用户Fcitx、隔离WPS合成DOCX与假模型固定10次：9次正文替换，round8返回NO_CONTEXT不提交。额外默认No取消通过；中文可见写入但单步Ctrl+Z仍失败。Qt实际宿主3/3通过。全会话12次Capture=11READY+1NO_CONTEXT、10次发送，无模型失败/取词或提交焦点超时；不与历史不同环境分母合并。

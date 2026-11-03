@@ -1,0 +1,75 @@
+{
+  "completed": true,
+  "production_changed": false,
+  "private_bus": true,
+  "desktop_input": false,
+  "commits_sent": 0,
+  "repetitions": 10,
+  "source_sha256": "5849cf02014eb852e0b63b46a12748c39067524a7502e0ef2a9748cee27a988f",
+  "server_connections_shared": true,
+  "summary": {
+    "same_client/settled_in": {
+      "CAPTURE_READY": 10
+    },
+    "same_client/settled_out": {
+      "CAPTURE_NO_CONTEXT": 10
+    },
+    "same_client/in_then_out": {
+      "CAPTURE_NO_CONTEXT": 10
+    },
+    "same_client/explicit_gap": {
+      "CAPTURE_NO_CONTEXT": 10
+    },
+    "same_client/other_ic": {
+      "CAPTURE_PROGRAM_MISMATCH": 10
+    },
+    "same_client/queued_in": {
+      "CAPTURE_READY": 10
+    },
+    "same_client/queued_cycle": {
+      "CAPTURE_READY": 10
+    },
+    "same_client/queued_burst": {
+      "CAPTURE_READY": 10
+    },
+    "same_client/ungated_in": {
+      "CAPTURE_READY": 10
+    },
+    "same_client/ungated_cycle": {
+      "CAPTURE_READY": 10
+    },
+    "separate_clients/settled_in": {
+      "CAPTURE_READY": 10
+    },
+    "separate_clients/settled_out": {
+      "CAPTURE_NO_CONTEXT": 10
+    },
+    "separate_clients/in_then_out": {
+      "CAPTURE_NO_CONTEXT": 10
+    },
+    "separate_clients/explicit_gap": {
+      "CAPTURE_NO_CONTEXT": 10
+    },
+    "separate_clients/other_ic": {
+      "CAPTURE_PROGRAM_MISMATCH": 10
+    },
+    "separate_clients/queued_in": {
+      "CAPTURE_READY": 10
+    },
+    "separate_clients/queued_cycle": {
+      "CAPTURE_READY": 10
+    },
+    "separate_clients/queued_burst": {
+      "CAPTURE_READY": 10
+    },
+    "separate_clients/ungated_in": {
+      "CAPTURE_READY": 10
+    },
+    "separate_clients/ungated_cycle": {
+      "CAPTURE_READY": 10
+    },
+    "same_client/destroyed": {
+      "CAPTURE_NO_CONTEXT": 1
+    }
+  }
+}

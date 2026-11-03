@@ -1,20 +1,57 @@
 parent_jira_key: null
 resume_checkpoint:
   date: 2026-11-03
-  stage: native_WPS_focus_analysis_environment_prepared_not_sampled
-  status: in_progress
+  stage: native_WPS_focus_40_rounds_complete_production_fix_not_implemented
+  status: complete
   production_code_changed: false
   user_background_Agent_Fcitx: 2901_3088_3194_preserved
-  private_test_environment_stopped_for_context_compaction: true
-  numbered_native_WPS_samples: 0
-  next_action: collect_fixed_normal_and_test_UI_suppressed_native_focus_samples_before_proposing_fix
-  evidence: docs/research/wps-native-focus-checkpoint-20261103.md
+  private_test_environment_stopped: true
+  numbered_native_WPS_samples: 40
+  normal_ready_of_20: 18
+  paused_GUI_ready_of_20: 17
+  failed_rounds: [2, 3, 4, 14, 27]
+  native_null_between_WPS_out_and_in: 5
+  same_original_IC_recovery_proven: false
+  capture_before_entry_sufficient_fix: false
+  model_requests: 0
+  commits_sent: 0
+  synthetic_boundary_captures: 201
+  next_action: design_and_minimally_validate_earlier_authenticated_original_IC_binding_no_same_program_fallback
+  evidence: docs/research/wps-native-focus-validation-20261103.md
 mode: test
 current_role: Coordinator
-completed_stage: installed_shared_bus_actual_session_WPS_validation
+completed_stage: isolated_native_WPS_focus_diagnosis_not_production_fix
 status: complete
 next_role: Architect
 latest_task:
+  date: 2026-11-03
+  scope: isolated_real_WPS_native_focus_40_round_UI_pause_control
+  production_code_changed: false
+  installed_payload_changed: false
+  actual_user_session_bus: false
+  native_capture_count: 40
+  normal: 20_attempts_18_READY_2_NO_CONTEXT
+  gui_paused: 20_attempts_17_READY_3_NO_CONTEXT
+  native_null_rounds: [2, 3, 4, 14, 27]
+  null_between_out_and_next_in_without_destroy: true
+  original_IC_recovery_proven: false
+  model_requests: 0
+  commits_sent: 0
+  synthetic_boundary_captures: 201
+  production_fix_implemented: false
+  automatic_retry_or_guard_relaxation: false
+  native_Chinese_undo_fixed: false
+  private_processes_stopped: true
+  synthetic_DOCX_unchanged: true
+  current_user_GUI_Agent_Fcitx_preserved: 2901_3088_3194
+  design_checks: 68_of_68
+  enabled_ctest: 12_of_12_11_06_seconds
+  package_build_ctest: 12_of_12_10_88_seconds
+  rebuilt_or_repackaged_this_round: false
+  negative_evidence_mutations: 11_rejected_in_memory_originals_unchanged
+  independent_review: three_validation_gaps_fixed_six_original_bypasses_rejected_no_remaining_scoped_blockers
+  evidence: docs/research/wps-native-focus-validation-20261103.md
+previous_installed_shared_bus_actual_session_task:
   date: 2026-11-03
   scope: installed_shared_bus_actual_session_Fcitx_Qt_and_WPS_revalidation
   production_code_changed: false

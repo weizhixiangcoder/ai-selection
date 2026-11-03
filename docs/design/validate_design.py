@@ -726,6 +726,235 @@ check(
     "bounded capture-stage diagnostics preserve timeout, protocol compatibility, original guards and historical failure boundaries",
 )
 
+native_wps = contract["wps_native_focus_validation"]
+native_wps_root = ROOT / native_wps["asset_directory"]
+native_wps_manifest = json.loads((native_wps_root / "manifest.json").read_text())
+native_wps_rounds = [json.loads(line) for line in (native_wps_root / "rounds.jsonl").read_text().splitlines()]
+native_wps_events = [json.loads(line) for line in (native_wps_root / "native-events.jsonl").read_text().splitlines()]
+native_wps_safe = [json.loads(line) for line in (native_wps_root / "safe-events.jsonl").read_text().splitlines()]
+native_wps_captures = [row for row in native_wps_events if row["event"] == "CAPTURE_READ"]
+native_wps_replies = [row for row in native_wps_safe if row["event"] == "writeback.capture.reply"]
+native_wps_binding_ok = (
+    len(native_wps_rounds) == len(native_wps_captures) == len(native_wps_replies) == 40
+    and {row["round"] for row in native_wps_rounds} == set(range(1, 41))
+    and len({row["capture_request_id"] for row in native_wps_rounds}) == 40
+    and [row["sequence"] for row in native_wps_events] == list(range(1, len(native_wps_events) + 1))
+)
+for row in native_wps_rounds:
+    captures = [event for event in native_wps_captures if event["round"] == row["round"]]
+    replies = [event for event in native_wps_replies if event["request_id"] == row["capture_request_id"]]
+    owners = [event for event in native_wps_safe if event["event"] == "writeback.capture.owner"
+              and event["request_id"] == row["capture_request_id"]]
+    ready = row["capture_code"] == "CAPTURE_READY"
+    native_wps_binding_ok &= (
+        len(captures) == len(replies) == len(owners) == row["native_capture_count"] == 1
+        and replies[0]["code"] == row["capture_code"] and owners[0]["code"] == "OWNER_READY"
+        and captures[0]["focused"] == ready and captures[0]["event_wps"] == ready
+        and captures[0]["focused_wps"] == ready and row["selection_rejection"] is None
+        and row["gui_resumed"] and row["anchor_after_resume"]
+        and row["group"] == ("gui_paused" if row["round"] % 2 == 0 else "normal")
+        and (row["group"] != "gui_paused" or not row["anchor_before_resume"])
+    )
+    next_started = next((other["input_started_us"] for other in native_wps_rounds
+                         if other["round"] == row["round"] + 1), float("inf"))
+    window = [event for event in native_wps_safe
+              if row["input_started_us"] <= event["monotonic_ms"] * 1000 < next_started]
+    capture_ready = [event for event in window if event["event"] == "capture.ready"]
+    selection_ready = [event for event in window if event["event"] == "selection.ready"]
+    native_wps_binding_ok &= (
+        len(capture_ready) == len(selection_ready) == 1
+        and capture_ready[0]["monotonic_ms"] <= owners[0]["monotonic_ms"] <= replies[0]["monotonic_ms"]
+        and capture_ready[0]["monotonic_ms"] <= selection_ready[0]["monotonic_ms"]
+        and window.index(capture_ready[0]) < window.index(owners[0]) < window.index(replies[0])
+    )
+native_wps_groups = {}
+for group in ("normal", "gui_paused"):
+    rows = [row for row in native_wps_rounds if row["group"] == group]
+    native_wps_groups[group] = {
+        "attempts": len(rows),
+        "capture_ready": sum(row["capture_code"] == "CAPTURE_READY" for row in rows),
+        "capture_no_context": sum(row["capture_code"] == "CAPTURE_NO_CONTEXT" for row in rows),
+    }
+native_wps_failures = []
+for row in native_wps_rounds:
+    if row["capture_code"] != "CAPTURE_NO_CONTEXT":
+        continue
+    capture = next(event for event in native_wps_captures if event["round"] == row["round"])
+    previous_out = next(event for event in reversed(native_wps_events)
+                        if event["sequence"] < capture["sequence"]
+                        and event["event"] == "NATIVE_FOCUS_OUT" and event["event_wps"])
+    next_in = next(event for event in native_wps_events if event["sequence"] > capture["sequence"]
+                   and event["event"] == "NATIVE_FOCUS_IN" and event["event_wps"])
+    interval = [event for event in native_wps_events
+                if previous_out["sequence"] < event["sequence"] < next_in["sequence"]]
+    native_wps_binding_ok &= (
+        previous_out["round"] == next_in["round"] == row["round"]
+        and previous_out["monotonic_us"] < capture["monotonic_us"] < next_in["monotonic_us"]
+        and not any(event["event"] == "NATIVE_FOCUS_IN" for event in interval)
+    )
+    native_wps_failures.append({
+        "round": row["round"], "group": row["group"],
+        "focus_out_before_capture_us": capture["monotonic_us"] - previous_out["monotonic_us"],
+        "focus_in_after_capture_us": next_in["monotonic_us"] - capture["monotonic_us"],
+        "destroy_before_recovery": any(event["event"] == "NATIVE_DESTROY" for event in interval),
+    })
+check(
+    "wps_native_focus_numbered_samples_and_null_intervals",
+    native_wps_binding_ok and native_wps_manifest["attempts"] == native_wps["attempts"] == 40
+    and native_wps_groups == native_wps_manifest["group_summary"] == {
+        "normal": {"attempts": 20, "capture_ready": 18, "capture_no_context": 2},
+        "gui_paused": {"attempts": 20, "capture_ready": 17, "capture_no_context": 3}}
+    and native_wps["normal_ready"] == 18 and native_wps["paused_ready"] == 17
+    and native_wps_manifest["native_capture_count"] == 40
+    and native_wps_manifest["capture_ready"] == 35 and native_wps_manifest["capture_no_context"] == 5
+    and native_wps_failures == native_wps_manifest["native_failures"]
+    and [row["round"] for row in native_wps_failures] == native_wps["failed_rounds"] == [2, 3, 4, 14, 27]
+    and all(not row["destroy_before_recovery"] for row in native_wps_failures),
+    "40 unique rounds, one native Capture/reply each; paused GUI still has three native null-context gaps",
+)
+native_wps_safe_fields = {
+    "event", "component", "timestamp", "monotonic_ms", "request_id", "code",
+    "elapsed_ms", "mode", "reason", "method",
+}
+native_wps_native_fields = {
+    "event", "round", "sequence", "monotonic_us", "focused", "target_known", "focused_target",
+    "same_as_event", "same_as_latest_in", "event_wps", "focused_wps",
+}
+native_wps_base_fields = {"event", "component", "monotonic_ms", "timestamp"}
+native_wps_safe_schemas = {
+    "capture.gesture.press": ({"code"}, "agent", {"code": {"XRECORD"}}),
+    "capture.gesture.release": ({"code"}, "agent", {"code": {"XRECORD"}}),
+    "capture.ready": ({"method"}, "agent", {"method": {"primary-compat"}}),
+    "selection.ready": (set(), "app", {}),
+    "writeback.capture.owner": ({"code", "elapsed_ms", "request_id"}, "agent", {"code": {"OWNER_READY"}}),
+    "writeback.capture.reply": ({"code", "elapsed_ms", "request_id"}, "agent",
+                                {"code": {"CAPTURE_READY", "CAPTURE_NO_CONTEXT"}}),
+}
+native_wps_schemas_ok = True
+for event in native_wps_safe:
+    extra, component, enums = native_wps_safe_schemas.get(event["event"], (set(), None, {}))
+    native_wps_schemas_ok &= (
+        set(event) == native_wps_base_fields | extra and event["component"] == component
+        and type(event["monotonic_ms"]) is int and event["monotonic_ms"] >= 0
+        and bool(re.fullmatch(r"2026-11-03T[0-9]{2}:[0-9]{2}:[0-9]{2}\.[0-9]{3}Z", event["timestamp"]))
+        and all(event.get(key) in values for key, values in enums.items())
+        and all(type(event[key]) is int and event[key] >= 0
+                for key in ("elapsed_ms", "request_id") if key in event)
+    )
+native_wps_round_ints = {"round", "input_started_us", "input_finished_us", "capture_request_id", "native_capture_count"}
+native_wps_round_bools = {"anchor_after_resume", "anchor_before_resume", "gui_resumed"}
+for row in native_wps_rounds:
+    native_wps_schemas_ok &= (
+        set(row) == native_wps_round_ints | native_wps_round_bools | {"group", "capture_code", "selection_rejection"}
+        and all(type(row[key]) is int and row[key] >= 0 for key in native_wps_round_ints)
+        and all(type(row[key]) is bool for key in native_wps_round_bools)
+        and row["group"] in {"normal", "gui_paused"}
+        and row["capture_code"] in {"CAPTURE_READY", "CAPTURE_NO_CONTEXT"}
+        and row["selection_rejection"] is None
+    )
+native_wps_event_names = {
+    "READY", "BEGIN", "BARRIER", "CAPTURE_READ", "NATIVE_CREATE", "NATIVE_DESTROY",
+    "NATIVE_FOCUS_IN", "NATIVE_FOCUS_OUT", "GATE_ENTER", "GATE_RELEASE",
+}
+
+
+def native_focus_schema_valid(events, extra_fields):
+    boolean_fields = {"focused", "target_known", "focused_target", "same_as_event", "same_as_latest_in"} | extra_fields
+    integer_fields = {"round", "sequence", "monotonic_us"}
+    return all(
+        set(event) == boolean_fields | integer_fields | {"event"}
+        and event["event"] in native_wps_event_names
+        and all(type(event[key]) is bool for key in boolean_fields)
+        and all(type(event[key]) is int and event[key] >= 0 for key in integer_fields)
+        and event["sequence"] == index + 1
+        and (index == 0 or event["monotonic_us"] >= events[index - 1]["monotonic_us"])
+        for index, event in enumerate(events)
+    )
+
+
+check(
+    "wps_native_focus_evidence_boundaries_and_privacy",
+    native_wps_schemas_ok and native_focus_schema_valid(native_wps_events, {"event_wps", "focused_wps"})
+    and all(set(row) <= native_wps_safe_fields for row in native_wps_safe)
+    and all(set(row) <= native_wps_native_fields for row in native_wps_events)
+    and all(sum(row["event"] == name for row in native_wps_safe) == 40
+            for name in ("capture.ready", "writeback.capture.owner", "writeback.capture.reply", "selection.ready"))
+    and {row["event"] for row in native_wps_safe} <= {
+        "capture.gesture.press", "capture.gesture.release", "capture.ready",
+        "writeback.capture.owner", "writeback.capture.reply", "selection.ready"}
+    and all(native_wps_manifest[field] is False for field in (
+        "production_code_changed", "installed_payload_changed", "actual_user_session_bus",
+        "same_original_IC_recovery_proven", "all_failure_causes_explained", "publish_after_capture_fix_validated",
+        "production_fix_implemented", "capture_retry_added", "guards_relaxed", "native_Chinese_undo_fixed",
+        "full_main_display_acceptance"))
+    and all(native_wps_manifest[field] is True for field in (
+        "private_bus", "private_display", "synthetic_lock_service", "native_real_WPS_events",
+        "capture_read_instrumented", "shared_bridge_connection", "paused_gui_only_agent_runs",
+        "paused_group_anchor_hidden_before_resume", "all_GUI_resumed", "synthetic_document_unchanged",
+        "private_processes_stopped", "user_background_Agent_Fcitx_preserved"))
+    and native_wps_manifest["model_requests"] == native_wps_manifest["commits_sent"] == 0
+    and all(native_wps[field] is False for field in (
+        "production_fix_implemented", "same_original_IC_recovery_proven", "capture_retry_added", "native_Chinese_undo_fixed"))
+    and native_wps["next_candidate"] == "earlier_authenticated_original_IC_binding_same_transaction_recovery_design_only"
+    and (ROOT / native_wps["evidence"]).exists(),
+    "private diagnostic only; no model/commit, same-IC recovery, production fix or undo claim",
+)
+native_wps_negative = json.loads((native_wps_root / "negative/manifest.json").read_text())
+native_wps_negative_rounds = [json.loads(line) for line in (native_wps_root / "negative/rounds.jsonl").read_text().splitlines()]
+native_wps_negative_events = [json.loads(line) for line in (native_wps_root / "negative/native-events.jsonl").read_text().splitlines()]
+native_wps_negative_ok = len(native_wps_negative_rounds) == 201
+native_wps_negative_summary = {}
+for row in native_wps_negative_rounds:
+    events = [event for event in native_wps_negative_events if event["round"] == row["round"]]
+    names = [event["event"] for event in events]
+    captures = [event for event in events if event["event"] == "CAPTURE_READ"]
+    native_wps_negative_ok &= len(captures) == 1
+    capture = captures[0]
+    expected = "CAPTURE_NO_CONTEXT" if not capture["focused"] else (
+        "CAPTURE_READY" if capture["focused_target"] else "CAPTURE_PROGRAM_MISMATCH")
+    native_wps_negative_ok &= (
+        row["code"] == expected and names[0] == "BEGIN" and "BARRIER" in names
+        and set(row) == {"round", "client_topology", "scenario", "code", "in_after_capture", "out_before_capture"}
+        and type(row["round"]) is int and type(row["in_after_capture"]) is bool
+        and type(row["out_before_capture"]) is bool
+        and row["in_after_capture"] == ("NATIVE_FOCUS_IN" in names[names.index("CAPTURE_READ") + 1:])
+        and row["out_before_capture"] == ("NATIVE_FOCUS_OUT" in names[:names.index("CAPTURE_READ")])
+    )
+    if row["scenario"] in {"in_then_out", "explicit_gap"}:
+        native_wps_negative_ok &= names.index("NATIVE_FOCUS_IN") < names.index("NATIVE_FOCUS_OUT") < names.index("CAPTURE_READ")
+    if row["scenario"].startswith("queued_"):
+        native_wps_negative_ok &= names.index("GATE_ENTER") < names.index("GATE_RELEASE") < names.index("CAPTURE_READ")
+    if row["scenario"] == "queued_cycle":
+        restored = names.index("NATIVE_FOCUS_IN", names.index("NATIVE_FOCUS_OUT") + 1)
+        native_wps_negative_ok &= names.index("GATE_RELEASE") < names.index("NATIVE_FOCUS_OUT") < restored < names.index("CAPTURE_READ")
+    key = row["client_topology"] + "/" + row["scenario"]
+    summary = native_wps_negative_summary.setdefault(key, {})
+    summary[row["code"]] = summary.get(row["code"], 0) + 1
+    if row["scenario"] in {"settled_out", "in_then_out", "explicit_gap", "destroyed"}:
+        native_wps_negative_ok &= row["code"] == "CAPTURE_NO_CONTEXT"
+    elif row["scenario"] == "other_ic":
+        native_wps_negative_ok &= row["code"] == "CAPTURE_PROGRAM_MISMATCH"
+native_wps_expected_negative = {}
+for topology in ("same_client", "separate_clients"):
+    for scenario in ("settled_in", "settled_out", "in_then_out", "explicit_gap", "other_ic",
+                     "queued_in", "queued_cycle", "queued_burst", "ungated_in", "ungated_cycle"):
+        expected = "CAPTURE_NO_CONTEXT" if scenario in {"settled_out", "in_then_out", "explicit_gap"} else (
+            "CAPTURE_PROGRAM_MISMATCH" if scenario == "other_ic" else "CAPTURE_READY")
+        native_wps_expected_negative[topology + "/" + scenario] = {expected: 10}
+native_wps_expected_negative["same_client/destroyed"] = {"CAPTURE_NO_CONTEXT": 1}
+check(
+    "wps_native_focus_synthetic_rejection_boundaries",
+    native_wps_negative_ok and native_wps_negative_summary == native_wps_negative["summary"] == native_wps_expected_negative
+    and native_focus_schema_valid(native_wps_negative_events, set())
+    and {row["round"] for row in native_wps_negative_rounds} == set(range(1, 202))
+    and native_wps_negative["completed"] and native_wps_negative["server_connections_shared"]
+    and native_wps_negative["repetitions"] == 10 and native_wps_negative["commits_sent"] == 0
+    and native_wps_manifest["negative_control_captures"] == 201
+    and not native_wps_negative["production_changed"] and not native_wps_negative["desktop_input"]
+    and all(set(row) <= native_wps_native_fields for row in native_wps_negative_events),
+    "201 separate synthetic captures preserve explicit focus-loss/program/destroy refusals, zero commits",
+)
+
 live_shared = contract["fcitx_shared_installed_validation"]
 live_shared_root = ROOT.parent / "research/assets/fcitx-shared-installed-20261103"
 live_shared_manifest = json.loads((live_shared_root / "manifest.json").read_text())

@@ -1,0 +1,88 @@
+{
+  "date": "2026-11-03",
+  "code_baseline": "c45b7c2",
+  "production_code_changed": false,
+  "installed_payload_changed": false,
+  "private_bus": true,
+  "private_display": true,
+  "synthetic_lock_service": true,
+  "actual_user_session_bus": false,
+  "native_real_WPS_events": true,
+  "capture_read_instrumented": true,
+  "shared_bridge_connection": true,
+  "source_bridge_sha256": "5849cf02014eb852e0b63b46a12748c39067524a7502e0ef2a9748cee27a988f",
+  "source_agent_sha256": "f83ddc8e663203132cac5fc624a88fa9c0641d95b3ff42a86f452777144157c5",
+  "attempts": 40,
+  "initial_setup_samples": 4,
+  "continuation_samples": 36,
+  "group_summary": {
+    "normal": {
+      "attempts": 20,
+      "capture_ready": 18,
+      "capture_no_context": 2
+    },
+    "gui_paused": {
+      "attempts": 20,
+      "capture_ready": 17,
+      "capture_no_context": 3
+    }
+  },
+  "paused_gui_only_agent_runs": true,
+  "paused_group_anchor_hidden_before_resume": true,
+  "all_GUI_resumed": true,
+  "native_capture_count": 40,
+  "capture_ready": 35,
+  "capture_no_context": 5,
+  "native_failures": [
+    {
+      "round": 2,
+      "group": "gui_paused",
+      "focus_out_before_capture_us": 34479,
+      "focus_in_after_capture_us": 1521,
+      "destroy_before_recovery": false
+    },
+    {
+      "round": 3,
+      "group": "normal",
+      "focus_out_before_capture_us": 30151,
+      "focus_in_after_capture_us": 24815,
+      "destroy_before_recovery": false
+    },
+    {
+      "round": 4,
+      "group": "gui_paused",
+      "focus_out_before_capture_us": 1930,
+      "focus_in_after_capture_us": 8505,
+      "destroy_before_recovery": false
+    },
+    {
+      "round": 14,
+      "group": "gui_paused",
+      "focus_out_before_capture_us": 422,
+      "focus_in_after_capture_us": 574,
+      "destroy_before_recovery": false
+    },
+    {
+      "round": 27,
+      "group": "normal",
+      "focus_out_before_capture_us": 1038,
+      "focus_in_after_capture_us": 8743,
+      "destroy_before_recovery": false
+    }
+  ],
+  "same_original_IC_recovery_proven": false,
+  "all_failure_causes_explained": false,
+  "pause_control_rules_out_entry_as_necessary_cause_in_this_environment": true,
+  "publish_after_capture_fix_validated": false,
+  "production_fix_implemented": false,
+  "capture_retry_added": false,
+  "guards_relaxed": false,
+  "model_requests": 0,
+  "commits_sent": 0,
+  "native_Chinese_undo_fixed": false,
+  "full_main_display_acceptance": false,
+  "negative_control_captures": 201,
+  "synthetic_document_unchanged": true,
+  "private_processes_stopped": true,
+  "user_background_Agent_Fcitx_preserved": true
+}

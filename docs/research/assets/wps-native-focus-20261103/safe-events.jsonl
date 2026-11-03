@@ -1,0 +1,402 @@
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6571881, "timestamp": "2026-11-03T13:16:21.485Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6571886, "timestamp": "2026-11-03T13:16:21.489Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6572258, "timestamp": "2026-11-03T13:16:21.861Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6572283, "timestamp": "2026-11-03T13:16:21.886Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6572353, "timestamp": "2026-11-03T13:16:21.956Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6572373, "timestamp": "2026-11-03T13:16:21.976Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6572694, "timestamp": "2026-11-03T13:16:22.297Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6572703, "request_id": 1, "timestamp": "2026-11-03T13:16:22.306Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 6, "event": "writeback.capture.reply", "monotonic_ms": 6572709, "request_id": 1, "timestamp": "2026-11-03T13:16:22.312Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6572788, "timestamp": "2026-11-03T13:16:22.391Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6573725, "timestamp": "2026-11-03T13:16:23.328Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6573743, "timestamp": "2026-11-03T13:16:23.346Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6573961, "timestamp": "2026-11-03T13:16:23.565Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6573981, "timestamp": "2026-11-03T13:16:23.584Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6574064, "timestamp": "2026-11-03T13:16:23.667Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6574078, "timestamp": "2026-11-03T13:16:23.681Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6574144, "timestamp": "2026-11-03T13:16:23.747Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 4, "event": "writeback.capture.owner", "monotonic_ms": 6574166, "request_id": 2, "timestamp": "2026-11-03T13:16:23.769Z"}
+{"code": "CAPTURE_NO_CONTEXT", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6574167, "request_id": 2, "timestamp": "2026-11-03T13:16:23.770Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6574513, "timestamp": "2026-11-03T13:16:24.116Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6575167, "timestamp": "2026-11-03T13:16:24.770Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6575175, "timestamp": "2026-11-03T13:16:24.778Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6575571, "timestamp": "2026-11-03T13:16:25.174Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6575600, "timestamp": "2026-11-03T13:16:25.203Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6575674, "timestamp": "2026-11-03T13:16:25.277Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6575678, "timestamp": "2026-11-03T13:16:25.281Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6575744, "timestamp": "2026-11-03T13:16:25.347Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6575749, "request_id": 3, "timestamp": "2026-11-03T13:16:25.352Z"}
+{"code": "CAPTURE_NO_CONTEXT", "component": "agent", "elapsed_ms": 9, "event": "writeback.capture.reply", "monotonic_ms": 6575759, "request_id": 3, "timestamp": "2026-11-03T13:16:25.362Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6575803, "timestamp": "2026-11-03T13:16:25.406Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6576798, "timestamp": "2026-11-03T13:16:26.401Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6576846, "timestamp": "2026-11-03T13:16:26.449Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6577073, "timestamp": "2026-11-03T13:16:26.676Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6577076, "timestamp": "2026-11-03T13:16:26.679Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6577181, "timestamp": "2026-11-03T13:16:26.784Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6577188, "timestamp": "2026-11-03T13:16:26.791Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6577251, "timestamp": "2026-11-03T13:16:26.854Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.owner", "monotonic_ms": 6577263, "request_id": 4, "timestamp": "2026-11-03T13:16:26.866Z"}
+{"code": "CAPTURE_NO_CONTEXT", "component": "agent", "elapsed_ms": 19, "event": "writeback.capture.reply", "monotonic_ms": 6577282, "request_id": 4, "timestamp": "2026-11-03T13:16:26.885Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6577595, "timestamp": "2026-11-03T13:16:27.198Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6600738, "timestamp": "2026-11-03T13:16:50.341Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6600755, "timestamp": "2026-11-03T13:16:50.358Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6601112, "timestamp": "2026-11-03T13:16:50.715Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6601130, "timestamp": "2026-11-03T13:16:50.733Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6601165, "timestamp": "2026-11-03T13:16:50.768Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6601170, "timestamp": "2026-11-03T13:16:50.774Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6601246, "timestamp": "2026-11-03T13:16:50.849Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6601249, "request_id": 5, "timestamp": "2026-11-03T13:16:50.852Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6601250, "request_id": 5, "timestamp": "2026-11-03T13:16:50.853Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6601272, "timestamp": "2026-11-03T13:16:50.875Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6602202, "timestamp": "2026-11-03T13:16:51.805Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6602207, "timestamp": "2026-11-03T13:16:51.810Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6602494, "timestamp": "2026-11-03T13:16:52.097Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6602497, "timestamp": "2026-11-03T13:16:52.100Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6602608, "timestamp": "2026-11-03T13:16:52.211Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6602613, "timestamp": "2026-11-03T13:16:52.216Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6602682, "timestamp": "2026-11-03T13:16:52.285Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 20, "event": "writeback.capture.owner", "monotonic_ms": 6602719, "request_id": 6, "timestamp": "2026-11-03T13:16:52.322Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 6, "event": "writeback.capture.reply", "monotonic_ms": 6602725, "request_id": 6, "timestamp": "2026-11-03T13:16:52.328Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6603090, "timestamp": "2026-11-03T13:16:52.693Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6603750, "timestamp": "2026-11-03T13:16:53.353Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6603786, "timestamp": "2026-11-03T13:16:53.389Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6604131, "timestamp": "2026-11-03T13:16:53.734Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6604150, "timestamp": "2026-11-03T13:16:53.753Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6604178, "timestamp": "2026-11-03T13:16:53.781Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6604183, "timestamp": "2026-11-03T13:16:53.786Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6604270, "timestamp": "2026-11-03T13:16:53.873Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 34, "event": "writeback.capture.owner", "monotonic_ms": 6604315, "request_id": 7, "timestamp": "2026-11-03T13:16:53.918Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6604316, "request_id": 7, "timestamp": "2026-11-03T13:16:53.919Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6604371, "timestamp": "2026-11-03T13:16:53.974Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6605239, "timestamp": "2026-11-03T13:16:54.842Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6605319, "timestamp": "2026-11-03T13:16:54.922Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6605562, "timestamp": "2026-11-03T13:16:55.165Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6605597, "timestamp": "2026-11-03T13:16:55.200Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6605671, "timestamp": "2026-11-03T13:16:55.274Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6605695, "timestamp": "2026-11-03T13:16:55.298Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6605754, "timestamp": "2026-11-03T13:16:55.357Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 0, "event": "writeback.capture.owner", "monotonic_ms": 6605757, "request_id": 8, "timestamp": "2026-11-03T13:16:55.360Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 9, "event": "writeback.capture.reply", "monotonic_ms": 6605766, "request_id": 8, "timestamp": "2026-11-03T13:16:55.369Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6606145, "timestamp": "2026-11-03T13:16:55.748Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6606797, "timestamp": "2026-11-03T13:16:56.400Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6606833, "timestamp": "2026-11-03T13:16:56.436Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6607116, "timestamp": "2026-11-03T13:16:56.719Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6607130, "timestamp": "2026-11-03T13:16:56.733Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6607215, "timestamp": "2026-11-03T13:16:56.818Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6607229, "timestamp": "2026-11-03T13:16:56.832Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6607304, "timestamp": "2026-11-03T13:16:56.907Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6607317, "request_id": 9, "timestamp": "2026-11-03T13:16:56.920Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.reply", "monotonic_ms": 6607320, "request_id": 9, "timestamp": "2026-11-03T13:16:56.923Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6607367, "timestamp": "2026-11-03T13:16:56.970Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6608286, "timestamp": "2026-11-03T13:16:57.889Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6608338, "timestamp": "2026-11-03T13:16:57.941Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6608618, "timestamp": "2026-11-03T13:16:58.221Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6608640, "timestamp": "2026-11-03T13:16:58.243Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6608681, "timestamp": "2026-11-03T13:16:58.284Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6608685, "timestamp": "2026-11-03T13:16:58.288Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6608773, "timestamp": "2026-11-03T13:16:58.377Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 16, "event": "writeback.capture.owner", "monotonic_ms": 6608797, "request_id": 10, "timestamp": "2026-11-03T13:16:58.400Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6608799, "request_id": 10, "timestamp": "2026-11-03T13:16:58.402Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6609211, "timestamp": "2026-11-03T13:16:58.814Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6609862, "timestamp": "2026-11-03T13:16:59.465Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6609866, "timestamp": "2026-11-03T13:16:59.470Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6610257, "timestamp": "2026-11-03T13:16:59.860Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6610280, "timestamp": "2026-11-03T13:16:59.883Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6610333, "timestamp": "2026-11-03T13:16:59.936Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6610340, "timestamp": "2026-11-03T13:16:59.943Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6610378, "timestamp": "2026-11-03T13:16:59.981Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 30, "event": "writeback.capture.owner", "monotonic_ms": 6610425, "request_id": 11, "timestamp": "2026-11-03T13:17:00.028Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.reply", "monotonic_ms": 6610429, "request_id": 11, "timestamp": "2026-11-03T13:17:00.032Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6610470, "timestamp": "2026-11-03T13:17:00.073Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6611491, "timestamp": "2026-11-03T13:17:01.094Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6611495, "timestamp": "2026-11-03T13:17:01.098Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6611884, "timestamp": "2026-11-03T13:17:01.487Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6611908, "timestamp": "2026-11-03T13:17:01.511Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6612000, "timestamp": "2026-11-03T13:17:01.603Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6612005, "timestamp": "2026-11-03T13:17:01.609Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6612047, "timestamp": "2026-11-03T13:17:01.651Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 22, "event": "writeback.capture.owner", "monotonic_ms": 6612074, "request_id": 12, "timestamp": "2026-11-03T13:17:01.677Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 10, "event": "writeback.capture.reply", "monotonic_ms": 6612085, "request_id": 12, "timestamp": "2026-11-03T13:17:01.688Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6612473, "timestamp": "2026-11-03T13:17:02.076Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6613125, "timestamp": "2026-11-03T13:17:02.728Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6613189, "timestamp": "2026-11-03T13:17:02.792Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6613476, "timestamp": "2026-11-03T13:17:03.079Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6613480, "timestamp": "2026-11-03T13:17:03.084Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6613602, "timestamp": "2026-11-03T13:17:03.205Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6613604, "timestamp": "2026-11-03T13:17:03.207Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6613677, "timestamp": "2026-11-03T13:17:03.280Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 20, "event": "writeback.capture.owner", "monotonic_ms": 6613703, "request_id": 13, "timestamp": "2026-11-03T13:17:03.306Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 11, "event": "writeback.capture.reply", "monotonic_ms": 6613715, "request_id": 13, "timestamp": "2026-11-03T13:17:03.318Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6613754, "timestamp": "2026-11-03T13:17:03.357Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6614807, "timestamp": "2026-11-03T13:17:04.410Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6614843, "timestamp": "2026-11-03T13:17:04.446Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6615090, "timestamp": "2026-11-03T13:17:04.693Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6615093, "timestamp": "2026-11-03T13:17:04.696Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6615193, "timestamp": "2026-11-03T13:17:04.796Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6615202, "timestamp": "2026-11-03T13:17:04.805Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6615290, "timestamp": "2026-11-03T13:17:04.893Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 8, "event": "writeback.capture.owner", "monotonic_ms": 6615313, "request_id": 14, "timestamp": "2026-11-03T13:17:04.916Z"}
+{"code": "CAPTURE_NO_CONTEXT", "component": "agent", "elapsed_ms": 10, "event": "writeback.capture.reply", "monotonic_ms": 6615324, "request_id": 14, "timestamp": "2026-11-03T13:17:04.927Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6615656, "timestamp": "2026-11-03T13:17:05.259Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6616266, "timestamp": "2026-11-03T13:17:05.869Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6616270, "timestamp": "2026-11-03T13:17:05.873Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6616604, "timestamp": "2026-11-03T13:17:06.207Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6616608, "timestamp": "2026-11-03T13:17:06.211Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6616695, "timestamp": "2026-11-03T13:17:06.298Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6616699, "timestamp": "2026-11-03T13:17:06.302Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6616787, "timestamp": "2026-11-03T13:17:06.390Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 0, "event": "writeback.capture.owner", "monotonic_ms": 6616792, "request_id": 15, "timestamp": "2026-11-03T13:17:06.395Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6616814, "timestamp": "2026-11-03T13:17:06.417Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 30, "event": "writeback.capture.reply", "monotonic_ms": 6616823, "request_id": 15, "timestamp": "2026-11-03T13:17:06.426Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6617770, "timestamp": "2026-11-03T13:17:07.373Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6617791, "timestamp": "2026-11-03T13:17:07.394Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6618090, "timestamp": "2026-11-03T13:17:07.693Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6618101, "timestamp": "2026-11-03T13:17:07.704Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6618216, "timestamp": "2026-11-03T13:17:07.819Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6618240, "timestamp": "2026-11-03T13:17:07.843Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6618295, "timestamp": "2026-11-03T13:17:07.898Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 14, "event": "writeback.capture.owner", "monotonic_ms": 6618321, "request_id": 16, "timestamp": "2026-11-03T13:17:07.924Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6618323, "request_id": 16, "timestamp": "2026-11-03T13:17:07.926Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6618707, "timestamp": "2026-11-03T13:17:08.310Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6619322, "timestamp": "2026-11-03T13:17:08.925Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6619340, "timestamp": "2026-11-03T13:17:08.943Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6619690, "timestamp": "2026-11-03T13:17:09.293Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6619709, "timestamp": "2026-11-03T13:17:09.312Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6619755, "timestamp": "2026-11-03T13:17:09.358Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6619758, "timestamp": "2026-11-03T13:17:09.361Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6619830, "timestamp": "2026-11-03T13:17:09.433Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.owner", "monotonic_ms": 6619838, "request_id": 17, "timestamp": "2026-11-03T13:17:09.441Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6619840, "request_id": 17, "timestamp": "2026-11-03T13:17:09.443Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6619867, "timestamp": "2026-11-03T13:17:09.471Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6620900, "timestamp": "2026-11-03T13:17:10.503Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6620929, "timestamp": "2026-11-03T13:17:10.532Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6621214, "timestamp": "2026-11-03T13:17:10.817Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6621257, "timestamp": "2026-11-03T13:17:10.860Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6621351, "timestamp": "2026-11-03T13:17:10.954Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6621362, "timestamp": "2026-11-03T13:17:10.965Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6621398, "timestamp": "2026-11-03T13:17:11.001Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 4, "event": "writeback.capture.owner", "monotonic_ms": 6621407, "request_id": 18, "timestamp": "2026-11-03T13:17:11.010Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6621409, "request_id": 18, "timestamp": "2026-11-03T13:17:11.012Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6621720, "timestamp": "2026-11-03T13:17:11.323Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6622405, "timestamp": "2026-11-03T13:17:12.008Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6622441, "timestamp": "2026-11-03T13:17:12.044Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6622777, "timestamp": "2026-11-03T13:17:12.380Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6622792, "timestamp": "2026-11-03T13:17:12.395Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6622818, "timestamp": "2026-11-03T13:17:12.421Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6622826, "timestamp": "2026-11-03T13:17:12.429Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6622899, "timestamp": "2026-11-03T13:17:12.502Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 19, "event": "writeback.capture.owner", "monotonic_ms": 6622933, "request_id": 19, "timestamp": "2026-11-03T13:17:12.536Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.reply", "monotonic_ms": 6622936, "request_id": 19, "timestamp": "2026-11-03T13:17:12.539Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6622960, "timestamp": "2026-11-03T13:17:12.563Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6623917, "timestamp": "2026-11-03T13:17:13.520Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6623920, "timestamp": "2026-11-03T13:17:13.523Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6624270, "timestamp": "2026-11-03T13:17:13.873Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6624328, "timestamp": "2026-11-03T13:17:13.931Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6624344, "timestamp": "2026-11-03T13:17:13.947Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6624351, "timestamp": "2026-11-03T13:17:13.954Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6624449, "timestamp": "2026-11-03T13:17:14.052Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6624462, "request_id": 20, "timestamp": "2026-11-03T13:17:14.065Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6624464, "request_id": 20, "timestamp": "2026-11-03T13:17:14.067Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6624831, "timestamp": "2026-11-03T13:17:14.434Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6625504, "timestamp": "2026-11-03T13:17:15.107Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6625570, "timestamp": "2026-11-03T13:17:15.173Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6625858, "timestamp": "2026-11-03T13:17:15.461Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6625883, "timestamp": "2026-11-03T13:17:15.486Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6625985, "timestamp": "2026-11-03T13:17:15.588Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6626025, "timestamp": "2026-11-03T13:17:15.628Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6626098, "timestamp": "2026-11-03T13:17:15.701Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 4, "event": "writeback.capture.owner", "monotonic_ms": 6626120, "request_id": 21, "timestamp": "2026-11-03T13:17:15.723Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6626121, "request_id": 21, "timestamp": "2026-11-03T13:17:15.724Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6626150, "timestamp": "2026-11-03T13:17:15.753Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6627069, "timestamp": "2026-11-03T13:17:16.673Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6627085, "timestamp": "2026-11-03T13:17:16.688Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6627488, "timestamp": "2026-11-03T13:17:17.091Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6627493, "timestamp": "2026-11-03T13:17:17.096Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6627582, "timestamp": "2026-11-03T13:17:17.185Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6627585, "timestamp": "2026-11-03T13:17:17.188Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6627641, "timestamp": "2026-11-03T13:17:17.244Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6627644, "request_id": 22, "timestamp": "2026-11-03T13:17:17.247Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.reply", "monotonic_ms": 6627646, "request_id": 22, "timestamp": "2026-11-03T13:17:17.249Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6628033, "timestamp": "2026-11-03T13:17:17.636Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6628679, "timestamp": "2026-11-03T13:17:18.283Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6628736, "timestamp": "2026-11-03T13:17:18.339Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6629025, "timestamp": "2026-11-03T13:17:18.628Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6629028, "timestamp": "2026-11-03T13:17:18.631Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6629098, "timestamp": "2026-11-03T13:17:18.701Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6629102, "timestamp": "2026-11-03T13:17:18.705Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6629153, "timestamp": "2026-11-03T13:17:18.756Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6629170, "request_id": 23, "timestamp": "2026-11-03T13:17:18.773Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.reply", "monotonic_ms": 6629173, "request_id": 23, "timestamp": "2026-11-03T13:17:18.776Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6629202, "timestamp": "2026-11-03T13:17:18.805Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6630174, "timestamp": "2026-11-03T13:17:19.777Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6630195, "timestamp": "2026-11-03T13:17:19.798Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6630565, "timestamp": "2026-11-03T13:17:20.168Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6630590, "timestamp": "2026-11-03T13:17:20.193Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6630676, "timestamp": "2026-11-03T13:17:20.279Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6630711, "timestamp": "2026-11-03T13:17:20.314Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6630772, "timestamp": "2026-11-03T13:17:20.375Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6630775, "request_id": 24, "timestamp": "2026-11-03T13:17:20.378Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 0, "event": "writeback.capture.reply", "monotonic_ms": 6630776, "request_id": 24, "timestamp": "2026-11-03T13:17:20.379Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6631085, "timestamp": "2026-11-03T13:17:20.688Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6631707, "timestamp": "2026-11-03T13:17:21.310Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6631720, "timestamp": "2026-11-03T13:17:21.323Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6632002, "timestamp": "2026-11-03T13:17:21.606Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6632027, "timestamp": "2026-11-03T13:17:21.630Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6632144, "timestamp": "2026-11-03T13:17:21.747Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6632162, "timestamp": "2026-11-03T13:17:21.765Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6632214, "timestamp": "2026-11-03T13:17:21.817Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 16, "event": "writeback.capture.owner", "monotonic_ms": 6632237, "request_id": 25, "timestamp": "2026-11-03T13:17:21.841Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 4, "event": "writeback.capture.reply", "monotonic_ms": 6632242, "request_id": 25, "timestamp": "2026-11-03T13:17:21.845Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6632284, "timestamp": "2026-11-03T13:17:21.887Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6633210, "timestamp": "2026-11-03T13:17:22.813Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6633218, "timestamp": "2026-11-03T13:17:22.821Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6633615, "timestamp": "2026-11-03T13:17:23.218Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6633635, "timestamp": "2026-11-03T13:17:23.238Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6633688, "timestamp": "2026-11-03T13:17:23.291Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6633691, "timestamp": "2026-11-03T13:17:23.294Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6633763, "timestamp": "2026-11-03T13:17:23.366Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6633777, "request_id": 26, "timestamp": "2026-11-03T13:17:23.380Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 25, "event": "writeback.capture.reply", "monotonic_ms": 6633803, "request_id": 26, "timestamp": "2026-11-03T13:17:23.406Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6634165, "timestamp": "2026-11-03T13:17:23.768Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6634796, "timestamp": "2026-11-03T13:17:24.399Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6634801, "timestamp": "2026-11-03T13:17:24.404Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6635138, "timestamp": "2026-11-03T13:17:24.741Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6635144, "timestamp": "2026-11-03T13:17:24.747Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6635201, "timestamp": "2026-11-03T13:17:24.804Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6635204, "timestamp": "2026-11-03T13:17:24.807Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6635300, "timestamp": "2026-11-03T13:17:24.903Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.owner", "monotonic_ms": 6635316, "request_id": 27, "timestamp": "2026-11-03T13:17:24.919Z"}
+{"code": "CAPTURE_NO_CONTEXT", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.reply", "monotonic_ms": 6635319, "request_id": 27, "timestamp": "2026-11-03T13:17:24.922Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6635359, "timestamp": "2026-11-03T13:17:24.962Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6636230, "timestamp": "2026-11-03T13:17:25.833Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6636291, "timestamp": "2026-11-03T13:17:25.894Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6636573, "timestamp": "2026-11-03T13:17:26.177Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6636605, "timestamp": "2026-11-03T13:17:26.208Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6636689, "timestamp": "2026-11-03T13:17:26.292Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6636693, "timestamp": "2026-11-03T13:17:26.296Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6636745, "timestamp": "2026-11-03T13:17:26.348Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 0, "event": "writeback.capture.owner", "monotonic_ms": 6636752, "request_id": 28, "timestamp": "2026-11-03T13:17:26.355Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6636754, "request_id": 28, "timestamp": "2026-11-03T13:17:26.357Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6637104, "timestamp": "2026-11-03T13:17:26.707Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6637737, "timestamp": "2026-11-03T13:17:27.340Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6637763, "timestamp": "2026-11-03T13:17:27.366Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6638115, "timestamp": "2026-11-03T13:17:27.718Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6638133, "timestamp": "2026-11-03T13:17:27.736Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6638184, "timestamp": "2026-11-03T13:17:27.787Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6638208, "timestamp": "2026-11-03T13:17:27.811Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6638267, "timestamp": "2026-11-03T13:17:27.870Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6638274, "request_id": 29, "timestamp": "2026-11-03T13:17:27.877Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 0, "event": "writeback.capture.reply", "monotonic_ms": 6638275, "request_id": 29, "timestamp": "2026-11-03T13:17:27.878Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6638317, "timestamp": "2026-11-03T13:17:27.920Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6639335, "timestamp": "2026-11-03T13:17:28.938Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6639390, "timestamp": "2026-11-03T13:17:28.993Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6639687, "timestamp": "2026-11-03T13:17:29.290Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6639692, "timestamp": "2026-11-03T13:17:29.295Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6639764, "timestamp": "2026-11-03T13:17:29.367Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6639778, "timestamp": "2026-11-03T13:17:29.381Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6639807, "timestamp": "2026-11-03T13:17:29.410Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6639814, "request_id": 30, "timestamp": "2026-11-03T13:17:29.417Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6639815, "request_id": 30, "timestamp": "2026-11-03T13:17:29.418Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6640208, "timestamp": "2026-11-03T13:17:29.811Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6640794, "timestamp": "2026-11-03T13:17:30.397Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6640801, "timestamp": "2026-11-03T13:17:30.404Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6641139, "timestamp": "2026-11-03T13:17:30.742Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6641145, "timestamp": "2026-11-03T13:17:30.748Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6641246, "timestamp": "2026-11-03T13:17:30.849Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6641263, "timestamp": "2026-11-03T13:17:30.866Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6641327, "timestamp": "2026-11-03T13:17:30.930Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6641334, "request_id": 31, "timestamp": "2026-11-03T13:17:30.937Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 0, "event": "writeback.capture.reply", "monotonic_ms": 6641335, "request_id": 31, "timestamp": "2026-11-03T13:17:30.938Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6641392, "timestamp": "2026-11-03T13:17:30.995Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6642422, "timestamp": "2026-11-03T13:17:32.025Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6642449, "timestamp": "2026-11-03T13:17:32.052Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6642776, "timestamp": "2026-11-03T13:17:32.379Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6642810, "timestamp": "2026-11-03T13:17:32.413Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6642878, "timestamp": "2026-11-03T13:17:32.481Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6642914, "timestamp": "2026-11-03T13:17:32.518Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6642991, "timestamp": "2026-11-03T13:17:32.594Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.owner", "monotonic_ms": 6643024, "request_id": 32, "timestamp": "2026-11-03T13:17:32.627Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6643026, "request_id": 32, "timestamp": "2026-11-03T13:17:32.629Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6643372, "timestamp": "2026-11-03T13:17:32.975Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6643965, "timestamp": "2026-11-03T13:17:33.568Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6643968, "timestamp": "2026-11-03T13:17:33.571Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6644317, "timestamp": "2026-11-03T13:17:33.920Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6644345, "timestamp": "2026-11-03T13:17:33.948Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6644457, "timestamp": "2026-11-03T13:17:34.060Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6644488, "timestamp": "2026-11-03T13:17:34.091Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6644596, "timestamp": "2026-11-03T13:17:34.199Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6644606, "request_id": 33, "timestamp": "2026-11-03T13:17:34.209Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 5, "event": "writeback.capture.reply", "monotonic_ms": 6644611, "request_id": 33, "timestamp": "2026-11-03T13:17:34.214Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6644619, "timestamp": "2026-11-03T13:17:34.222Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6645587, "timestamp": "2026-11-03T13:17:35.190Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6645590, "timestamp": "2026-11-03T13:17:35.193Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6645969, "timestamp": "2026-11-03T13:17:35.572Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6645977, "timestamp": "2026-11-03T13:17:35.580Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6646036, "timestamp": "2026-11-03T13:17:35.639Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6646037, "timestamp": "2026-11-03T13:17:35.641Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6646132, "timestamp": "2026-11-03T13:17:35.736Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6646142, "request_id": 34, "timestamp": "2026-11-03T13:17:35.745Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6646144, "request_id": 34, "timestamp": "2026-11-03T13:17:35.747Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6646544, "timestamp": "2026-11-03T13:17:36.147Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6647183, "timestamp": "2026-11-03T13:17:36.786Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6647214, "timestamp": "2026-11-03T13:17:36.817Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6647462, "timestamp": "2026-11-03T13:17:37.065Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6647470, "timestamp": "2026-11-03T13:17:37.073Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6647597, "timestamp": "2026-11-03T13:17:37.200Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6647609, "timestamp": "2026-11-03T13:17:37.212Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6647624, "timestamp": "2026-11-03T13:17:37.227Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6647628, "request_id": 35, "timestamp": "2026-11-03T13:17:37.231Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6647630, "request_id": 35, "timestamp": "2026-11-03T13:17:37.233Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6647644, "timestamp": "2026-11-03T13:17:37.247Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6648598, "timestamp": "2026-11-03T13:17:38.201Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6648602, "timestamp": "2026-11-03T13:17:38.205Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6648978, "timestamp": "2026-11-03T13:17:38.582Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6648989, "timestamp": "2026-11-03T13:17:38.592Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6649052, "timestamp": "2026-11-03T13:17:38.655Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6649056, "timestamp": "2026-11-03T13:17:38.659Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6649152, "timestamp": "2026-11-03T13:17:38.755Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 10, "event": "writeback.capture.owner", "monotonic_ms": 6649170, "request_id": 36, "timestamp": "2026-11-03T13:17:38.773Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.reply", "monotonic_ms": 6649173, "request_id": 36, "timestamp": "2026-11-03T13:17:38.776Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6649534, "timestamp": "2026-11-03T13:17:39.138Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6650223, "timestamp": "2026-11-03T13:17:39.826Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6650274, "timestamp": "2026-11-03T13:17:39.877Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6650580, "timestamp": "2026-11-03T13:17:40.184Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6650587, "timestamp": "2026-11-03T13:17:40.190Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6650666, "timestamp": "2026-11-03T13:17:40.269Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6650690, "timestamp": "2026-11-03T13:17:40.294Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6650815, "timestamp": "2026-11-03T13:17:40.418Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.owner", "monotonic_ms": 6650831, "request_id": 37, "timestamp": "2026-11-03T13:17:40.434Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.reply", "monotonic_ms": 6650833, "request_id": 37, "timestamp": "2026-11-03T13:17:40.437Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6650842, "timestamp": "2026-11-03T13:17:40.445Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6651788, "timestamp": "2026-11-03T13:17:41.391Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6651792, "timestamp": "2026-11-03T13:17:41.396Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6652202, "timestamp": "2026-11-03T13:17:41.805Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6652221, "timestamp": "2026-11-03T13:17:41.824Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6652300, "timestamp": "2026-11-03T13:17:41.903Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6652309, "timestamp": "2026-11-03T13:17:41.912Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6652339, "timestamp": "2026-11-03T13:17:41.942Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 6652355, "request_id": 38, "timestamp": "2026-11-03T13:17:41.958Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.reply", "monotonic_ms": 6652358, "request_id": 38, "timestamp": "2026-11-03T13:17:41.961Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6652726, "timestamp": "2026-11-03T13:17:42.329Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6653372, "timestamp": "2026-11-03T13:17:42.975Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6653378, "timestamp": "2026-11-03T13:17:42.981Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6653735, "timestamp": "2026-11-03T13:17:43.338Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6653779, "timestamp": "2026-11-03T13:17:43.382Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6653827, "timestamp": "2026-11-03T13:17:43.430Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6653850, "timestamp": "2026-11-03T13:17:43.453Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6653874, "timestamp": "2026-11-03T13:17:43.477Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 6653881, "request_id": 39, "timestamp": "2026-11-03T13:17:43.484Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 4, "event": "writeback.capture.reply", "monotonic_ms": 6653885, "request_id": 39, "timestamp": "2026-11-03T13:17:43.488Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6653905, "timestamp": "2026-11-03T13:17:43.508Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6654925, "timestamp": "2026-11-03T13:17:44.528Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6654937, "timestamp": "2026-11-03T13:17:44.540Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6655280, "timestamp": "2026-11-03T13:17:44.883Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6655282, "timestamp": "2026-11-03T13:17:44.885Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6655387, "timestamp": "2026-11-03T13:17:44.990Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6655400, "timestamp": "2026-11-03T13:17:45.003Z"}
+{"component": "agent", "event": "capture.ready", "method": "primary-compat", "monotonic_ms": 6655532, "timestamp": "2026-11-03T13:17:45.135Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 6, "event": "writeback.capture.owner", "monotonic_ms": 6655544, "request_id": 40, "timestamp": "2026-11-03T13:17:45.147Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 6655546, "request_id": 40, "timestamp": "2026-11-03T13:17:45.149Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 6655875, "timestamp": "2026-11-03T13:17:45.478Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.press", "monotonic_ms": 6912798, "timestamp": "2026-11-03T13:22:02.401Z"}
+{"code": "XRECORD", "component": "agent", "event": "capture.gesture.release", "monotonic_ms": 6912799, "timestamp": "2026-11-03T13:22:02.402Z"}
