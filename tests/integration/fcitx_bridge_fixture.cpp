@@ -62,6 +62,7 @@ public:
         context_.setCapabilityFlags(kind == 1 ? fcitx::CapabilityFlag::Password
             : kind == 2 ? fcitx::CapabilityFlag::Terminal : fcitx::CapabilityFlag::Sensitive);
     }
+    void blur() { context_.focusOut(); other_.focusOut(); }
     std::string output() { return context_.committed; }
     uint32_t count() { return context_.commits; }
     void quit() { instance_.eventLoop().exit(); }
@@ -75,6 +76,7 @@ private:
     FCITX_OBJECT_VTABLE_METHOD(change, "Change", "sb", "");
     FCITX_OBJECT_VTABLE_METHOD(focus, "Focus", "b", "");
     FCITX_OBJECT_VTABLE_METHOD(protect, "Protect", "u", "");
+    FCITX_OBJECT_VTABLE_METHOD(blur, "Blur", "", "");
     FCITX_OBJECT_VTABLE_METHOD(output, "Output", "", "s");
     FCITX_OBJECT_VTABLE_METHOD(count, "Count", "", "u");
     FCITX_OBJECT_VTABLE_METHOD(quit, "Quit", "", "");

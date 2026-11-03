@@ -1,5 +1,17 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 Capture能力不可用的最小诊断
+
+本切片只消除故障信息折叠，不修复或猜测前次WPS固定10次中2次能力不可用的根因。沿用原`Capture(ss) -> s`接口：成功仍返回32位小写hex租约；拒绝返回有限大写原因码，不抛带正文的D-Bus错误、不增加探测请求。拒绝优先级按现有检查顺序细分为`CAPTURE_CALLER_INVALID / INPUT_INVALID / NO_CONTEXT / PROTECTED / TERMINAL / NOT_FOCUSED / PROGRAM_MISMATCH / SELECTION_MISMATCH / CAPACITY / RANDOM_FAILED`（后九项同样带`CAPTURE_`前缀）。surrounding无效仍允许兼容租约，不改变拒绝条件、同caller旧租约清理位置或容量/随机数策略。原因码只表示最先命中的拒绝条件，不能反推其余条件都通过。
+
+Agent在`info/debug`经现有日志开关输出两个事件：`writeback.capture.owner`和`writeback.capture.reply`。每次Capture分配进程内独立`request_id`，两个事件关联该ID，各自记录`elapsed_ms`，不冒充产品任务ID或完整取词/写回耗时；不关联选区ID。owner正常为`OWNER_READY`，服务无owner为`OWNER_MISSING`，正常空owner为`OWNER_INVALID`；传输错误固定映射为`DBUS_TIMEOUT / DBUS_SERVICE_UNAVAILABLE / DBUS_ERROR`。Capture正常为`CAPTURE_READY`，旧插件空回复为`CAPTURE_LEGACY_REJECTED`，未在语义白名单中的回复为`CAPTURE_PROTOCOL_INVALID`。原始错误名/消息、未知原因码、token、选区、模型正文、路径、程序名和IC/owner身份均不输出；日志原有进程pid等信封元数据不变。`off/error`不输出新增info事件，运行时切换继续生效。
+
+取消或新一轮Capture使旧epoch失效：旧回复只记`CAPTURE_CANCELLED`，不得更新当前能力或调用旧业务回调；仅晚到的合法token向其原unique owner发送Cancel，拒绝码不可当token。保持owner查询和Capture各500ms、一次Capture、owner固定、无自动重捕获或提交重试。writer销毁后不运行旧回调；未返回给存活writer的租约仍按原TTL清理，不新增后台恢复。
+
+滚动升级兼容：新Agent+旧插件仍可写，拒绝粒度只到LEGACY；旧Agent+新插件成功路径不变，正常拒绝码无法通过其token正则。旧Agent过期回调可能`Cancel(原因码)`，桥接仅按原caller/token精确查表，无匹配且不会删除合法租约；有回归覆盖。新Agent进一步严格拒绝含尾换行的token。D-Bus服务名、签名、Check/Commit/Cancel及默认No守卫不变；插件热更新不生效，只有用户正常重启Fcitx后才有新拒绝码，不由应用或测试重启用户输入法。
+
+测试与边界见[Capture诊断验证](../research/fcitx-capture-diagnostics-validation-20261103.md)。源码隔离测试通过不代表新插件已安装/已加载，也不能事后还原历史两次失败。下一步在新插件加载后采样新一轮WPS合成DOCX的产品入口，先读原因码再决定修复，禁止先延长等待或放宽原目标检查。
+
 ## 2026-11-03 安装并重启后：实际Bridge已恢复
 
 用户安装Queue修复后重启，当前Bridge与控制器均归实际Fcitx37404，插件散列匹配新包。使用实际总线/锁屏服务和隔离显示的安装版WPS产品链路，10次新选区8次替换、2次能力不可用；额外中文和独立重选成功，默认No取消通过，中文单步撤销仍不完整。详见[实际会话验证](../research/fcitx-installed-session-validation-20261103.md)。不再把服务缺席/待安装列作当前阻塞，也不将有限样本当作稳定性、原子替换或真实模型验收；本轮不改变守卫。

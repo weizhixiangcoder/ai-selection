@@ -1,9 +1,34 @@
 parent_jira_key: null
 mode: test
 current_role: Tester
-completed_stage: installed_fix_live_session_bridge_restored_private_display_WPS_verified_with_failures
+completed_stage: content_free_capture_stage_diagnostics_verified_reviewed_and_packaged
 status: complete
 latest_task:
+  date: 2026-11-03
+  scope: minimal_content_free_owner_capture_and_Bridge_rejection_diagnostics
+  production_code_changed: true
+  guards_changed: false
+  additional_capture_or_retry: false
+  protocol: original_ss_to_s_success_hex_rejection_bounded_code_legacy_empty_compatible
+  stage_timeout_ms: 500
+  enabled_ctest: 12_of_12
+  diagnostics_cases: 28_of_28
+  Bridge_cases: 10_of_10
+  lifecycle_cases: 4_of_4
+  design_checks: 60_of_60_plus_5_negative_mutations
+  independent_review: no_blockers_private_bus_42_of_42_rerun_remaining_gaps_documented
+  debian_build: full_binary_build_passed_package_ctest_12_of_12
+  package_sha256: 0d889b6a570fddb128debf09b0b7647cdad9fc30339bba4bf521ba2e1fef8758
+  package_agent_sha256: 6403356f0001b6be4ee6474120cce00bca85127e937cbcbf41b4e43053c9d1e8
+  package_bridge_sha256: f20ca02fbad62dd447c3bcf2df81773d398b722fbd02ad7ce89dc690f969eb5e
+  isolated_actual_Fcitx_Qt: replacement_undo_password_clipboard_restart_passed
+  focused_controller: 10_of_10
+  installed_new_diagnostics: false
+  user_Fcitx_restarted_by_agent: false
+  historical_WPS_failures_explained: false
+  native_Chinese_undo: historical_partial_failed_not_fixed
+  evidence: docs/research/fcitx-capture-diagnostics-validation-20261103.md
+previous_actual_session_validation_task:
   date: 2026-11-03
   scope: installed_Queue_fix_actual_session_Bridge_and_lock_service_private_display_WPS_validation
   production_code_changed: false
@@ -377,11 +402,11 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-11-03
-next_role: Implementer_minimal_content_free_capture_stage_diagnostics_before_any_guard_or_retry_changes
+next_role: Tester_verify_new_package_after_user_install_and_Fcitx_restart_then_sample_WPS_Capture_reasons
 current_scope:
-  target: record_installed_actual_session_bridge_and_WPS_verification_then_diagnose_capture_unavailability
+  target: minimal_capture_diagnostics_only_no_guard_or_retry_changes
   production_changes_allowed_before_review: no_guard_relaxation_or_automatic_capture_commit_retry
-  evidence: docs/research/fcitx-installed-session-validation-20261103.md
+  evidence: docs/research/fcitx-capture-diagnostics-validation-20261103.md
 previous_settings_scope:
   target: approved_prototype_settings_window_native_Qt_DTK
   production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
@@ -407,6 +432,7 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/fcitx-capture-diagnostics-validation-20261103.md
   - docs/research/fcitx-installed-session-validation-20261103.md
   - docs/research/fcitx-bridge-restart-validation-20261103.md
   - docs/research/wps-installed-writeback-validation-20261103.md
@@ -470,6 +496,8 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - New Capture diagnostics are source/regression/package verified but not installed or loaded in the user Fcitx; obtain fresh product-UI WPS samples after normal installation and user restart. Historical two unavailable attempts remain unexplained; do not guess or retry them.
+  - Capture diagnostics nonblocking coverage gaps: owner-query timeout injection, strict wall-clock timeout bound and owner-handover Check/Commit; late lost replies retain the existing lease TTL.
   - Add separate coverage for third-application activation between Yes pressed and confirmation return; current focus regression covers activation before Yes pressed only (non-blocking review finding).
   - D24 is implemented and focused validated; real DDE theme/WM and mixed-DPI acceptance remain unverified. Full desktop and unrelated result width failures are recorded separately.
   - System 0.1.12 is authenticated installed and hashes verified; normal-start 3+3 and independent 20+20 passed, live menu expansion and fake-model followup completed. Validation instances exited.

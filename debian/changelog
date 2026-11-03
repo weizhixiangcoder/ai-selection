@@ -1,5 +1,12 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Add content-free owner-query and Capture-stage diagnostics with local
+    request IDs, elapsed times and bounded Bridge rejection codes; retain
+    legacy empty-reply compatibility, pinned owners and both 500ms budgets.
+  * Cover redaction, disabled/runtime logging, transport failures, stale
+    replies, owner handover and mixed-version rejection safety without
+    adding capture retries or relaxing writeback guards.
+
   * Verify the installed restart fix against the user's live Fcitx Bridge and
     actual session lock service using isolated synthetic Qt/WPS windows.
     Record eight replacements in ten fresh WPS selections, two unavailable

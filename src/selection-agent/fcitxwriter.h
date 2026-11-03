@@ -1,5 +1,6 @@
 #pragma once
 #include <QObject>
+#include <QDBusError>
 #include <QVariant>
 #include <functional>
 
@@ -14,7 +15,7 @@ public:
     void cancel();
 private:
     void call(const QString &destination, const QString &method, const QVariantList &arguments,
-              std::function<void(const QString &, bool)> callback);
+              std::function<void(const QString &, QDBusError::ErrorType)> callback);
     QString owner_;
     QString token_;
     quint64 epoch_ = 0;

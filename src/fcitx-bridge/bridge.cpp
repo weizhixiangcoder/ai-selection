@@ -51,19 +51,24 @@ std::string FcitxBridge::capture(const std::string &selection, const std::string
     expire();
     auto *context = instance_->inputContextManager().lastFocusedInputContext();
     const auto sender = caller();
-    if (sender.empty() || selection.empty() || selection.size() > 256 * 1024 || selection.find('\0') != std::string::npos
-        || !fcitx::utf8::validate(selection) || denied(context) || !context->hasFocus()
-        || program.empty() || basename(context->program()) != basename(program)) return {};
+    if (sender.empty()) return "CAPTURE_CALLER_INVALID";
+    if (selection.empty() || selection.size() > 256 * 1024 || selection.find('\0') != std::string::npos
+        || !fcitx::utf8::validate(selection)) return "CAPTURE_INPUT_INVALID";
+    if (!context) return "CAPTURE_NO_CONTEXT";
+    if (context->capabilityFlags().testAny(fcitx::CapabilityFlag::PasswordOrSensitive)) return "CAPTURE_PROTECTED";
+    if (context->capabilityFlags().test(fcitx::CapabilityFlag::Terminal)) return "CAPTURE_TERMINAL";
+    if (!context->hasFocus()) return "CAPTURE_NOT_FOCUSED";
+    if (program.empty() || basename(context->program()) != basename(program)) return "CAPTURE_PROGRAM_MISMATCH";
     const auto &surrounding = context->surroundingText();
     const bool verified = surrounding.isValid();
-    if (verified && surrounding.selectedText() != selection) return {};
+    if (verified && surrounding.selectedText() != selection) return "CAPTURE_SELECTION_MISMATCH";
     for (auto lease = leases_.begin(); lease != leases_.end();) {
         if (lease->second.caller == sender) lease = leases_.erase(lease);
         else ++lease;
     }
-    if (leases_.size() >= 64) return {};
+    if (leases_.size() >= 64) return "CAPTURE_CAPACITY";
     std::array<unsigned char, 16> random;
-    if (getrandom(random.data(), random.size(), 0) != ssize_t(random.size())) return {};
+    if (getrandom(random.data(), random.size(), 0) != ssize_t(random.size())) return "CAPTURE_RANDOM_FAILED";
     std::string token;
     constexpr char digits[] = "0123456789abcdef";
     for (const auto byte : random) { token += digits[byte >> 4]; token += digits[byte & 15]; }

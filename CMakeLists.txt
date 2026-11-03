@@ -71,14 +71,20 @@ if(BUILD_TESTING)
     add_executable(fcitx-writeback-tests tests/integration/fcitx_writeback_tests.cpp
         src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h)
     target_include_directories(fcitx-writeback-tests PRIVATE src)
-    target_link_libraries(fcitx-writeback-tests PRIVATE Qt6::DBus Qt6::Test)
+    target_link_libraries(fcitx-writeback-tests PRIVATE selection-core Qt6::DBus Qt6::Test)
     add_test(NAME fcitx-writeback COMMAND ${DBUS_RUN_SESSION_PROGRAM} --
         $<TARGET_FILE:fcitx-writeback-tests> $<TARGET_FILE:fcitx-bridge-fixture>)
     set_tests_properties(fcitx-writeback PROPERTIES TIMEOUT 40)
+    add_executable(fcitx-capture-diagnostics-tests tests/integration/fcitx_capture_diagnostics_tests.cpp
+        src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h)
+    target_link_libraries(fcitx-capture-diagnostics-tests PRIVATE selection-core Qt6::DBus Qt6::Test)
+    add_test(NAME fcitx-capture-diagnostics COMMAND ${DBUS_RUN_SESSION_PROGRAM} --
+        $<TARGET_FILE:fcitx-capture-diagnostics-tests>)
+    set_tests_properties(fcitx-capture-diagnostics PROPERTIES TIMEOUT 40)
     add_executable(fcitx-host-tests tests/integration/fcitx_host_tests.cpp
         src/selection-agent/fcitxwriter.cpp src/selection-agent/fcitxwriter.h)
     target_include_directories(fcitx-host-tests PRIVATE src)
-    target_link_libraries(fcitx-host-tests PRIVATE Qt6::Widgets Qt6::DBus Qt6::Test)
+    target_link_libraries(fcitx-host-tests PRIVATE selection-core Qt6::Widgets Qt6::DBus Qt6::Test)
     add_executable(feature-preferences-tests tests/unit/feature_preferences_tests.cpp)
     target_link_libraries(feature-preferences-tests PRIVATE selection-core Qt6::Test)
     add_test(NAME feature-preferences COMMAND feature-preferences-tests)

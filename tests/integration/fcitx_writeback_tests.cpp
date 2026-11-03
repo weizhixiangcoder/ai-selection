@@ -5,6 +5,7 @@
 #include <QDBusMessage>
 #include <QDBusReply>
 #include <QProcess>
+#include <QRegularExpression>
 #include <QTemporaryDir>
 #include <QTest>
 
@@ -41,7 +42,8 @@ class BridgeLifecycleTests final : public QObject {
             "/org/deepin/AISelection/FcitxBridge1", "org.deepin.AISelection.FcitxBridge1", method);
         message.setArguments(arguments);
         const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 1000);
-        return reply.isValid() ? reply.value() : QString{};
+        if (!reply.isValid()) qFatal("Synthetic Bridge call failed");
+        return reply.value();
     }
 private slots:
     void overlappingRestartPreservesServiceWithoutTakingOver()
@@ -116,7 +118,8 @@ class FcitxTests final : public QObject {
             "/org/deepin/AISelection/FcitxBridge1", "org.deepin.AISelection.FcitxBridge1", method);
         message.setArguments(arguments);
         const QDBusReply<QString> reply = bus.call(message, QDBus::Block, 1000);
-        return reply.isValid() ? reply.value() : QString{};
+        if (!reply.isValid()) qFatal("Synthetic Bridge call failed");
+        return reply.value();
     }
 private slots:
     void initTestCase()
@@ -169,15 +172,43 @@ private slots:
     }
     void protectedAndWrongProgram()
     {
-        QVERIFY(bridge("Capture", {Original, "other-app"}).isEmpty());
+        QCOMPARE(bridge("Capture", {Original, "other-app"}), "CAPTURE_PROGRAM_MISMATCH");
         for (uint kind : {1u, 2u, 3u}) {
             control("Reset");
             const auto token = bridge("Capture", {Original, "synthetic-editor"});
             control("Protect", {kind});
             QCOMPARE(bridge("Commit", {token, "output"}), "TARGET_BLOCKED");
-            QVERIFY(bridge("Capture", {Original, "synthetic-editor"}).isEmpty());
+            QCOMPARE(bridge("Capture", {Original, "synthetic-editor"}),
+                kind == 2 ? "CAPTURE_TERMINAL" : "CAPTURE_PROTECTED");
             QCOMPARE(control("Count").toUInt(), 0u);
         }
+    }
+    void captureRejectionReasons()
+    {
+        QCOMPARE(bridge("Capture", {"", "synthetic-editor"}), "CAPTURE_INPUT_INVALID");
+        QCOMPARE(bridge("Capture", {QString(256 * 1024 + 1, 'a'), "synthetic-editor"}), "CAPTURE_INPUT_INVALID");
+        QCOMPARE(bridge("Capture", {Original, ""}), "CAPTURE_PROGRAM_MISMATCH");
+        control("Blur");
+        QCOMPARE(bridge("Capture", {Original, "synthetic-editor"}), "CAPTURE_NO_CONTEXT");
+        control("Reset");
+        control("Change", {"other selection", true});
+        QCOMPARE(bridge("Capture", {Original, "synthetic-editor"}), "CAPTURE_SELECTION_MISMATCH");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void rejectionRemainsSafeForOlderClients()
+    {
+        const auto token = bridge("Capture", {Original, "/synthetic/path/synthetic-editor"});
+        QVERIFY(!token.isEmpty());
+        const auto reason = bridge("Capture", {Original, "other-app"});
+        const QRegularExpression legacyPattern("^[0-9a-f]{32}$");
+        QVERIFY(!legacyPattern.match(reason).hasMatch());
+        auto message = QDBusMessage::createMethodCall("org.deepin.AISelection.FcitxBridge1",
+            "/org/deepin/AISelection/FcitxBridge1", "org.deepin.AISelection.FcitxBridge1", "Cancel");
+        message << reason;
+        const auto reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 1000);
+        QVERIFY(reply.type() != QDBusMessage::ErrorMessage);
+        QCOMPARE(bridge("Check", {token}), "READY");
+        QCOMPARE(control("Count").toUInt(), 0u);
     }
     void invalidOutputAndCallerBinding()
     {

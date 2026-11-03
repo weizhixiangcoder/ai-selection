@@ -703,6 +703,29 @@ check(
     "user-approved Fcitx exception: original one-shot context, default-No confirmation, honest sent/unknown, no paste or atomic claim",
 )
 
+capture_diagnostics = fcitx_writeback.get("capture_diagnostics", {})
+check(
+    "fcitx_capture_diagnostics_without_retry_or_guard_changes",
+    capture_diagnostics.get("events") == ["writeback.capture.owner", "writeback.capture.reply"]
+    and capture_diagnostics.get("level") == "info"
+    and capture_diagnostics.get("request_id") == "local_capture_attempt"
+    and capture_diagnostics.get("elapsed_ms") == "per_stage_monotonic"
+    and capture_diagnostics.get("owner_timeout_ms") == 500
+    and capture_diagnostics.get("capture_timeout_ms") == 500
+    and capture_diagnostics.get("capture_signature") == "ss_to_s"
+    and capture_diagnostics.get("success_token") == "32_lowercase_hex"
+    and capture_diagnostics.get("rejection_encoding") == "bounded_uppercase_code"
+    and capture_diagnostics.get("legacy_empty_reply") == "CAPTURE_LEGACY_REJECTED"
+    and capture_diagnostics.get("unknown_reply") == "CAPTURE_PROTOCOL_INVALID"
+    and capture_diagnostics.get("stale_reply") == "CAPTURE_CANCELLED"
+    and all(capture_diagnostics.get(field) is False for field in (
+        "raw_error_or_content_logged", "additional_capture_calls", "guards_changed", "historical_WPS_failures_explained",
+    ))
+    and (PROJECT_ROOT / "tests/integration/fcitx_capture_diagnostics_tests.cpp").exists()
+    and (ROOT.parent / "research/fcitx-capture-diagnostics-validation-20261103.md").exists(),
+    "bounded capture-stage diagnostics preserve timeout, protocol compatibility, original guards and historical failure boundaries",
+)
+
 known_sections = set()
 for text in design.values():
     known_sections.update(re.findall(r"^## ([ADVP]\d+)\.", text, re.MULTILINE))

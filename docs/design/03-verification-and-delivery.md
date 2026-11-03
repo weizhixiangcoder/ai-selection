@@ -259,6 +259,8 @@ PRIMARY合成协议回归验证：新旧owner、来源PID、UTF8_STRING正确结
 
 ### T32. Fcitx5兼容写回
 
+2026-11-03追加Capture诊断：`fcitx-capture-diagnostics`在私有总线核对owner缺席、Capture错误/超时/错误签名、固定拒绝码、旧插件空回复、未知回复脱敏、非法token、日志关闭/运行时切换、阶段耗时及ID、取消/新epoch/销毁/owner换主；不重试。`fcitx-writeback`以真实桥接类核对输入/保护/终端/程序/无IC/选区拒绝码及旧客户端误Cancel原因码无害。隔离实际Fcitx+Qt宿主另行回归，不将协议夹具或源码测试称为安装版WPS修复；覆盖与未覆盖分支见[诊断记录](../research/fcitx-capture-diagnostics-validation-20261103.md)。
+
 2026-11-03增加重启生命周期专项：私有总线双实例验证旧owner不被抢占、旧进程退出后新服务提升、旧token不迁移、新租约一次提交、排队进程退出不遗留名称；桌面专项增加真实`fcitx5 -r`后owner PID核对及Qt宿主复测。排队不等于已持名，不把此结果当作普通会话/WPS单步撤销通过，见[重启验证记录](../research/fcitx-bridge-restart-validation-20261103.md)。
 
 `fcitx-writeback`在私有总线启动真实桥实现及合成IC，验证原上下文/调用者绑定、敏感/终端/程序名拒绝、选区变化、无surroundingText的兼容语义、一次性、取消、输出限制、提交后丢回复及无自动重试。`scope-ui/interface`验证完整结果门禁、双语按钮、流式/失败不可写；隔离`scope-controller`验证默认No、取消无提交、确认后一次IPC及弹窗失效不提交。隔离桌面额外启动实际Fcitx5加载随包addon，经Qt输入模块验证合成输入框替换、撤销、密码拒绝及CLIPBOARD不变；这不是WPS/浏览器或D07条件事务认证。来源退出、第三应用、锁屏和策略失效继续由agent守卫；完整源窗口→代理→模型结果→Fcitx→宿主的代表应用验收须单独记录，不以部分边界测试冒充。
