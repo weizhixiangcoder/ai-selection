@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Record installed-path WPS Writer UI validation in a private Xorg session:
+    nine visible replacements from ten fresh selections, one unavailable
+    capability, separate Chinese replacement and default-No cancellation.
+    Retain incomplete native undo/redo and the ordinary-session missing Bridge
+    service as open issues; update evidence and handoff without runtime changes.
+
   * Distinguish original-host activation, original-input-context focus and late
     Check deadlines with bounded, content-free writeback diagnostics. Preserve
     all target guards, the existing timeout budget and no-retry outcomes.

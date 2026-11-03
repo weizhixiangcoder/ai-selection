@@ -272,8 +272,18 @@ check(
     "wps_writer_compatibility_verification_not_overclaimed",
     writer_verification.get("installed_writer_compatibility_writeback_verified") is False
     and writer_verification.get("installed_end_to_end_claim") is False
+    and writer_verification.get("installed_private_xorg_writeback") == {
+        "evidence": "../research/wps-installed-writeback-validation-20261103.md",
+        "product_ui_to_real_wps_observed": True,
+        "synthetic_session_services_and_fake_model": True,
+        "batch_fresh_selections": 10,
+        "batch_visible_replacements": 9,
+        "batch_capability_unavailable": 1,
+        "regular_session_verified": False,
+        "native_undo_redo_passed": False,
+    }
     and writer.get("status") == "installed_synthetic_docx_and_fake_model_passed_not_certified",
-    "installed Writer compatibility writeback E2E remains explicitly unverified and is not claimed by synthetic capture/model evidence",
+    "installed private-Xorg real-WPS UI evidence is limited to 9/10; regular-session and native undo/redo acceptance remain unverified or failed",
 )
 check(
     "wps_writer_independent_installed_trial_evidence",

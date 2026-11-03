@@ -1,9 +1,35 @@
 parent_jira_key: null
-mode: implement
-current_role: Coordinator
-completed_stage: writeback_focus_diagnostics_reviewed_packaged_release_regressions_passed
+mode: test
+current_role: Tester
+completed_stage: installed_payload_private_xorg_real_WPS_UI_validation_recorded
 status: complete
 latest_task:
+  date: 2026-11-03
+  scope: installed_payload_real_WPS_product_UI_synthetic_document_validation
+  production_code_changed: false
+  installed_disk_payload: gui_agent_bridge_match_diagnostics_deb
+  running_image_hash: unavailable_dumpable_guard_fresh_absolute_installed_paths_launched
+  package_sha256: b9267099773a656ecc79e5a3196d80025025523dc60effd8507a25d532898f1f
+  environment: private_Xephyr_DBus_KWin_installed_Fcitx_with_synthetic_session_services_and_loopback_model
+  batch_fresh_selections: 10
+  batch_visible_replacements: 9
+  batch_capability_unavailable_no_submit: 1
+  extra_independent_selections: reselected_failed_paragraph_and_separate_Chinese_result_succeeded
+  total_dispatched_visible_replacements: 11
+  exploratory_selection_ready: 17
+  exploratory_capability_available: 14
+  exploratory_capability_unavailable: 3
+  default_no_return: no_activation_or_submit
+  focus_final_elapsed_ms: [11, 33]
+  focus_timeout_in_dispatched_transactions: not_observed_does_not_clear_historical_failures
+  native_undo: Chinese_partial_only_failed_ASCII_undo_positive_redo_partial_failed
+  regular_session_bridge: no_owner_old_Fcitx_has_deleted_plugin_mapping_initialization_cause_unproven
+  regular_input_method_restarted: false
+  independent_review: no_blocking_findings_counts_scope_and_synthetic_evidence_privacy_checked
+  design_checks: 59_of_59_with_overclaim_mutation_checks
+  cleanup: private_test_services_stopped_synthetic_docx_closed_without_save_cmp_unchanged
+  evidence: docs/research/wps-installed-writeback-validation-20261103.md
+previous_diagnostics_task:
   date: 2026-11-02
   scope: bounded_writeback_focus_stage_diagnostics_without_guard_changes
   implementation: completed
@@ -54,9 +80,9 @@ previous_icon_task:
   package_install_verification: pending
   live_xorg_dock_tray_verification: pending
   evidence: docs/research/settings-icon-skills-prewarm-validation-20261102.md
-completion_scope: source_focus_restore_committed_bounded_diagnostics_focused_verified_installation_pending
-acceptance_status: source_and_extracted_payload_ui_replacement_passed_atomic_replacement_and_independent_insert_not_verified
-blocker: normal_administrator_authentication_required_for_current_package_installation
+completion_scope: installed_payload_private_xorg_WPS_UI_limited_validation_documented_no_production_changes
+acceptance_status: batch_9_of_10_visible_replacements_regular_session_blocked_atomic_replacement_and_independent_insert_not_verified
+blocker: regular_session_Fcitx_Bridge_no_owner_user_safe_input_method_restart_or_relogin_then_recheck_required
 writeback_minimal_validation:
   date: 2026-11-02
   status: source_build_live_product_ui_replacement_passed_once
@@ -296,8 +322,8 @@ verification:
   prototype_floating_ui_debug_ctest: 11_of_12_passed_existing_active_selection_timing_failure_reproduced
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
-date: 2026-11-02
-next_role: normal_administrator_installation_then_installed_payload_WPS_UI_writeback_retest
+date: 2026-11-03
+next_role: user_safe_input_method_restart_then_Tester_regular_session_bridge_and_WPS_recheck
 current_scope:
   target: approved_minimal_Writer_writeback_validation_and_lease_lifecycle_fix
   production_changes_allowed_before_review: minimal_evidence_driven_lease_fix_and_safe_diagnostics
@@ -327,6 +353,7 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/wps-installed-writeback-validation-20261103.md
   - docs/design/20-prototype-visual-alignment-draft.md
   - docs/research/assets/prototype-visual-review-2026-10-30/README.md
   - docs/research/assets/prototype-visual-review-2026-10-30/measurements.json

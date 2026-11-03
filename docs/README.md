@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新安装版验证：[2026-11-03 WPS 写回](research/wps-installed-writeback-validation-20261103.md)。隔离Xorg中的安装路径组件在真实WPS完成有限产品链路；10次新选区9次替换、1次能力不可用。普通会话Bridge缺席、中文撤销不完整仍待处理，不等同完整产品验收。
+
 成绩时间点：下文Controller 55/56为本轮早期记录；最终当前源码Controller运行60秒超时未完成，完整CTest仍11/12且停在AT-SPI夹具初始化。历史宽度/取消候选失败保留，详见验证记录，不把早轮计数写成末轮成绩。
 
 0.1.15聚焦验证完成，完整桌面未通过：[20章配置窗口方案](design/20-prototype-visual-alignment-draft.md)/[D24](design/02-detailed-design.md)/ADR-034/R40/[T41](design/03-verification-and-delivery.md)。五导航、880×640/最小700×500/左190、独立滚动和固定反馈保留。PRIMARY兼容开关与同意在隐私页；唤醒页自动说明/Fcitx/日志/恢复/退出。隐藏恢复只改UI草稿，底部应用/保存才更新hidden_和磁盘，取消恢复；模型页即时保存只模型，技能页即时保存技能+隐私并明确跨页提示。即时仅页内保存/删Key/日志/已保存模型测试/结果恢复，取消不回滚已明确保存结果。

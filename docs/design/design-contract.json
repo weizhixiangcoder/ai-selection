@@ -137,6 +137,16 @@
       "real_wps_verified": true,
       "installed_writer_compatibility_writeback_verified": false,
       "installed_end_to_end_claim": false,
+      "installed_private_xorg_writeback": {
+        "evidence": "../research/wps-installed-writeback-validation-20261103.md",
+        "product_ui_to_real_wps_observed": true,
+        "synthetic_session_services_and_fake_model": true,
+        "batch_fresh_selections": 10,
+        "batch_visible_replacements": 9,
+        "batch_capability_unavailable": 1,
+        "regular_session_verified": false,
+        "native_undo_redo_passed": false
+      },
       "full_debug_regression_passed": true,
       "initial_debug_regression_failure_retained": true,
       "fake_model_chain_passed": true,
