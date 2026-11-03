@@ -16,24 +16,35 @@ static std::string basename(const std::string &program)
 {
     return program.substr(program.find_last_of('/') == std::string::npos ? 0 : program.find_last_of('/') + 1);
 }
-FcitxBridge::FcitxBridge(fcitx::Instance *instance)
-    : instance_(instance), connection_(fcitx::dbus::BusType::Session)
+FcitxBridge::FcitxBridge(fcitx::Instance *instance, fcitx::dbus::Bus &connection)
+    : instance_(instance), connection_(connection)
 {
-    connection_.attachEventLoop(&instance_->eventLoop());
-    if (!connection_.addObjectVTable("/org/deepin/AISelection/FcitxBridge1", Service, *this)
-        || !connection_.requestName(Service, fcitx::dbus::RequestNameFlag::Queue)) {
+    if (!connection_.addObjectVTable("/org/deepin/AISelection/FcitxBridge1", Service, *this)) return;
+    nameRequested_ = connection_.requestName(Service, fcitx::dbus::RequestNameFlag::Queue);
+    if (!nameRequested_) {
         releaseSlot();
         return;
     }
-    cleanup_ = instance_->eventLoop().addTimeEvent(CLOCK_MONOTONIC, fcitx::now(CLOCK_MONOTONIC) + 1000000, 0,
-        [this](fcitx::EventSourceTime *source, uint64_t) {
-            expire();
-            source->setNextInterval(1000000);
-            source->setEnabled(true);
-            return true;
-        });
+    try {
+        cleanup_ = instance_->eventLoop().addTimeEvent(CLOCK_MONOTONIC, fcitx::now(CLOCK_MONOTONIC) + 1000000, 0,
+            [this](fcitx::EventSourceTime *source, uint64_t) {
+                expire();
+                source->setNextInterval(1000000);
+                source->setEnabled(true);
+                return true;
+            });
+    } catch (...) {
+        releaseSlot();
+        connection_.releaseName(Service);
+        throw;
+    }
 }
-FcitxBridge::~FcitxBridge() { releaseSlot(); }
+FcitxBridge::~FcitxBridge()
+{
+    cleanup_.reset();
+    releaseSlot();
+    if (nameRequested_) connection_.releaseName(Service);
+}
 std::string FcitxBridge::caller() const
 {
     return currentMessage() ? currentMessage()->sender() : std::string{};

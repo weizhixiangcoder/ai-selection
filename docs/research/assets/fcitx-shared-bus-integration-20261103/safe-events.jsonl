@@ -1,0 +1,52 @@
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 21, "event": "writeback.capture.owner", "monotonic_ms": 14925052, "request_id": 1, "timestamp": "2026-11-03T08:05:15.894Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.reply", "monotonic_ms": 14925054, "request_id": 1, "timestamp": "2026-11-03T08:05:15.896Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 14925100, "timestamp": "2026-11-03T08:05:15.941Z"}
+{"component": "app", "elapsed_ms": 175, "event": "model.request.completed", "mode": "local", "monotonic_ms": 14925999, "request_id": 1, "timestamp": "2026-11-03T08:05:16.841Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 21, "event": "writeback.focus.final", "monotonic_ms": 14926875, "timestamp": "2026-11-03T08:05:17.717Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 14926875, "timestamp": "2026-11-03T08:05:17.717Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 14930534, "request_id": 2, "timestamp": "2026-11-03T08:05:21.375Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 14930535, "request_id": 2, "timestamp": "2026-11-03T08:05:21.376Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 14930563, "timestamp": "2026-11-03T08:05:21.405Z"}
+{"component": "app", "elapsed_ms": 167, "event": "model.request.completed", "mode": "local", "monotonic_ms": 14931432, "request_id": 2, "timestamp": "2026-11-03T08:05:22.273Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 9, "event": "writeback.focus.final", "monotonic_ms": 14932308, "timestamp": "2026-11-03T08:05:23.150Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 14932308, "timestamp": "2026-11-03T08:05:23.150Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.owner", "monotonic_ms": 14936037, "request_id": 3, "timestamp": "2026-11-03T08:05:26.878Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 4, "event": "writeback.capture.reply", "monotonic_ms": 14936041, "request_id": 3, "timestamp": "2026-11-03T08:05:26.883Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 14936076, "timestamp": "2026-11-03T08:05:26.918Z"}
+{"component": "app", "elapsed_ms": 202, "event": "model.request.completed", "mode": "local", "monotonic_ms": 14937022, "request_id": 3, "timestamp": "2026-11-03T08:05:27.864Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 21, "event": "writeback.focus.final", "monotonic_ms": 14937879, "timestamp": "2026-11-03T08:05:28.721Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 14937879, "timestamp": "2026-11-03T08:05:28.721Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 14941046, "request_id": 4, "timestamp": "2026-11-03T08:05:31.888Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.reply", "monotonic_ms": 14941048, "request_id": 4, "timestamp": "2026-11-03T08:05:31.890Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 14941086, "timestamp": "2026-11-03T08:05:31.928Z"}
+{"component": "app", "elapsed_ms": 190, "event": "model.request.completed", "mode": "local", "monotonic_ms": 14942072, "request_id": 4, "timestamp": "2026-11-03T08:05:32.914Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 14, "event": "writeback.focus.final", "monotonic_ms": 14943068, "timestamp": "2026-11-03T08:05:33.909Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 14943068, "timestamp": "2026-11-03T08:05:33.909Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 14946677, "request_id": 5, "timestamp": "2026-11-03T08:05:37.518Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.reply", "monotonic_ms": 14946680, "request_id": 5, "timestamp": "2026-11-03T08:05:37.522Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 14946732, "timestamp": "2026-11-03T08:05:37.574Z"}
+{"component": "app", "elapsed_ms": 308, "event": "model.request.completed", "mode": "local", "monotonic_ms": 14947772, "request_id": 5, "timestamp": "2026-11-03T08:05:38.614Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 18, "event": "writeback.focus.final", "monotonic_ms": 14948630, "timestamp": "2026-11-03T08:05:39.471Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 14948630, "timestamp": "2026-11-03T08:05:39.471Z"}
+{"code": "CAPTURE_TIMEOUT", "component": "app", "event": "selection.rejected", "monotonic_ms": 14953443, "timestamp": "2026-11-03T08:05:44.285Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 26, "event": "writeback.capture.owner", "monotonic_ms": 15039227, "request_id": 6, "timestamp": "2026-11-03T08:07:10.068Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 2, "event": "writeback.capture.reply", "monotonic_ms": 15039229, "request_id": 6, "timestamp": "2026-11-03T08:07:10.071Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 15039297, "timestamp": "2026-11-03T08:07:10.139Z"}
+{"component": "app", "elapsed_ms": 120, "event": "model.request.completed", "mode": "local", "monotonic_ms": 15040249, "request_id": 6, "timestamp": "2026-11-03T08:07:11.091Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 24, "event": "writeback.focus.final", "monotonic_ms": 15041222, "timestamp": "2026-11-03T08:07:12.064Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 15041223, "timestamp": "2026-11-03T08:07:12.064Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 1, "event": "writeback.capture.owner", "monotonic_ms": 15044518, "request_id": 7, "timestamp": "2026-11-03T08:07:15.360Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 4, "event": "writeback.capture.reply", "monotonic_ms": 15044523, "request_id": 7, "timestamp": "2026-11-03T08:07:15.365Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 15044541, "timestamp": "2026-11-03T08:07:15.382Z"}
+{"component": "app", "elapsed_ms": 223, "event": "model.request.completed", "mode": "local", "monotonic_ms": 15045514, "request_id": 7, "timestamp": "2026-11-03T08:07:16.355Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 33, "event": "writeback.focus.final", "monotonic_ms": 15046463, "timestamp": "2026-11-03T08:07:17.305Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 15046464, "timestamp": "2026-11-03T08:07:17.305Z"}
+{"code": "CAPTURE_TIMEOUT", "component": "app", "event": "selection.rejected", "monotonic_ms": 15051369, "timestamp": "2026-11-03T08:07:22.210Z"}
+{"code": "OWNER_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.owner", "monotonic_ms": 15129272, "request_id": 8, "timestamp": "2026-11-03T08:08:40.113Z"}
+{"code": "CAPTURE_READY", "component": "agent", "elapsed_ms": 3, "event": "writeback.capture.reply", "monotonic_ms": 15129275, "request_id": 8, "timestamp": "2026-11-03T08:08:40.117Z"}
+{"component": "app", "event": "selection.ready", "monotonic_ms": 15129313, "timestamp": "2026-11-03T08:08:40.154Z"}
+{"component": "app", "elapsed_ms": 151, "event": "model.request.completed", "mode": "local", "monotonic_ms": 15130231, "request_id": 8, "timestamp": "2026-11-03T08:08:41.073Z"}
+{"code": "COMMIT_DISPATCHED", "component": "agent", "elapsed_ms": 23, "event": "writeback.focus.final", "monotonic_ms": 15131215, "timestamp": "2026-11-03T08:08:42.056Z"}
+{"code": "COMMIT_SENT", "component": "agent", "event": "writeback.finished", "monotonic_ms": 15131215, "timestamp": "2026-11-03T08:08:42.056Z"}
+{"code": "CAPTURE_TIMEOUT", "component": "app", "event": "selection.rejected", "monotonic_ms": 15133606, "timestamp": "2026-11-03T08:08:44.448Z"}
+{"code": "CAPTURE_TIMEOUT", "component": "app", "event": "selection.rejected", "monotonic_ms": 15196303, "timestamp": "2026-11-03T08:09:47.145Z"}

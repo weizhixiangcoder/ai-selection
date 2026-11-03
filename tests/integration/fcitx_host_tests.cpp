@@ -3,6 +3,9 @@
 #include <QClipboard>
 #include <QFileInfo>
 #include <QInputMethod>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusReply>
 #include <QLineEdit>
 #include <QProcess>
 #include <QVBoxLayout>
@@ -16,6 +19,11 @@ private slots:
     {
         QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
         QVERIFY(qEnvironmentVariable("QT_IM_MODULE") == "fcitx");
+        auto *bus = QDBusConnection::sessionBus().interface();
+        const QDBusReply<QString> bridgeOwner = bus->serviceOwner("org.deepin.AISelection.FcitxBridge1");
+        const QDBusReply<QString> frontendOwner = bus->serviceOwner("org.fcitx.Fcitx5");
+        QVERIFY(bridgeOwner.isValid() && frontendOwner.isValid());
+        QCOMPARE(bridgeOwner.value(), frontendOwner.value());
         QWidget host;
         auto *layout = new QVBoxLayout(&host);
         QLineEdit edit;

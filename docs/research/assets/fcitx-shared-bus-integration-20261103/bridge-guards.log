@@ -1,0 +1,26 @@
+********* Start testing of FcitxTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : FcitxTests::initTestCase()
+PASS   : FcitxTests::captureCommitAndOneShot()
+PASS   : FcitxTests::contextAndSelectionChanges()
+PASS   : FcitxTests::protectedAndWrongProgram()
+PASS   : FcitxTests::captureRejectionReasons()
+PASS   : FcitxTests::rejectionRemainsSafeForOlderClients()
+PASS   : FcitxTests::invalidOutputAndCallerBinding()
+PASS   : FcitxTests::sharedConnectionPreservesCallerAndCancellation()
+PASS   : FcitxTests::bridgeDestructionPreservesBorrowedConnection()
+PASS   : FcitxTests::readyCheckDoesNotAuthorizeChangedContextOrCursor()
+PASS   : FcitxTests::unverifiedSurroundingAndCancellation()
+PASS   : FcitxTests::lostReplyIsUnknownAndNoRetry()
+PASS   : FcitxTests::cleanupTestCase()
+Totals: 13 passed, 0 failed, 0 skipped, 0 blacklisted, 1655ms
+********* Finished testing of FcitxTests *********
+********* Start testing of BridgeLifecycleTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : BridgeLifecycleTests::initTestCase()
+PASS   : BridgeLifecycleTests::overlappingRestartPreservesServiceWithoutTakingOver()
+PASS   : BridgeLifecycleTests::queuedInstanceExitDoesNotStealOrResurrectService()
+PASS   : BridgeLifecycleTests::queuedBridgeDestructionLeavesConnectionAliveWithoutPromotion()
+PASS   : BridgeLifecycleTests::cleanupTestCase()
+Totals: 5 passed, 0 failed, 0 skipped, 0 blacklisted, 1434ms
+********* Finished testing of BridgeLifecycleTests *********

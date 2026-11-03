@@ -9,7 +9,7 @@
 namespace Selection {
 class FcitxBridge final : public fcitx::AddonInstance, public fcitx::dbus::ObjectVTable<FcitxBridge> {
 public:
-    explicit FcitxBridge(fcitx::Instance *instance);
+    FcitxBridge(fcitx::Instance *instance, fcitx::dbus::Bus &connection);
     ~FcitxBridge() override;
     std::string capture(const std::string &selection, const std::string &program);
     std::string check(const std::string &token);
@@ -29,7 +29,8 @@ private:
     std::string validate(const Lease &lease) const;
     void expire();
     fcitx::Instance *instance_;
-    fcitx::dbus::Bus connection_;
+    fcitx::dbus::Bus &connection_;
+    bool nameRequested_ = false;
     std::map<std::string, Lease> leases_;
     std::unique_ptr<fcitx::EventSourceTime> cleanup_;
     FCITX_OBJECT_VTABLE_METHOD(capture, "Capture", "ss", "s");

@@ -1,5 +1,11 @@
 # 06 实现状态与 AI 接手指南
 
+## 共享Bus最小生产接入（2026-11-03，最新）
+
+用户确认后factory已借用dbus模块连接，Bridge改注入Bus&，不attach/detach或关闭共享连接，显式释放本对象接口/定时器/Queue名称，模块硬依赖保证析构顺序。复用公开准确签名调用，无需复制第三方模块头或新增不可获取的开发包。Capture/Check/Commit/Cancel及Agent守卫/协议不变；新增共享caller、同owner旧租约、存活连接销毁重建、排队卸载及Check后原IC/cursor变化回归。安装与WPS现场结果以[本轮验证](../research/fcitx-shared-bus-integration-validation-20261103.md)为准，不将历史A/B或有限宿主样本当生产稳定性认证。
+
+共享生产原生探针2001次、Bridge13项+生命周期5项、Debug及包目录CTest各12/12、真实Fcitx/Qt及私有重启通过。私有总线/合成锁屏/假模型/包载荷WPS首次10次为8次可见替换、2次PRIMARY取词超时；额外2次取消准备失败，不能当默认No UI通过。原格式及中文单步撤销仍未认证。Polkit授权75秒未完成，最终deb已生成但系统仍旧插件，用户后台/输入法未重启；**下一门禁是安装并加载共享载荷后的实际会话复测**。以下“未迁移生产”和“待验证候选”为前序历史状态。
+
 ## 私有原生焦点顺序A/B最小验证（2026-11-03，最新）
 
 新增测试专用addon与运行脚本，真实Fcitx5/DBus前端合成IC、临时插桩Capture实际读取点。独立Bus和共享模块Bus各2001次Capture；已聚焦后排队Out→In→Capture，两种客户端拓扑独立Bus均100/100落入空窗，共享均100/100 READY；无Gate异步循环独立同客户端76/100、分客户端55/100无IC，共享均0/100无IC。稳定失焦/另一program/销毁负例仍拒绝，无Commit。**只证实私有机制和临时A/B改善，未证实真实WPS历史根因，未迁移生产或修复提交焦点超时/中文撤销。** 下一步为共享连接生命周期/owner/caller/原IC专项回归后最小生产接入，再安装验证；不加重捕获、历史IC或固定延时。证据及复现见[原生顺序验证](../research/fcitx-native-focus-order-validation-20261103.md)。

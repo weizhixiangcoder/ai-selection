@@ -726,6 +726,82 @@ check(
     "bounded capture-stage diagnostics preserve timeout, protocol compatibility, original guards and historical failure boundaries",
 )
 
+shared_bus = contract["fcitx_shared_bus_integration"]
+shared_bridge = (PROJECT_ROOT / "src/fcitx-bridge/bridge.cpp").read_text()
+shared_factory = (PROJECT_ROOT / "src/fcitx-bridge/factory.cpp").read_text()
+check(
+    "shared_fcitx_bus_borrowing_preserves_protocol_and_guards",
+    shared_bus["dependency"] == "dbus" and shared_bus["exported_call"] == "DBusModule::bus"
+    and shared_bus["public_signature"] == "fcitx::dbus::Bus *()"
+    and shared_bus["connection_ownership"] == "borrowed" and shared_bus["request_name"] == "Queue"
+    and shared_bus["release_own_name_on_teardown"]
+    and all(shared_bus[field] is False for field in (
+        "attach_or_close_shared_connection", "fallback_independent_bus", "capture_or_commit_retry",
+        "guards_relaxed", "real_WPS_historical_cause_proven", "native_undo_fixed"))
+    and 'callWithSignature<fcitx::dbus::Bus *()>("DBusModule::bus")' in shared_factory
+    and "releaseName(Service)" in shared_bridge and "attachEventLoop" not in shared_bridge
+    and "BusType::Session" not in shared_bridge
+    and "[Addon/Dependencies]\n0=dbus" in (PROJECT_ROOT / "src/fcitx-bridge/ai-selection-bridge.conf").read_text(),
+    "borrow module Bus without new connection/retry; release own queued name and keep historical-WPS/undo boundaries",
+)
+
+shared_evidence = ROOT.parent / "research/assets/fcitx-shared-bus-integration-20261103"
+shared_manifest = json.loads((shared_evidence / "manifest.json").read_text())
+shared_wps = [json.loads(line) for line in (shared_evidence / "wps-rounds.jsonl").read_text().splitlines()]
+shared_fixed = [row for row in shared_wps if row["group"] == "first_ten"]
+shared_cancel = [row for row in shared_wps if row["group"] == "additional_cancel_preparation"]
+shared_native = json.loads((shared_evidence / "native/manifest.json").read_text())
+shared_rounds = [json.loads(line) for line in (shared_evidence / "native/rounds.jsonl").read_text().splitlines()]
+shared_events = [json.loads(line) for line in (shared_evidence / "native/native-events.jsonl").read_text().splitlines()]
+shared_groups = {}
+for event in shared_events:
+    shared_groups.setdefault(event["round"], []).append(event)
+shared_native_ok = len(shared_rounds) == 2001 and {row["round"] for row in shared_rounds} == set(range(1, 2002))
+for row in shared_rounds:
+    captures = [event for event in shared_groups[row["round"]] if event["event"] == "CAPTURE_READ"]
+    shared_native_ok &= len(captures) == 1
+    if len(captures) == 1:
+        capture = captures[0]
+        expected = "CAPTURE_NO_CONTEXT" if not capture["focused"] else (
+            "CAPTURE_READY" if capture["focused_target"] else "CAPTURE_PROGRAM_MISMATCH")
+        shared_native_ok &= row["code"] == expected
+        if row["scenario"] == "queued_cycle":
+            restored = [event for event in shared_groups[row["round"]]
+                        if event["event"] == "NATIVE_FOCUS_IN" and event["focused_target"]]
+            shared_native_ok &= (row["code"] == "CAPTURE_READY" and bool(restored)
+                                 and max(event["sequence"] for event in restored) < capture["sequence"])
+for topology in ("same_client", "separate_clients"):
+    for scenario in ("settled_in", "settled_out", "in_then_out", "explicit_gap", "other_ic",
+                     "queued_in", "queued_cycle", "queued_burst", "ungated_in", "ungated_cycle"):
+        shared_native_ok &= sum(row["client_topology"] == topology and row["scenario"] == scenario
+                                for row in shared_rounds) == 100
+check(
+    "shared_integration_evidence_keeps_denominators_and_installation_gate",
+    shared_native_ok and shared_native["completed"] and shared_native["private_bus"]
+    and shared_native["server_connections_shared"] and not shared_native["production_changed"]
+    and not shared_native["desktop_input"] and shared_native["commits_sent"] == 0
+    and shared_native["source_sha256"] == hashlib.sha256((PROJECT_ROOT / "src/fcitx-bridge/bridge.cpp").read_bytes()).hexdigest()
+    and all(shared_manifest[field] is True for field in (
+        "production_shared_bus_integrated", "synthetic_session_lock", "private_display", "fake_model",
+        "package_payload_mapped", "bridge_and_frontend_same_owner", "user_background_preserved",
+        "synthetic_DOCX_not_saved_unchanged", "final_package_actual_Qt_and_private_restart_passed"))
+    and all(shared_manifest[field] is False for field in (
+        "guards_relaxed", "automatic_retry_added", "actual_session_bus", "system_install_completed",
+        "user_Fcitx_restarted", "native_Chinese_undo_fixed", "full_main_display_acceptance"))
+    and shared_manifest["native_rounds"] == 2001 and shared_manifest["polkit_attempt_exit"] == 124
+    and shared_manifest["WPS_first_ten"] == {
+        "attempts": 10, "capture_ready": 8, "commit_sent": 8, "visible_replacements": 8,
+        "pre_capture_primary_timeout": 2, "capture_no_context": 0}
+    and len(shared_fixed) == 10 and {row["round"] for row in shared_fixed} == set(range(1, 11))
+    and sum(row["capture_code"] == "CAPTURE_READY" and row["outcome"] == "COMMIT_SENT"
+            and row.get("visible_replacement") is True for row in shared_fixed) == 8
+    and {row["round"] for row in shared_fixed if row["capture_code"] is None
+         and row.get("no_submission") is True} == {6, 9}
+    and len(shared_cancel) == 2
+    and all(row["confirmation_reached"] is False and row["no_submission"] is True for row in shared_cancel),
+    "current-source native evidence and WPS 8/10 retain pre-Capture failures, failed cancel preparation and uninstalled boundary",
+)
+
 native_experiment = contract["fcitx_native_focus_experiment"]
 native_evidence = ROOT.parent / "research/assets/fcitx-native-focus-order-20261103"
 native_ok = True
@@ -747,7 +823,7 @@ for variant, shared in (("independent", False), ("shared", True)):
                   and not manifest["desktop_input"] and manifest["commits_sent"] == 0
                   and manifest["server_connections_shared"] is shared and manifest["repetitions"] == 100
                   and len(rounds) == 2001 and {row["round"] for row in rounds} == set(range(1, 2002))
-                  and manifest["source_sha256"] == hashlib.sha256((PROJECT_ROOT / "src/fcitx-bridge/bridge.cpp").read_bytes()).hexdigest())
+                  and manifest["source_sha256"] == "ece648ba14a70b1deab8ce45eeac6c80826450cd3c8e4df730dbef921075a20a")
     for row in rounds:
         captures = [event for event in grouped[row["round"]] if event["event"] == "CAPTURE_READ"]
         native_ok &= len(captures) == 1

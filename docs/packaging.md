@@ -1,5 +1,11 @@
 # Debian 打包说明
 
+## 0.1.15 共享Fcitx Bus接入（2026-11-03）
+
+Bridge显式依赖dbus addon及运行包fcitx5-modules>=5.1.12，构建仍只需原Fcitx5Core开发依赖。通过公开`callWithSignature`使用已核对的DBusModule::bus，无第三方头副本或私有SDK。版本不变，正常安装并由用户重启Fcitx后才能加载新连接策略；代理不自动重启输入法或用户后台。生产factory加载、隔离宿主与实际安装分别记录在[本轮报告](research/fcitx-shared-bus-integration-validation-20261103.md)。
+
+本轮原命令构建通过，后续增量包目录显式重建后CTest12/12。最终deb已生成且其实际插件另经Qt/私有重启验证；WPS8/10对应前一已验证deb，不谎称最终包逐字节相同。Polkit安装授权超时未完成，系统仍旧插件；包后证据补录以Git仓库为准。安装后须由用户重启Fcitx及AI划词才可验收，构建/解包运行不代替安装。
+
 ## 0.1.15 Capture诊断增量（2026-11-03）
 
 版本号仍由用户管理，维持0.1.15。Capture签名及成功token不变，新插件拒绝返回固定原因码；新Agent兼容旧插件空回复，旧Agent安全拒绝新原因码，详见[14章](design/14-fcitx-compatible-writeback.md)。新增测试不安装到用户系统，无新运行依赖或配置键。要获得细分Bridge原因码，需要正常安装新deb后由用户重启Fcitx并重启AI划词；不由代理自动退出用户应用或重启输入法。安装前/未重启插件仅能得到LEGACY拒绝诊断。构建通过不代表新插件已加载或历史WPS问题已修复；包和实测来源见[本轮记录](research/fcitx-capture-diagnostics-validation-20261103.md)。

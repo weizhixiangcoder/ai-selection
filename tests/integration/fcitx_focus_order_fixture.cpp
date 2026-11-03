@@ -110,7 +110,11 @@ public:
             if (latestFocusIn == context) latestFocusIn = nullptr;
             if (target == context) target = nullptr;
         });
-        bridge_ = std::make_unique<Selection::FcitxBridge>(&engine);
+        auto *module = engine.addonManager().addon("dbus", true);
+        if (!module) std::abort();
+        auto *connection = module->callWithSignature<fcitx::dbus::Bus *()>("DBusModule::bus");
+        if (!connection || !connection->isOpen()) std::abort();
+        bridge_ = std::make_unique<Selection::FcitxBridge>(&engine, *connection);
         control_ = std::make_unique<Control>(engine, std::atoi(gate));
         record("READY");
         flushRecords();

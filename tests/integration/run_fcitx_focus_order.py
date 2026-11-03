@@ -54,8 +54,12 @@ def validate(records, rounds):
             assert names.index("NATIVE_FOCUS_IN") < names.index("NATIVE_FOCUS_OUT") < names.index("CAPTURE_READ")
         if scenario in ("queued_in", "queued_cycle", "queued_burst", "ungated_in", "ungated_cycle", "explicit_gap"):
             assert "NATIVE_FOCUS_IN" in names, "Missing actual FocusIn dispatch"
-        if scenario == "queued_cycle" and item["code"] == "CAPTURE_NO_CONTEXT":
-            assert "NATIVE_FOCUS_IN" in names[names.index("CAPTURE_READ") + 1:], "No focus recovery evidence"
+        if scenario == "queued_cycle":
+            assert item["code"] == "CAPTURE_READY", "Shared connection did not restore focus before Capture"
+            assert names.index("GATE_RELEASE") < names.index("NATIVE_FOCUS_OUT")
+            restored = next(index for index in range(names.index("NATIVE_FOCUS_OUT") + 1, len(names))
+                            if names[index] == "NATIVE_FOCUS_IN")
+            assert restored < names.index("CAPTURE_READ"), "Capture preceded target focus restoration"
         if scenario == "other_ic":
             assert capture["focused"] and not capture["focused_target"]
             assert item["code"] == "CAPTURE_PROGRAM_MISMATCH"
@@ -79,7 +83,7 @@ def stop(process):
             process.wait(timeout=5)
 
 
-def run(output, repetitions, shared_header=None):
+def run(output, repetitions):
     output.mkdir(parents=True, exist_ok=False)
     records = []
     rounds = []
@@ -98,19 +102,6 @@ def run(output, repetitions, shared_header=None):
         source = source.replace('#include "bridge.h"', '#include "bridge.h"\nvoid selectionNativeCaptureProbe(fcitx::InputContext *);', 1)
         source = source.replace(needle, needle + "\n    selectionNativeCaptureProbe(context);", 1)
         include_directory = ROOT / "src/fcitx-bridge"
-        if shared_header:
-            header = (ROOT / "src/fcitx-bridge/bridge.h").read_text()
-            member = "fcitx::dbus::Bus connection_;"
-            constructor = "connection_(fcitx::dbus::BusType::Session)"
-            if header.count(member) != 1 or source.count(constructor) != 1:
-                raise RuntimeError("Shared-bus experiment points changed; inspect manually")
-            (temporary / "bridge.h").write_text(header.replace(member, "fcitx::dbus::Bus &connection_;", 1))
-            source = source.replace('#include "bridge.h"', '#include "bridge.h"\n#include <fcitx/addonmanager.h>\n'
-                                    '#include "dbus_public.h"', 1)
-            source = source.replace(constructor,
-                'connection_(*instance->addonManager().addon("dbus", true)->call<fcitx::IDBusModule::bus>())', 1)
-            (temporary / "dbus_public.h").write_bytes(shared_header.read_bytes())
-            include_directory = temporary
         generated = temporary / "instrumented-bridge.cpp"
         generated.write_text(source)
         generated_fixture = temporary / "probe.cpp"
@@ -186,7 +177,7 @@ def run(output, repetitions, shared_header=None):
             frontend = dbus.Interface(client.get_object(FRONTEND, "/org/freedesktop/portal/inputmethod", introspect=False),
                                       "org.fcitx.Fcitx.InputMethod1")
             same_server_connection = client.get_name_owner(FRONTEND) == client.get_name_owner(SERVICE)
-            if same_server_connection != bool(shared_header):
+            if not same_server_connection:
                 raise RuntimeError("Unexpected server connection topology")
             context_path, _ = frontend.CreateInputContext(dbus.Array([
                 dbus.Struct(("program", "synthetic-order-editor"), signature="ss"),
@@ -284,8 +275,6 @@ def run(output, repetitions, shared_header=None):
                         "desktop_input": False, "commits_sent": 0, "repetitions": repetitions,
                         "source_sha256": hashlib.sha256((ROOT / "src/fcitx-bridge/bridge.cpp").read_bytes()).hexdigest(),
                         "server_connections_shared": same_server_connection, "summary": summary}
-            if shared_header:
-                manifest["module_header_sha256"] = hashlib.sha256(shared_header.read_bytes()).hexdigest()
             (output / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n")
             complete = True
             print(json.dumps(summary, indent=2))
@@ -308,9 +297,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Private Fcitx native focus-order experiment; no desktop input or commit")
     parser.add_argument("--output", required=True, type=Path)
     parser.add_argument("--repetitions", type=int, default=100)
-    parser.add_argument("--shared-bus-header", type=Path,
-                        help="Test-only shared module bus variant, using a separately verified official dbus_public.h")
     arguments = parser.parse_args()
     if not 1 <= arguments.repetitions <= 1000:
         parser.error("repetitions must be between 1 and 1000")
-    run(arguments.output.resolve(), arguments.repetitions, arguments.shared_bus_header)
+    run(arguments.output.resolve(), arguments.repetitions)

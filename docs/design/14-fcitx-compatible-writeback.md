@@ -1,5 +1,15 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 共享DBus模块连接最小生产接入
+
+用户确认继续原生A/B后的下一步。本轮factory从硬依赖`dbus`模块取得借用Bus，通过已安装Fcitx公开`callWithSignature<fcitx::dbus::Bus *()>("DBusModule::bus")`调用；名称与签名已对照官方5.1.12模块头，与`call<IDBusModule::bus>()`最终展开相同，不复制模块头或引入当前镜像不可达的modules-dev依赖。构建仍用Fcitx5Core>=5.1.12；运行显式依赖fcitx5-modules>=5.1.12。缺模块/空或不可用Bus即不加载，不回退独立连接。
+
+Bridge构造注入`Bus&`，不创建、attach/detach、关闭或释放Fcitx名称；仅注册本接口并用原Queue申请本服务名。析构先停止定时器、撤销对象槽，再释放本对象成功申请（包括排队）的名称；后续初始化异常同样回滚。硬依赖确保dbus在Bridge后析构。Bridge重建可能保留相同unique owner，但旧租约表已销毁，随机token不迁移；Agent仍固定原owner/caller，不改协议或重捕获。
+
+新增测试覆盖共享owner、同连接析构后控制接口继续工作/路径消失/名称释放/超过一秒定时器无悬空回调/重建后旧token无效、另一个caller不能Check/Commit/Cancel原租约、队列Bridge卸载但连接存活不能晋升，以及Check后同program另一IC或cursor改变时Commit拒绝。生产Capture/Check/Commit/Cancel守卫不变，不使用last-used或追加sleep。历史A/B报告与证据保持原基线，不再要求历史源码散列等于当前源码；当前探针验证已接入的共享实现，历史A/B重现需checkout其提交。
+
+构建、安装与宿主验收结果单独见[共享接入验证](../research/fcitx-shared-bus-integration-validation-20261103.md)；不能因本段实现描述推断已安装、真实WPS根因全部解释或中文撤销已修复。
+
 ## 2026-11-03 原生顺序最小A/B（仅测试）
 
 私有真实Fcitx前端已证实：独立Bridge Bus可在已路由的Out/In之间执行Capture；临时复用`IDBusModule::bus()`后同刺激顺序为Out→In→Capture。每变体2001次，成功/拒绝与实际读取一致，明确失焦、另一program或销毁不授权；无提交、无生产修改。这里只通过机制验证，不能宣称真实WPS根因已全部解释或共享迁移已交付。后续候选需明确dbus开发依赖、借用Bus与槽生命周期，原Queue/caller/unique owner/原IC/选区/敏感守卫及一次提交保持；先回归再安装宿主验证。见[完整证据](../research/fcitx-native-focus-order-validation-20261103.md)。历史安装后方法头证据仍不等于当时原生顺序。

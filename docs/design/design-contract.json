@@ -1,5 +1,19 @@
 {
   "schema_version": 1,
+  "fcitx_shared_bus_integration": {
+    "dependency": "dbus",
+    "exported_call": "DBusModule::bus",
+    "public_signature": "fcitx::dbus::Bus *()",
+    "connection_ownership": "borrowed",
+    "attach_or_close_shared_connection": false,
+    "request_name": "Queue",
+    "release_own_name_on_teardown": true,
+    "fallback_independent_bus": false,
+    "capture_or_commit_retry": false,
+    "guards_relaxed": false,
+    "real_WPS_historical_cause_proven": false,
+    "native_undo_fixed": false
+  },
   "fcitx_native_focus_experiment": {
     "evidence": "../research/fcitx-native-focus-order-validation-20261103.md",
     "scope": "private_bus_real_frontend_synthetic_IC",

@@ -1,0 +1,12 @@
+{"round": 1, "capture_code": "CAPTURE_READY", "request_id": 1, "capture_elapsed_ms": 2, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 2, "capture_code": "CAPTURE_READY", "request_id": 2, "capture_elapsed_ms": 1, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 3, "capture_code": "CAPTURE_READY", "request_id": 3, "capture_elapsed_ms": 4, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 4, "capture_code": "CAPTURE_READY", "request_id": 4, "capture_elapsed_ms": 1, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 5, "capture_code": "CAPTURE_READY", "request_id": 5, "capture_elapsed_ms": 3, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 6, "group": "first_ten", "capture_code": null, "outcome": "PRIMARY_REVISION_UNCHANGED_CAPTURE_TIMEOUT", "entry_visible": false, "no_submission": true}
+{"round": 7, "capture_code": "CAPTURE_READY", "request_id": 6, "capture_elapsed_ms": 2, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 8, "capture_code": "CAPTURE_READY", "request_id": 7, "capture_elapsed_ms": 4, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 9, "group": "first_ten", "capture_code": null, "outcome": "PRIMARY_REVISION_UNCHANGED_CAPTURE_TIMEOUT", "entry_visible": false, "no_submission": true}
+{"round": 10, "capture_code": "CAPTURE_READY", "request_id": 8, "capture_elapsed_ms": 3, "entry_visible": true, "outcome": "COMMIT_SENT", "group": "first_ten", "visible_replacement": true}
+{"round": 11, "group": "additional_cancel_preparation", "capture_code": null, "outcome": "PRIMARY_REVISION_UNCHANGED_CAPTURE_TIMEOUT", "confirmation_reached": false, "no_submission": true}
+{"round": 12, "group": "additional_cancel_preparation", "capture_code": null, "outcome": "PRIMARY_REVISION_UNCHANGED_CAPTURE_TIMEOUT", "confirmation_reached": false, "no_submission": true}

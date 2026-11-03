@@ -1,0 +1,8 @@
+PASS rejected unsupported claim: system_install_completed
+PASS rejected unsupported claim: actual_session_bus
+PASS rejected unsupported claim: native_Chinese_undo_fixed
+PASS rejected unsupported claim: WPS_first_ten.visible_replacements
+PASS Debug CTest 12/12; final fresh run 12.30s
+PASS package-build CTest 12/12 after explicit rebuild; 11.15s
+PASS exact dpkg-buildpackage -us -uc -j8 exited 0; subsequent -nc -F after explicit rebuild exited 0
+PASS design checks 64/64; four overclaim mutations rejected and restored

@@ -1,6 +1,8 @@
 # AI 划词：整体架构与详细设计
 
-2026-11-03最小机制验证：[原生焦点顺序A/B](../research/fcitx-native-focus-order-validation-20261103.md)。临时共享Bus变体改善合成IC时序，不是生产迁移或真实WPS修复；各2001次Capture无Commit，下一步先补共享连接生命周期与守卫回归。
+2026-11-03当前接入：[共享连接生命周期设计](14-fcitx-compatible-writeback.md)/[验证报告](../research/fcitx-shared-bus-integration-validation-20261103.md)。用户批准将私有A/B方案最小接入生产，保留协议/守卫，运行验收不能从实现描述推断。
+
+2026-11-03前序最小机制验证：[原生焦点顺序A/B](../research/fcitx-native-focus-order-validation-20261103.md)。临时共享Bus变体改善合成IC时序，当时不是生产迁移或真实WPS修复；各2001次Capture无Commit。当时计划的共享连接生命周期/守卫回归及接入现已实现，最新安装门禁见首段。
 
 2026-11-03最新：[诊断包实际安装及焦点对照](../research/fcitx-diagnostics-installed-validation-20261103.md)。固定10次7次替换、2次Capture无IC、1次提交焦点超时；后续验证原生事件分发顺序，不凭线上方法头放宽守卫或自动重试。
 

@@ -28,14 +28,15 @@ private:
 };
 class Fixture final : public fcitx::dbus::ObjectVTable<Fixture> {
 public:
-    explicit Fixture(fcitx::Instance &instance)
+    Fixture(fcitx::Instance &instance, fcitx::dbus::Bus &connection)
         : instance_(instance), context_(instance.inputContextManager()), other_(instance.inputContextManager()),
-          connection_(fcitx::dbus::BusType::Session)
+          connection_(connection)
     {
         connection_.attachEventLoop(&instance.eventLoop());
         connection_.addObjectVTable("/fixture", "org.deepin.AISelection.BridgeFixture", *this);
         connection_.requestName("org.deepin.AISelection.BridgeFixture", fcitx::dbus::RequestNameFlag::None);
         reset();
+        startBridge();
     }
     ~Fixture() { releaseSlot(); }
     void reset()
@@ -67,11 +68,15 @@ public:
     uint32_t count() { return context_.commits; }
     void quit() { instance_.eventLoop().exit(); }
     void dropReply() { context_.dropReply = true; }
+    void moveCursor() { context_.surroundingText().setCursor(0, 7); }
+    void stopBridge() { bridge_.reset(); }
+    void startBridge() { if (!bridge_) bridge_ = std::make_unique<Selection::FcitxBridge>(&instance_, connection_); }
 private:
     fcitx::Instance &instance_;
     SyntheticContext context_;
     SyntheticContext other_;
-    fcitx::dbus::Bus connection_;
+    fcitx::dbus::Bus &connection_;
+    std::unique_ptr<Selection::FcitxBridge> bridge_;
     FCITX_OBJECT_VTABLE_METHOD(reset, "Reset", "", "");
     FCITX_OBJECT_VTABLE_METHOD(change, "Change", "sb", "");
     FCITX_OBJECT_VTABLE_METHOD(focus, "Focus", "b", "");
@@ -81,13 +86,17 @@ private:
     FCITX_OBJECT_VTABLE_METHOD(count, "Count", "", "u");
     FCITX_OBJECT_VTABLE_METHOD(quit, "Quit", "", "");
     FCITX_OBJECT_VTABLE_METHOD(dropReply, "DropReply", "", "");
+    FCITX_OBJECT_VTABLE_METHOD(moveCursor, "MoveCursor", "", "");
+    FCITX_OBJECT_VTABLE_METHOD(stopBridge, "StopBridge", "", "");
+    FCITX_OBJECT_VTABLE_METHOD(startBridge, "StartBridge", "", "");
 };
 int main(int argc, char **argv)
 {
     fcitx::Instance instance(argc, argv);
     instance.initialize();
-    Selection::FcitxBridge bridge(&instance);
-    Fixture fixture(instance);
+    fcitx::dbus::Bus connection(fcitx::dbus::BusType::Session);
+    connection.attachEventLoop(&instance.eventLoop());
+    Fixture fixture(instance, connection);
     std::cout << "READY" << std::endl;
     instance.eventLoop().exec();
 }

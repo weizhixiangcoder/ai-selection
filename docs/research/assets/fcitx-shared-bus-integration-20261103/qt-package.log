@@ -1,0 +1,8 @@
+********* Start testing of FcitxHostTests *********
+Config: Using QtTest library 6.8.2, Qt 6.8.2 (x86_64-little_endian-lp64 shared (dynamic) release build; by GCC 14.2.0), scaleos 1.0
+PASS   : FcitxHostTests::initTestCase()
+QWARN  : FcitxHostTests::actualFcitxQtCommit() The value of atom:_NET_KDE_COMPOSITE_TOGGLING is 0 !
+PASS   : FcitxHostTests::actualFcitxQtCommit()
+PASS   : FcitxHostTests::cleanupTestCase()
+Totals: 3 passed, 0 failed, 0 skipped, 0 blacklisted, 2609ms
+********* Finished testing of FcitxHostTests *********

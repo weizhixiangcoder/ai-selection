@@ -89,6 +89,37 @@ private slots:
         QTest::qWait(100);
         QVERIFY(owner().isEmpty());
     }
+    void queuedBridgeDestructionLeavesConnectionAliveWithoutPromotion()
+    {
+        start(original_);
+        const auto originalOwner = owner();
+        QVERIFY(!originalOwner.isEmpty());
+        start(replacement_);
+        QCOMPARE(owner(), originalOwner);
+        auto *bus = QDBusConnection::sessionBus().interface();
+        const QDBusReply<QStringList> names = bus->registeredServiceNames();
+        QVERIFY(names.isValid());
+        QString queuedOwner;
+        for (const auto &name : names.value()) {
+            if (!name.startsWith(':')) continue;
+            const QDBusReply<uint> pid = bus->servicePid(name);
+            if (pid.isValid() && qint64(pid.value()) == replacement_.processId()) queuedOwner = name;
+        }
+        QVERIFY(!queuedOwner.isEmpty());
+        auto stop = QDBusMessage::createMethodCall(queuedOwner, "/fixture",
+            "org.deepin.AISelection.BridgeFixture", "StopBridge");
+        QVERIFY(QDBusConnection::sessionBus().call(stop, QDBus::Block, 1000).type() != QDBusMessage::ErrorMessage);
+        original_.terminate();
+        QVERIFY(original_.waitForFinished());
+        QTRY_VERIFY(owner().isEmpty());
+        QTest::qWait(1100);
+        QVERIFY(owner().isEmpty());
+        const auto countMessage = QDBusMessage::createMethodCall(queuedOwner, "/fixture",
+            "org.deepin.AISelection.BridgeFixture", "Count");
+        const QDBusReply<uint> count = QDBusConnection::sessionBus().call(countMessage, QDBus::Block, 1000);
+        QVERIFY(count.isValid());
+        QCOMPARE(count.value(), 0u);
+    }
     void cleanup()
     {
         for (auto *process : {&replacement_, &original_}) {
@@ -218,6 +249,61 @@ private slots:
         QDBusConnection::disconnectFromBus("other-writer");
         QCOMPARE(bridge("Commit", {token, QString(128 * 1024 + 1, 'a')}), "OUTPUT_INVALID");
         QCOMPARE(bridge("Commit", {token, "output"}), "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void sharedConnectionPreservesCallerAndCancellation()
+    {
+        const auto token = bridge("Capture", {Original, "synthetic-editor"});
+        QVERIFY(QRegularExpression("^[0-9a-f]{32}$").match(token).hasMatch());
+        auto other = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "shared-other-writer");
+        QCOMPARE(bridge("Check", {token}, other), "LEASE_INVALID");
+        auto cancel = QDBusMessage::createMethodCall("org.deepin.AISelection.FcitxBridge1",
+            "/org/deepin/AISelection/FcitxBridge1", "org.deepin.AISelection.FcitxBridge1", "Cancel");
+        cancel << token;
+        QVERIFY(other.call(cancel, QDBus::Block, 1000).type() != QDBusMessage::ErrorMessage);
+        QCOMPARE(bridge("Check", {token}), "READY");
+        QCOMPARE(bridge("Commit", {token, "must-not-commit"}, other), "LEASE_INVALID");
+        QDBusConnection::disconnectFromBus("shared-other-writer");
+        QVERIFY(QDBusConnection::sessionBus().call(cancel, QDBus::Block, 1000).type() != QDBusMessage::ErrorMessage);
+        QCOMPARE(bridge("Check", {token}), "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void bridgeDestructionPreservesBorrowedConnection()
+    {
+        auto *bus = QDBusConnection::sessionBus().interface();
+        const QDBusReply<QString> bridgeOwner = bus->serviceOwner("org.deepin.AISelection.FcitxBridge1");
+        const QDBusReply<QString> fixtureOwner = bus->serviceOwner("org.deepin.AISelection.BridgeFixture");
+        QVERIFY(bridgeOwner.isValid() && fixtureOwner.isValid());
+        QCOMPARE(bridgeOwner.value(), fixtureOwner.value());
+        const auto token = bridge("Capture", {Original, "synthetic-editor"});
+        control("StopBridge");
+        const QDBusReply<bool> registered = bus->isServiceRegistered("org.deepin.AISelection.FcitxBridge1");
+        QVERIFY(registered.isValid() && !registered.value());
+        auto absent = QDBusMessage::createMethodCall(fixtureOwner.value(), "/org/deepin/AISelection/FcitxBridge1",
+            "org.deepin.AISelection.FcitxBridge1", "Check");
+        absent << token;
+        QCOMPARE(QDBusConnection::sessionBus().call(absent, QDBus::Block, 1000).type(), QDBusMessage::ErrorMessage);
+        QTest::qWait(1100);
+        QCOMPARE(control("Count").toUInt(), 0u);
+        const QDBusReply<QString> stillOwner = bus->serviceOwner("org.deepin.AISelection.BridgeFixture");
+        QVERIFY(stillOwner.isValid());
+        QCOMPARE(stillOwner.value(), fixtureOwner.value());
+        control("StartBridge");
+        QCOMPARE(bridge("Check", {token}), "LEASE_INVALID");
+        QCOMPARE(bridge("Check", {bridge("Capture", {Original, "synthetic-editor"})}), "READY");
+    }
+    void readyCheckDoesNotAuthorizeChangedContextOrCursor()
+    {
+        const auto token = bridge("Capture", {Original, "synthetic-editor"});
+        QCOMPARE(bridge("Check", {token}), "READY");
+        control("Focus", {false});
+        QCOMPARE(bridge("Commit", {token, "must-not-commit"}), "TARGET_NOT_FOCUSED");
+        QCOMPARE(control("Count").toUInt(), 0u);
+        control("Reset");
+        const auto next = bridge("Capture", {Original, "synthetic-editor"});
+        QCOMPARE(bridge("Check", {next}), "READY");
+        control("MoveCursor");
+        QCOMPARE(bridge("Commit", {next, "must-not-commit"}), "SELECTION_CHANGED");
         QCOMPARE(control("Count").toUInt(), 0u);
     }
     void unverifiedSurroundingAndCancellation()

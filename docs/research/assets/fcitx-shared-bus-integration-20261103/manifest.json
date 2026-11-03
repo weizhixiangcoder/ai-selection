@@ -1,0 +1,42 @@
+{
+  "date": "2026-11-03",
+  "code_baseline": "c03031f",
+  "production_shared_bus_integrated": true,
+  "guards_relaxed": false,
+  "automatic_retry_added": false,
+  "actual_session_bus": false,
+  "synthetic_session_lock": true,
+  "private_display": true,
+  "fake_model": true,
+  "package_payload_mapped": true,
+  "bridge_and_frontend_same_owner": true,
+  "system_install_completed": false,
+  "polkit_attempt_exit": 124,
+  "user_Fcitx_restarted": false,
+  "user_background_preserved": true,
+  "WPS_first_ten": {
+    "attempts": 10,
+    "capture_ready": 8,
+    "commit_sent": 8,
+    "visible_replacements": 8,
+    "pre_capture_primary_timeout": 2,
+    "capture_no_context": 0
+  },
+  "additional_cancel_preparation": {
+    "attempts": 2,
+    "confirmation_reached": 0,
+    "primary_timeout": 2
+  },
+  "native_rounds": 2001,
+  "native_Chinese_undo_fixed": false,
+  "full_main_display_acceptance": false,
+  "synthetic_DOCX_not_saved_unchanged": true,
+  "package_sha256": "3afb41900ad6c18f5654314b855ce4ce6327b81ad17292c5cf79a5d6370c2b3e",
+  "package_bridge_sha256": "c38b7e5bc90cee8eb7fee59c9ff6c2820d6e3ecc68e892192157da104ef887cb",
+  "final_package_sha256": "569cba55b052b94d0a89ca1453065f530fd9801fcbd6d47bd5c9aff29ef69683",
+  "final_package_bridge_sha256": "261a2be15df7b49a8dbd33116b0e2f1fbfd1c330395500e949cd4e476eb11ac0",
+  "final_GUI_Agent_identical_to_WPS_payload": true,
+  "final_bridge_text_identical_to_WPS_payload": true,
+  "final_bridge_full_file_identical_to_WPS_payload": false,
+  "final_package_actual_Qt_and_private_restart_passed": true
+}
