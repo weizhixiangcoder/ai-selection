@@ -1,4 +1,14 @@
 parent_jira_key: null
+resume_checkpoint:
+  date: 2026-11-03
+  stage: native_WPS_focus_analysis_environment_prepared_not_sampled
+  status: in_progress
+  production_code_changed: false
+  user_background_Agent_Fcitx: 2901_3088_3194_preserved
+  private_test_environment_stopped_for_context_compaction: true
+  numbered_native_WPS_samples: 0
+  next_action: collect_fixed_normal_and_test_UI_suppressed_native_focus_samples_before_proposing_fix
+  evidence: docs/research/wps-native-focus-checkpoint-20261103.md
 mode: test
 current_role: Coordinator
 completed_stage: installed_shared_bus_actual_session_WPS_validation

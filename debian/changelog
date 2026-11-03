@@ -1,5 +1,9 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Record the native WPS focus investigation checkpoint and UOS timing
+    comparison; isolate and stop test setup without claiming sampled results
+    or changing production capture behavior.
+
   * Verify the shared-bus package after user installation and Fcitx restart:
     installed payload hashes and live owner match; actual-session WPS has
     nine visible replacements in ten selections with one no-context refusal.
