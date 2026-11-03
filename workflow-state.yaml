@@ -1,9 +1,33 @@
 parent_jira_key: null
 mode: test
 current_role: Tester
-completed_stage: installed_capture_diagnostics_live_WPS_validated_no_context_and_focus_gap_identified
+completed_stage: private_native_focus_order_and_test_only_shared_bus_AB_validated
 status: complete
 latest_task:
+  date: 2026-11-03
+  scope: private_real_Fcitx_frontend_synthetic_IC_native_order_and_shared_bus_AB
+  production_code_changed: false
+  installed_payload_changed: false
+  variants: independent_Bus_and_test_only_IDBusModule_shared_Bus
+  captures_per_variant: 2001
+  repetitions_per_scenario_per_client_topology: 100
+  gated_cycle_independent: same_client_100_no_context_separate_clients_100_no_context
+  gated_cycle_shared: same_client_100_ready_separate_clients_100_ready
+  ungated_cycle_independent: same_client_76_no_context_24_ready_separate_clients_55_no_context_45_ready
+  ungated_cycle_shared: same_client_100_ready_separate_clients_100_ready
+  negative_controls: settled_out_in_then_out_explicit_gap_other_program_destroy_rejected_in_both_variants
+  native_event_and_capture_read_observed: true
+  real_WPS_historical_cause_proven: false
+  commits_sent: 0
+  automatic_retry_or_guard_relaxation: false
+  shared_production_migration_implemented: false
+  native_Chinese_undo_fixed: false
+  enabled_ctest: 12_of_12
+  design_checks: 62_of_62_plus_5_overclaim_negative_mutations
+  independent_review: no_blockers_raw_AB_counts_native_sequences_and_unchanged_production_verified
+  remaining_nonblocking_evidence_gaps: exact_cycle_and_all_groups_validator_strength_and_full_generated_payload_build_identity
+  evidence: docs/research/fcitx-native-focus-order-validation-20261103.md
+previous_installed_capture_diagnostics_task:
   date: 2026-11-03
   scope: installed_diagnostic_package_after_user_system_restart_actual_session_WPS_and_focus_controls
   production_code_changed: false
@@ -433,11 +457,11 @@ verification:
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
 date: 2026-11-03
-next_role: Investigator_private_Fcitx_native_focus_event_order_before_any_bus_or_Capture_wait_change
+next_role: Implementer_minimal_shared_bus_lifecycle_guard_regressions_then_WPS_install_validation
 current_scope:
-  target: installed_capture_diagnostics_validation_then_native_event_order_minimal_reproducer
+  target: test_only_shared_bus_AB_complete_before_production_lifecycle_and_owner_guard_slice
   production_changes_allowed_before_review: no_guard_relaxation_or_automatic_capture_commit_retry
-  evidence: docs/research/fcitx-diagnostics-installed-validation-20261103.md
+  evidence: docs/research/fcitx-native-focus-order-validation-20261103.md
 previous_settings_scope:
   target: approved_prototype_settings_window_native_Qt_DTK
   production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
@@ -463,6 +487,9 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/fcitx-native-focus-order-validation-20261103.md
+  - docs/research/assets/fcitx-native-focus-order-20261103/independent/manifest.json
+  - docs/research/assets/fcitx-native-focus-order-20261103/shared/manifest.json
   - docs/research/fcitx-diagnostics-installed-validation-20261103.md
   - docs/research/assets/fcitx-diagnostics-installed-20261103/manifest.json
   - docs/research/fcitx-capture-diagnostics-validation-20261103.md
@@ -529,6 +556,7 @@ decisions:
   - Design D18, ADR-029, T34/T35 and the contract record the implementation and remaining limits.
   - The system deb was installed through authenticated Polkit; no user application or Fcitx restart was performed.
 open_questions:
+  - Private native focus-order/shared-bus AB passed but is not real WPS causal proof. Next candidate must validate shared Bus slot lifetime, queued owner handover, caller and original-IC guards before production migration and installed WPS rerun; no extra Capture or last-used IC.
   - New diagnostics are installed and loaded in user Fcitx3344 after system reboot. Fresh fixed WPS batch has 2 Capture NO_CONTEXT and 1 original-IC focus timeout among 10 attempts; candidate shared-bus/event-driven coordination requires private native-focus-order evidence before production changes. Historical previous failures remain unclassified.
   - Historical pre-install diagnostics blocker is resolved by user system restart and current payload mapping; do not request reinstalling the same package. Earlier two unavailable attempts remain unexplained because they had no reason-code telemetry.
   - Capture diagnostics nonblocking coverage gaps: owner-query timeout injection, strict wall-clock timeout bound and owner-handover Check/Commit; late lost replies retain the existing lease TTL.

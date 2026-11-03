@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Add an isolated native Fcitx focus-order probe and test-only shared-bus
+    comparison: 2001 captures per variant reproduce inter-connection focus
+    gaps and remove them in the shared variant while explicit denials remain.
+    Preserve production binaries, guards and separate WPS/undo acceptance gaps.
+
   * Verify the installed Capture diagnostics after a system restart with the
     live Bridge and isolated WPS product UI: seven visible replacements in
     ten fresh selections, two no-context rejections and one original-context

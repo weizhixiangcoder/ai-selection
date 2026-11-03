@@ -1,5 +1,9 @@
 # 06 实现状态与 AI 接手指南
 
+## 私有原生焦点顺序A/B最小验证（2026-11-03，最新）
+
+新增测试专用addon与运行脚本，真实Fcitx5/DBus前端合成IC、临时插桩Capture实际读取点。独立Bus和共享模块Bus各2001次Capture；已聚焦后排队Out→In→Capture，两种客户端拓扑独立Bus均100/100落入空窗，共享均100/100 READY；无Gate异步循环独立同客户端76/100、分客户端55/100无IC，共享均0/100无IC。稳定失焦/另一program/销毁负例仍拒绝，无Commit。**只证实私有机制和临时A/B改善，未证实真实WPS历史根因，未迁移生产或修复提交焦点超时/中文撤销。** 下一步为共享连接生命周期/owner/caller/原IC专项回归后最小生产接入，再安装验证；不加重捕获、历史IC或固定延时。证据及复现见[原生顺序验证](../research/fcitx-native-focus-order-validation-20261103.md)。
+
 ## 诊断包安装并系统重启后的WPS定位（2026-11-03，最新）
 
 新诊断载荷已安装并映射，用户Fcitx3344/Bridge同owner，主显示自动启动后台3153保留。隔离显示/真实会话总线/安装GUI与Agent/假模型固定10次新选区：10次入口、7次正文替换、2次`CAPTURE_NO_CONTEXT`、1次提交前`ORIGINAL_IC_WAIT`超时；额外中文可写但单步撤销失败。另20次仅划选全部READY，10次UI默认No对照7READY/3NO_CONTEXT，再10次X焦点观察9READY/1NO_CONTEXT，分母分开。全会话52次owner成功、46READY/6NO_CONTEXT、8次发送可见正文/1超时；未改生产代码或守卫。焦点方法头与X焦点支持输入上下文瞬时空窗，但至少一个失败样本X焦点仍在WPS且线上FocusIn早于Capture，不能断言入口抢焦点或独立总线顺序已证实。下一步先验证原生Fcitx生命周期/分发顺序，不自动重捕获或取last-used IC；见[本轮证据及最小验证门槛](../research/fcitx-diagnostics-installed-validation-20261103.md)。以下诊断“待安装”为历史。

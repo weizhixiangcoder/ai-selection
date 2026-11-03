@@ -726,6 +726,53 @@ check(
     "bounded capture-stage diagnostics preserve timeout, protocol compatibility, original guards and historical failure boundaries",
 )
 
+native_experiment = contract["fcitx_native_focus_experiment"]
+native_evidence = ROOT.parent / "research/assets/fcitx-native-focus-order-20261103"
+native_ok = True
+for variant, shared in (("independent", False), ("shared", True)):
+    manifest = json.loads((native_evidence / variant / "manifest.json").read_text())
+    rounds = [json.loads(line) for line in (native_evidence / variant / "rounds.jsonl").read_text().splitlines()]
+    events = [json.loads(line) for line in (native_evidence / variant / "native-events.jsonl").read_text().splitlines()]
+    event_keys = {"event", "round", "sequence", "monotonic_us", "focused", "target_known", "focused_target",
+                  "same_as_event", "same_as_latest_in"}
+    event_names = {"READY", "BEGIN", "BARRIER", "GATE_ENTER", "GATE_RELEASE", "CAPTURE_READ",
+                   "NATIVE_CREATE", "NATIVE_DESTROY", "NATIVE_FOCUS_IN", "NATIVE_FOCUS_OUT"}
+    grouped = {}
+    for index, event in enumerate(events):
+        grouped.setdefault(event["round"], []).append(event)
+        native_ok &= (set(event) == event_keys and event["event"] in event_names
+                      and event["sequence"] == index + 1
+                      and (not index or event["monotonic_us"] >= events[index - 1]["monotonic_us"]))
+    native_ok &= (manifest["completed"] and manifest["private_bus"] and not manifest["production_changed"]
+                  and not manifest["desktop_input"] and manifest["commits_sent"] == 0
+                  and manifest["server_connections_shared"] is shared and manifest["repetitions"] == 100
+                  and len(rounds) == 2001 and {row["round"] for row in rounds} == set(range(1, 2002))
+                  and manifest["source_sha256"] == hashlib.sha256((PROJECT_ROOT / "src/fcitx-bridge/bridge.cpp").read_bytes()).hexdigest())
+    for row in rounds:
+        captures = [event for event in grouped[row["round"]] if event["event"] == "CAPTURE_READ"]
+        native_ok &= len(captures) == 1
+        if len(captures) != 1:
+            continue
+        capture = captures[0]
+        expected = "CAPTURE_NO_CONTEXT" if not capture["focused"] else (
+            "CAPTURE_READY" if capture["focused_target"] else "CAPTURE_PROGRAM_MISMATCH")
+        native_ok &= row["code"] == expected
+    for topology in ("same_client", "separate_clients"):
+        cycle = [row for row in rounds if row["client_topology"] == topology and row["scenario"] == "queued_cycle"]
+        native_ok &= len(cycle) == 100 and all(row["code"] == (
+            "CAPTURE_READY" if shared else "CAPTURE_NO_CONTEXT") for row in cycle)
+        native_ok &= shared or all(row["in_after_capture"] and row["out_before_capture"] for row in cycle)
+check(
+    "native_fcitx_focus_AB_is_test_only_with_read_point_evidence",
+    native_ok and native_experiment["scope"] == "private_bus_real_frontend_synthetic_IC"
+    and native_experiment["captures_per_variant"] == 2001
+    and native_experiment["repetitions_per_scenario"] == 100 and native_experiment["shared_bus_test_only"]
+    and all(native_experiment[field] is False for field in (
+        "production_changed", "real_WPS_cause_proven", "automatic_retry", "guards_relaxed", "native_undo_fixed"))
+    and (ROOT / native_experiment["evidence"]).exists(),
+    "private real-frontend native read evidence and shared-bus comparison do not imply production or real-WPS/undo fixes",
+)
+
 installed_diagnostics_path = ROOT.parent / "research/assets/fcitx-diagnostics-installed-20261103"
 installed_diagnostics = json.loads((installed_diagnostics_path / "manifest.json").read_text())
 installed_diagnostics_rounds = [json.loads(line) for line in (installed_diagnostics_path / "rounds.jsonl").read_text().splitlines()]

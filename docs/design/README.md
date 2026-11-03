@@ -1,5 +1,7 @@
 # AI 划词：整体架构与详细设计
 
+2026-11-03最小机制验证：[原生焦点顺序A/B](../research/fcitx-native-focus-order-validation-20261103.md)。临时共享Bus变体改善合成IC时序，不是生产迁移或真实WPS修复；各2001次Capture无Commit，下一步先补共享连接生命周期与守卫回归。
+
 2026-11-03最新：[诊断包实际安装及焦点对照](../research/fcitx-diagnostics-installed-validation-20261103.md)。固定10次7次替换、2次Capture无IC、1次提交焦点超时；后续验证原生事件分发顺序，不凭线上方法头放宽守卫或自动重试。
 
 2026-11-03诊断增量：[Capture阶段诊断](../research/fcitx-capture-diagnostics-validation-20261103.md)/[14章](14-fcitx-compatible-writeback.md)。固定拒绝码、阶段耗时和本地ID，不增加Capture/重试，不改写回守卫；尚未解释历史两次WPS能力失败。

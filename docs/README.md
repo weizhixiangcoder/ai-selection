@@ -1,5 +1,7 @@
 # AI 划词项目文档
 
+最新最小机制验证：[原生焦点顺序A/B](research/fcitx-native-focus-order-validation-20261103.md)。私有Fcitx真实前端、每变体2001次Capture；共享Bus临时变体消除本轮排队/异步焦点循环空窗，显式失焦/其他program/销毁仍拒绝。生产未改，WPS历史原因与中文撤销未认证。
+
 最新实际安装复核：[Capture诊断包重启后WPS定位](research/fcitx-diagnostics-installed-validation-20261103.md)。新插件已加载，固定10次7次正文替换、2次Capture无IC、1次提交前原IC超时；未随意改捕获策略或声称稳定性已修复。前序待安装为历史。
 
 最新源码增量：[Capture分阶段诊断](research/fcitx-capture-diagnostics-validation-20261103.md)。区分owner缺席/通信失败/Bridge固定拒绝原因，日志无正文；未把诊断交付称为WPS偶发失败或中文撤销已修复，安装版采样另记。

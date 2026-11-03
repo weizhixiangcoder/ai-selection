@@ -1,5 +1,17 @@
 {
   "schema_version": 1,
+  "fcitx_native_focus_experiment": {
+    "evidence": "../research/fcitx-native-focus-order-validation-20261103.md",
+    "scope": "private_bus_real_frontend_synthetic_IC",
+    "repetitions_per_scenario": 100,
+    "captures_per_variant": 2001,
+    "shared_bus_test_only": true,
+    "production_changed": false,
+    "real_WPS_cause_proven": false,
+    "automatic_retry": false,
+    "guards_relaxed": false,
+    "native_undo_fixed": false
+  },
   "wps_writer_primary": {
     "status": "installed_synthetic_docx_and_fake_model_passed_not_certified",
     "design_document": "18-wps-writer-primary-integration.md",

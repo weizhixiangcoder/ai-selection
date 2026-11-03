@@ -1,5 +1,9 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 原生顺序最小A/B（仅测试）
+
+私有真实Fcitx前端已证实：独立Bridge Bus可在已路由的Out/In之间执行Capture；临时复用`IDBusModule::bus()`后同刺激顺序为Out→In→Capture。每变体2001次，成功/拒绝与实际读取一致，明确失焦、另一program或销毁不授权；无提交、无生产修改。这里只通过机制验证，不能宣称真实WPS根因已全部解释或共享迁移已交付。后续候选需明确dbus开发依赖、借用Bus与槽生命周期，原Queue/caller/unique owner/原IC/选区/敏感守卫及一次提交保持；先回归再安装宿主验证。见[完整证据](../research/fcitx-native-focus-order-validation-20261103.md)。历史安装后方法头证据仍不等于当时原生顺序。
+
 ## 2026-11-03 新诊断安装后定位（最新）
 
 用户系统重启后新插件已加载。实际会话/隔离WPS固定10次：7次正文替换、2次`CAPTURE_NO_CONTEXT`且不提交、1次`ORIGINAL_IC_WAIT`超时；额外中文可见但单步撤销仍失败。只读焦点对照支持Capture执行时暂无焦点IC，不能证明AI入口抢焦点；方法到达顺序不等于Fcitx独立Bus间应用顺序。共享DBus模块或单次事件驱动等待仅为待验证候选，不属于本轮实现，也不授权重捕获/使用历史IC。计数、日志隐私与下一最小验证见[安装后记录](../research/fcitx-diagnostics-installed-validation-20261103.md)，当前捕获/目标/提交守卫保持。
