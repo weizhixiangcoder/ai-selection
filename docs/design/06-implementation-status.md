@@ -1,5 +1,13 @@
 # 06 实现状态与 AI 接手指南
 
+## IC来源进程关联验证（2026-11-03，最新）
+
+[本轮报告](../research/wps-source-link-validation-20261103.md)：原生FocusIn的公开ObjectVTable
+消息sender经总线PID与XRes正文进程匹配，两批20轮均匹配正文、不匹配host或无关进程。
+严格FocusIn批19READY/1NO_CONTEXT，接口批17/3；空IC后恢复同Begin UUID可观察，但未实现
+恢复算法/写回。两个同进程不同UUID均能匹配的反例保留，不能认证XID/DOCX语义身份。
+下一步先设计现有Capture附加来源进程校验，再评审两阶段租约；生产未改、中文撤销未修复。
+
 ## 手势前UUID连续性调查（2026-11-03，最新）
 
 [本轮报告](../research/wps-prebind-validation-20261103.md)：固定40次选择39READY、

@@ -1,5 +1,8 @@
 # AI 划词：整体架构与详细设计
 
+最新：[特定IC来源进程](../research/wps-source-link-validation-20261103.md)机制验证通过，
+不等于XID/DOCX认证或恢复算法通过；下一门禁为Capture附加来源校验设计，生产未改。
+
 最新：[提前UUID连续性调查](../research/wps-prebind-validation-20261103.md)。同UUID可观察，
 本轮未复现空Capture；生产时点/IC与文档认证仍缺失，暂不接入两阶段租约或重捕获。
 

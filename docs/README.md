@@ -1,5 +1,8 @@
 # AI 划词项目文档
 
+最新：[IC来源进程关联验证](research/wps-source-link-validation-20261103.md)。严格FocusIn
+路径可核对正文进程并观察空Capture后同UUID恢复；尚无恢复实现/写回，先设计附加来源校验。
+
 最新最小调查：[手势前UUID连续性](research/wps-prebind-validation-20261103.md)。
 新40轮39READY/1次取词超时，未复现Capture空窗；不能称预绑定修复通过，生产未改。
 

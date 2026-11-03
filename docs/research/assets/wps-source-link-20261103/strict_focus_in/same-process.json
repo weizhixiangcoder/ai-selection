@@ -1,0 +1,10 @@
+{
+  "distinct_UUIDs": true,
+  "same_program": true,
+  "same_sender_process": true,
+  "results": [
+    "PID_MATCH",
+    "PID_MATCH"
+  ],
+  "document_identity_proven": false
+}

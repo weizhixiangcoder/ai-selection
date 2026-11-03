@@ -1,0 +1,82 @@
+{
+  "date": "2026-11-03",
+  "baseline": "bf59740",
+  "version": "0.1.15",
+  "production_code_changed": false,
+  "private_bus_and_display": true,
+  "model_requests": 0,
+  "commits_sent": 0,
+  "process_ownership_observed": true,
+  "document_semantic_identity_proven": false,
+  "production_source_binding_authenticated": false,
+  "null_capture_same_UUID_observed": true,
+  "recovery_algorithm_implemented": false,
+  "production_fix_implemented": false,
+  "native_Chinese_undo_fixed": false,
+  "private_processes_stopped": true,
+  "user_services_preserved": true,
+  "synthetic_documents_unchanged": true,
+  "source_bridge_sha256": "5849cf02014eb852e0b63b46a12748c39067524a7502e0ef2a9748cee27a988f",
+  "source_agent_sha256": "f83ddc8e663203132cac5fc624a88fa9c0641d95b3ff42a86f452777144157c5",
+  "groups": {
+    "interface_only": {
+      "attempts": 20,
+      "document_PID_matches_before": 20,
+      "document_PID_matches_after": 20,
+      "host_PID_mismatches": 20,
+      "unrelated_PID_mismatches": 20,
+      "native_captures": 20,
+      "capture_ready": 17,
+      "capture_no_context": 3,
+      "null_intervals": [
+        {
+          "round": 6,
+          "out_before_us": 121,
+          "in_after_us": 1815,
+          "next_focus_same_bound": true,
+          "bound_alive_at_capture": true
+        },
+        {
+          "round": 15,
+          "out_before_us": 2715,
+          "in_after_us": 15917,
+          "next_focus_same_bound": true,
+          "bound_alive_at_capture": true
+        },
+        {
+          "round": 16,
+          "out_before_us": 9091,
+          "in_after_us": 5258,
+          "next_focus_same_bound": true,
+          "bound_alive_at_capture": true
+        }
+      ],
+      "same_process_distinct_UUIDs_both_match": true
+    },
+    "strict_focus_in": {
+      "attempts": 20,
+      "document_PID_matches_before": 20,
+      "document_PID_matches_after": 20,
+      "host_PID_mismatches": 20,
+      "unrelated_PID_mismatches": 20,
+      "native_captures": 20,
+      "capture_ready": 19,
+      "capture_no_context": 1,
+      "null_intervals": [
+        {
+          "round": 14,
+          "out_before_us": 4252,
+          "in_after_us": 13047,
+          "next_focus_same_bound": true,
+          "bound_alive_at_capture": true
+        }
+      ],
+      "same_process_distinct_UUIDs_both_match": true
+    }
+  },
+  "upstream_sources": {
+    "selection-source-dbusfrontend-5.1.12.cpp": "867cdd004ed6b2a5fac19f0259f94173cb87ddbf1edc80233d496d8c05bd5d5d",
+    "selection-source-inputcontext-5.1.12.cpp": "96a8d77663a53e9f9acda8372bf137864e6613fe371bb437ad4eeb3d19f3e555",
+    "selection-source-inputcontext-p-5.1.12.h": "9da053e38c5cbdfa75d5a1e9539c3a2ff90e21f44b334bab1af80632d4a28ac9"
+  }
+}

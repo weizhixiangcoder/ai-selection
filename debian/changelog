@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Validate an IC-to-frontend-sender-to-XRes-process observation path in two
+    independent twenty-round WPS trials, including strict FocusIn callbacks.
+    Retain null-capture/same-UUID recovery observations and same-process
+    distinct-IC counterexamples without claiming production recovery or
+    semantic document identity; document the source-check design gate.
+
   * Investigate pre-gesture IC UUID continuity without production changes:
     retain 39 ready captures and one pre-Capture selection timeout in forty
     attempts, eight interrupted samples and eight synthetic boundary probes.

@@ -728,6 +728,12 @@ check(
 )
 
 prebind_validator = ROOT.parent / "research/assets/wps-prebind-20261103/validate_evidence.py"
+source_link_validator = ROOT.parent / "research/assets/wps-source-link-20261103/validate_evidence.py"
+check(
+    "wps_IC_process_source_link_not_document_or_recovery_certification",
+    runpy.run_path(str(source_link_validator))["validate"](),
+    "two independent 20-round source-PID trials retain null-context/same-UUID observations and same-process IC ambiguity",
+)
 check(
     "wps_prebind_observation_not_recovery_certification",
     runpy.run_path(str(prebind_validator))["validate"](),

@@ -1,32 +1,52 @@
 parent_jira_key: null
 resume_checkpoint:
   date: 2026-11-03
-  stage: pregesture_UUID_observation_complete_no_null_capture_reproduced
+  stage: IC_frontend_sender_to_XRes_process_observation_passed_not_production_integration
   status: complete
   production_code_changed: false
   user_background_Agent_Fcitx: 2901_3088_3194_preserved
   private_test_environment_stopped: true
-  selection_attempts: 40
-  native_WPS_captures: 39
-  normal_ready_of_20: 19
-  paused_GUI_ready_of_20: 20
-  pre_Capture_selection_timeout_rounds: [1]
-  native_null_captures: 0
-  same_UUID_at_Begin_Capture_and_Observe: true
-  null_capture_then_same_IC_recovery_proven: false
+  interface_only: 20_attempts_17_READY_3_NO_CONTEXT
+  strict_FocusIn: 20_attempts_19_READY_1_NO_CONTEXT
+  source_document_PID_matches: 20_before_and_after_in_each_group
+  null_capture_then_same_IC_recovery_observed: true
+  recovery_algorithm_implemented: false
+  document_semantic_identity_proven: false
   capture_before_entry_sufficient_fix: false
   model_requests: 0
   commits_sent: 0
-  synthetic_boundary_observations: 8
-  interrupted_samples_not_merged: 8
-  next_action: investigate_production_gesture_to_IC_document_identity_binding_before_two_phase_lease_design
-  evidence: docs/research/wps-prebind-validation-20261103.md
+  same_process_distinct_ICs_both_PID_match: true
+  next_action: design_current_Capture_additional_original_IC_process_source_check_before_prebind_recovery
+  evidence: docs/research/wps-source-link-validation-20261103.md
 mode: test
 current_role: Coordinator
-completed_stage: pregesture_UUID_continuity_spike_not_production_binding
+completed_stage: IC_process_source_link_observation_not_production_integration
 status: complete
 next_role: Architect
 latest_task:
+  date: 2026-11-03
+  scope: native_FocusIn_public_object_sender_to_bus_PID_to_XRes_process_spike
+  interface_only: 20_attempts_17_READY_3_NO_CONTEXT
+  strict_FocusIn: 20_attempts_19_READY_1_NO_CONTEXT
+  two_groups_independent: true
+  same_UUID_after_null_capture_observed: true
+  recovery_algorithm_implemented: false
+  production_source_binding_authenticated: false
+  document_semantic_identity_proven: false
+  production_code_changed: false
+  model_requests: 0
+  commits_sent: 0
+  same_process_distinct_UUID_counterexample: two_ICs_both_match_in_each_group
+  user_services_preserved: 2901_3088_3194
+  private_processes_stopped: true
+  synthetic_documents_unchanged: true
+  design_checks: 70_of_70
+  enabled_ctest: 12_of_12_13_60_seconds
+  negative_evidence_mutations: 6_initial_plus_3_review_mutations_rejected_in_memory
+  independent_review: count_boundaries_validated_event_order_and_request_time_binding_corrected
+  production_rebuilt_or_repackaged: false
+  evidence: docs/research/wps-source-link-validation-20261103.md
+previous_pregesture_UUID_observation_task:
   date: 2026-11-03
   scope: pregesture_UUID_continuity_observation_no_production_changes
   fixed_batch: 40_attempts_39_READY_1_pre_Capture_selection_timeout

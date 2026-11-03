@@ -1,5 +1,14 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 特定IC来源进程机制（尚未接入生产）
+
+[来源验证](../research/wps-source-link-validation-20261103.md)支持公开ObjectVTableBase回调内
+读取特定UUID的frontend sender并经总线PID核对XRes document进程；不是通用owner查询接口。
+严格FocusIn 20轮均匹配正文，19READY/1空Capture后同UUID恢复；另一接口批17/3独立记录。
+来源归属缓存不是租约，PID匹配不能选IC或认证DOCX。拟先做当前Capture附加进程校验设计，
+处理sender/UUID生命周期、异步代际和来源复验，后再评审不可提交预绑定/同UUID恢复。
+不得直接吸收实验Verify同步调用或以同program重选目标；生产协议与守卫保持不变。
+
 ## 2026-11-03 提前UUID观察结果（不是生产预绑定）
 
 [新40轮调查](../research/wps-prebind-validation-20261103.md)39次Capture为同Begin UUID，
