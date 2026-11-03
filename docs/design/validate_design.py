@@ -4,6 +4,7 @@ import hashlib
 import itertools
 import json
 import re
+import runpy
 from pathlib import Path
 
 
@@ -724,6 +725,13 @@ check(
     and (PROJECT_ROOT / "tests/integration/fcitx_capture_diagnostics_tests.cpp").exists()
     and (ROOT.parent / "research/fcitx-capture-diagnostics-validation-20261103.md").exists(),
     "bounded capture-stage diagnostics preserve timeout, protocol compatibility, original guards and historical failure boundaries",
+)
+
+prebind_validator = ROOT.parent / "research/assets/wps-prebind-20261103/validate_evidence.py"
+check(
+    "wps_prebind_observation_not_recovery_certification",
+    runpy.run_path(str(prebind_validator))["validate"](),
+    "40 attempts with one pre-Capture timeout; UUID observation is not authenticated binding or null-context recovery",
 )
 
 native_wps = contract["wps_native_focus_validation"]

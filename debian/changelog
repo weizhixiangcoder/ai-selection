@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Investigate pre-gesture IC UUID continuity without production changes:
+    retain 39 ready captures and one pre-Capture selection timeout in forty
+    attempts, eight interrupted samples and eight synthetic boundary probes.
+    No null-context recovery is certified; document the source-binding gate.
+
   * Archive 40 isolated native WPS focus samples: normal UI has 18/20 ready,
     paused test UI 17/20; preserve five FocusOut/Capture-null/FocusIn gaps.
     Add evidence checks and 201 synthetic boundary captures without claiming

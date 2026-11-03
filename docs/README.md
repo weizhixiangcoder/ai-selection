@@ -1,5 +1,8 @@
 # AI 划词项目文档
 
+最新最小调查：[手势前UUID连续性](research/wps-prebind-validation-20261103.md)。
+新40轮39READY/1次取词超时，未复现Capture空窗；不能称预绑定修复通过，生产未改。
+
 最新诊断：[WPS原生焦点40轮对照](research/wps-native-focus-validation-20261103.md)。
 正常18/20、暂停GUI17/20 READY；5次原生空窗，入口未展示仍会失败，生产尚未修复。
 当前用户后台已在运行，下面“初检未发现”为历史；常驻稳定性仍未认证。

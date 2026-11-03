@@ -1,5 +1,13 @@
 # 06 实现状态与 AI 接手指南
 
+## 手势前UUID连续性调查（2026-11-03，最新）
+
+[本轮报告](../research/wps-prebind-validation-20261103.md)：固定40次选择39READY、
+1次取词超时未发Capture、0次NO_CONTEXT。40次手势前Begin及39次Capture/40次Observe
+可见同UUID连续；未复现目标空窗，不能宣布恢复方案验证通过。先行中断8次单列。
+另8种合成身份/敏感边界只观察，不是生产拒绝实现。下一门禁为生产手势时点与IC/文档
+身份关联，Control.Begin不能替代。无生产改动、无模型/写回、中文撤销仍未解决。
+
 ## WPS原生空窗40轮对照（2026-11-03，最新）
 
 [原生验证报告](../research/wps-native-focus-validation-20261103.md)：私有总线/私有Fcitx/

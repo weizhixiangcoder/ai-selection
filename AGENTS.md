@@ -9,6 +9,7 @@
 - 实验可能本地采集密码/受保护控件的PRIMARY，禁模型/写回不能消除此风险；只观察鼠标及Esc，不保证其他键盘输入使快照失效；释放后单次PRIMARY可能不是最终选区。安装版在真实WPS独立合成DOCX完成拖选/双击各20次同入口采样超过2秒及菜单点击；仅最小实验通过，不是默认采用、全宿主或完整回归认证。证据见长程记录第7节。
 - 0.1.11兼容取词使用可撤回的首次持久风险同意，不再逐选区弹窗；控件隐私未核实标记及来源/敏感守卫保持。关闭兼容清除同意，Fcitx写回确认独立保留，见docs/design/15-continuous-compatibility-capture.md。
 - 新增功能必须同时更新实现状态、设计偏差及相应用例；不要把桩或夹具结果标为真实应用兼容。
+- 最新手势前UUID观察见`docs/research/wps-prebind-validation-20261103.md`：新40次选择39READY、1次取词超时未发Capture，未复现空Capture，不能认证恢复方案。Begin不是生产Agent认证时点，原IC与document身份关联仍是门禁；先行中断8次和8种合成观察分列，不与历史分母合并。生产未改，不同program或同program不同UUID均不能替换原目标。
 - 最新原生WPS诊断见`docs/research/wps-native-focus-validation-20261103.md`：私有环境40轮正常18/20、暂停测试GUI17/20 READY，5次FocusOut/Capture空IC/FocusIn；入口未展示仍失败，生产未修复。不得将仅延后入口当充分修复或推断同原IC恢复；下一步仅调查更早可认证原IC预绑定，不能同program回退/重捕获。当前用户后台2901/3088/Fcitx3194已运行，下面历史“未见后台”不是当前事实；常驻稳定性仍未认证。
 - 设计调整同步 `docs/design/` 的相关章节、需求矩阵及结构化合同（涉及约束时）；原始需求和原型归档在 `docs/reference/`，不直接修改来掩盖冲突。
 - 正式Writer的主动AI仍复用已有持久同意和模型策略；兼容写回独立配置为`writeback/fcitxEnabled`，关闭即撤销租约。最新共享连接包已安装并由用户重启Fcitx，34444映射新插件且Bridge/frontend同owner；实际会话/隔离显示/假模型固定10次为9次正文替换、1次CAPTURE_NO_CONTEXT且不提交，默认No通过、中文单步撤销仍失败，见`docs/research/fcitx-shared-installed-validation-20261103.md`。Fcitx3344诊断7/10、前轮真实会话8/10及私有服务9/10均为历史，不合并分母；主显示AI后台初检未见，未认证常驻。共享连接未消除全部真实WPS空窗；方法头顺序不是原生IC处理顺序，不能据此放宽守卫或自动重试。不得把有限样本、取词或桥接直调宣称主显示日常启动、原子替换或全宿主认证。

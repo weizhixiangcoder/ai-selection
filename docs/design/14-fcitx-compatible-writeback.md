@@ -1,5 +1,13 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-03 提前UUID观察结果（不是生产预绑定）
+
+[新40轮调查](../research/wps-prebind-validation-20261103.md)39次Capture为同Begin UUID，
+1次取词超时；未出现Capture空IC，不能认证空窗恢复。8种合成边界区分同program不同UUID、
+销毁/重建、敏感/终端及无焦点，但尚未实现候选状态机，敏感字段仅快照。
+生产阻塞在Agent按下观察/来源绑定与原IC之间缺少可验证关联，不能将Control.Begin或
+program相同当认证。下一步先设计该关联和不可提交预绑定/最终租约门禁，不直接前移Capture。
+
 ## 2026-11-03 原生WPS空窗证据与修复门禁
 
 [40轮验证](../research/wps-native-focus-validation-20261103.md)中正常入口18/20 READY、

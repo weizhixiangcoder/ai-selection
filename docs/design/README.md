@@ -1,5 +1,8 @@
 # AI 划词：整体架构与详细设计
 
+最新：[提前UUID连续性调查](../research/wps-prebind-validation-20261103.md)。同UUID可观察，
+本轮未复现空Capture；生产时点/IC与文档认证仍缺失，暂不接入两阶段租约或重捕获。
+
 2026-11-03最新：[原生WPS焦点40轮对照](../research/wps-native-focus-validation-20261103.md)。
 暂停入口仍出现原生FocusOut/Capture空IC/FocusIn；不采用仅延后入口的充分修复假设。
 下一步调查更早可认证原IC预绑定，不改守卫、不重捕获；本轮生产未改，中文撤销未修复。
