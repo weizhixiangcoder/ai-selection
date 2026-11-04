@@ -1,14 +1,21 @@
 parent_jira_key: null
 basic_internal_build:
   date: 2026-11-04
-  status: user_design_approved_implementation_in_progress
-  current_role: implementer
+  status: implementation_committed_partial_acceptance_cloud_and_multielement_selection_open
+  current_role: coordinator
   approved_design: docs/design/27-basic-internal-build.md
   tasks: openspec/changes/basic-internal-build/tasks.md
   private_key_source: outside_repository_file_production_GUI_resource_only
   cloud_model: gpt-6.1-sol-pool
   cloud_real_test_scope: synthetic_only_no_user_document
   commit_policy: each_independent_fix_with_changelog
+  implementation_commits: [fabac54, be2df6e, e8ad0c5]
+  verification_record: docs/research/basic-internal-validation-20261104.md
+  real_cloud_result: CLOUD_UNAVAILABLE_HTTP_0_no_target_response
+  installed_payload: 21_of_21_files_match_after_authorized_pkexec_dpkg
+  installed_synthetic_hosts: [WPS_DOCX, editor, Firefox_single_line, terminal, VS_Code]
+  remaining: [real_cloud_DNS_TLS_HTTP_0, Firefox_multielement_OBJ, main_Dock_visual, actual_drag, historical_single_undo_and_capture_stability]
+  final_package: rebuilt_with_UI_changelog_same_installed_binaries_reinstall_authorization_timed_out
   prohibited_actions: [Jira_writes, public_release, key_in_Git_or_logs, user_document_testing]
 resume_checkpoint:
   date: 2026-11-04

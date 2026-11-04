@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Record private-package build, authorized installation and isolated tests
+    in five real hosts, including a saved WPS replacement. Preserve cloud
+    network failures, Firefox multi-element text placeholders and other
+    unverified boundaries rather than claiming full end-to-end acceptance.
+
   * Keep background/result windows out of the taskbar while preserving normal
     settings windows and recovery. Fix model-settings padding and native focus
     outline after switching skills; verify English/Chinese and scaled fonts.
