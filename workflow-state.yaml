@@ -1,4 +1,15 @@
 parent_jira_key: null
+basic_internal_build:
+  date: 2026-11-04
+  status: user_design_approved_implementation_in_progress
+  current_role: implementer
+  approved_design: docs/design/27-basic-internal-build.md
+  tasks: openspec/changes/basic-internal-build/tasks.md
+  private_key_source: outside_repository_file_production_GUI_resource_only
+  cloud_model: gpt-6.1-sol-pool
+  cloud_real_test_scope: synthetic_only_no_user_document
+  commit_policy: each_independent_fix_with_changelog
+  prohibited_actions: [Jira_writes, public_release, key_in_Git_or_logs, user_document_testing]
 resume_checkpoint:
   date: 2026-11-04
   stage: installed_startup_recovery_and_no_modal_WPS_validation

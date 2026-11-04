@@ -1,5 +1,7 @@
 # AI 划词开发约定
 
+- 2026-11-04基础版用户已确认：docs/design/27-basic-internal-build.md覆盖旧模型与包内凭据约束。指定模型gpt-6.1-sol-pool；仅内部私有构建可从源码树外密钥文件注入生产GUI资源，Key不得进入Git/源码包/日志/测试程序/JSON。内部deb及其GUI构建产物视为敏感、可提取，不公开分发；用户Key优先，endpoint严格限定，删除后禁用内置回退。结果窗口跳过任务栏，配置窗口正常显示图标；每个独立修改验证后更新changelog并提交。
+
 - 2026-11-04最新用户要求见docs/design/26-startup-and-ready-defaults.md：兼容默认开启并同意，不再弹首次取词/写回确认，写回按钮为显式动作；仍校验来源/owner/最终host且不重试提交。本条覆盖下文默认No及首次同意。Agent私有启动并有界恢复；启动密钥环读取不阻塞GUI。云端默认sectoken Responses，真实Key仅本机密钥环，不入源码/包/Git。
 
 - 2026-11-04 用户新批准见 docs/design/25-current-writeback-keyring.md：精确 Writer 不再提前绑定 IC，仅固定 Bridge owner/预检接口，默认 No 确认并恢复原 host 后 CommitCurrent。当前IC不等于原IC/DOCX认证；普通应用原UUID租约不变。本条覆盖下文 Writer 必需提前租约及“下一步先增强Capture”的历史顺序。API Key 改 libsecret/Secret Service、掩码不回显、不写新JSON，旧文件成功迁移后删除，无明文后备。
