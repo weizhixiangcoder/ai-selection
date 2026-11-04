@@ -1,5 +1,13 @@
 # Debian 打包说明
 
+## 2026-11-04 启动与无模态兼容修复
+
+本轮仍使用0.1.15用户指定版本，见[26章](design/26-startup-and-ready-defaults.md)。GUI/Agent重启
+逻辑、默认地址和兼容确认层改变；Bridge协议/二进制源码不变，安装后需退出旧AI后台再启动，
+无需因本次改动重启Fcitx。真实Key不写包，不接受从包中分发共享付费凭据。
+完整 `dpkg-buildpackage -us -uc -j8` 退出0，包内12/12与设计70/70通过；包散列/安装边界
+见[验证记录](research/startup-ready-defaults-validation-20261104.md)。本轮尚未安装，不等同前次包。
+
 ## 0.1.15 共享连接已安装复核（2026-11-03）
 
 用户安装并重启后，系统GUI/Agent/插件散列与最终包一致，用户Fcitx34444实际映射插件并持有Bridge，安装门禁已解除，不再重复打包/安装同一生产二进制。实际会话隔离WPS为9/10正文替换、1次NO_CONTEXT；默认No通过但中文撤销仍失败。主显示后台未观察到，不等于主显示常驻已验收，详见[本轮报告](research/fcitx-shared-installed-validation-20261103.md)。以下安装超时为历史。

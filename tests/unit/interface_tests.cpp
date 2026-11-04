@@ -52,7 +52,8 @@ private slots:
         QVERIFY(overview.startsWith("Runs in the background"));
         QVERIFY(!overview.contains(QRegularExpression(QStringLiteral("\\bDDE\\b"), QRegularExpression::CaseInsensitiveOption)));
         QVERIFY(!overview.contains("deepin", Qt::CaseInsensitive));
-        QVERIFY(features.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->text().startsWith("I understand"));
+        QVERIFY(!features.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
+        QVERIFY(features.findChild<QLabel *>("primaryCompatibilityWarning")->text().startsWith("Recognized password"));
         SelectionAnchor anchor;
         QCOMPARE(anchor.accessibleName(), "Open AI selection menu");
         SelectionMenu menu;

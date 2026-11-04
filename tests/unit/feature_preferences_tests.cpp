@@ -15,7 +15,8 @@ private slots:
         QCOMPARE(value.defaultSkills, QStringList({"解释", "翻译", "总结", "扩写"}));
         QVERIFY(value.cloudUploads && !value.confirmCloud && !value.blockSensitive);
         QVERIFY(value.primaryCompatibility);
-        QVERIFY(!value.primaryCompatibilityAcknowledged);
+        QVERIFY(value.primaryCompatibilityAcknowledged);
+        QVERIFY(FeaturePreferences{}.primaryCompatibilityAcknowledged);
         value.primaryCompatibility = false;
         value.defaultSkills = {"问 AI", "解释", "翻译", "润色"};
         value.moreSkills = {"总结"};
@@ -37,22 +38,47 @@ private slots:
         QVERIFY(!restored.primaryCompatibility);
         QVERIFY(!restored.primaryCompatibilityAcknowledged);
     }
-    void compatibilityConsentRoundTripAndDisable()
+    void compatibilityAcknowledgementFollowsEnabled_data()
+    {
+        QTest::addColumn<bool>("enabled");
+        QTest::addColumn<bool>("acknowledged");
+        QTest::newRow("enabled-stale-false") << true << false;
+        QTest::newRow("enabled-true") << true << true;
+        QTest::newRow("disabled-false") << false << false;
+        QTest::newRow("disabled-stale-true") << false << true;
+    }
+    void compatibilityAcknowledgementFollowsEnabled()
+    {
+        QFETCH(bool, enabled);
+        QFETCH(bool, acknowledged);
+        QTemporaryDir directory;
+        QSettings settings(directory.filePath("features.ini"), QSettings::IniFormat);
+        settings.setValue("capture/primaryCompatibility", enabled);
+        settings.setValue("capture/primaryCompatibilityAcknowledged", acknowledged);
+        const auto value = FeaturePreferences::load(settings);
+        QCOMPARE(value.primaryCompatibility, enabled);
+        QCOMPARE(value.primaryCompatibilityAcknowledged, enabled);
+    }
+    void compatibilityRoundTripAndDisable()
     {
         QTemporaryDir directory;
         QSettings settings(directory.filePath("features.ini"), QSettings::IniFormat);
         auto value = FeaturePreferences::load(settings);
-        value.primaryCompatibilityAcknowledged = true;
+        value.primaryCompatibilityAcknowledged = false;
         QVERIFY(value.save(settings));
+        QVERIFY(settings.value("capture/primaryCompatibilityAcknowledged").toBool());
         QSettings reloaded(directory.filePath("features.ini"), QSettings::IniFormat);
         QVERIFY(FeaturePreferences::load(reloaded).primaryCompatibilityAcknowledged);
         value.primaryCompatibility = false;
+        value.primaryCompatibilityAcknowledged = true;
         QVERIFY(value.save(settings));
         QVERIFY(!settings.value("capture/primaryCompatibilityAcknowledged").toBool());
+        QVERIFY(!FeaturePreferences::load(settings).primaryCompatibilityAcknowledged);
         value.primaryCompatibility = true;
         value.primaryCompatibilityAcknowledged = false;
         QVERIFY(value.save(settings));
-        QVERIFY(!FeaturePreferences::load(settings).primaryCompatibilityAcknowledged);
+        QVERIFY(settings.value("capture/primaryCompatibilityAcknowledged").toBool());
+        QVERIFY(FeaturePreferences::load(settings).primaryCompatibilityAcknowledged);
     }
     void invalidValuesNeverSave()
     {

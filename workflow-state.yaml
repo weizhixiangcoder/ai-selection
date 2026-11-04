@@ -1,6 +1,49 @@
 parent_jira_key: null
 resume_checkpoint:
   date: 2026-11-04
+  stage: startup_recovery_and_no_modal_defaults
+  status: implementation_verified_package_built_pending_user_install_and_keyring_unlock
+  production_code_changed: true
+  user_Fcitx: 82216_preserved
+  main_session_GUI_observed: 93211_without_Agent
+  agent_restarted_user_services: false
+  main_keyring_locked: true
+  user_key_store_confirmed: false
+  real_model_requests: 0
+  credential_in_source_or_package: false
+  next_action: build_deb_then_user_unlock_keyring_and_install_restart_AI
+  evidence: docs/research/startup-ready-defaults-validation-20261104.md
+latest_task:
+  date: 2026-11-04
+  scope: automatic_private_agent_recovery_cloud_defaults_no_compatibility_modal
+  approved_design: docs/design/26-startup-and-ready-defaults.md
+  agent_retries: three_per_30s_with_1s_delay
+  capture_preference_preserved: true
+  startup_keyring: async_read_only_no_unlock_no_migration
+  cloud_default: sectoken_Responses_gpt_5_mini
+  user_key_hardcoded: false
+  existing_settings_preserved: true
+  compatibility_default_agreed: true
+  writeback_authorization: explicit_button_no_modal
+  original_target_and_owner_guards: retained
+  writeback_retry: false
+  non_desktop_ctest: 12_of_12
+  full_controller_tests: 94_passed_1_historical_layout_failure_4_skipped
+  settings_tests: 28_of_28
+  agent_wake_tests: 82_of_82
+  writeback_controller_tests: 18_of_18
+  focus_tests: 5_of_5
+  installation: not_performed_current_slice
+  binary_package_build: dpkg_buildpackage_us_uc_j8_passed_12_of_12_ctest_70_of_70_design
+  package_sha256: 25e20f8af9ab9ffe81b2ed37fb44501fa980ef96c56f0e0a572cab70d5faeb80
+  focused_startup_controller: 13_of_13
+  terminal_writeback_warning_survives_recovery: true
+  independent_review: no_remaining_concrete_blockers_after_two_fixes
+  real_model_requests: 0
+  user_key_store_confirmed: false_keyring_locked
+  evidence: docs/research/startup-ready-defaults-validation-20261104.md
+previous_installed_checkpoint:
+  date: 2026-11-04
   stage: approved_Writer_current_context_and_system_keyring_validation
   status: installed_payload_and_isolated_product_UI_verified
   production_code_changed: false
@@ -23,7 +66,7 @@ current_role: Coordinator
 completed_stage: approved_current_context_and_keyring_implementation_review
 status: ready_for_review
 next_role: Tester
-latest_task:
+previous_current_context_task:
   date: 2026-11-04
   scope: approved_Writer_CommitCurrent_and_libsecret_credentials
   approved_design: docs/design/25-current-writeback-keyring.md

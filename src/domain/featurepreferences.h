@@ -14,7 +14,7 @@ struct FeaturePreferences {
     bool confirmCloud = false;
     bool blockSensitive = false;
     bool primaryCompatibility = true;
-    bool primaryCompatibilityAcknowledged = false;
+    bool primaryCompatibilityAcknowledged = true;
     static QStringList skills();
     static FeaturePreferences load(QSettings &settings);
     QString validate() const;

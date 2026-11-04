@@ -1,5 +1,7 @@
 # AI 划词开发约定
 
+- 2026-11-04最新用户要求见docs/design/26-startup-and-ready-defaults.md：兼容默认开启并同意，不再弹首次取词/写回确认，写回按钮为显式动作；仍校验来源/owner/最终host且不重试提交。本条覆盖下文默认No及首次同意。Agent私有启动并有界恢复；启动密钥环读取不阻塞GUI。云端默认sectoken Responses，真实Key仅本机密钥环，不入源码/包/Git。
+
 - 2026-11-04 用户新批准见 docs/design/25-current-writeback-keyring.md：精确 Writer 不再提前绑定 IC，仅固定 Bridge owner/预检接口，默认 No 确认并恢复原 host 后 CommitCurrent。当前IC不等于原IC/DOCX认证；普通应用原UUID租约不变。本条覆盖下文 Writer 必需提前租约及“下一步先增强Capture”的历史顺序。API Key 改 libsecret/Secret Service、掩码不回显、不写新JSON，旧文件成功迁移后删除，无明文后备。
 
 - 文档统一维护在项目内 `docs/`，不得另建源码外的可编辑设计副本。

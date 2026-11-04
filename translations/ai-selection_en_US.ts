@@ -3,6 +3,10 @@
 <TS version="2.1" language="en_US">
 <context>
     <name>Selection::Controller</name>
+    <message><source>选区代理多次启动失败；请检查安装后重新打开应用。</source><translation>Selection agent repeatedly failed to start. Check the installation and reopen the application.</translation></message>
+    <message><source>选区代理连接中断，正在自动恢复…</source><translation>Selection agent disconnected. Recovering automatically…</translation></message>
+    <message><source>选区代理已连接；划词按当前开关运行，不读取现有选区。</source><translation>Selection agent connected. Capture follows your current setting; existing selections are not read.</translation></message>
+
     <message>
         <source>正在加载技能设置…</source>
         <translation>Loading skill settings…</translation>
@@ -160,8 +164,8 @@ Selections and questions are sent only when you select a skill or send a questio
 For supported X11 desktop sessions only. No persistent history. Compatible Fcitx writeback requires the bridge addon and does not guarantee atomic replacement. Independent insertion is not implemented.</translation>
     </message>
     <message>
-        <source>启用Fcitx5兼容写回（需插件，提交前确认）</source>
-        <translation>Enable compatible Fcitx5 writeback (addon and confirmation required)</translation>
+        <source>启用Fcitx5兼容写回（需插件，点击写回直接提交）</source>
+        <translation>Enable compatible Fcitx5 writeback (addon required; click Write back to submit)</translation>
     </message>
     <message>
         <source>确认Fcitx兼容写回</source>

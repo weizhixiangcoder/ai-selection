@@ -215,7 +215,8 @@ check(
     and writer_compatibility_lease.get("hide_delay_is_focus_guarantee") is False
     and writer_compatibility_lease.get("explicit_original_host_activation_request") is True
     and writer_compatibility_lease.get("activation_transport") == "x11_net_active_window"
-    and writer_compatibility_lease.get("focused_user_confirmation_required_for_restore") is True
+    and writer_compatibility_lease.get("focused_user_confirmation_required_for_restore") is False
+    and writer_compatibility_lease.get("focused_explicit_writeback_click_required_for_restore") is True
     and writer_compatibility_lease.get("external_active_window_blocks_restore") is True
     and writer_compatibility_lease.get("focus_gap_authorizes_commit") is False
     and writer_compatibility_lease.get("focus_only_change_cancels_lease") is False
@@ -243,15 +244,16 @@ check(
 check(
     "wps_writer_ai_consent_policy_and_experiment_isolation",
     all(writer_model.get(field) is True for field in (
-        "user_action_required", "normal_requests_allowed_without_experiment", "existing_persistent_consent_required",
+        "user_action_required", "normal_requests_allowed_without_experiment",
         "sensitive_and_cloud_policy_unchanged", "read_only_controller_enforced",
         "late_atspi_capability_preserves_writer_candidate_and_ready", "experiment_process_block_unchanged"))
+    and writer_model.get("existing_persistent_consent_required") is False
     and writer_model.get("new_confirmation_layer") is False
     and writer_model.get("all_target_invalidations_ignored") is False
-    and capture["primary_compatibility"]["confirmation_scope"] == "persistent_user_consent"
+    and capture["primary_compatibility"]["confirmation_scope"] == "compatibility_switch"
     and not any(experiment_process[field] for field in (
         "model_requests_allowed", "connection_test_requests_allowed", "writeback_allowed", "fcitx_lease_allowed")),
-    "formal Writer reuses user-action AI and persistent consent/sensitive policy, not experiment permissions; late capability is narrowly handled",
+    "formal Writer reuses explicit skill actions and compatibility switch/sensitive policy, not experiment permissions; late capability is narrowly handled",
 )
 check(
     "wps_writer_verified_synthetic_scope_and_privacy_limits",
@@ -403,18 +405,18 @@ check(
     compatibility["default_enabled"] and compatibility["configuration_key"] == "capture/primaryCompatibility"
     and set(compatibility["eligible_errors"]) == {"A11Y_UNAVAILABLE", "A11Y_TARGET_UNAVAILABLE", "SAFE_TARGET_UNAVAILABLE", "SELECT_UNAVAILABLE"}
     and compatibility["explicit_denial_blocks"] and compatibility["capture_method"] == "primary-compat"
-    and not compatibility["privacy_verified"] and compatibility["confirmation_before_any_model"]
-    and compatibility["confirmation_default"] == "No" and compatibility["confirmation_scope"] == "persistent_user_consent"
+    and not compatibility["privacy_verified"] and not compatibility["confirmation_before_any_model"]
+    and compatibility["confirmation_default"] == "none" and compatibility["confirmation_scope"] == "compatibility_switch"
     and compatibility["consent_configuration_key"] == "capture/primaryCompatibilityAcknowledged"
-    and not compatibility["consent_default"] and compatibility["revoke_in_settings"]
+    and compatibility["consent_default"] and compatibility["revoke_in_settings"]
     and compatibility["disable_clears_consent"] and compatibility["nonblocking_result_notice"]
-    and compatibility["consent_save_failure_blocks_request"]
-    and compatibility["modal_revalidates_panel_selection_session"] and compatibility["sensitive_and_cloud_policy_unchanged"]
+    and not compatibility["consent_save_failure_blocks_request"]
+    and not compatibility["modal_revalidates_panel_selection_session"] and compatibility["sensitive_and_cloud_policy_unchanged"]
     and compatibility["write_capability"] == "unsupported" and "D14." in design["02-detailed-design.md"]
     and "D17." in design["02-detailed-design.md"] and "ADR-028" in design["05-decisions-and-risks.md"]
     and "T33." in design["03-verification-and-delivery.md"] and (ROOT / "15-continuous-compatibility-capture.md").exists()
     and "ADR-025" in design["05-decisions-and-risks.md"] and "T30." in design["03-verification-and-delivery.md"],
-    "missing-interface allowlist, explicit privacy uncertainty, persistent first-use default-No consent with revocation; no per-selection modal",
+    "missing-interface allowlist, explicit privacy uncertainty, enabled compatibility switch replaces modal consent; inline risk notice and disable remain",
 )
 interface = contract["interface"]
 check(
@@ -479,7 +481,7 @@ check(
 )
 check(
     "requirement_coverage",
-    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 43)},
+    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 46)},
     f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
 )
 check(
@@ -494,7 +496,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 43)}, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 44)}, f"{len(acceptance_ids)} test groups")
 
 panel = contract["result_panel_interactions"]
 check(
@@ -689,7 +691,8 @@ check(
     and fcitx_writeback["service_name_acquisition"] == "Queue"
     and not fcitx_writeback["replace_existing_owner"]
     and not fcitx_writeback["leases_transfer_across_restart"]
-    and fcitx_writeback["confirmation_default"] == "No"
+    and fcitx_writeback["confirmation_default"] == "none"
+    and fcitx_writeback["explicit_writeback_click_required"]
     and all(fcitx_writeback[field] for field in (
         "capture_independent_of_input_method", "source_identity_revalidated",
         "service_owner_pinned", "surrounding_selection_checked_when_valid",
@@ -713,7 +716,7 @@ check(
     and set(fcitx_writeback["terminal_outcomes"]) == {"CommitSent", "RejectedNoChange", "OutcomeUnknown"}
     and "D16." in design["02-detailed-design.md"] and "ADR-027" in design["05-decisions-and-risks.md"]
     and "T32" in acceptance_ids and (ROOT / "14-fcitx-compatible-writeback.md").exists(),
-    "ordinary UUID lease and approved Writer click-time context, final host guard, default-No confirmation, honest sent/unknown, no paste or atomic claim",
+    "ordinary UUID lease and approved Writer click-time context, final host guard, explicit writeback click without modal, honest sent/unknown, no paste or atomic claim",
 )
 
 capture_diagnostics = fcitx_writeback.get("capture_diagnostics", {})

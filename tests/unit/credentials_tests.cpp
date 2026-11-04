@@ -7,6 +7,9 @@
 #include <QProcess>
 #include <QProcessEnvironment>
 #include <QTemporaryDir>
+#include <QElapsedTimer>
+#include <QThread>
+#include <atomic>
 #include <QtDBus/QDBusConnection>
 #include <QtDBus/QDBusConnectionInterface>
 #pragma push_macro("signals")
@@ -21,6 +24,7 @@ namespace {
 bool rejectMigration = false;
 bool rejectVerification = false;
 bool migrationCreated = false;
+std::atomic_bool delaySearch = false;
 }
 extern "C" SecretItem *__real_secret_item_create_sync(SecretCollection *, const SecretSchema *, GHashTable *,
     const gchar *, SecretValue *, SecretItemCreateFlags, GCancellable *, GError **);
@@ -41,6 +45,7 @@ extern "C" GList *__real_secret_service_search_sync(SecretService *, const Secre
 extern "C" GList *__wrap_secret_service_search_sync(SecretService *service, const SecretSchema *schema,
     GHashTable *attributes, SecretSearchFlags flags, GCancellable *cancellable, GError **error)
 {
+    if (delaySearch) QThread::msleep(200);
     if (rejectVerification && migrationCreated) return nullptr;
     return __real_secret_service_search_sync(service, schema, attributes, flags, cancellable, error);
 }
@@ -72,6 +77,53 @@ class CredentialsTests : public QObject {
         QCOMPARE(saved.first().first().toBool(), success);
     }
 private slots:
+    void asynchronousStartupLoadDoesNotBlockEventLoop()
+    {
+        QTemporaryDir directory;
+        Credentials credentials(nullptr, directory.filePath("credentials.json"));
+        expectSave(credentials, "synthetic-async", endpoint_);
+        QSignalSpy loaded(&credentials, &Credentials::loaded);
+        delaySearch = true;
+        QElapsedTimer timer;
+        timer.start();
+        credentials.loadAsync(endpoint_);
+        QVERIFY(timer.elapsed() < 150);
+        QCOMPARE(loaded.size(), 0);
+        QTRY_COMPARE(loaded.size(), 1);
+        delaySearch = false;
+        QVERIFY(loaded.first().at(1).toBool());
+        QVERIFY(loaded.first().first().toString() == QStringLiteral("synthetic-async"));
+    }
+    void asynchronousLoadCannotOverwriteNewerSave()
+    {
+        QTemporaryDir directory;
+        Credentials credentials(nullptr, directory.filePath("credentials.json"));
+        expectSave(credentials, "synthetic-before-save", endpoint_);
+        QSignalSpy loaded(&credentials, &Credentials::loaded);
+        delaySearch = true;
+        credentials.loadAsync(endpoint_);
+        expectSave(credentials, "synthetic-after-save", endpoint_);
+        QTest::qWait(350);
+        delaySearch = false;
+        QCOMPARE(loaded.size(), 0);
+        expectLoad(credentials, endpoint_, "synthetic-after-save");
+    }
+    void asynchronousStartupDoesNotMigrateLegacyFile()
+    {
+        QTemporaryDir directory;
+        const auto path = directory.filePath("credentials.json");
+        Credentials credentials(nullptr, path);
+        expectSave(credentials, {}, {});
+        writeLegacy(path, "synthetic-legacy-deferred", endpoint_);
+        QSignalSpy loaded(&credentials, &Credentials::loaded);
+        credentials.loadAsync(endpoint_);
+        QTRY_COMPARE(loaded.size(), 1);
+        QVERIFY(!loaded.first().at(1).toBool());
+        QCOMPARE(credentials.error(), QStringLiteral("KEYRING_MIGRATION_REQUIRED"));
+        QVERIFY(QFile::exists(path));
+        expectLoad(credentials, endpoint_, "synthetic-legacy-deferred");
+        QVERIFY(!QFile::exists(path));
+    }
     void initTestCase()
     {
         QVERIFY(qEnvironmentVariableIsSet("SELECTION_PRIVATE_KEYRING_TEST"));

@@ -1,0 +1,46 @@
+{
+  "date": "2026-11-04",
+  "production_agent_smoke": {
+    "exit_code": 0,
+    "handshakes": 2,
+    "agent_pids": [
+      107525,
+      107549
+    ],
+    "survivors": [],
+    "initial_agent_killed": true,
+    "diagnostic_no_secrets_or_capture": true
+  },
+  "focused_controller_summary": "13 passed, 0 failed, 0 skipped",
+  "non_desktop_ctest_summary": "12/12 passed 18.98s",
+  "writeback_agent": "82 passed",
+  "writeback_controller": "18 passed",
+  "focus": "5 passed",
+  "full_controller_prior_to_terminal_panel_fix": "94 passed 1 historical layout failure 4 skipped",
+  "settings": "28 passed",
+  "main_session_keyring_locked": true,
+  "user_key_write_confirmed": false,
+  "real_model_requests": 0,
+  "production_gui_restarted": false,
+  "source_key_hardcoded": false,
+  "evidence_hashes": {
+    "/tmp/ai-selection-ready-red.log": "9fd91ce09978ae46d29751a8be3665aeca5fbb77e77278f272b885ef5fcff727",
+    "/tmp/ai-selection-ready-ctest3.log": "a63887dbe37c1cda9fcd0f03b8c8e85ac5accb72a1ddbffb60466bfe9d7777b8",
+    "/tmp/ai-selection-ready-final-focused2.log": "e2330e7d1dabd0f5855d3669311800d6bcd72f58377afcb627d82861a03c101f",
+    "/tmp/ai-selection-ready-writeback-final.log": "6e8ec3c3079c06f5233a176005e81aa9b75e0c219c358d080a9a0d39701c8649",
+    "/tmp/ai-selection-ready-focus-final.log": "6f5d53881b249afe0597bea49cea9d17dff40a1168acf7b8ca53d4187f71e96f",
+    "/tmp/ai-selection-ready-controller2.log": "6fee26f38abc782b219ef839cd8731b9b9455dc0965892589dfd9df79eaa87d3",
+    "/tmp/ai-selection-ready-ctest-final.log": "d7c81c4c211e8604ae585bbb9d2eba6f44c833f4e7e9bfd1c877f2a90e43f258"
+  },
+  "final_non_desktop_ctest": "12/12 passed 34.78s",
+  "package": {
+    "version": "0.1.15",
+    "build_command": "dpkg-buildpackage -us -uc -j8",
+    "exit_code": 0,
+    "ctest": "12/12 21.06s",
+    "design": "70/70",
+    "sha256": "25e20f8af9ab9ffe81b2ed37fb44501fa980ef96c56f0e0a572cab70d5faeb80",
+    "size": 399732,
+    "installed": false
+  }
+}

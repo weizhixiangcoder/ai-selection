@@ -6,6 +6,8 @@
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QStandardPaths>
+#include <QThread>
+#include <memory>
 #pragma push_macro("signals")
 #undef signals
 #include <libsecret/secret.h>
@@ -37,13 +39,13 @@ public:
         g_clear_error(&failure_);
     }
     bool available() const { return service_ && !failure_; }
-    bool lookup(const QString &endpoint, QString &key, bool &found, QString &error)
+    bool lookup(const QString &endpoint, QString &key, bool &found, QString &error, bool unlock = true)
     {
         const auto endpointBytes = endpoint.toUtf8();
         auto *attributes = secret_attributes_build(credentialSchema(), "application", "ai-selection",
             "endpoint", endpointBytes.constData(), nullptr);
         auto *items = secret_service_search_sync(service_, credentialSchema(), attributes,
-            SecretSearchFlags(SECRET_SEARCH_ALL | SECRET_SEARCH_UNLOCK | SECRET_SEARCH_LOAD_SECRETS), nullptr, &failure_);
+            SecretSearchFlags(SECRET_SEARCH_ALL | SECRET_SEARCH_LOAD_SECRETS | (unlock ? SECRET_SEARCH_UNLOCK : 0)), nullptr, &failure_);
         g_hash_table_unref(attributes);
         found = items != nullptr;
         bool success = !failure_;
@@ -210,8 +212,33 @@ Credentials::Credentials(QObject *parent, const QString &path) : QObject(parent)
             {{"success", success}, {"code", success ? "OK" : error_}});
     });
 }
+void Credentials::loadAsync(const QString &endpoint)
+{
+    const auto revision = ++revision_;
+    struct Result { QString key; QString error; bool success = false; };
+    const auto result = std::make_shared<Result>();
+    const auto path = path_;
+    auto *worker = QThread::create([endpoint, path, result] {
+        Credentials credentials(nullptr, path);
+        credentials.allowUnlock_ = false;
+        connect(&credentials, &Credentials::loaded, &credentials, [result](const QString &key, bool success) {
+            result->key = key;
+            result->success = success;
+        });
+        credentials.load(endpoint);
+        result->error = credentials.error();
+    });
+    connect(worker, &QThread::finished, this, [this, revision, result] {
+        if (revision != revision_) return;
+        error_ = result->error;
+        emit loaded(result->success ? result->key : QString(), result->success);
+    });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+    worker->start();
+}
 void Credentials::load(const QString &endpoint)
 {
+    ++revision_;
     Log::write(Log::Level::Debug, "credentials.load.start");
     error_.clear();
     if (endpoint.contains(QChar(0))) { error_ = "CONFIG_INVALID"; emit loaded({}, false); return; }
@@ -219,8 +246,9 @@ void Credentials::load(const QString &endpoint)
     if (!keyring.available()) { error_ = "KEYRING_UNAVAILABLE"; emit loaded({}, false); return; }
     QString key;
     bool found = false;
-    if (!keyring.lookup(endpoint, key, found, error_)) { emit loaded({}, false); return; }
+    if (!keyring.lookup(endpoint, key, found, error_, allowUnlock_)) { emit loaded({}, false); return; }
     if (found) {
+        if (!allowUnlock_) { emit loaded(key, true); return; }
         LegacyFile legacy;
         QString legacyKey;
         QString legacyError;
@@ -232,9 +260,10 @@ void Credentials::load(const QString &endpoint)
     LegacyFile legacy;
     if (!legacy.open(path_)) { error_ = "CONFIG_READ_FAILED"; emit loaded({}, false); return; }
     if (!legacy.exists()) { emit loaded({}, true); return; }
+    if (!allowUnlock_) { error_ = "KEYRING_MIGRATION_REQUIRED"; emit loaded({}, false); return; }
     if (!legacy.read(endpoint, key, error_)) { emit loaded({}, false); return; }
     QString existing;
-    if (!keyring.lookup(endpoint, existing, found, error_)) { emit loaded({}, false); return; }
+    if (!keyring.lookup(endpoint, existing, found, error_, allowUnlock_)) { emit loaded({}, false); return; }
     if (found) { emit loaded(existing, true); return; }
     if (!keyring.store(endpoint, key, true, error_)) { emit loaded({}, false); return; }
     if (!legacy.remove()) { error_ = "CONFIG_DELETE_FAILED"; emit loaded({}, false); return; }
@@ -242,6 +271,7 @@ void Credentials::load(const QString &endpoint)
 }
 void Credentials::save(const QString &key, const QString &endpoint)
 {
+    ++revision_;
     Log::write(Log::Level::Debug, "credentials.save.start", {{"key_present", !key.isEmpty()}});
     error_.clear();
     if ((!key.isEmpty() && (!validKey(key) || endpoint.isEmpty())) || endpoint.contains(QChar(0))) {

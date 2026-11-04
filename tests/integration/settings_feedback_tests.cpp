@@ -642,6 +642,7 @@ private slots:
             if (widget->findChild<QPushButton *>("saveModelConfig")) { window = widget; break; }
         }
         QVERIFY(window);
+        QTRY_VERIFY(window->findChild<QLabel *>("apiKeyStatus")->text().contains(QStringLiteral("已读取")));
         const auto path = settings.fileName();
         QVERIFY(QFile::rename(path, path + ".synthetic-backup"));
         QVERIFY(QDir().mkdir(path));

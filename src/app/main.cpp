@@ -72,15 +72,14 @@ int main(int argc, char **argv)
             std::fputs("Selection backend/experiment requires exiting the running instance before restart.\n", stderr);
             return 73;
         }
-        if (parser.isSet("background") && !loggingSpecified) return 0;
         QLocalSocket activation;
         activation.connectToServer(activationPath);
         if (!activation.waitForConnected(1500)) {
             Selection::Log::write(Selection::Log::Level::Error, "activation.failed", {{"code", "CONNECT_FAILED"}}); return 73;
         }
-        const bool settingsRequested = parser.isSet("settings") || !loggingSpecified;
+        const bool settingsRequested = parser.isSet("settings") || (!loggingSpecified && !parser.isSet("background"));
         const auto command = loggingSpecified ? "logging " + Selection::Log::levelName(logging).toUtf8()
-            + (settingsRequested ? " settings\n" : "\n") : QByteArray("settings\n");
+            + (settingsRequested ? " settings\n" : "\n") : QByteArray(settingsRequested ? "settings\n" : "ensure-agent\n");
         if (activation.write(command) != command.size()
             || (activation.bytesToWrite() && !activation.waitForBytesWritten(1500))) {
             Selection::Log::write(Selection::Log::Level::Error, "activation.failed", {{"code", "WRITE_FAILED"}}); return 73;
@@ -111,6 +110,7 @@ int main(int argc, char **argv)
             auto activate = [connection, &controller] {
                 if (!connection->canReadLine()) return;
                 const auto command = connection->readLine(64).trimmed();
+                controller.ensureAgent();
                 if (command == "settings") controller.showSettings();
                 else if (command.startsWith("logging ")) {
                     const auto parts = command.split(char(32));

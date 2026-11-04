@@ -34,11 +34,13 @@ public:
     ~Controller() override;
     void showSettings(SettingsPage page = SettingsPage::Overview);
     void setLogLevel(Log::Level level);
+    void ensureAgent();
 private:
     friend class ScopeTests;
     FeatureSettings *ensureFeatureSettings();
     void startSkillsPageTiming();
     void startAgent();
+    void scheduleAgentRestart();
     void message(const QJsonObject &message);
     void updatePolicy();
     void dismiss(bool cancelCapture = true);
@@ -141,5 +143,8 @@ private:
     FeaturePreferences pendingPreferences_;
     QTimer handshake_;
     QTimer recovery_;
+    QTimer agentRestart_;
+    QElapsedTimer agentRestartWindow_;
+    int agentRestartAttempts_ = 0;
 };
 }

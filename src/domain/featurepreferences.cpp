@@ -35,8 +35,7 @@ FeaturePreferences FeaturePreferences::load(QSettings &settings)
     value.confirmCloud = settings.value("privacy/confirmCloud", false).toBool();
     value.blockSensitive = settings.value("privacy/blockSensitive", false).toBool();
     value.primaryCompatibility = settings.value("capture/primaryCompatibility", true).toBool();
-    value.primaryCompatibilityAcknowledged = value.primaryCompatibility
-        && settings.value("capture/primaryCompatibilityAcknowledged", false).toBool();
+    value.primaryCompatibilityAcknowledged = value.primaryCompatibility;
     return value;
 }
 bool FeaturePreferences::save(QSettings &settings) const
@@ -52,7 +51,7 @@ bool FeaturePreferences::save(QSettings &settings) const
     settings.setValue("privacy/confirmCloud", confirmCloud);
     settings.setValue("privacy/blockSensitive", blockSensitive);
     settings.setValue("capture/primaryCompatibility", primaryCompatibility);
-    settings.setValue("capture/primaryCompatibilityAcknowledged", primaryCompatibility && primaryCompatibilityAcknowledged);
+    settings.setValue("capture/primaryCompatibilityAcknowledged", primaryCompatibility);
     settings.sync();
     return settings.status() == QSettings::NoError;
 }

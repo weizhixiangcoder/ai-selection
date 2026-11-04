@@ -1,5 +1,13 @@
 # 06 实现状态与 AI 接手指南
 
+## 2026-11-04 启动/无模态兼容默认修复
+
+最新用户变更见[26章](26-startup-and-ready-defaults.md)：自动Agent有界恢复，启动密钥环读取
+后台化且不主动解锁；默认cloud/sectoken Responses/gpt-5-mini；真实Key不分发到源码或包。
+兼容默认同意，移除首次取词与写回确认框，按钮直接提交且保留最终目标守卫。安装前与
+隔离回归结果见[修复记录](../research/startup-ready-defaults-validation-20261104.md)，不将历史
+默认No验收当本次无模态UI验收。单步撤销与历史完整Controller布局失败仍未解决。
+
 ## 2026-11-04 安装映像完整 UI 最小写回验证通过
 
 用户已安装并重启；20个安装文件、主会话Fcitx82216加载的Bridge及接口已核对。

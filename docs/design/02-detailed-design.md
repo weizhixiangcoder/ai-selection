@@ -1,5 +1,12 @@
 # 02 详细设计
 
+## D26. Agent恢复与云端开箱默认（2026-11-04）
+
+详见[26章](26-startup-and-ready-defaults.md)：GUI启动私有Agent，异常退出/IPC失败恢复且保留捕获开关，
+30秒内最多自动重试3次，显式激活可恢复；重建不重试旧模型或写回事务。启动密钥环读取使用
+后台线程/失效revision，不主动解锁；保存仍同步。默认cloud/sectoken Responses/gpt-5-mini，
+真实Key不内置。兼容取词开关代替首次同意、写回点击代替默认No弹窗，保留最终host与来源守卫。
+
 ## D25. 点击时兼容写回与密钥环（2026-11-04）
 
 现行覆盖详见[25章](25-current-writeback-keyring.md)。精确 Writer 确认后恢复原宿主并

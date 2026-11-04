@@ -1,5 +1,14 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Restore missing/crashed private selection agents with bounded retries,
+    preserve the capture preference and allow reactivation to recover them.
+    Move startup keyring reads off the GUI thread without implicit unlocking.
+  * Default cloud requests to the configured Sectoken Responses endpoint;
+    retain system-keyring-only API keys instead of embedding live credentials.
+    Remove compatibility capture/writeback confirmation dialogs while keeping
+    explicit skill/writeback actions, privacy notices and final target guards.
+    Add startup, recovery, nonblocking-keyring and no-dialog regressions.
+
   * Verify installed payload and live Fcitx Bridge loading, then exercise the
     full product UI against isolated WPS and a synthetic local model. Record
     four independent exact replacements and default-No cancellation; retain

@@ -131,7 +131,8 @@
         "hide_delay_is_focus_guarantee": false,
         "explicit_original_host_activation_request": true,
         "activation_transport": "x11_net_active_window",
-        "focused_user_confirmation_required_for_restore": true,
+        "focused_user_confirmation_required_for_restore": false,
+        "focused_explicit_writeback_click_required_for_restore": true,
         "external_active_window_blocks_restore": true,
         "focus_gap_authorizes_commit": false,
         "focus_only_change_cancels_lease": false,
@@ -161,7 +162,7 @@
     "model_policy": {
       "user_action_required": true,
       "normal_requests_allowed_without_experiment": true,
-      "existing_persistent_consent_required": true,
+      "existing_persistent_consent_required": false,
       "new_confirmation_layer": false,
       "sensitive_and_cloud_policy_unchanged": true,
       "read_only_controller_enforced": true,
@@ -336,7 +337,8 @@
       "historical_WPS_failures_explained": false
     },
     "capture_independent_of_input_method": true,
-    "confirmation_default": "No",
+    "confirmation_default": "none",
+    "explicit_writeback_click_required": true,
     "original_context_uuid_required": "ordinary_lease_only",
     "writer_current_submission": {
       "method": "CommitCurrent",
@@ -439,16 +441,16 @@
       "explicit_denial_blocks": true,
       "capture_method": "primary-compat",
       "privacy_verified": false,
-      "confirmation_before_any_model": true,
-      "confirmation_default": "No",
-      "confirmation_scope": "persistent_user_consent",
+      "confirmation_before_any_model": false,
+      "confirmation_default": "none",
+      "confirmation_scope": "compatibility_switch",
       "consent_configuration_key": "capture/primaryCompatibilityAcknowledged",
-      "consent_default": false,
+      "consent_default": true,
       "revoke_in_settings": true,
       "disable_clears_consent": true,
       "nonblocking_result_notice": true,
-      "consent_save_failure_blocks_request": true,
-      "modal_revalidates_panel_selection_session": true,
+      "consent_save_failure_blocks_request": false,
+      "modal_revalidates_panel_selection_session": false,
       "sensitive_and_cloud_policy_unchanged": true,
       "write_capability": "unsupported"
     },
@@ -731,6 +733,6 @@
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40", "R41", "R42"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40", "R41", "R42", "R43", "R44", "R45"
   ]
 }

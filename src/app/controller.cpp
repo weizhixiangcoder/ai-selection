@@ -2,6 +2,7 @@
 #include "domain/contracts.h"
 #include "startup.h"
 #include "appidentity.h"
+#include "modeldefaults.h"
 #include "ui/applicationinit.h"
 #include "ui/featuresettings.h"
 #include "ui/selectionanchor.h"
@@ -48,9 +49,11 @@ namespace Selection {
 static QString newId() { return QUuid::createUuid().toString(QUuid::WithoutBraces); }
 static bool applicationOwnsActiveWindow(WId restoringHost = 0, WId confirmingWindow = 0)
 {
+    if (QGuiApplication::platformName() != "xcb") return false;
     auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
     if (!native) { Log::write(Log::Level::Debug, "writeback.focus.guard", {{"code", "NO_NATIVE"}}); return false; }
     auto *connection = native->connection();
+    if (!connection || xcb_connection_has_error(connection)) return false;
     const auto root = xcb_setup_roots_iterator(xcb_get_setup(connection)).data->root;
     auto *atom = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, true, 18, "_NET_ACTIVE_WINDOW"), nullptr);
     if (!atom) return false;
@@ -77,9 +80,11 @@ static bool applicationOwnsActiveWindow(WId restoringHost = 0, WId confirmingWin
 }
 static bool requestHostActivation(WId host)
 {
+    if (QGuiApplication::platformName() != "xcb") return false;
     auto *native = qGuiApp->nativeInterface<QNativeInterface::QX11Application>();
     if (!native || !host) return false;
     auto *connection = native->connection();
+    if (!connection || xcb_connection_has_error(connection)) return false;
     auto *atom = xcb_intern_atom_reply(connection, xcb_intern_atom(connection, true, 18, "_NET_ACTIVE_WINDOW"), nullptr);
     if (!atom) return false;
     const auto atomId = atom->atom;
@@ -252,7 +257,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     captureEnabled_ = enabled_->isChecked();
     enabled_->setEnabled(!diagnosticOnly_ && qEnvironmentVariable("XDG_SESSION_TYPE") == "x11");
     layout->addWidget(enabled_);
-    fcitxWriteback_ = new QCheckBox(tr("启用Fcitx5兼容写回（需插件，提交前确认）"));
+    fcitxWriteback_ = new QCheckBox(tr("启用Fcitx5兼容写回（需插件，点击写回直接提交）"));
     fcitxWriteback_->setObjectName("fcitxWritebackEnabled");
     fcitxWriteback_->setChecked(settings_.value("writeback/fcitxEnabled", true).toBool());
     writebackEnabled_ = fcitxWriteback_->isChecked();
@@ -312,15 +317,15 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     mode_->setObjectName("modelMode");
     mode_->addItem(tr("云端 GPT（默认）"), "cloud");
     mode_->addItem(tr("本地 Ollama（不外发）"), "local");
-    mode_->setCurrentIndex(settings_.value("ai/mode", "cloud").toString() == "local" ? 1 : 0);
+    mode_->setCurrentIndex(settings_.value("ai/mode", DefaultModelMode).toString() == "local" ? 1 : 0);
     form->addRow(tr("模型模式"), mode_);
-    cloudEndpoint_ = new QLineEdit(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString());
+    cloudEndpoint_ = new QLineEdit(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString());
     cloudEndpoint_->setObjectName("cloudEndpoint");
-    cloudEndpoint_->setPlaceholderText("https://api.openai.com/v1/responses");
+    cloudEndpoint_->setPlaceholderText(DefaultCloudEndpoint);
     cloudEndpoint_->setToolTip(tr("填写完整 Responses 接口地址，不是网站首页、API Key 或 /chat/completions 地址。"));
-    cloudModel_ = new QLineEdit(settings_.value("cloud/model", "gpt-5-mini").toString());
+    cloudModel_ = new QLineEdit(settings_.value("cloud/model", DefaultCloudModel).toString());
     cloudModel_->setObjectName("cloudModel");
-    cloudModel_->setPlaceholderText("gpt-5-mini");
+    cloudModel_->setPlaceholderText(DefaultCloudModel);
     keyInput_ = new QLineEdit;
     keyInput_->setObjectName("apiKeyInput");
     keyInput_->setEchoMode(QLineEdit::Password);
@@ -350,6 +355,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     credentialNotice->setWordWrap(true);
     modelLayout->addWidget(credentialNotice);
     keyStatus_ = new QLabel(tr("正在读取 API Key 配置…"));
+    keyStatus_->setObjectName("apiKeyStatus");
     keyStatus_->setWordWrap(true);
     modelLayout->addWidget(keyStatus_);
     modelStatus_ = new QLabel;
@@ -393,7 +399,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         cloudKey_ = key;
         keyStatus_->setText(!success ? tr("API Key 配置读取失败（%1）；请重新填写并保存。").arg(credentials_.error())
             : key.isEmpty() ? tr("尚未配置 API Key；请填写后保存。") : tr("已读取 API Key 配置；输入框留空保持原 Key 不变。"));
-        if (key.isEmpty() && settings_.value("ai/mode", "cloud").toString() == "cloud") showSettings(SettingsPage::Model);
+        if (key.isEmpty() && settings_.value("ai/mode", DefaultModelMode).toString() == "cloud") showSettings(SettingsPage::Model);
     });
     connect(&credentials_, &Credentials::saved, this, [this](bool success) {
         save_->setEnabled(!diagnosticOnly_);
@@ -439,8 +445,8 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         cloudTestPhase_ = "credentials_verified";
         Log::write(Log::Level::Info, "settings.test.phase", {{"phase", cloudTestPhase_}});
         modelStatus_->setText(tr("正在测试云端连接…"));
-        connectionTest_.start(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()),
-            settings_.value("cloud/model", "gpt-5-mini").toString(), cloudKey_,
+        connectionTest_.start(QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString()),
+            settings_.value("cloud/model", DefaultCloudModel).toString(), cloudKey_,
             {QJsonObject{{"role", "user"}, {"content", "Reply with OK."}}});
     });
     connect(&connectionTest_, &OpenAIProvider::phaseChanged, this,
@@ -465,7 +471,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
             .arg(cloudTestNetworkError_).arg(cloudTestElapsedMs_));
     });
     if (!diagnosticOnly_) QTimer::singleShot(0, this, [this] {
-        credentials_.load(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()).toString());
+        credentials_.loadAsync(QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString()).toString());
     });
     privacyLayout->addWidget(new QLabel(tr("隐藏的来源应用（按可执行路径识别，可逐项恢复）")));
     hiddenList_ = new QListWidget;
@@ -570,20 +576,20 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         tray->show();
     }
     handshake_.setSingleShot(true);
+    agentRestart_.setSingleShot(true);
+    agentRestart_.setInterval(1000);
+    connect(&agentRestart_, &QTimer::timeout, this, &Controller::startAgent);
     recovery_.setInterval(3000);
     connect(&recovery_, &QTimer::timeout, this, [this] {
         if (captureEnabled_ && !generation_.isEmpty()) updatePolicy();
     });
-    connect(&handshake_, &QTimer::timeout, this, [this] { Log::write(Log::Level::Error, "agent.handshake.failed", {{"code", "HANDSHAKE_TIMEOUT"}}); dismiss(); captureEnabled_ = false; enabled_->setChecked(false); agent_.kill(); status_->setText(tr("代理握手超时，划词已关闭")); });
-    connect(&agent_, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
-        Log::write(stopping_ ? Log::Level::Info : Log::Level::Error, "agent.exited", {{"exit_code", exitCode}, {"exit_status", int(exitStatus)}});
-        if (stopping_) return;
-        handshake_.stop();
+    connect(&handshake_, &QTimer::timeout, this, [this] {
+        Log::write(Log::Level::Error, "agent.handshake.failed", {{"code", "HANDSHAKE_TIMEOUT"}});
         agentUnavailable();
+        snapshot_ = {};
         generation_.clear();
-        captureEnabled_ = false;
-        enabled_->setChecked(false);
-        status_->setText(tr("选区代理已停止；重新启动应用后恢复。"));
+        agent_.kill();
+        scheduleAgentRestart();
     });
 #ifdef SELECTION_TESTING
     if (!qEnvironmentVariableIsSet("AI_SELECTION_SYNTHETIC_SESSION")) startAgent();
@@ -595,6 +601,7 @@ Controller::~Controller()
 {
     qApp->removeEventFilter(this);
     stopping_ = true;
+    agentRestart_.stop();
     dismiss();
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("Shutdown", generation_));
     if (!agent_.waitForFinished(1500)) { agent_.kill(); agent_.waitForFinished(1500); }
@@ -707,11 +714,45 @@ void Controller::setLogLevel(Log::Level level)
     if (channel_ && !generation_.isEmpty())
         channel_->send(envelope("LoggingUpdate", generation_, {{"level", Log::levelName(level)}}));
 }
+void Controller::ensureAgent()
+{
+    if (stopping_ || agent_.state() != QProcess::NotRunning) return;
+    agentRestart_.stop();
+    agentRestartAttempts_ = 0;
+    agentRestartWindow_.restart();
+    startAgent();
+}
+void Controller::scheduleAgentRestart()
+{
+    if (stopping_ || agentRestart_.isActive()) return;
+    if (!agentRestartWindow_.isValid() || agentRestartWindow_.elapsed() >= 30000) {
+        agentRestartWindow_.restart();
+        agentRestartAttempts_ = 0;
+    }
+    if (agentRestartAttempts_ >= 3) {
+        Log::write(Log::Level::Error, "agent.restart.failed", {{"code", "RESTART_LIMIT"}});
+        status_->setText(tr("选区代理多次启动失败；请检查安装后重新打开应用。"));
+        return;
+    }
+    ++agentRestartAttempts_;
+    Log::write(Log::Level::Info, "agent.restart.scheduled", {{"attempt", agentRestartAttempts_}});
+    status_->setText(tr("选区代理连接中断，正在自动恢复…"));
+    agentRestart_.start();
+}
 void Controller::startAgent()
 {
+    if (stopping_ || agent_.state() != QProcess::NotRunning) return;
+    agentRestart_.stop();
+    disconnect(&agent_, nullptr, this, nullptr);
+    if (channel_) {
+        disconnect(channel_, nullptr, this, nullptr);
+        delete channel_;
+        channel_ = nullptr;
+    }
+    generation_.clear();
     Log::write(Log::Level::Info, "agent.launch");
     int descriptors[2];
-    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) != 0) { Log::write(Log::Level::Error, "agent.launch.failed", {{"code", "IPC_SOCKETPAIR_FAILED"}}); status_->setText("IPC_SOCKETPAIR_FAILED"); return; }
+    if (socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) != 0) { Log::write(Log::Level::Error, "agent.launch.failed", {{"code", "IPC_SOCKETPAIR_FAILED"}}); status_->setText("IPC_SOCKETPAIR_FAILED"); scheduleAgentRestart(); return; }
     const int parentDescriptor = descriptors[0];
     const int childDescriptor = descriptors[1];
     agent_.setProgram(QCoreApplication::applicationDirPath() + "/ai-selection-agent");
@@ -727,6 +768,17 @@ void Controller::startAgent()
     agent_.setStandardOutputFile(QProcess::nullDevice());
     agent_.setProcessChannelMode(QProcess::ForwardedErrorChannel);
     agentUnavailableHandled_ = false;
+    connect(&agent_, &QProcess::finished, this, [this](int exitCode, QProcess::ExitStatus exitStatus) {
+        Log::write(stopping_ ? Log::Level::Info : Log::Level::Error, "agent.exited", {{"exit_code", exitCode}, {"exit_status", int(exitStatus)}});
+        if (stopping_) return;
+        handshake_.stop();
+        agentUnavailable();
+        generation_.clear();
+        snapshot_ = {};
+        pendingCandidate_.clear();
+        pendingCaptureRoute_.clear();
+        scheduleAgentRestart();
+    });
     connect(&agent_, &QProcess::started, this, [this, childDescriptor] {
         Log::write(Log::Level::Info, "agent.started");
         close(childDescriptor);
@@ -734,16 +786,24 @@ void Controller::startAgent()
     });
     connect(&agent_, &QProcess::errorOccurred, this, [this, childDescriptor](QProcess::ProcessError error) {
         Log::write(Log::Level::Error, "agent.process.failed", {{"code", "AGENT_PROCESS_ERROR"}, {"exit_status", int(error)}});
-        if (error == QProcess::FailedToStart) { close(childDescriptor); handshake_.stop(); status_->setText("AGENT_START_FAILED"); }
+        if (error == QProcess::FailedToStart) {
+            close(childDescriptor);
+            handshake_.stop();
+            agentUnavailable();
+            snapshot_ = {};
+            scheduleAgentRestart();
+        }
     });
     channel_ = new Channel(parentDescriptor, this);
     connect(channel_, &Channel::messageReceived, this, &Controller::message);
     connect(channel_, &Channel::failed, this, [this](const QString &code) {
         if (stopping_) return;
         agentUnavailable();
+        generation_.clear();
+        snapshot_ = {};
         status_->setText(code);
-        captureEnabled_ = false;
-        enabled_->setChecked(false);
+        if (agent_.state() != QProcess::NotRunning) agent_.kill();
+        scheduleAgentRestart();
     });
     agent_.start();
     handshake_.start(5000);
@@ -758,7 +818,7 @@ void Controller::message(const QJsonObject &message)
         handshake_.stop();
         Log::write(Log::Level::Info, "agent.handshake.ready");
         setLogLevel(Log::level());
-        status_->setText(tr("私有 IPC 已连接。请手动启用划词；不自动读取现有选区。"));
+        status_->setText(tr("选区代理已连接；划词按当前开关运行，不读取现有选区。"));
         updatePolicy();
         syncInternalWindows();
         return;
@@ -867,7 +927,7 @@ void Controller::message(const QJsonObject &message)
 }
 void Controller::updatePolicy()
 {
-    dismiss();
+    if (!writebackTerminal_ || !result_) dismiss();
     session_ = newId();
     if (channel_ && !generation_.isEmpty()) channel_->send(envelope("PolicyUpdate", generation_, {
         {"enabled", captureEnabled_}, {"primary_compatibility", preferences_.primaryCompatibility},
@@ -999,25 +1059,6 @@ void Controller::request(const QString &skill, const QString &question, bool reg
             result_->fail(tr("兼容取词已关闭，请重新选择文本。"), false);
             return;
         }
-        if (!preferences_.primaryCompatibilityAcknowledged) {
-            const QPointer<ResultPanel> panel = result_;
-            const auto selectionId = snapshot_.value("selection_id");
-            const auto session = session_;
-            const auto answer = QMessageBox::question(result_, tr("首次使用兼容取词"),
-                tr("兼容取词无法核实来源控件是否敏感，请勿处理密码或敏感信息。点击“是”将记住你的同意，今后点击AI功能会直接将选中文字发送给当前配置的本地或云端模型，不再逐次弹窗。可在划词功能设置中撤回同意或关闭兼容取词。是否同意？"),
-                QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
-            if (!panel || result_ != panel || snapshot_.value("selection_id") != selectionId || session_ != session) return;
-            if (answer != QMessageBox::Yes) { result_->fail(tr("未发送请求；请检查选区或关闭兼容取词。"), true); return; }
-            settings_.setValue("capture/primaryCompatibilityAcknowledged", true);
-            settings_.sync();
-            if (settings_.status() != QSettings::NoError) {
-                settings_.setValue("capture/primaryCompatibilityAcknowledged", false);
-                result_->fail(tr("无法保存兼容取词确认，请检查配置文件权限后重试。"), true);
-                return;
-            }
-            preferences_.primaryCompatibilityAcknowledged = true;
-            ensureFeatureSettings()->setCompatibilityAcknowledged(true);
-        }
     }
     const auto original = snapshot_.value("text").toString();
     if (!selectionConfirmed_) {
@@ -1041,7 +1082,7 @@ void Controller::request(const QString &skill, const QString &question, bool reg
         result_->fail(tr("未发送请求（%1）：问题须为 1–2000 字符；会话最多 20 轮、请求上下文最多 64 KiB，达到上限请重新划词。").arg(error), conversation_.canRegenerate());
         return;
     }
-    const bool cloudMode = settings_.value("ai/mode", "cloud").toString() != "local";
+    const bool cloudMode = settings_.value("ai/mode", DefaultModelMode).toString() != "local";
     if ((cloudMode && !preferences_.cloudUploads) || (preferences_.blockSensitive
         && (snapshot_.value("privacy").toString() != "Normal" || !conversation_.cloudAllowed()))) {
         conversation_.cancel();
@@ -1073,8 +1114,8 @@ void Controller::request(const QString &skill, const QString &question, bool reg
     }
     result_->setWritebackAvailable(fcitxAvailable_ && effectiveSelection_ == original);
     result_->begin(conversation_.historyText(skillLabel), cloudMode ? tr("正在请求云端模型 · 部分结果不可复制…") : tr("正在请求本地模型 · 部分结果不可复制…"), conversation_.skill());
-    if (cloudMode) cloud_.start(QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString()),
-        settings_.value("cloud/model", "gpt-5-mini").toString(), cloudKey_, conversation_.messages());
+    if (cloudMode) cloud_.start(QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString()),
+        settings_.value("cloud/model", DefaultCloudModel).toString(), cloudKey_, conversation_.messages());
     else provider_.start(QUrl(settings_.value("local/endpoint", "http://127.0.0.1:11434/api/chat").toString()), settings_.value("local/model").toString(), conversation_.messages());
 }
 void Controller::writeback(const QString &text)
@@ -1090,24 +1131,7 @@ void Controller::writeback(const QString &text)
     const QPointer<ResultPanel> panel = result_;
     const auto selection = snapshot_.value("selection_id");
     const auto session = session_;
-    const auto notice = compatibility
-        ? tr("将恢复原 WPS 窗口，并向提交时聚焦的输入框提交当前完整回答。若选区仍有效，WPS 通常会替换选区；否则可能插入文本。\n此兼容方式不能确认同一文档或原始选区，不保证原子替换或单步撤销。请确认原文位置，提交后检查结果；不会自动重试。是否继续？")
-        : tr("将向捕获时的原输入框提交当前完整回答。若原选区仍有效，应用通常会替换选区；否则可能插入文本。\n此方式没有宿主原子事务或编辑成功确认，不提供独立插入。请确认原文位置，提交后检查结果；不会自动重试。是否继续？");
-    QPointer<QMessageBox> confirmation = new QMessageBox(QMessageBox::Question, tr("确认Fcitx兼容写回"),
-        notice,
-        QMessageBox::Yes | QMessageBox::No, panel);
-    confirmation->setDefaultButton(QMessageBox::No);
-    const auto closeConfirmation = qScopeGuard([&] { delete confirmation.data(); });
-    bool restoreHost = false;
-    WId confirmingWindow = 0;
-    connect(confirmation->button(QMessageBox::Yes), &QPushButton::pressed, this,
-        [&] {
-            restoreHost = applicationOwnsActiveWindow();
-            confirmingWindow = confirmation ? confirmation->winId() : 0;
-        });
-    const auto answer = confirmation->exec();
-    if (answer != QMessageBox::Yes || !panel || panel != result_ || !fcitxAvailable_
-        || session != session_ || snapshot_.value("selection_id") != selection || !writeTransaction_.isEmpty()) return;
+    const bool restoreHost = applicationOwnsActiveWindow();
     writebackCapabilityClosed_ = true;
     writeTransaction_ = newId();
     writeDispatched_ = false;
@@ -1116,8 +1140,6 @@ void Controller::writeback(const QString &text)
     pendingWriteSession_ = session;
     panel->setWritebackPending(true);
     const auto hostId = WId(snapshot_.value("source_window").toDouble());
-    restoreHost = restoreHost && applicationOwnsActiveWindow(hostId, confirmingWindow);
-    delete confirmation.data();
     panel->hide();
     const bool requested = restoreHost && requestHostActivation(hostId);
     Log::write(Log::Level::Debug, "writeback.focus.request", {{"success", requested}});
@@ -1196,7 +1218,7 @@ bool Controller::save()
             return false;
         }
     }
-    const auto previous = QUrl(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString());
+    const auto previous = QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString());
     const auto next = QUrl(cloudEndpoint_->text().trimmed());
     if (previous != next && !cloudKey_.isEmpty() && keyInput_->text().trimmed().isEmpty()) {
         Log::write(Log::Level::Error, "settings.save.rejected", {{"code", "ENDPOINT_KEY_REQUIRED"}});
@@ -1284,9 +1306,9 @@ void Controller::resetSettingsDraft()
     pendingConfiguration_ = {};
     pendingKey_.clear();
     closeAfterSave_ = false;
-    mode_->setCurrentIndex(settings_.value("ai/mode", "cloud").toString() == "local" ? 1 : 0);
-    cloudEndpoint_->setText(settings_.value("cloud/endpoint", "https://api.openai.com/v1/responses").toString());
-    cloudModel_->setText(settings_.value("cloud/model", "gpt-5-mini").toString());
+    mode_->setCurrentIndex(settings_.value("ai/mode", DefaultModelMode).toString() == "local" ? 1 : 0);
+    cloudEndpoint_->setText(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString());
+    cloudModel_->setText(settings_.value("cloud/model", DefaultCloudModel).toString());
     endpoint_->setText(settings_.value("local/endpoint", "http://127.0.0.1:11434/api/chat").toString());
     model_->setText(settings_.value("local/model").toString());
     keyInput_->clear();

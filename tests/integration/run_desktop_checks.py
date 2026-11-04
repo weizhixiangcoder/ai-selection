@@ -191,7 +191,7 @@ def desktop_checks(build):
         return
     if os.environ.get("AI_SELECTION_WRITEBACK_ONLY") == "1":
         subprocess.run([str(build / "agent-wake-tests")], check=True, timeout=60)
-        subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation",
+        subprocess.run([str(build / "scope-controller-tests"), "fcitxExplicitClickOneShotWithoutDialog",
                         "wpsReadOnlyCompatibilityCapabilityAllowsDelayedWriteback",
                         "lateFcitxCapabilityAfterWritebackTerminalIsIgnored",
                         "invalidatedSelectionRejectsLateFcitxCapability",
@@ -208,7 +208,7 @@ def desktop_checks(build):
         subprocess.run([str(build / "interface-tests")], check=True, timeout=15)
         return
     if os.environ.get("AI_SELECTION_FCITX_ONLY") == "1":
-        subprocess.run([str(build / "scope-controller-tests"), "fcitxConfirmationOneShotAndInvalidation",
+        subprocess.run([str(build / "scope-controller-tests"), "fcitxExplicitClickOneShotWithoutDialog",
                         "lateFcitxCapabilityAfterWritebackTerminalIsIgnored",
                         "invalidatedSelectionRejectsLateFcitxCapability",
                         "agentUnavailableAfterUnknownPreservesWritebackResult",

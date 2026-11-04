@@ -5,6 +5,10 @@
 #include <QCheckBox>
 #include <QComboBox>
 #include <QDir>
+#include <QDBusConnection>
+#include <QDBusConnectionInterface>
+#include <QDBusMessage>
+#include <QDBusVirtualObject>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonDocument>
@@ -30,6 +34,20 @@
 #include <xcb/xcb.h>
 
 namespace Selection {
+class StalledKeyring : public QDBusVirtualObject {
+public:
+    QString introspect(const QString &) const override { return {}; }
+    bool handleMessage(const QDBusMessage &message, const QDBusConnection &connection) override
+    {
+        message.setDelayedReply(true);
+        std::puts("synthetic-keyring-request");
+        std::fflush(stdout);
+        QTimer::singleShot(2500, this, [message, connection] {
+            connection.send(message.createErrorReply("org.freedesktop.DBus.Error.Failed", "Synthetic keyring unavailable"));
+        });
+        return true;
+    }
+};
 class ScopeTests : public QObject {
     Q_OBJECT
 private:
@@ -78,6 +96,165 @@ private:
         return nullptr;
     }
 private slots:
+    void startupAgentHandshakeRemainsResponsiveWhileKeyringStalls()
+    {
+        auto *bus = QDBusConnection::sessionBus().interface();
+        QVERIFY(bus);
+        if (bus->isServiceRegistered("org.freedesktop.secrets").value())
+            QSKIP("Requires a private session bus without an existing Secret Service");
+        QProcess keyring;
+        keyring.start(QCoreApplication::applicationFilePath(), {"--synthetic-stalled-keyring"});
+        const auto stopKeyring = qScopeGuard([&] {
+            keyring.kill();
+            keyring.waitForFinished();
+        });
+        QVERIFY(keyring.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(bus->isServiceRegistered("org.freedesktop.secrets").value(), 2000);
+        Controller controller(false);
+        controller.diagnosticOnly_ = true;
+        QSignalSpy loaded(&controller.credentials_, &Credentials::loaded);
+        int timerTicks = 0;
+        QTimer heartbeat;
+        connect(&heartbeat, &QTimer::timeout, this, [&] { ++timerTicks; });
+        heartbeat.start(10);
+        controller.startAgent();
+        QTRY_VERIFY_WITH_TIMEOUT(keyring.bytesAvailable() > 0, 1000);
+        QTRY_VERIFY_WITH_TIMEOUT(!controller.generation_.isEmpty(), 1000);
+        QCOMPARE(controller.agent_.state(), QProcess::Running);
+        QVERIFY(controller.agent_.arguments().contains("--diagnostic-only"));
+        QTRY_VERIFY_WITH_TIMEOUT(timerTicks >= 3, 500);
+        QVERIFY(loaded.isEmpty());
+        QTRY_COMPARE_WITH_TIMEOUT(loaded.size(), 1, 6000);
+        QVERIFY(!loaded.first().at(1).toBool());
+        QVERIFY(controller.cloudKey_.isEmpty());
+        QVERIFY(timerTicks >= 3);
+    }
+    void emptyConfigurationUsesDefaultCloudEndpoint()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.sync();
+        Controller controller(true);
+        QCOMPARE(controller.mode_->currentData().toString(), QStringLiteral("cloud"));
+        QCOMPARE(controller.cloudModel_->text(), QStringLiteral("gpt-5-mini"));
+        QCOMPARE(controller.cloudEndpoint_->text(), QStringLiteral("https://sectoken.cn/v1/responses"));
+    }
+    void compatibilityEnabledDefaultsAcceptedWithoutPopup()
+    {
+        Controller controller(false);
+        QVERIFY(controller.preferences_.primaryCompatibility);
+        QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
+    }
+    void diagnosticAgentStartupAndRestartPreserveCapture_data()
+    {
+        QTest::addColumn<bool>("captureEnabled");
+        QTest::addColumn<bool>("ipcFailure");
+        QTest::addColumn<bool>("dispatched");
+        QTest::newRow("enabled-process-exit") << true << false << false;
+        QTest::newRow("disabled-process-exit") << false << false << false;
+        QTest::newRow("enabled-ipc-failure") << true << true << false;
+        QTest::newRow("dispatched-unknown-retained") << true << true << true;
+    }
+    void diagnosticAgentStartupAndRestartPreserveCapture()
+    {
+        QFETCH(bool, captureEnabled);
+        QFETCH(bool, ipcFailure);
+        QFETCH(bool, dispatched);
+        Controller controller(true);
+        controller.startAgent();
+        QTRY_VERIFY_WITH_TIMEOUT(!controller.generation_.isEmpty(), 5000);
+        QCOMPARE(controller.agent_.state(), QProcess::Running);
+        QVERIFY(controller.agent_.arguments().contains("--diagnostic-only"));
+        controller.captureEnabled_ = captureEnabled;
+        controller.enabled_->setChecked(captureEnabled);
+        controller.snapshot_ = snapshot();
+        controller.session_ = "synthetic-agent-session";
+        controller.fcitxAvailable_ = true;
+        controller.result_ = new ResultPanel("解释", "synthetic-selected");
+        controller.result_->finish("synthetic-retained-answer", "done");
+        const auto result = controller.result_;
+        controller.writeTransaction_ = "synthetic-unsent-transaction";
+        controller.writeDispatched_ = dispatched;
+        controller.pendingWriteText_ = "synthetic-never-commit";
+        controller.pendingWriteSelection_ = "synthetic-selection";
+        controller.pendingWriteSession_ = controller.session_;
+        controller.writeDispatch_.start(200);
+        const auto generation = controller.generation_;
+        if (ipcFailure) emit controller.channel_->failed("SYNTHETIC_IPC_FAILURE");
+        else controller.agent_.kill();
+        QTRY_COMPARE(controller.agent_.state(), QProcess::NotRunning);
+        QCOMPARE(controller.captureEnabled_, captureEnabled);
+        QCOMPARE(controller.enabled_->isChecked(), captureEnabled);
+        QVERIFY(controller.snapshot_.isEmpty());
+        QVERIFY(controller.writeTransaction_.isEmpty());
+        QVERIFY(controller.pendingWriteText_.isEmpty());
+        QVERIFY(controller.pendingWriteSelection_.isEmpty());
+        QVERIFY(controller.pendingWriteSession_.isEmpty());
+        QVERIFY(!controller.writeDispatch_.isActive());
+        QVERIFY(!controller.writeTimeout_.isActive());
+        QVERIFY(!controller.fcitxAvailable_);
+        QTRY_VERIFY_WITH_TIMEOUT(!controller.generation_.isEmpty() && controller.generation_ != generation, 5000);
+        QCOMPARE(controller.agent_.state(), QProcess::Running);
+        QCOMPARE(controller.captureEnabled_, captureEnabled);
+        QVERIFY(controller.writeTransaction_.isEmpty());
+        QVERIFY(!controller.writeDispatch_.isActive());
+        QVERIFY(result);
+        QCOMPARE(controller.result_, result);
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(
+            dispatched ? QStringLiteral("无法确认") : QStringLiteral("未提交")));
+    }
+    void diagnosticAgentRetriesAreBoundedAndExplicitActivationRecovers_data()
+    {
+        QTest::addColumn<bool>("successfulHandshakes");
+        QTest::newRow("initial-agent-exits") << false;
+        QTest::newRow("successful-handshakes-do-not-reset-budget") << true;
+    }
+    void diagnosticAgentRetriesAreBoundedAndExplicitActivationRecovers()
+    {
+        QFETCH(bool, successfulHandshakes);
+        Controller controller(true, nullptr, successfulHandshakes ? "x11" : "synthetic-invalid-backend");
+        controller.captureEnabled_ = true;
+        controller.enabled_->setChecked(true);
+        QSignalSpy launches(&controller.agent_, &QProcess::started);
+        QList<qint64> launchTimes;
+        QElapsedTimer elapsed;
+        elapsed.start();
+        connect(&controller.agent_, &QProcess::started, this, [&] { launchTimes.append(elapsed.elapsed()); });
+        controller.startAgent();
+        if (successfulHandshakes) {
+            QString previousGeneration;
+            for (int launch = 1; launch <= 4; ++launch) {
+                QTRY_VERIFY_WITH_TIMEOUT(!controller.generation_.isEmpty() && controller.generation_ != previousGeneration, 5000);
+                QCOMPARE(launches.size(), launch);
+                previousGeneration = controller.generation_;
+                controller.agent_.kill();
+                QTRY_COMPARE(controller.agent_.state(), QProcess::NotRunning);
+            }
+        }
+        QTRY_COMPARE_WITH_TIMEOUT(launches.size(), 4, 8000);
+        QTRY_COMPARE(controller.agent_.state(), QProcess::NotRunning);
+        QTest::qWait(1300);
+        QCOMPARE(launches.size(), 4);
+        QCOMPARE(launchTimes.size(), 4);
+        for (int index = 1; index < launchTimes.size(); ++index)
+            QVERIFY2(launchTimes.at(index) - launchTimes.at(index - 1) >= 900, "Agent restart must wait approximately one second");
+        QVERIFY(elapsed.elapsed() < 30000);
+        QVERIFY(controller.captureEnabled_);
+        QVERIFY(controller.enabled_->isChecked());
+        controller.selectionBackend_ = "x11";
+        controller.ensureAgent();
+        QTRY_VERIFY_WITH_TIMEOUT(!controller.generation_.isEmpty(), 5000);
+        QCOMPARE(controller.agent_.state(), QProcess::Running);
+        QCOMPARE(launches.size(), 5);
+        const auto generation = controller.generation_;
+        const auto process = controller.agent_.processId();
+        controller.ensureAgent();
+        QTest::qWait(1200);
+        QCOMPARE(launches.size(), 5);
+        QCOMPARE(controller.agent_.processId(), process);
+        QCOMPARE(controller.generation_, generation);
+        QVERIFY(controller.captureEnabled_);
+    }
     void resultModelSettingsTargetsModelPage()
     {
         Controller controller(false);
@@ -322,13 +499,13 @@ private slots:
         QCOMPARE(controller.fcitxAvailable_, !readOnly);
         QCOMPARE(controller.result_->findChild<QPushButton *>("fcitxWriteback")->isEnabled(), !readOnly);
     }
-    void readOnlyWritebackRejectedWithoutConfirmation_data()
+    void readOnlyWritebackRejectedWithoutDialog_data()
     {
         QTest::addColumn<bool>("writer");
         QTest::newRow("ordinary-read-only") << false;
         QTest::newRow("wps-read-only") << true;
     }
-    void readOnlyWritebackRejectedWithoutConfirmation()
+    void readOnlyWritebackRejectedWithoutDialog()
     {
         QFETCH(bool, writer);
         Controller controller(false);
@@ -351,7 +528,7 @@ private slots:
         connect(&response, &QTimer::timeout, this, [&] {
             if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
                 ++confirmations;
-                dialog->button(QMessageBox::Yes)->click();
+                dialog->button(QMessageBox::No)->click();
             }
         });
         response.start(10);
@@ -445,7 +622,7 @@ private slots:
             {"session_generation", controller.session_}}));
         QVERIFY(!controller.fcitxAvailable_);
     }
-    void fcitxConfirmationOneShotAndInvalidation()
+    void fcitxExplicitClickOneShotWithoutDialog()
     {
         Controller controller(false);
         int descriptors[2];
@@ -461,20 +638,18 @@ private slots:
         controller.generate("问 AI");
         controller.effectiveSelection_ = selection.value("text").toString();
         controller.fcitxAvailable_ = true;
+        controller.result_->setWritebackAvailable(true);
         controller.result_->finish("synthetic-result", "done");
         int confirmations = 0;
         QTimer response;
         connect(&response, &QTimer::timeout, this, [&] {
             auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
             if (!dialog) return;
-            QCOMPARE(dialog->defaultButton(), dialog->button(QMessageBox::No));
             ++confirmations;
-            dialog->button(confirmations == 1 ? QMessageBox::No : QMessageBox::Yes)->click();
+            dialog->button(QMessageBox::No)->click();
         });
         response.start(10);
-        controller.writeback("synthetic-result");
-        QVERIFY(controller.writeTransaction_.isEmpty());
-        controller.writeback("synthetic-result");
+        QTest::mouseClick(controller.result_->findChild<QPushButton *>("fcitxWriteback"), Qt::LeftButton);
         const auto transaction = controller.writeTransaction_;
         QVERIFY(!transaction.isEmpty());
         auto countCommits = [&] {
@@ -494,25 +669,18 @@ private slots:
         }
         QCOMPARE(commits, 1);
         controller.writeback("must-not-repeat");
-        QCOMPARE(confirmations, 2);
+        QCOMPARE(confirmations, 0);
         controller.message(envelope("FcitxOutcome", controller.generation_, {{"transaction_id", transaction}, {"code", "COMMIT_SENT"}}));
         QVERIFY(!controller.fcitxAvailable_ && controller.writeTransaction_.isEmpty());
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("不代表编辑成功确认")));
         controller.writeback("must-not-repeat");
-        QCOMPARE(confirmations, 2);
+        QCOMPARE(confirmations, 0);
         response.stop();
-        controller.fcitxAvailable_ = true;
-        QTimer invalidate;
-        connect(&invalidate, &QTimer::timeout, this, [&] {
-            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
-            if (!dialog) return;
-            invalidate.stop();
-            controller.fcitxAvailable_ = false;
-            dialog->done(QMessageBox::Yes);
-        });
-        invalidate.start(10);
+        controller.fcitxAvailable_ = false;
         controller.writeback("must-not-submit");
         QVERIFY(controller.writeTransaction_.isEmpty());
+        QTest::qWait(250);
+        QCOMPARE(countCommits(), 1);
     }
     void lateFcitxCapabilityAfterWritebackTerminalIsIgnored_data()
     {
@@ -543,14 +711,18 @@ private slots:
         controller.result_->finish("synthetic-result", "done");
         auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
         QVERIFY(button && button->isEnabled());
+        int confirmations = 0;
         QTimer response;
         connect(&response, &QTimer::timeout, this, [&] {
-            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
-                dialog->button(QMessageBox::Yes)->click();
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
         });
         response.start(10);
         QTest::mouseClick(button, Qt::LeftButton);
         response.stop();
+        QCOMPARE(confirmations, 0);
         QTRY_VERIFY_WITH_TIMEOUT(!controller.writeTransaction_.isEmpty(), 500);
         auto commitCount = [&] {
             int count = 0;
@@ -633,14 +805,18 @@ private slots:
         controller.result_->finish("synthetic-result", "done");
         auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
         QVERIFY(button && button->isEnabled());
+        int confirmations = 0;
         QTimer response;
         connect(&response, &QTimer::timeout, this, [&] {
-            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
-                dialog->button(QMessageBox::Yes)->click();
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
         });
         response.start(10);
         QTest::mouseClick(button, Qt::LeftButton);
         response.stop();
+        QCOMPARE(confirmations, 0);
         QTRY_VERIFY_WITH_TIMEOUT(!controller.writeTransaction_.isEmpty(), 500);
         auto commitCount = [&] {
             int count = 0;
@@ -689,14 +865,18 @@ private slots:
         controller.result_->finish("synthetic-result", "done");
         auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
         QVERIFY(button && button->isEnabled());
+        int confirmations = 0;
         QTimer response;
         connect(&response, &QTimer::timeout, this, [&] {
-            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget()))
-                dialog->button(QMessageBox::Yes)->click();
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
         });
         response.start(10);
         QTest::mouseClick(button, Qt::LeftButton);
         response.stop();
+        QCOMPARE(confirmations, 0);
         QTRY_VERIFY_WITH_TIMEOUT(!controller.writeTransaction_.isEmpty(), 500);
         auto commitCount = [&] {
             int count = 0;
@@ -720,7 +900,7 @@ private slots:
     void writebackRequestsOriginalHostFocus_data()
     {
         QTest::addColumn<QString>("action");
-        for (const auto &action : {"confirm", "cancel", "invalidate", "external-focus"})
+        for (const auto &action : {"confirm", "invalidate", "external-focus"})
             QTest::newRow(action) << QString::fromLatin1(action);
     }
     void writebackRequestsOriginalHostFocus()
@@ -783,28 +963,29 @@ private slots:
         controller.fcitxAvailable_ = true;
         controller.fcitxCompatibility_ = true;
         controller.result_->finish("synthetic-result", "done");
-        QTimer response;
-        connect(&response, &QTimer::timeout, this, [&] {
+        controller.result_->show();
+        controller.result_->activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(controller.result_));
+        QTRY_COMPARE(activeWindow(), xcb_window_t(controller.result_->winId()));
+        if (action == "external-focus") {
+            xcb_map_window(connection, otherId);
+            xcb_flush(connection);
+            QCOMPARE(QProcess::execute("xdotool", {"windowactivate", "--sync", QString::number(otherId)}), 0);
+            QTRY_COMPARE(activeWindow(), otherId);
+        }
+        if (action == "invalidate") controller.fcitxAvailable_ = false;
+        int confirmations = 0;
+        QTimer reject;
+        connect(&reject, &QTimer::timeout, this, [&] {
             if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-                response.stop();
-                dialog->activateWindow();
-                QVERIFY(QTest::qWaitForWindowActive(dialog));
-                QTRY_COMPARE(activeWindow(), xcb_window_t(dialog->winId()));
-                QCOMPARE(dialog->defaultButton(), dialog->button(QMessageBox::No));
-                if (action == "external-focus") {
-                    xcb_map_window(connection, otherId);
-                    xcb_flush(connection);
-                    QCOMPARE(QProcess::execute("xdotool", {"windowactivate", "--sync", QString::number(otherId)}), 0);
-                    QTRY_COMPARE(activeWindow(), otherId);
-                }
-                if (action == "invalidate") controller.fcitxAvailable_ = false;
-                auto *answer = dialog->button(action == "cancel" ? QMessageBox::No : QMessageBox::Yes);
-                answer->click();
+                ++confirmations;
+                dialog->done(QMessageBox::No);
             }
         });
-        response.start(10);
+        reject.start(10);
         controller.writeback("synthetic-result");
-        response.stop();
+        reject.stop();
+        QCOMPARE(confirmations, 0);
         std::fflush(stderr);
         diagnostics.seek(0);
         bool focusRequested = false;
@@ -827,13 +1008,14 @@ private slots:
         } else if (action == "external-focus") {
             QTest::qWait(300);
             QCOMPARE(activeWindow(), otherId);
+            QVERIFY(!controller.writeTransaction_.isEmpty());
         } else {
             QTest::qWait(100);
             QVERIFY(activeWindow() != hostId);
             QVERIFY(controller.writeTransaction_.isEmpty());
             QVERIFY(controller.result_->isVisible());
         }
-        if (action == "cancel" || action == "invalidate")
+        if (action == "invalidate")
             for (const auto &row : messages)
                 QVERIFY(row.first().toJsonObject().value("type") != "FcitxCommit");
     }
@@ -868,16 +1050,18 @@ private slots:
         auto *button = controller.result_->findChild<QPushButton *>("fcitxWriteback");
         QVERIFY(button && button->isEnabled());
         messages.clear();
+        int confirmations = 0;
         QTimer response;
         connect(&response, &QTimer::timeout, this, [&] {
             if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
-                QCOMPARE(dialog->defaultButton(), dialog->button(QMessageBox::No));
-                dialog->button(QMessageBox::Yes)->click();
+                ++confirmations;
+                dialog->done(QMessageBox::No);
             }
         });
         response.start(10);
         QTest::mouseClick(button, Qt::LeftButton);
         response.stop();
+        QCOMPARE(confirmations, 0);
         QVERIFY(!controller.writeTransaction_.isEmpty());
         QVERIFY(!controller.result_->isVisible());
         const auto transaction = controller.writeTransaction_;
@@ -943,59 +1127,49 @@ private slots:
         QTest::qWait(250);
         QCOMPARE(commitCount(), 1);
     }
-    void compatibilityConsentPersistsAndCanBeRevoked_data()
+    void compatibilityEnabledSendsWithoutPopupAndCanBeDisabled_data()
     {
         QTest::addColumn<bool>("writer");
         QTest::newRow("ordinary") << false;
         QTest::newRow("wps-writer") << true;
     }
-    void compatibilityConsentPersistsAndCanBeRevoked()
+    void compatibilityEnabledSendsWithoutPopupAndCanBeDisabled()
     {
         QFETCH(bool, writer);
         Controller controller(false);
         controller.showSettings(Controller::SettingsPage::Privacy);
-        QTRY_VERIFY(controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
+        QTRY_VERIFY(controller.window_.findChild<QCheckBox *>("primaryCompatibility"));
+        QVERIFY(!controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
         auto selection = writer ? wpsSnapshot() : snapshot();
         selection.insert("selection_id", "synthetic-compatibility");
         selection.insert("capture_method", "primary-compat");
         selection.insert("privacy_verified", false);
         controller.anchor(selection);
         int confirmations = 0;
-        bool defaultNo = false;
-        QTimer response;
-        connect(&response, &QTimer::timeout, this, [&] {
-            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
-            if (!dialog) return;
-            ++confirmations;
-            defaultNo = dialog->defaultButton() == dialog->button(QMessageBox::No);
-            dialog->button(confirmations == 1 ? QMessageBox::No : QMessageBox::Yes)->click();
+        QTimer reject;
+        connect(&reject, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
         });
-        response.start(10);
+        reject.start(10);
         controller.generate("解释");
-        QCOMPARE(confirmations, 1);
-        QVERIFY(defaultNo && requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
-        QVERIFY(!controller.settings_.value("capture/primaryCompatibilityAcknowledged", false).toBool());
-        controller.request("解释");
         QTRY_COMPARE(requests_.size(), 1);
         QTRY_VERIFY(!controller.conversation_.active());
         QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
-        QVERIFY(controller.settings_.value("capture/primaryCompatibilityAcknowledged").toBool());
-        QVERIFY(controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->isChecked());
         QVERIFY(!controller.result_->findChild<QLabel *>("compatibilityNotice")->isHidden());
         controller.request("问 AI", "Synthetic followup");
         QTRY_COMPARE(requests_.size(), 2);
         QTRY_VERIFY(!controller.conversation_.active());
-        QCOMPARE(confirmations, 2);
         const auto followup = requests_.last().value("messages").toArray();
         QCOMPARE(followup.at(3).toObject().value("content").toString(), QString("Synthetic answer 1"));
         QVERIFY(followup.last().toObject().value("content").toString().contains("Synthetic followup"));
         selection.insert("selection_id", "synthetic-compatibility-new-selection");
         controller.anchor(selection);
-        QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
         controller.generate("解释");
         QTRY_COMPARE(requests_.size(), 3);
         QTRY_VERIFY(!controller.conversation_.active());
-        QCOMPARE(confirmations, 2);
         controller.dismiss();
         Controller restarted(false);
         QVERIFY(restarted.preferences_.primaryCompatibilityAcknowledged);
@@ -1003,61 +1177,55 @@ private slots:
         restarted.generate("解释");
         QTRY_COMPARE(requests_.size(), 4);
         QTRY_VERIFY(!restarted.conversation_.active());
-        QCOMPARE(confirmations, 2);
-        restarted.showSettings();
-        restarted.window_.findChild<QListWidget *>("settingsNavigation")->setCurrentRow(4);
-        QTRY_VERIFY(restarted.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
-        restarted.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->setChecked(false);
+        restarted.showSettings(Controller::SettingsPage::Privacy);
+        QTRY_VERIFY(restarted.window_.findChild<QCheckBox *>("primaryCompatibility"));
+        restarted.window_.findChild<QCheckBox *>("primaryCompatibility")->setChecked(false);
         restarted.window_.findChild<QPushButton *>("saveFeatureSettings")->click();
+        QVERIFY(!restarted.preferences_.primaryCompatibility);
         QVERIFY(!restarted.preferences_.primaryCompatibilityAcknowledged);
-        QVERIFY(!restarted.settings_.value("capture/primaryCompatibilityAcknowledged").toBool());
         restarted.anchor(selection);
         restarted.generate("解释");
-        QTRY_COMPARE(requests_.size(), 5);
-        QTRY_VERIFY(!restarted.conversation_.active());
-        QCOMPARE(confirmations, 3);
-        restarted.preferences_.primaryCompatibility = false;
-        restarted.anchor(selection);
-        restarted.generate("解释");
-        QCOMPARE(requests_.size(), 5);
-        QCOMPARE(confirmations, 3);
+        QCOMPARE(requests_.size(), 4);
         QVERIFY(restarted.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("兼容取词已关闭")));
-        response.stop();
+        restarted.dismiss();
+        Controller disabled(false);
+        QVERIFY(!disabled.preferences_.primaryCompatibilityAcknowledged);
+        disabled.anchor(selection);
+        disabled.generate("解释");
+        QCOMPARE(requests_.size(), 4);
+        QCOMPARE(confirmations, 0);
     }
-    void compatibilityModalInvalidationAndStrictMode_data()
+    void compatibilityDisabledRejectsWithoutPopup_data()
     {
         QTest::addColumn<bool>("writer");
         QTest::newRow("ordinary") << false;
         QTest::newRow("wps-writer") << true;
     }
-    void compatibilityModalInvalidationAndStrictMode()
+    void compatibilityDisabledRejectsWithoutPopup()
     {
         QFETCH(bool, writer);
         Controller controller(false);
+        controller.preferences_.primaryCompatibility = false;
+        controller.preferences_.primaryCompatibilityAcknowledged = false;
         auto selection = writer ? wpsSnapshot() : snapshot();
         selection.insert("capture_method", "primary-compat");
         controller.anchor(selection);
-        bool invalidated = false;
-        QTimer response;
-        connect(&response, &QTimer::timeout, this, [&] {
-            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
-            if (!dialog) return;
-            response.stop();
-            invalidated = true;
-            controller.dismiss();
-            dialog->done(QMessageBox::Yes);
+        int confirmations = 0;
+        QTimer reject;
+        connect(&reject, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
         });
-        response.start(10);
-        controller.generate("解释");
-        QVERIFY(invalidated && requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
-        QVERIFY(!controller.settings_.value("capture/primaryCompatibilityAcknowledged", false).toBool());
-        controller.preferences_.primaryCompatibility = false;
-        controller.anchor(selection);
+        reject.start(10);
         controller.generate("解释");
         QVERIFY(requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
+        QVERIFY(!controller.conversation_.active());
+        QCOMPARE(confirmations, 0);
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("兼容取词已关闭")));
     }
-    void compatibilityConfirmationDoesNotOverrideSensitivePolicy()
+    void compatibilityWithoutPopupDoesNotOverrideSensitivePolicy()
     {
         Controller controller(false);
         controller.preferences_.blockSensitive = true;
@@ -1065,25 +1233,25 @@ private slots:
         selection.insert("capture_method", "primary-compat");
         selection.insert("privacy", "LocalOnly");
         controller.anchor(selection);
-        QTimer response;
-        connect(&response, &QTimer::timeout, this, [&] {
-            auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget());
-            if (dialog) dialog->button(QMessageBox::Yes)->click();
+        int confirmations = 0;
+        QTimer reject;
+        connect(&reject, &QTimer::timeout, this, [&] {
+            if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
+                ++confirmations;
+                dialog->done(QMessageBox::No);
+            }
         });
-        response.start(10);
+        reject.start(10);
         controller.generate("解释");
-        response.stop();
+        QCOMPARE(confirmations, 0);
         QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged && requests_.isEmpty());
         QVERIFY(!controller.conversation_.active());
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私设置禁止")));
     }
-    void compatibilityConsentSaveFailureDoesNotSend()
+    void compatibilityDoesNotRequireConsentPersistence()
     {
         Controller controller(false);
-        controller.showSettings(Controller::SettingsPage::Privacy);
-        QTRY_VERIFY(controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
         const auto filename = controller.settings_.fileName();
-        QVERIFY(!controller.preferences_.primaryCompatibilityAcknowledged);
         const auto directory = QFileInfo(filename).absolutePath();
         const auto filePermissions = QFile::permissions(filename);
         const auto directoryPermissions = QFile::permissions(directory);
@@ -1097,24 +1265,23 @@ private slots:
         auto selection = snapshot();
         selection.insert("capture_method", "primary-compat");
         controller.anchor(selection);
-        QTimer accept;
         int confirmations = 0;
-        connect(&accept, &QTimer::timeout, this, [&] {
+        QTimer reject;
+        connect(&reject, &QTimer::timeout, this, [&] {
             if (auto *dialog = qobject_cast<QMessageBox *>(QApplication::activeModalWidget())) {
                 ++confirmations;
-                dialog->button(QMessageBox::Yes)->click();
+                dialog->done(QMessageBox::No);
             }
         });
-        accept.start(10);
+        reject.start(10);
         controller.generate("解释");
-        QCOMPARE(confirmations, 1);
-        QVERIFY2(controller.settings_.status() == QSettings::AccessError,
-            qPrintable(controller.result_->findChild<QLabel *>("resultStatus")->text()));
-        QVERIFY(requests_.isEmpty() && !controller.preferences_.primaryCompatibilityAcknowledged);
-        QVERIFY(!controller.window_.findChild<QCheckBox *>("primaryCompatibilityAcknowledged")->isChecked());
-        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("无法保存兼容取词确认")));
+        QTRY_COMPARE(requests_.size(), 1);
+        QTRY_VERIFY(!controller.conversation_.active());
+        QCOMPARE(confirmations, 0);
+        QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
+        QCOMPARE(controller.settings_.status(), QSettings::NoError);
     }
-    void rememberedConsentDoesNotOverridePrivacy_data()
+    void compatibilityEnabledDoesNotOverridePrivacy_data()
     {
         QTest::addColumn<bool>("cloudBlocked");
         QTest::addColumn<bool>("writer");
@@ -1123,7 +1290,7 @@ private slots:
         QTest::newRow("wps-cloud-uploads-disabled") << true << true;
         QTest::newRow("wps-strict-sensitive-local") << false << true;
     }
-    void rememberedConsentDoesNotOverridePrivacy()
+    void compatibilityEnabledDoesNotOverridePrivacy()
     {
         QFETCH(bool, cloudBlocked);
         QFETCH(bool, writer);
@@ -1151,14 +1318,14 @@ private slots:
         QCOMPARE(confirmations, 0);
         QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("隐私设置禁止")));
     }
-    void wpsRememberedConsentDoesNotOverrideCloudSensitivity_data()
+    void wpsCompatibilityEnabledDoesNotOverrideCloudSensitivity_data()
     {
         QTest::addColumn<QString>("sensitive");
         QTest::newRow("local-only-privacy") << QString("privacy");
         QTest::newRow("sensitive-selection") << QString("selection");
         QTest::newRow("sensitive-question") << QString("question");
     }
-    void wpsRememberedConsentDoesNotOverrideCloudSensitivity()
+    void wpsCompatibilityEnabledDoesNotOverrideCloudSensitivity()
     {
         QFETCH(QString, sensitive);
         Controller controller(false);
@@ -1631,6 +1798,14 @@ private slots:
 int main(int argc, char **argv)
 {
     if (qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1") return 77;
+    if (argc == 2 && QByteArray(argv[1]) == "--synthetic-stalled-keyring") {
+        QCoreApplication application(argc, argv);
+        Selection::StalledKeyring keyring;
+        auto bus = QDBusConnection::sessionBus();
+        if (!bus.registerVirtualObject("/org/freedesktop/secrets", &keyring, QDBusConnection::SubPath)
+            || !bus.registerService("org.freedesktop.secrets")) return 1;
+        return application.exec();
+    }
     Selection::configureHighDpi();
     Dtk::Widget::DApplication application(argc, argv);
     Selection::ScopeTests tests;

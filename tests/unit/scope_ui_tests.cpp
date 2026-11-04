@@ -13,6 +13,8 @@
 #include <QListWidget>
 #include <QCheckBox>
 #include <QLabel>
+#include <QDialog>
+#include <QTimer>
 #include <QTranslator>
 #include <QtTest>
 
@@ -20,7 +22,7 @@ using namespace Selection;
 class ScopeUiTests : public QObject {
     Q_OBJECT
 private slots:
-    void compatibilityNoticeAndConsentRevocation()
+    void compatibilityNoticeAndDisable()
     {
         ResultPanel panel("解释", "synthetic");
         auto *notice = panel.findChild<QLabel *>("compatibilityNotice");
@@ -32,15 +34,49 @@ private slots:
         panel.fail("failed", true);
         QVERIFY(!notice->isHidden());
         FeaturePreferences value;
-        value.primaryCompatibilityAcknowledged = true;
+        value.primaryCompatibilityAcknowledged = false;
         FeatureSettings settings(value);
         auto *enabled = settings.findChild<QCheckBox *>("primaryCompatibility");
-        auto *consent = settings.findChild<QCheckBox *>("primaryCompatibilityAcknowledged");
-        QVERIFY(consent->isChecked());
+        QVERIFY(settings.preferences().primaryCompatibilityAcknowledged);
         enabled->setChecked(false);
-        QVERIFY(!consent->isChecked() && !consent->isEnabled());
+        QVERIFY(!settings.preferences().primaryCompatibilityAcknowledged);
         enabled->setChecked(true);
-        QVERIFY(consent->isEnabled() && !settings.preferences().primaryCompatibilityAcknowledged);
+        QVERIFY(settings.preferences().primaryCompatibilityAcknowledged);
+    }
+    void compatibilityToggleHasInlineWarningWithoutConsent()
+    {
+        FeaturePreferences value;
+        value.primaryCompatibility = false;
+        FeatureSettings settings(value);
+        settings.show();
+        auto *enabled = settings.findChild<QCheckBox *>("primaryCompatibility");
+        QVERIFY(enabled);
+        bool modalShown = false;
+        QTimer dismissModal;
+        connect(&dismissModal, &QTimer::timeout, &settings, [&modalShown] {
+            if (auto *dialog = qobject_cast<QDialog *>(QApplication::activeModalWidget())) {
+                modalShown = true;
+                dialog->reject();
+            }
+        });
+        dismissModal.start(0);
+        enabled->click();
+        QCoreApplication::processEvents();
+        QVERIFY(!modalShown);
+        QVERIFY(enabled->isChecked());
+        QVERIFY(settings.preferences().primaryCompatibilityAcknowledged);
+        QVERIFY(!settings.findChild<QCheckBox *>("primaryCompatibilityAcknowledged"));
+        auto *warning = settings.findChild<QLabel *>("primaryCompatibilityWarning");
+        QVERIFY(warning);
+        QVERIFY(warning->isVisible());
+        QVERIFY(warning->text().contains(QStringLiteral("无法核实控件隐私属性")));
+        QVERIFY(warning->text().contains(QStringLiteral("关闭兼容取词")));
+        enabled->click();
+        QCoreApplication::processEvents();
+        QVERIFY(!modalShown);
+        QVERIFY(!settings.preferences().primaryCompatibility);
+        QVERIFY(!settings.preferences().primaryCompatibilityAcknowledged);
+        QVERIFY(warning->isVisible());
     }
     void fcitxWritebackOnlyUsesCompleteResult()
     {
@@ -129,7 +165,7 @@ private slots:
         QCOMPARE(saved.size(), 0);
         QCOMPARE(promptEdited.size(), 0);
     }
-    void featureSettingsRepeatedResetRestoresDefaultsAndConsent()
+    void featureSettingsRepeatedResetRestoresDefaultsAndCompatibility()
     {
         FeatureSettings settings(FeaturePreferences{});
         FeatureSettings baseline(FeaturePreferences{});
@@ -140,7 +176,6 @@ private slots:
         auto *defaults = settings.findChild<QListWidget *>("defaultSkills");
         auto *more = settings.findChild<QListWidget *>("moreSkills");
         auto *compatibility = settings.findChild<QCheckBox *>("primaryCompatibility");
-        auto *consent = settings.findChild<QCheckBox *>("primaryCompatibilityAcknowledged");
         defaults->setCurrentRow(0);
         settings.findChild<QPushButton *>("moveSkillDown")->click();
         prompt->setPlainText("discarded explanation");
@@ -149,9 +184,9 @@ private slots:
         settings.preferences();
 
         FeaturePreferences accepted;
-        accepted.primaryCompatibilityAcknowledged = true;
+        accepted.primaryCompatibilityAcknowledged = false;
         settings.setPreferences(accepted);
-        QVERIFY(consent->isEnabled() && consent->isChecked());
+        QVERIFY(settings.preferences().primaryCompatibilityAcknowledged);
         QCOMPARE(prompt->toPlainText(), baselinePrompt->toPlainText());
         skill->setCurrentIndex(skill->findData("翻译"));
         baselineSkill->setCurrentIndex(baselineSkill->findData("翻译"));
@@ -161,7 +196,7 @@ private slots:
         compatibility->setChecked(false);
         settings.setPreferences(FeaturePreferences{});
         QVERIFY(compatibility->isChecked());
-        QVERIFY(consent->isEnabled() && !consent->isChecked());
+        QVERIFY(settings.preferences().primaryCompatibilityAcknowledged);
         QCOMPARE(defaults->count(), FeaturePreferences::skills().size());
         QCOMPARE(more->count(), FeaturePreferences::skills().size());
         QCOMPARE(settings.preferences().defaultSkills, FeaturePreferences{}.defaultSkills);
