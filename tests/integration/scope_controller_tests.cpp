@@ -381,6 +381,48 @@ private slots:
         emit controller.connectionTest_.failed("PROTOCOL_INVALID");
         QVERIFY(controller.modelStatus_->text().startsWith("Cloud test failed (PROTOCOL_INVALID)"));
     }
+    void cloudNetworkFailureHints_data()
+    {
+        QTest::addColumn<bool>("english");
+        QTest::addColumn<QString>("code");
+        QTest::addColumn<QString>("hint");
+        for (const bool english : {false, true}) {
+            for (const auto &entry : QList<QStringList>{
+                     {"CLOUD_DNS_FAILED", "域名解析失败", "DNS resolution failed"},
+                     {"CLOUD_PROXY_FAILED", "代理连接或认证失败", "Proxy connection or authentication failed"},
+                     {"CLOUD_TLS_FAILED", "TLS 安全连接失败", "TLS connection failed"},
+                     {"CLOUD_CONNECTION_REFUSED", "服务器拒绝连接", "The server refused the connection"},
+                     {"CLOUD_NETWORK_TIMEOUT", "连接超时", "The connection timed out"},
+                     {"TASK_TIMEOUT", "请求处理超时", "The request timed out"},
+                     {"CLOUD_UNAVAILABLE", "网络连接中断", "The network connection was interrupted"},
+                     {"AUTH_FAILED", "服务拒绝认证", "The service rejected authentication"},
+                     {"RATE_OR_QUOTA_LIMIT", "请求频率或额度受限", "Rate or quota limit reached"}})
+                QTest::newRow(qPrintable(QString::number(english) + '-' + entry.first()))
+                    << english << entry.first() << entry.at(english ? 2 : 1);
+        }
+    }
+    void cloudNetworkFailureHints()
+    {
+        QFETCH(bool, english);
+        QFETCH(QString, code);
+        QFETCH(QString, hint);
+        QTranslator translator;
+        const auto removeTranslator = qScopeGuard([&translator] { qApp->removeTranslator(&translator); });
+        if (english) {
+            QVERIFY(translator.load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+            QVERIFY(qApp->installTranslator(&translator));
+        }
+        Controller controller(true);
+        emit controller.connectionTest_.phaseChanged("failed", 0, 3, 10088);
+        emit controller.connectionTest_.failed(code);
+        const auto status = controller.modelStatus_->text();
+        QVERIFY2(status.contains(hint), qPrintable(status));
+        QVERIFY(status.contains(code));
+        QVERIFY(status.contains("10088"));
+        QVERIFY(!status.contains(english ? "Check the endpoint, model, key, quota" : "检查地址、模型、Key、余额"));
+        if (code == "CLOUD_DNS_FAILED")
+            QVERIFY(status.contains(english ? "not yet verified" : "尚未验证"));
+    }
     void cloudTestPhaseDescriptions_data()
     {
         QTest::addColumn<QString>("language");

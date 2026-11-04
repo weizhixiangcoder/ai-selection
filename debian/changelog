@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Distinguish cloud DNS, proxy, TLS, refused-connection and network-timeout
+    failures, including proxy authentication responses. Show actionable bilingual
+    feedback without blaming credentials before service contact; keep task
+    deadlines distinct, cover regressions and record unresolved network access.
+
   * Restore API key storage to the existing per-user JSON format with
     owner-only permissions, endpoint binding and atomic replacement; remove
     the Secret Service dependency and show storage-neutral settings feedback.

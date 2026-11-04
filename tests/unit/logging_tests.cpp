@@ -219,7 +219,7 @@ private slots:
                     QCOMPARE(record.value("network_error").toInt(), 0);
                 } else {
                     QCOMPARE(record.value("http_status").toInt(), 0);
-                    QCOMPARE(record.value("code").toString(), "CLOUD_UNAVAILABLE");
+            QCOMPARE(record.value("code").toString(), "CLOUD_DNS_FAILED");
                     QCOMPARE(record.value("network_error").toInt(), int(QNetworkReply::HostNotFoundError));
                 }
             }

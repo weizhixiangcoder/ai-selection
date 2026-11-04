@@ -7,6 +7,21 @@
 
 ## 云端及分发
 
+### 2026-11-04 云端网络失败分类
+
+云端测试和实际生成共用Provider的确定性网络错误分类：域名解析失败为
+`CLOUD_DNS_FAILED`，代理连接/解析/认证失败为`CLOUD_PROXY_FAILED`，TLS握手失败为
+`CLOUD_TLS_FAILED`，拒绝连接为`CLOUD_CONNECTION_REFUSED`，网络超时为
+`CLOUD_NETWORK_TIMEOUT`。未知网络故障保持`CLOUD_UNAVAILABLE`；整体请求截止时间
+仍为`TASK_TIMEOUT`，不能误报为仅连接超时。代理错误优先于代理407 HTTP状态；目标服务
+HTTP认证/额度错误仍分别为`AUTH_FAILED`/`RATE_OR_QUOTA_LIMIT`。
+设置和结果页提供对应中英文处置提示，保留阶段/HTTP/网络错误码/耗时。DNS失败须说明
+尚未连接服务、未验证Key/模型/余额，不再笼统建议更换Key或检查余额。日志只记错误码及
+既有元数据，不包含底层errorString、服务正文或凭据。
+不修改用户地址、代理或系统DNS，不关闭TLS校验，不做携带凭据的自动重试/备用域名。
+应用错误分类正确不等于目标网络恢复；真实云端成功仍需独立HTTP与生成验收。见
+[网络验证记录](../research/cloud-network-diagnostics-20261104.md)。
+
 ### 2026-11-04 凭据保存恢复
 
 最新用户明确要求恢复之前JSON保存方式，设置界面不描述保存实现。本节覆盖25/26章的

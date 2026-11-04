@@ -1,4 +1,29 @@
 parent_jira_key: null
+cloud_network_diagnostics:
+  date: 2026-11-04
+  current_role: coordinator
+  stage: bugfix
+  status: diagnostics_verified_real_cloud_network_unresolved
+  design: docs/design/27-basic-internal-build.md
+  evidence: docs/research/cloud-network-diagnostics-20261104.md
+  reproduced: HTTP0_network_error3_HostNotFoundError
+  fix_scope: provider_error_classification_and_bilingual_actionable_feedback
+  endpoint_credentials_proxy_dns_tls_policy: unchanged
+  actual_provider_probe: CLOUD_DNS_FAILED_HTTP0_error3_15190ms
+  provider_tests: 41_of_41
+  controller_focused: 34_of_34
+  settings_feedback: 33_of_33
+  ctest: 13_of_13
+  design_checks: 70_of_70
+  independent_review: passed_after_proxy_407_and_task_timeout_fixes
+  private_package_build: dpkg_buildpackage_us_uc_j8_passed
+  private_package_ctest: 13_of_13
+  private_controller_focused: 34_of_34
+  source_archive_private_key: absent
+  binary_package_sha256: c92cbfb92f8acaa6333736b2c4a2cc7cd78da16565851aad9b8e41106d479e6d
+  install: not_performed_installed_GUI_differs
+  real_cloud_success: not_verified
+  next_role: confirm_service_dns_or_required_network_conditions
 json_credentials_restore:
   date: 2026-11-04
   current_role: coordinator

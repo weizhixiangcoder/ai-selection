@@ -111,6 +111,28 @@ static QString httpError(int status)
     if (status == 429) return "RATE_OR_QUOTA_LIMIT";
     return "HTTP_ERROR";
 }
+static QString networkError(QNetworkReply::NetworkError error)
+{
+    switch (error) {
+    case QNetworkReply::HostNotFoundError: return "CLOUD_DNS_FAILED";
+    case QNetworkReply::ProxyNotFoundError:
+    case QNetworkReply::ProxyConnectionRefusedError:
+    case QNetworkReply::ProxyConnectionClosedError:
+    case QNetworkReply::ProxyTimeoutError:
+    case QNetworkReply::ProxyAuthenticationRequiredError: return "CLOUD_PROXY_FAILED";
+    case QNetworkReply::SslHandshakeFailedError: return "CLOUD_TLS_FAILED";
+    case QNetworkReply::ConnectionRefusedError: return "CLOUD_CONNECTION_REFUSED";
+    case QNetworkReply::TimeoutError: return "CLOUD_NETWORK_TIMEOUT";
+    default: return "CLOUD_UNAVAILABLE";
+    }
+}
+static QString replyError(QNetworkReply *reply)
+{
+    const auto code = networkError(reply->error());
+    const auto status = reply->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+    if (code == "CLOUD_PROXY_FAILED" || status == 407) return "CLOUD_PROXY_FAILED";
+    return status && status != 200 ? httpError(status) : code;
+}
 OpenAIProvider::OpenAIProvider(QObject *parent, QNetworkAccessManager *transport)
     : QObject(parent), transport_(transport ? transport : &network_)
 {
@@ -152,7 +174,7 @@ void OpenAIProvider::start(const QUrl &endpoint, const QString &model, const QSt
     connect(current, &QNetworkReply::readyRead, this, [this, current, requestId] {
         if (reply_ != current || terminal_ || requestId_ != requestId || !reportHeaders(current)) return;
         const auto status = current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        if (status != 200) { fail(status ? httpError(status) : "CLOUD_UNAVAILABLE"); return; }
+        if (status != 200) { fail(replyError(current)); return; }
         if (!readResponse(current)) return;
         if (!firstOutput_ && !decoder_.text().isEmpty()) {
             firstOutput_ = true;
@@ -163,8 +185,7 @@ void OpenAIProvider::start(const QUrl &endpoint, const QString &model, const QSt
     connect(current, &QNetworkReply::finished, this, [this, current, requestId] {
         if (reply_ != current || terminal_ || requestId_ != requestId || !reportHeaders(current)) return;
         const auto status = current->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        if (status && status != 200) { fail(httpError(status)); return; }
-        if (current->error() != QNetworkReply::NoError) { fail("CLOUD_UNAVAILABLE"); return; }
+        if ((status && status != 200) || current->error() != QNetworkReply::NoError) { fail(replyError(current)); return; }
         if (!readResponse(current)) return;
         if (!decoder_.finish()) { fail(decoder_.error()); return; }
         const auto text = decoder_.text();

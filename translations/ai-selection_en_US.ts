@@ -3,6 +3,19 @@
 <TS version="2.1" language="en_US">
 <context>
     <name>Selection::Controller</name>
+    <message><source>请求处理超时，服务可能未及时完成生成；请稍后重试。</source><translation>The request timed out. The service may not have finished generating in time; retry later.</translation></message>
+    <message><source>云端测试失败（%1）；阶段 %2（%3） · HTTP %4 · 网络错误 %5 · %6 ms。%7 不会显示服务原始正文。</source><translation>Cloud test failed (%1); phase %2 (%3) · HTTP %4 · Network error %5 · %6 ms. %7 Raw server responses are not displayed.</translation></message>
+    <message><source>云端请求失败（%1）；%2 部分结果不可复制。</source><translation>Cloud request failed (%1); %2 Partial results cannot be copied.</translation></message>
+    <message><source>服务域名解析失败，请检查接口域名、DNS 或所需的代理/VPN；尚未连接服务，Key、模型和余额尚未验证。</source><translation>Service DNS resolution failed. Check the endpoint hostname, DNS, or required proxy/VPN. The service has not been reached; the key, model, and quota are not yet verified.</translation></message>
+    <message><source>代理连接或认证失败，请检查桌面会话的代理设置；Key、模型和余额尚未验证。</source><translation>Proxy connection or authentication failed. Check the desktop session proxy settings; the key, model, and quota are not yet verified.</translation></message>
+    <message><source>TLS 安全连接失败，请检查服务证书、系统时间或代理；不要关闭证书校验。</source><translation>TLS connection failed. Check the service certificate, system clock, or proxy; do not disable certificate verification.</translation></message>
+    <message><source>服务器拒绝连接，请检查服务地址、端口和防火墙。</source><translation>The server refused the connection. Check the service address, port, and firewall.</translation></message>
+    <message><source>连接超时，请检查服务状态、网络和代理后重试。</source><translation>The connection timed out. Check the service status, network, and proxy before retrying.</translation></message>
+    <message><source>网络连接中断或服务不可达，请检查网络、代理和服务状态；不能据此判断 Key、模型或余额有误。</source><translation>The network connection was interrupted or the service is unreachable. Check the network, proxy, and service status; this does not establish a key, model, or quota error.</translation></message>
+    <message><source>服务拒绝认证，请检查已保存的 Key 及其访问权限。</source><translation>The service rejected authentication. Check the saved key and its access permissions.</translation></message>
+    <message><source>请求频率或额度受限，请稍后重试或检查服务配额。</source><translation>Rate or quota limit reached. Retry later or check the service quota.</translation></message>
+    <message><source>配置无效，请检查 HTTPS Responses 接口、模型名称和已保存的 Key。</source><translation>Invalid configuration. Check the HTTPS Responses endpoint, model name, and saved key.</translation></message>
+    <message><source>服务未完成请求，请检查服务状态及模型配置。</source><translation>The service did not complete the request. Check the service status and model configuration.</translation></message>
     <message>
         <source>正在读取模型凭据，请稍后重试。</source>
         <translation>Loading model credentials. Please try again shortly.</translation>

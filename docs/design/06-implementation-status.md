@@ -1,5 +1,14 @@
 # 06 实现状态与 AI 接手指南
 
+## 2026-11-04 云端DNS失败定位与提示修正
+
+用户报告HTTP0/网络错误3。当前保存接口的域名在本机不能解析；通过已有终端代理访问
+该接口也在CONNECT之后TLS失败，对照站点HTTP200。修正Provider不再将已知DNS/代理/
+TLS/拒绝连接/网络超时全部折叠为CLOUD_UNAVAILABLE，设置和生成失败提示共用双语原因。
+保留鉴权/额度HTTP错误及整体请求超时的区别，不改变凭据后端、目的地址、TLS或代理。
+实际新Provider桌面用户会话探针仍HTTP0/错误3，现正确返回CLOUD_DNS_FAILED；真实云端
+尚未恢复，不能把提示修正称为翻译成功。详见[本轮记录](../research/cloud-network-diagnostics-20261104.md)。
+
 ## 2026-11-04 用户凭据恢复JSON
 
 按用户最新要求恢复既有version=1配置文件，移除libsecret/Secret Service后端与包依赖。

@@ -265,7 +265,7 @@ private slots:
         provider.start(QUrl("https://fixture.invalid/v1/responses"), "fixture-model", "sk-test", {});
         network.replies.first()->deliver();
         QTRY_COMPARE(failed.size(), 1);
-        QCOMPARE(failed.first().first().toString(), "CLOUD_UNAVAILABLE");
+        QCOMPARE(failed.first().first().toString(), "CLOUD_DNS_FAILED");
         QCOMPARE(phases(phase), QStringList({"validated", "request_started", "failed"}));
         QCOMPARE(phase.last().at(1).toInt(), 0);
         QCOMPARE(phase.last().at(2).toInt(), int(QNetworkReply::HostNotFoundError));
@@ -280,9 +280,58 @@ private slots:
         provider.start(QUrl("https://fixture.invalid/v1/responses"), "fixture-model", "sk-test", {});
         network.replies.first()->deliver();
         QTRY_COMPARE(failed.size(), 1);
-        QCOMPARE(failed.first().first().toString(), "CLOUD_UNAVAILABLE");
+        QCOMPARE(failed.first().first().toString(), "CLOUD_DNS_FAILED");
         QCOMPARE(phases(phase), QStringList({"validated", "request_started", "failed"}));
         QCOMPARE(phase.last().at(2).toInt(), int(QNetworkReply::HostNotFoundError));
+    }
+    void cloudTransportErrors_data()
+    {
+        QTest::addColumn<int>("networkError");
+        QTest::addColumn<QString>("code");
+        QTest::addColumn<bool>("withBody");
+        QTest::addColumn<int>("httpStatus");
+        for (const auto &entry : QList<QPair<QNetworkReply::NetworkError, QString>>{
+                 {QNetworkReply::HostNotFoundError, "CLOUD_DNS_FAILED"},
+                 {QNetworkReply::ProxyNotFoundError, "CLOUD_PROXY_FAILED"},
+                 {QNetworkReply::ProxyConnectionRefusedError, "CLOUD_PROXY_FAILED"},
+                 {QNetworkReply::ProxyConnectionClosedError, "CLOUD_PROXY_FAILED"},
+                 {QNetworkReply::ProxyTimeoutError, "CLOUD_PROXY_FAILED"},
+                 {QNetworkReply::ProxyAuthenticationRequiredError, "CLOUD_PROXY_FAILED"},
+                 {QNetworkReply::SslHandshakeFailedError, "CLOUD_TLS_FAILED"},
+                 {QNetworkReply::ConnectionRefusedError, "CLOUD_CONNECTION_REFUSED"},
+                 {QNetworkReply::TimeoutError, "CLOUD_NETWORK_TIMEOUT"},
+                 {QNetworkReply::RemoteHostClosedError, "CLOUD_UNAVAILABLE"}}) {
+            for (const bool withBody : {false, true})
+                QTest::newRow(qPrintable(QString::number(entry.first) + (withBody ? "-body" : "-empty")))
+                    << int(entry.first) << entry.second << withBody << 0;
+        }
+        for (const bool withBody : {false, true}) {
+            QTest::newRow(withBody ? "proxy-407-body" : "proxy-407-empty")
+                << int(QNetworkReply::ProxyAuthenticationRequiredError) << QString("CLOUD_PROXY_FAILED") << withBody << 407;
+            QTest::newRow(withBody ? "http-407-body" : "http-407-empty")
+                << int(QNetworkReply::NoError) << QString("CLOUD_PROXY_FAILED") << withBody << 407;
+        }
+    }
+    void cloudTransportErrors()
+    {
+        QFETCH(int, networkError);
+        QFETCH(QString, code);
+        QFETCH(bool, withBody);
+        QFETCH(int, httpStatus);
+        FakeNetwork network;
+        network.responses.push_back({httpStatus, QNetworkReply::NetworkError(networkError), withBody ? "private-invalid-body" : ""});
+        OpenAIProvider provider(nullptr, &network);
+        QSignalSpy failed(&provider, &OpenAIProvider::failed);
+        QSignalSpy completed(&provider, &OpenAIProvider::completed);
+        QSignalSpy phase(&provider, &OpenAIProvider::phaseChanged);
+        provider.start(QUrl("https://fixture.invalid/v1/responses"), "fixture-model", "sk-test", {});
+        network.replies.first()->deliver();
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(failed.first().first().toString(), code);
+        QCOMPARE(completed.size(), 0);
+        QCOMPARE(phase.last().at(1).toInt(), httpStatus);
+        QCOMPARE(phase.last().at(2).toInt(), networkError);
+        QCOMPARE(network.replies.size(), 1);
     }
     void malformedResponseReportsFailurePhase()
     {

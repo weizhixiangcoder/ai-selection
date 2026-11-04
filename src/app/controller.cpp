@@ -484,9 +484,9 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     });
     connect(&connectionTest_, &OpenAIProvider::failed, this, [this](const QString &code) {
         Log::write(Log::Level::Error, "settings.test.failed", {{"code", code}});
-        modelStatus_->setText(tr("云端测试失败（%1）；阶段 %2（%3） · HTTP %4 · 网络错误 %5 · %6 ms。检查地址、模型、Key、余额及网络；不会显示服务原始正文。")
+        modelStatus_->setText(tr("云端测试失败（%1）；阶段 %2（%3） · HTTP %4 · 网络错误 %5 · %6 ms。%7 不会显示服务原始正文。")
             .arg(code, cloudPhaseLabel(cloudTestPhase_), cloudTestPhase_).arg(cloudTestHttpStatus_)
-            .arg(cloudTestNetworkError_).arg(cloudTestElapsedMs_));
+            .arg(cloudTestNetworkError_).arg(cloudTestElapsedMs_).arg(cloudFailureHint(code)));
     });
     if (!diagnosticOnly_ && !uosCompatibilityExperiment_) QTimer::singleShot(0, this, [this] {
         credentials_.loadAsync(QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString()).toString());
@@ -573,7 +573,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     connect(&cloud_, &OpenAIProvider::failed, this, [this](const QString &code) {
         if (!conversation_.active()) return;
         conversation_.cancel();
-        if (result_) result_->fail(tr("云端请求失败（%1）；检查 Key、模型、余额及网络。部分结果不可复制。").arg(code), true);
+        if (result_) result_->fail(tr("云端请求失败（%1）；%2 部分结果不可复制。").arg(code, cloudFailureHint(code)), true);
     });
     if (QSystemTrayIcon::isSystemTrayAvailable()) {
         auto *tray = new QSystemTrayIcon(applicationIcon(), this);
@@ -654,6 +654,26 @@ QString Controller::cloudPhaseLabel(const QString &phase) const
     if (phase == "completed") return tr("测试完成");
     if (phase == "failed") return tr("测试失败");
     return tr("处理中");
+}
+QString Controller::cloudFailureHint(const QString &code) const
+{
+    if (code == "CLOUD_DNS_FAILED")
+        return tr("服务域名解析失败，请检查接口域名、DNS 或所需的代理/VPN；尚未连接服务，Key、模型和余额尚未验证。");
+    if (code == "CLOUD_PROXY_FAILED")
+        return tr("代理连接或认证失败，请检查桌面会话的代理设置；Key、模型和余额尚未验证。");
+    if (code == "CLOUD_TLS_FAILED")
+        return tr("TLS 安全连接失败，请检查服务证书、系统时间或代理；不要关闭证书校验。");
+    if (code == "CLOUD_CONNECTION_REFUSED")
+        return tr("服务器拒绝连接，请检查服务地址、端口和防火墙。");
+    if (code == "CLOUD_NETWORK_TIMEOUT")
+        return tr("连接超时，请检查服务状态、网络和代理后重试。");
+    if (code == "TASK_TIMEOUT") return tr("请求处理超时，服务可能未及时完成生成；请稍后重试。");
+    if (code == "CLOUD_UNAVAILABLE")
+        return tr("网络连接中断或服务不可达，请检查网络、代理和服务状态；不能据此判断 Key、模型或余额有误。");
+    if (code == "AUTH_FAILED") return tr("服务拒绝认证，请检查已保存的 Key 及其访问权限。");
+    if (code == "RATE_OR_QUOTA_LIMIT") return tr("请求频率或额度受限，请稍后重试或检查服务配额。");
+    if (code == "CONFIG_INVALID") return tr("配置无效，请检查 HTTPS Responses 接口、模型名称和已保存的 Key。");
+    return tr("服务未完成请求，请检查服务状态及模型配置。");
 }
 FeatureSettings *Controller::ensureFeatureSettings()
 {
