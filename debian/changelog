@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Correct the default Responses endpoint to the verified Sectoken host while
+    keeping the selected model and explicit user configurations. Bind bundled
+    credentials only to the new endpoint and record the authorized local
+    credential/configuration update and real-provider comparison.
+
   * Distinguish cloud DNS, proxy, TLS, refused-connection and network-timeout
     failures, including proxy authentication responses. Show actionable bilingual
     feedback without blaming credentials before service contact; keep task

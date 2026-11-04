@@ -1,5 +1,7 @@
 # AI 划词开发约定
 
+- 2026-11-04 用户确认云端默认接口更正为`https://sectoken.cqcyht.com/v1/responses`，模型仍为`gpt-6.1-sol-pool`。新装使用新地址，包内凭据仅绑定新完整地址；不得自动重写其他用户已保存的旧/自定义地址。本机既有JSON及QSettings按此次明确授权同步更正，保留原Key/模型；不读取/导出Codex Key。见27章及云端地址验证记录。
+
 - 2026-11-04最新用户要求覆盖下文密钥环及禁止用户JSON的旧约束：用户API Key恢复`XDG_CONFIG_HOME/ai-selection/credentials.json` version=1格式保存，0700/0600、原子替换、endpoint绑定、异步读取；不访问/迁移/删除系统密钥环。设置界面不描述JSON/密钥环等存储实现，继续掩码、不回显、留空保留及删除禁用内置回退。只有用户输入Key写入JSON，不将包内共享Key自动导出。Key不得进入Git/源码包/日志，详见27章。
 
 - 2026-11-04基础版用户已确认：docs/design/27-basic-internal-build.md覆盖旧模型与包内凭据约束。指定模型gpt-6.1-sol-pool；仅内部私有构建可从源码树外密钥文件注入生产GUI资源，包内Key不得进入Git/源码包/日志/测试程序或自动导出JSON。内部deb及其GUI构建产物视为敏感、可提取，不公开分发；用户Key优先，endpoint严格限定，删除后禁用内置回退。结果窗口跳过任务栏，配置窗口正常显示图标；每个独立修改验证后更新changelog并提交。

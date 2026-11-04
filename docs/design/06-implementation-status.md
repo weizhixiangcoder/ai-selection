@@ -1,5 +1,15 @@
 # 06 实现状态与 AI 接手指南
 
+## 2026-11-04 云端地址对照成功及授权更正
+
+本机Codex实际使用sectoken.cqcyht.com而非原划词保存的sectoken.cn，模型配置亦不同；
+Key内存比较相同。复用当前Provider、原Key和原划词模型，仅改临时目标即HTTP200完成，
+证明本次失败与保存地址差异相关，不能归结为服务整体不可用或凭据仍被读坏。
+用户确认后默认地址改为`https://sectoken.cqcyht.com/v1/responses`，模型保持
+gpt-6.1-sol-pool。本机通过Credentials原子保存/回读并同步QSettings，重启安装GUI，
+实际鼠标点击“测试已保存配置”观察到成功状态。其他用户旧/自定义配置不自动迁移，
+包内Key仅精确绑定新地址；详见[记录](../research/cloud-endpoint-correction-20261104.md)。
+
 ## 2026-11-04 云端DNS失败定位与提示修正
 
 用户报告HTTP0/网络错误3。当前保存接口的域名在本机不能解析；通过已有终端代理访问

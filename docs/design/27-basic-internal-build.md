@@ -7,6 +7,18 @@
 
 ## 云端及分发
 
+### 2026-11-04 经对照验证更正接口地址
+
+用户确认默认完整接口改为`https://sectoken.cqcyht.com/v1/responses`，模型仍为
+`gpt-6.1-sol-pool`。本机Codex配置的实际基础地址与原划词地址不同，同一划词Provider、
+原已保存Key及模型在新地址完成HTTP200/非空输出，旧地址仍DNS失败。不得继续把旧地址
+网络失败概括为该服务整体不可用，也不把Codex模型变更带入本产品默认值。
+新装/缺失配置使用新地址，私有包内Key仅精确绑定新地址，旧域名不再获得共享Key回退。
+保留其他用户已保存地址/模式/模型，不加静默跨域迁移或自动重试。本机用户已明确授权，
+一次性通过Credentials保存并回读原Key、新endpoint，再同步QSettings的cloud/endpoint；
+不将包内Key导出JSON，不将Codex Key复制到产品配置。运行中GUI需重启或重新保存，
+避免旧内存配置继续请求旧地址。验证见[地址对照记录](../research/cloud-endpoint-correction-20261104.md)。
+
 ### 2026-11-04 云端网络失败分类
 
 云端测试和实际生成共用Provider的确定性网络错误分类：域名解析失败为
@@ -46,7 +58,7 @@ HTTP认证/额度错误仍分别为`AUTH_FAILED`/`RATE_OR_QUOTA_LIMIT`。
 不能声称开箱可请求云端。配置正确与服务网络可达是两项独立验收，HTTP 0不能证明Key
 或模型错误，也不能作为云端翻译通过证据。
 
-- 默认cloud、https://sectoken.cn/v1/responses、gpt-6.1-sol-pool。已有用户配置保留。
+- 默认cloud、https://sectoken.cqcyht.com/v1/responses、gpt-6.1-sol-pool。已有用户配置保留。
 - 可选构建环境SELECTION_BUNDLED_KEY_FILE指向源码树外、仅构建用户可读的密钥文件。
   CMake只把它作为生产GUI的私有Qt资源，不在命令行/编译定义/日志中展开Key；未指定时
   构建普通无Key版本。私有构建目录必须在源码树外；Debian规则自动选源码同级私有构建目录，

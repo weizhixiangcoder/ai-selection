@@ -147,7 +147,19 @@ private slots:
         Controller controller(true);
         QCOMPARE(controller.mode_->currentData().toString(), QStringLiteral("cloud"));
         QCOMPARE(controller.cloudModel_->text(), QStringLiteral("gpt-6.1-sol-pool"));
+        QCOMPARE(controller.cloudEndpoint_->text(), QStringLiteral("https://sectoken.cqcyht.com/v1/responses"));
+    }
+    void savedOldCloudConfigurationIsPreserved()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.setValue("ai/mode", "local");
+        settings.setValue("cloud/endpoint", "https://sectoken.cn/v1/responses");
+        settings.setValue("cloud/model", "previous-saved-model");
+        settings.sync();
+        Controller controller(true);
+        QCOMPARE(controller.mode_->currentData().toString(), QStringLiteral("local"));
         QCOMPARE(controller.cloudEndpoint_->text(), QStringLiteral("https://sectoken.cn/v1/responses"));
+        QCOMPARE(controller.cloudModel_->text(), QStringLiteral("previous-saved-model"));
     }
     void compatibilityEnabledDefaultsAcceptedWithoutPopup()
     {

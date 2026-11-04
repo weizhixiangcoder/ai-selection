@@ -48,7 +48,21 @@ private slots:
     void baseline()
     {
         QCOMPARE(QString(DefaultModelMode), QString("cloud"));
+        QCOMPARE(QString(DefaultCloudEndpoint), QString("https://sectoken.cqcyht.com/v1/responses"));
         QCOMPARE(QString(DefaultCloudModel), QString("gpt-6.1-sol-pool"));
+    }
+    void savedOldEndpointIsNotSilentlyMigrated()
+    {
+        QTemporaryDir directory;
+        QSettings settings(directory.filePath("defaults.ini"), QSettings::IniFormat);
+        settings.setValue("ai/mode", "local");
+        settings.setValue("cloud/endpoint", "https://sectoken.cn/v1/responses");
+        settings.setValue("cloud/model", "previous-saved-model");
+        initializeStartupDefaults(settings);
+        QSettings reopened(settings.fileName(), QSettings::IniFormat);
+        QCOMPARE(reopened.value("cloud/endpoint").toString(), QString("https://sectoken.cn/v1/responses"));
+        QCOMPARE(reopened.value("ai/mode").toString(), QString("local"));
+        QCOMPARE(reopened.value("cloud/model").toString(), QString("previous-saved-model"));
     }
     void diagnosticAndExperimentNeverWriteDefaults()
     {
@@ -81,9 +95,10 @@ private slots:
     void bundledKeyIsEndpointBound()
     {
         QCOMPARE(resolveCloudKey(QUrl(DefaultCloudEndpoint), {}, "bundled-test", false), QString("bundled-test"));
-        for (const auto &endpoint : {"http://sectoken.cn/v1/responses", "https://other.invalid/v1/responses",
-                 "https://sectoken.cn/v1/responses?x=1", "https://user@sectoken.cn/v1/responses",
-                 "https://sectoken.cn/v1/responses/", "https://sectoken.cn/v1/responses#fragment"})
+        for (const auto &endpoint : {"https://sectoken.cn/v1/responses", "https://other.invalid/v1/responses",
+                 "http://sectoken.cqcyht.com/v1/responses", "https://sectoken.cqcyht.com/v1/responses?x=1",
+                 "https://user@sectoken.cqcyht.com/v1/responses", "https://sectoken.cqcyht.com/v1/responses/",
+                 "https://sectoken.cqcyht.com/v1/responses#fragment"})
             QVERIFY(resolveCloudKey(QUrl(endpoint), {}, "bundled-test", false).isEmpty());
     }
     void deletionDisablesFallback()

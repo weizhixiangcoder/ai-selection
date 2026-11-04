@@ -18,7 +18,7 @@
 ## 历史：2026-11-04 启动与默认体验修复
 
 启动自动拉起私有Agent，异常退出/IPC故障有界重启；启动密钥环读取不再阻塞GUI。
-默认云端 `https://sectoken.cn/v1/responses` / `gpt-5-mini`，已有用户选择保留。
+默认云端 `https://sectoken.cqcyht.com/v1/responses` / `gpt-6.1-sol-pool`，已有用户选择保留。
 兼容取词默认同意、写回按钮直接提交，无兼容确认弹窗；隐私提示和关闭入口保留。
 API Key仍需本机系统密钥环配置，不内置真实Key。目标守卫/不自动重试及非原子写回限制不变。
 详见 `docs/design/26-startup-and-ready-defaults.md`；历史默认No说明由本章覆盖。
@@ -100,7 +100,7 @@ C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11
 
 取词优先AT-SPI；缺少事件时保留同安全控件范围变化及安全PRIMARY后备。接口缺失时可走独立PRIMARY兼容路径，标记控件隐私未核实并在发送模型前确认；明确安全拒绝不降级。所有PRIMARY均须本次owner更新、时间戳新鲜、PID与前台同进程或子进程；不读CLIPBOARD、不模拟Ctrl+C。无新鲜PRIMARY的宿主仍可能不支持。
 
-API Key输入框使用密码掩码；成功保存后清空输入框，不自动回显已存Key。云端地址填写完整Responses接口（默认 `https://sectoken.cn/v1/responses`），模型名不能为空。仅填首页、`/v1`或`/chat/completions`不能用于当前Responses适配器；校验失败时尚未请求模型，不能据此判断Key有效性。设置只显示中性操作反馈，不展示存储实现。
+API Key输入框使用密码掩码；成功保存后清空输入框，不自动回显已存Key。云端地址填写完整Responses接口（默认 `https://sectoken.cqcyht.com/v1/responses`），模型名不能为空。仅填首页、`/v1`或`/chat/completions`不能用于当前Responses适配器；校验失败时尚未请求模型，不能据此判断Key有效性。设置只显示中性操作反馈，不展示存储实现。
 
 API Key 按用户要求保存为 `~/.config/ai-selection/credentials.json`（遵循 `XDG_CONFIG_HOME`），明文文件权限0600、目录0700，不再使用密钥环。界面输入框留空保留原Key，可在设置中删除。不要分享、提交或把该配置写入日志；同UID进程、root与备份仍可读取。已有JSON直接读取；不自动迁移旧密钥环数据，仅存于密钥环的Key须重新填写。
 

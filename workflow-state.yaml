@@ -1,4 +1,26 @@
 parent_jira_key: null
+cloud_endpoint_correction:
+  date: 2026-11-04
+  current_role: tester
+  stage: bugfix
+  status: local_config_and_installed_GUI_cloud_success_package_in_progress
+  user_approval: correct_default_and_local_endpoint_keep_key_and_model
+  endpoint: https://sectoken.cqcyht.com/v1/responses
+  model: gpt-6.1-sol-pool
+  design: docs/design/27-basic-internal-build.md
+  evidence: docs/research/cloud-endpoint-correction-20261104.md
+  previous_provider_AB: new_host_HTTP200_completed_old_host_HTTP0_DNS_failed
+  existing_other_users_configuration: preserve_no_automatic_cross_domain_migration
+  local_credentials_sync: real_Credentials_save_readback_key_preserved_permissions_0700_0600
+  local_settings_sync: endpoint_updated_model_preserved
+  saved_provider_request: HTTP200_network0_completed_3336ms
+  installed_GUI_test: native_mouse_click_success_status_observed_PID53868
+  defaults_tests: 11_of_11
+  controller_focused: 36_of_36
+  final_debug_ctest: 13_of_13
+  design_checks: 70_of_70
+  independent_review: passed_old_endpoint_preservation_coverage_added
+  next_role: reviewer_and_package_validation
 cloud_network_diagnostics:
   date: 2026-11-04
   current_role: coordinator
@@ -22,6 +44,9 @@ cloud_network_diagnostics:
   source_archive_private_key: absent
   binary_package_sha256: c92cbfb92f8acaa6333736b2c4a2cc7cd78da16565851aad9b8e41106d479e6d
   install: not_performed_installed_GUI_differs
+  package_build: dpkg_buildpackage_us_uc_j8_passed
+  package_sha256: 502d04a315283a94926c775cb9f5c35998a150b96475d40cb96152a5e3341e73
+  package_payload: new_default_present_old_default_absent_GUI_key_only
   real_cloud_success: not_verified
   next_role: confirm_service_dns_or_required_network_conditions
 json_credentials_restore:
