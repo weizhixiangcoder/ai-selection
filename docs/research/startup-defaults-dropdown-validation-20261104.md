@@ -50,3 +50,36 @@ CLOUD_UNAVAILABLE。无凭据curl同地址也只有代理CONNECT 200后TLS unexp
 CONNECT 200不是目标HTTP 200；当前未验证Key/额度或模型是否被服务接受，不能宣称真实
 云端开箱可用，不关闭TLS校验、不换接口、不盲目重试。临时元数据：
 /tmp/ai-selection-cloud-readiness/result.log；临时文件在重启后可丢失，以本记录为事实摘要。
+
+## 18:27–18:37 主桌面安装版重启实测
+
+用户明确要求代为重启并验证。本次不是隔离GUI：仅对原主GUI PID6236发送SIGTERM，
+确认停止后以/usr/bin/ai-selection --background --log-level debug启动新PID24438，
+自动子Agent PID24446，握手和enabled=true的PolicyAck均收到。旧Agent6252已退出；
+主Fcitx5 PID3132未重启。主配置capture/enabled及defaultEnabledInitialized均为true，
+cloud/指定model保留；安装GUI SHA256为
+2b545714a1a65948f12480359b99f0553eb2709b0bc8fe9081080f7568b09a2a。
+
+在主DISPLAY=:0中新建独立Qt文本测试窗口，仅放固定合成英文句子，不读原有文档、
+选区或剪贴板。两轮真实鼠标拖选均达到selection.ready，实际可见AI圆形入口；点击
+入口→翻译按钮打开安装版结果面板。实际鼠标展开源/目标语言，验证新增X11 popup可见，
+点击源auto和目标英语均关闭popup并保留选项；没有用独立UI测试替代主程序交互。
+源auto没有重复请求，目标改英语产生新请求。此处仅验Qt宿主，不声称重验五类应用。
+
+三次真实合成云端请求全部失败（不是三次翻译通过）：请求1/2/3分别1592/1222/1212ms，
+均CLOUD_UNAVAILABLE、HTTP0、network_error=2。无凭据curl重新探测也在代理CONNECT
+200后TLS unexpected EOF（exit35），没有目标服务HTTP响应。配置/Key非空校验已通过并
+发起请求，不能据此判断Key或模型已获服务接受。启动还记录KEYRING_MIGRATION_REQUIRED，
+旧凭据未擅自迁移/删除；内置回退仍使合成模型请求可启动，不把该状态隐去。
+
+早期自动化两次失败如实保留：首次用预期accessibleName定位下拉，实际Qt暴露名称为
+当前选项而未找到；第二次遍历误计隐藏popup条目，且真实Agent把全局Esc作为整体关闭，
+导致旧target引用不可用。最终改为当前选项定位、验证真实X11 popup出现/消失、鼠标选项
+选择，native-dropdowns.py退出0。完整Agent环境的Esc关闭与独立ResultPanel测试应分开，
+本轮未修改产品Esc行为，不以此宣称完整Agent弹出层Esc回归通过。
+
+测试结果窗口已关闭、独立测试宿主已终止；主GUI/Agent保持运行。通过单实例日志命令
+关闭主GUI和Agent临时debug，两端均收到logging.disabled，不继续积累桌面事件日志。
+本轮没有生产代码变更或重新打包，仅追加证据与changelog。原始证据位于
+/tmp/ai-selection-restart-20261104/{main-session.log,native-dropdowns.log,summary.json,tls-check.log}，
+包含失败的verification.log/dropdown-verification.log；材料可随重启丢失，本节保存结论。

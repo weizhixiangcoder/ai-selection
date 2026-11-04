@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Verify an authorized restart of the installed main-session GUI and its
+    automatically launched Agent. Record real synthetic-text selection and
+    dropdown choices, three failed cloud requests before HTTP response,
+    and runtime-log shutdown without claiming cloud translation success.
+
   * Replace the noninteractive source-language label with a real dropdown
     for the currently supported automatic detection option. Cover native
     text/arrow clicks, choices and task guards in both languages/themes,

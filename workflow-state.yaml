@@ -25,7 +25,16 @@ startup_defaults_followup:
   dropdown_double_scale: 35_of_35
   dropdown_evidence: docs/research/translation-dropdown-20261104.md
   private_key_boolean_checks: GUI_only_not_agent_tests_source_archive
-  main_session_process_restart: not_forced_user_restart_required
+  main_session_process_restart: user_authorized_SIGTERM_old_GUI_then_installed_GUI_relaunch
+  main_session_GUI_PID: 24438
+  main_session_Agent_PID: 24446
+  main_session_handshake_enabled_ack: passed
+  main_session_synthetic_selection: 2_ready_2_visible_anchors
+  main_session_native_dropdown_choices: source_auto_and_target_English_passed
+  main_session_real_cloud: 3_failed_HTTP0_network_error2
+  main_session_keyring_warning: KEYRING_MIGRATION_REQUIRED_no_credential_changes
+  main_session_runtime_logging: off_after_verification
+  main_session_Fcitx_PID_preserved: 3132
   cloud_actual_response: HTTP_0_network_error_2_CLOUD_UNAVAILABLE
   evidence: docs/research/startup-defaults-dropdown-validation-20261104.md
 basic_internal_build:
