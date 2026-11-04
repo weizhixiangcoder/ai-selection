@@ -609,6 +609,10 @@ private slots:
         input->setText("synthetic-ui-fixture");
         Credentials credentials;
         QVERIFY(QDir().mkpath(credentials.path()));
+        QDir credentialsDirectory(credentials.path());
+        QVERIFY(credentialsDirectory.cdUp());
+        QVERIFY(QFile::setPermissions(credentialsDirectory.absolutePath(),
+            QFileDevice::ReadOwner | QFileDevice::WriteOwner | QFileDevice::ExeOwner));
         save->click();
         QVERIFY(window->isVisible());
         QCOMPARE(input->text(), "synthetic-ui-fixture");
@@ -874,7 +878,7 @@ private slots:
         auto *save = window->findChild<QPushButton *>("saveModelConfig");
         auto *test = window->findChild<QPushButton *>("testSavedCloudConfig");
         QVERIFY(input && endpoint && model && status && save && test);
-        QCOMPARE(input->echoMode(), QLineEdit::Normal);
+        QCOMPARE(input->echoMode(), QLineEdit::Password);
         QVERIFY(window->findChild<QScrollArea *>());
         QTest::qWait(30);
         test->click();

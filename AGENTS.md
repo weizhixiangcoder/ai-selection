@@ -1,5 +1,7 @@
 # AI 划词开发约定
 
+- 2026-11-04 用户新批准见 docs/design/25-current-writeback-keyring.md：精确 Writer 不再提前绑定 IC，仅固定 Bridge owner/预检接口，默认 No 确认并恢复原 host 后 CommitCurrent。当前IC不等于原IC/DOCX认证；普通应用原UUID租约不变。本条覆盖下文 Writer 必需提前租约及“下一步先增强Capture”的历史顺序。API Key 改 libsecret/Secret Service、掩码不回显、不写新JSON，旧文件成功迁移后删除，无明文后备。
+
 - 文档统一维护在项目内 `docs/`，不得另建源码外的可编辑设计副本。
 - 接手先读根目录 README、`docs/README.md`、`docs/design/README.md` 和 `docs/design/06-implementation-status.md`，再读对应设计章节和源码。
 - C++17 / Qt6 Widgets / DTK6，仅 X11；取词与输入法独立。用户最新批准可选Fcitx5桥接兼容提交，不模拟复制粘贴，不接入输入法按键/预编辑/逐字删除。

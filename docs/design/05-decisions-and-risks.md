@@ -1,5 +1,12 @@
 # 05 决策、默认值、风险与依据
 
+## 2026-11-04 明确覆盖：Writer 当前IC与系统密钥环
+
+用户确认[25章](25-current-writeback-keyring.md)。Writer 从原 IC 租约改为点击时
+当前聚焦 IC 提交，不认证 DOCX/选区/撤销；普通应用租约不变。来源双身份、默认 No、
+一次提交与 unknown 不重试保留。API Key 改 Secret Service，不写新 JSON，输入掩码。
+覆盖历史明文存储与 Writer 原 UUID 必需决策；同用户恶意进程防护不在本机制保证内。
+
 成绩时间点：本轮Controller 55/56仅指早期结果；末轮当前源码Controller运行60秒超时，完整CTest仍11/12且停在AT-SPI夹具初始化。此前宽度及取消候选失败不删除，不据此认定单一根因。
 
 ## P01. 决策记录

@@ -1,5 +1,12 @@
 # 14 Fcitx5兼容写回（0.1.10）
 
+## 2026-11-04 新批准：Writer 点击时提交
+
+[25章](25-current-writeback-keyring.md)覆盖本章针对精确 Writer 的提前租约要求：
+Writer 仅预检 Bridge 并固定 owner，用户确认/恢复原宿主后调用 CommitCurrent，
+提交时选当前聚焦 IC。不是原 IC UUID 恢复或文档认证；普通应用原租约不变。
+下面 11-03 的“下一步先增强 Capture”是旧研究结论，不是本次实施顺序。
+
 ## 2026-11-03 特定IC来源进程机制（尚未接入生产）
 
 [来源验证](../research/wps-source-link-validation-20261103.md)支持公开ObjectVTableBase回调内

@@ -34,6 +34,7 @@ validation steps.
 There is no debian/watch because no public upstream release feed exists.
 There are no maintainer scripts, system services or privilege changes.
 The package installs a desktop autostart entry, which can be disabled in settings.
-API keys use an owner-only configuration file, not libsecret or a keyring.
+API keys use libsecret and a desktop Secret Service keyring. Legacy owner-only
+JSON files are migration input only, never a storage fallback.
 The application and its private agent remain in the same /usr/bin
 directory because the current controller resolves the agent as a sibling.

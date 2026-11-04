@@ -1,5 +1,17 @@
 # 06 实现状态与 AI 接手指南
 
+## 2026-11-04 点击时写回与密钥环已实现，安装验收待完成
+
+用户确认[25章](25-current-writeback-keyring.md)：精确 Writer 改为预检接口/固定 Bridge owner，
+确认并恢复原宿主后 CommitCurrent，取词时不 Capture IC；普通应用原 UUID 租约不变。
+这是明确放宽 Writer 原 IC 绑定，不是同 UUID 恢复算法，也不认证 DOCX 或原子替换。
+API Key 改 libsecret/Secret Service，输入掩码、不回显、不回退 JSON；旧文件成功迁移后删除。
+[本轮记录](../research/current-writeback-keyring-validation-20261104.md)：非桌面CTest12/12、
+设置28/28、Agent82/82、写回Controller18/18、真实Fcitx/Qt与设计70/70通过。
+真实WPS独立精确批4/4替换，单次撤销0/4完整恢复；早期失败保留，产品仅取词/能力链路
+观察与临时Writer客户端提交，非完整UI/安装验收。完整Controller87通过/1布局失败/4跳过。
+新deb构建成功，安装需管理员密码；未重启用户服务。旧样本不算本次验收，撤销仍待解决。
+
 ## IC来源进程关联验证（2026-11-03，最新）
 
 [本轮报告](../research/wps-source-link-validation-20261103.md)：原生FocusIn的公开ObjectVTable

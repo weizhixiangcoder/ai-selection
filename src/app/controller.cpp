@@ -323,7 +323,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     cloudModel_->setPlaceholderText("gpt-5-mini");
     keyInput_ = new QLineEdit;
     keyInput_->setObjectName("apiKeyInput");
-    keyInput_->setEchoMode(QLineEdit::Normal);
+    keyInput_->setEchoMode(QLineEdit::Password);
     keyInput_->setPlaceholderText(tr("填写你自己的 API Key；不会使用当前 AI 对话的内部凭据"));
     form->addRow(tr("云端 Responses 地址"), cloudEndpoint_);
     form->addRow(tr("云端模型"), cloudModel_);
@@ -346,7 +346,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     connect(mode_, &QComboBox::currentIndexChanged, this, updateMode);
     updateMode();
     modelLayout->addLayout(form);
-    auto *credentialNotice = new QLabel(tr("API Key 输入时明文显示，请注意屏幕隐私。以明文保存在 %1（仅当前用户可读写），不使用密钥环。请勿分享或提交该文件。").arg(credentials_.path()));
+    auto *credentialNotice = new QLabel(tr("API Key 使用系统密钥环保存，输入时隐藏且不回显已保存的密钥。密钥环不可用时不会回退到明文文件。"));
     credentialNotice->setWordWrap(true);
     modelLayout->addWidget(credentialNotice);
     keyStatus_ = new QLabel(tr("正在读取 API Key 配置…"));
@@ -400,7 +400,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         if (!success) {
             pendingKey_.clear();
             clearingKey_ = false;
-            keyStatus_->setText(tr("API Key 配置操作失败（%1）；检查配置目录写入权限，输入框已保留供重试。").arg(credentials_.error()));
+            keyStatus_->setText(tr("API Key 密钥环操作失败（%1）；请确认系统密钥环可用并已解锁，输入框已保留供重试。").arg(credentials_.error()));
             modelStatus_->setText(tr("保存失败，未启用新模型配置。"));
             if (applyingDraft_) settingsFeedback_->setText(modelStatus_->text());
             applyingDraft_ = false;
@@ -410,7 +410,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         cloudKey_ = pendingKey_;
         pendingKey_.clear();
         keyInput_->clear();
-        keyStatus_->setText(cloudKey_.isEmpty() ? tr("API Key 已删除。") : tr("API Key 已保存到配置文件（权限 600）。"));
+        keyStatus_->setText(cloudKey_.isEmpty() ? tr("API Key 已删除。") : tr("API Key 已保存到系统密钥环。"));
         if (!clearingKey_) applySettings();
         else modelStatus_->setText(tr("已删除 API Key；云端暂不可用。"));
         clearingKey_ = false;
@@ -800,7 +800,9 @@ void Controller::message(const QJsonObject &message)
             const auto code = payload.value("code").toString();
             Log::write(Log::Level::Info, "writeback.result", {{"code", code}});
             finishWriteback(code == "COMMIT_SENT"
-                ? tr("已通过Fcitx提交，请检查原输入框；应用可能替换选区或插入，不代表编辑成功确认。")
+                ? fcitxCompatibility_
+                    ? tr("已通过Fcitx提交，请检查 WPS 中的提交位置；可能替换选区或插入，不代表编辑成功确认。")
+                    : tr("已通过Fcitx提交，请检查原输入框；应用可能替换选区或插入，不代表编辑成功确认。")
                 : code == "OUTCOME_UNKNOWN" ? tr("写回结果无法确认，请检查原应用；不会自动重试。")
                 : tr("未提交写回（%1），请重新划词或复制结果。").arg(code));
         }
@@ -1088,8 +1090,11 @@ void Controller::writeback(const QString &text)
     const QPointer<ResultPanel> panel = result_;
     const auto selection = snapshot_.value("selection_id");
     const auto session = session_;
+    const auto notice = compatibility
+        ? tr("将恢复原 WPS 窗口，并向提交时聚焦的输入框提交当前完整回答。若选区仍有效，WPS 通常会替换选区；否则可能插入文本。\n此兼容方式不能确认同一文档或原始选区，不保证原子替换或单步撤销。请确认原文位置，提交后检查结果；不会自动重试。是否继续？")
+        : tr("将向捕获时的原输入框提交当前完整回答。若原选区仍有效，应用通常会替换选区；否则可能插入文本。\n此方式没有宿主原子事务或编辑成功确认，不提供独立插入。请确认原文位置，提交后检查结果；不会自动重试。是否继续？");
     QPointer<QMessageBox> confirmation = new QMessageBox(QMessageBox::Question, tr("确认Fcitx兼容写回"),
-        tr("将向捕获时的原输入框提交当前完整回答。若原选区仍有效，应用通常会替换选区；否则可能插入文本。\n此方式没有宿主原子事务或编辑成功确认，不提供独立插入。请确认原文位置，提交后检查结果；不会自动重试。是否继续？"),
+        notice,
         QMessageBox::Yes | QMessageBox::No, panel);
     confirmation->setDefaultButton(QMessageBox::No);
     const auto closeConfirmation = qScopeGuard([&] { delete confirmation.data(); });

@@ -142,6 +142,32 @@ def fcitx_host_checks(build):
 
 
 def inside(build):
+    daemon = None
+    try:
+        control = Path(os.environ["XDG_RUNTIME_DIR"]) / "keyring"
+        control.mkdir(mode=0o700)
+        daemon = subprocess.Popen(["gnome-keyring-daemon", "--foreground", "--unlock", "--components=secrets",
+                                   "--control-directory=" + str(control)], stdin=subprocess.PIPE,
+                                  stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        daemon.stdin.write(b"synthetic-fixture-password\n")
+        daemon.stdin.close()
+        for attempt in range(100):
+            status = subprocess.run(["dbus-send", "--session", "--print-reply", "--dest=org.freedesktop.DBus",
+                                     "/org/freedesktop/DBus", "org.freedesktop.DBus.NameHasOwner",
+                                     "string:org.freedesktop.secrets"], capture_output=True, timeout=2)
+            if b"boolean true" in status.stdout:
+                break
+            if daemon.poll() is not None:
+                raise RuntimeError("Private keyring exited before registration")
+            time.sleep(0.05)
+        else:
+            raise RuntimeError("Private keyring registration timed out")
+        desktop_checks(build)
+    finally:
+        terminate(daemon)
+
+
+def desktop_checks(build):
     if os.environ.get("AI_SELECTION_FOCUS_TEST") == "1":
         manager = None
         try:

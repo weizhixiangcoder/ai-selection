@@ -1,5 +1,9 @@
 # AI 划词：整体架构与详细设计
 
+2026-11-04 当前覆盖：[25章](25-current-writeback-keyring.md)。用户已确认 Writer
+点击时 CommitCurrent 及 Secret Service 密钥环，覆盖 14/18 章提前 IC 租约和 02 章
+明文凭据；普通应用仍保留租约。历史“下一步 Capture 来源校验”不覆盖本次新批准。
+
 最新：[特定IC来源进程](../research/wps-source-link-validation-20261103.md)机制验证通过，
 不等于XID/DOCX认证或恢复算法通过；下一门禁为Capture附加来源校验设计，生产未改。
 

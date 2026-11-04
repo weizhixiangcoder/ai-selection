@@ -8,9 +8,11 @@ Build-Depends:
  cmake (>= 3.25),
  dbus-daemon <!nocheck>,
  desktop-file-utils <!nocheck>,
+ gnome-keyring <!nocheck>,
  libatspi2.0-dev,
  libdtk6widget-dev,
  libglib2.0-dev,
+ libsecret-1-dev,
  libfcitx5core-dev (>= 5.1.12),
  libx11-dev,
  libxcb1-dev,
@@ -38,6 +40,7 @@ Depends:
  fcitx5-modules (>= 5.1.12),
  qt6-qpa-plugins,
  qt6-translations-l10n
+Recommends: gnome-keyring | keepassxc
 Description: system-wide AI text-selection assistant for supported X11 sessions
  AI Selection is a desktop application that offers AI actions for explicitly
  selected text in supported X11 desktop sessions. Capture is independent of input
@@ -46,8 +49,8 @@ Description: system-wide AI text-selection assistant for supported X11 sessions
  other desktop sessions is not verified.
  .
  This development baseline defaults to a configured cloud GPT service and can
- also use local Ollama. API keys are stored in a private user configuration
- file with owner-only permissions, not in the desktop keyring.
+ also use local Ollama. API keys are stored in the desktop keyring through
+ the Secret Service API; a compatible session keyring service is required.
  Encrypted history and certified text replacement/insertion are not yet
  implemented. Selection capture pauses while the session is locked.
  .

@@ -15,6 +15,67 @@ using namespace Selection;
 class FcitxHostTests final : public QObject {
     Q_OBJECT
 private slots:
+    void actualFcitxQtCurrentCommit()
+    {
+        QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
+        QVERIFY(qEnvironmentVariable("QT_IM_MODULE") == "fcitx");
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        QWidget host;
+        auto *layout = new QVBoxLayout(&host);
+        QLineEdit edit;
+        layout->addWidget(&edit);
+        const auto program = QFileInfo(QCoreApplication::applicationFilePath()).fileName();
+        const auto original = QStringLiteral("Original 中文🙂");
+        const auto output = QStringLiteral("  Current 中文🙂  ");
+        edit.setText(original);
+        host.show();
+        host.activateWindow();
+        QCOMPARE(QProcess::execute("xdotool", {"windowfocus", QString::number(host.winId())}), 0);
+        edit.setFocus();
+        edit.selectAll();
+        QGuiApplication::inputMethod()->update(Qt::ImQueryAll);
+        QTest::qWait(1000);
+        QString status;
+        writer.commitCurrent(original, program, output, [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "COMMIT_SENT");
+        QTRY_COMPARE(edit.text(), output);
+        writer.commitCurrent(original, program, "must-not-repeat", [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        QCOMPARE(edit.text(), output);
+        edit.undo();
+        QCOMPARE(edit.text(), original);
+        edit.selectAll();
+        QGuiApplication::inputMethod()->update(Qt::ImQueryAll);
+        QTest::qWait(250);
+        prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        status.clear();
+        writer.commitCurrent("changed selection", program, "must-not-commit", [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "CURRENT_SELECTION_MISMATCH");
+        QCOMPARE(edit.text(), original);
+        prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        status.clear();
+        writer.commitCurrent(original, "other-app", "must-not-commit", [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "CURRENT_PROGRAM_MISMATCH");
+        QCOMPARE(edit.text(), original);
+        edit.setEchoMode(QLineEdit::Password);
+        edit.selectAll();
+        QGuiApplication::inputMethod()->update(Qt::ImQueryAll);
+        QTest::qWait(250);
+        prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        status.clear();
+        writer.commitCurrent(original, program, "must-not-commit", [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "CURRENT_PROTECTED");
+        QCOMPARE(edit.text(), original);
+    }
     void actualFcitxQtCommit()
     {
         QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");

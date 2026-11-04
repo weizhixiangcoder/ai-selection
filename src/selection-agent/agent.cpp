@@ -251,10 +251,10 @@ void Agent::captureWriteTarget(const QJsonObject &snapshot)
     writeSource_ = pressed_;
     writeHost_ = compatibility ? selectionSource_->host() : pressed_;
     writeSelection_ = snapshot.value("selection_id").toString();
+    writeOriginalText_ = snapshot.value("text").toString();
     const auto selection = writeSelection_;
     const auto session = session_;
-    fcitxWriter_.capture(snapshot.value("text").toString(), QFileInfo(pressed_.executable).fileName(),
-        [this, selection, session](bool available) {
+    const auto ready = [this, selection, session](bool available) {
             if (writeSelection_ != selection || session_ != session || !enabled_) {
                 Log::write(Log::Level::Debug, "writeback.capability.ignored", {{"code", "CALLBACK_STALE"}});
                 return;
@@ -267,7 +267,9 @@ void Agent::captureWriteTarget(const QJsonObject &snapshot)
             send("FcitxCapability", {{"selection_id", selection}, {"session_generation", session},
                 {"available", available}, {"compatibility", writeCompatibility_}});
             Log::write(Log::Level::Debug, "writeback.capability", {{"available", available}});
-        });
+        };
+    if (compatibility) fcitxWriter_.prepareCurrent(ready);
+    else fcitxWriter_.capture(writeOriginalText_, QFileInfo(pressed_.executable).fileName(), ready);
 }
 bool Agent::writeSourceAlive() const
 {
@@ -284,7 +286,8 @@ bool Agent::writeSourceAlive() const
     if (sourceFields.size() <= 19 || QString::fromLatin1(sourceFields.at(19)) != writeSource_.startTime)
         return false;
     if (!writeCompatibility_) return true;
-    if (!selectionSource_ || !selectionSource_->valid() || !selectionSource_->wpsWriter()) return false;
+    if (!selectionSource_ || !selectionSource_->valid() || !selectionSource_->wpsWriter()
+        || !selectionSource_->containsPoint(horizontal_, vertical_)) return false;
     if (writeHost_.window != selectionSource_->host().window || writeSource_.window != selectionSource_->document().window)
         return false;
     if (property(writeHost_.window, pidAtom_) != writeHost_.pid
@@ -354,31 +357,52 @@ void Agent::traceFcitxFocus(const QString &stage)
     Log::write(Log::Level::Debug, "writeback.focus.wait", {{"code", stage},
         {"elapsed_ms", qMax(qint64(0), Accessibility::monotonicMs() - writeStartedAt_)}});
 }
+void Agent::scheduleFcitxPoll(const QString &transaction)
+{
+    QTimer::singleShot(50, this, [this, transaction] {
+        if (writeTransaction_ == transaction) pollFcitx();
+    });
+}
 void Agent::pollFcitx()
 {
-    if (writeTransaction_.isEmpty()) return;
+    if (writeTransaction_.isEmpty() || fcitxDispatched_) return;
     drainXEvents();
-    if (writeTransaction_.isEmpty()) return;
+    if (writeTransaction_.isEmpty() || fcitxDispatched_) return;
     if (!writeSourceAlive()) { finishFcitx("TARGET_CHANGED"); return; }
     if (Accessibility::monotonicMs() >= writeDeadline_) { finishFcitx("FOCUS_TIMEOUT"); return; }
     const auto active = property(root_, activeAtom_);
     if (active != writeHost_.window) {
         if (!windowIsOurs(active)) { finishFcitx("TARGET_CHANGED"); return; }
         traceFcitxFocus("HOST_ACTIVE_WAIT");
-        QTimer::singleShot(50, this, &Agent::pollFcitx);
+        scheduleFcitxPoll(writeTransaction_);
+        return;
+    }
+    if (writeCompatibility_) {
+        traceFcitxFocus("COMMIT_DISPATCHED");
+        fcitxDispatched_ = true;
+        const auto transaction = writeTransaction_;
+        fcitxWriter_.commitCurrent(writeOriginalText_, QFileInfo(writeSource_.executable).fileName(), writeText_,
+            [this, transaction](const QString &outcome) {
+                if (writeTransaction_ == transaction) finishFcitx(outcome);
+            }, [this, transaction] {
+                drainXEvents();
+                return writeTransaction_ == transaction && writeSourceAlive()
+                    && property(root_, activeAtom_) == writeHost_.window
+                    && Accessibility::monotonicMs() < writeDeadline_;
+            });
         return;
     }
     if (writeFocusStage_ != "ORIGINAL_IC_WAIT") traceFcitxFocus("BRIDGE_CHECK_WAIT");
     const auto transaction = writeTransaction_;
     fcitxWriter_.check([this, transaction](const QString &status) {
-        if (writeTransaction_ != transaction) return;
+        if (writeTransaction_ != transaction || fcitxDispatched_) return;
         if (status == "TARGET_NOT_FOCUSED") {
             traceFcitxFocus("ORIGINAL_IC_WAIT");
-            QTimer::singleShot(50, this, &Agent::pollFcitx);
+            scheduleFcitxPoll(transaction);
             return;
         }
         drainXEvents();
-        if (writeTransaction_ != transaction) return;
+        if (writeTransaction_ != transaction || fcitxDispatched_) return;
         if (status != "READY") { finishFcitx(status); return; }
         if (!writeSourceAlive() || property(root_, activeAtom_) != writeHost_.window
             || Accessibility::monotonicMs() >= writeDeadline_) {
@@ -404,6 +428,7 @@ void Agent::finishFcitx(const QString &status)
     writeFocusStage_.clear();
     writeStartedAt_ = 0;
     writeText_.clear();
+    writeOriginalText_.clear();
     fcitxDispatched_ = false;
     fcitxWriter_.cancel();
     writeSelection_.clear();
@@ -416,6 +441,7 @@ void Agent::cancelFcitx()
     if (!writeTransaction_.isEmpty()) finishFcitx(fcitxDispatched_ ? "OUTCOME_UNKNOWN" : "WRITE_CANCELLED");
     fcitxWriter_.cancel();
     writeSelection_.clear();
+    writeOriginalText_.clear();
     writeSource_ = {};
     writeHost_ = {};
     writeCompatibility_ = false;

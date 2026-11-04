@@ -1,0 +1,166 @@
+[
+  {
+    "component": "agent",
+    "event": "capture.ready",
+    "level": "debug",
+    "method": "primary-compat",
+    "monotonic_ms": 56808700,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:13:38.303Z"
+  },
+  {
+    "blocked": false,
+    "code": "NONE",
+    "compatibility_route": true,
+    "component": "agent",
+    "embedded": true,
+    "event": "writeback.target.check",
+    "fcitx_enabled": true,
+    "level": "debug",
+    "monotonic_ms": 56808707,
+    "pid": 74422,
+    "read_only": true,
+    "timestamp": "2026-11-04T03:13:38.310Z",
+    "wps_writer_match": true
+  },
+  {
+    "available": true,
+    "component": "agent",
+    "event": "writeback.capability",
+    "level": "debug",
+    "monotonic_ms": 56808772,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:13:38.375Z"
+  },
+  {
+    "component": "app",
+    "event": "selection.ready",
+    "level": "debug",
+    "monotonic_ms": 56808775,
+    "pid": 74410,
+    "timestamp": "2026-11-04T03:13:38.378Z"
+  },
+  {
+    "component": "agent",
+    "event": "capture.ready",
+    "level": "debug",
+    "method": "primary-compat",
+    "monotonic_ms": 56827392,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:13:56.995Z"
+  },
+  {
+    "blocked": false,
+    "code": "NONE",
+    "compatibility_route": true,
+    "component": "agent",
+    "embedded": true,
+    "event": "writeback.target.check",
+    "fcitx_enabled": true,
+    "level": "debug",
+    "monotonic_ms": 56827407,
+    "pid": 74422,
+    "read_only": true,
+    "timestamp": "2026-11-04T03:13:57.010Z",
+    "wps_writer_match": true
+  },
+  {
+    "component": "app",
+    "event": "selection.ready",
+    "level": "debug",
+    "monotonic_ms": 56827510,
+    "pid": 74410,
+    "timestamp": "2026-11-04T03:13:57.113Z"
+  },
+  {
+    "available": true,
+    "component": "agent",
+    "event": "writeback.capability",
+    "level": "debug",
+    "monotonic_ms": 56827543,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:13:57.146Z"
+  },
+  {
+    "component": "agent",
+    "event": "capture.ready",
+    "level": "debug",
+    "method": "primary-compat",
+    "monotonic_ms": 56843973,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:14:13.576Z"
+  },
+  {
+    "blocked": false,
+    "code": "NONE",
+    "compatibility_route": true,
+    "component": "agent",
+    "embedded": true,
+    "event": "writeback.target.check",
+    "fcitx_enabled": true,
+    "level": "debug",
+    "monotonic_ms": 56844031,
+    "pid": 74422,
+    "read_only": true,
+    "timestamp": "2026-11-04T03:14:13.634Z",
+    "wps_writer_match": true
+  },
+  {
+    "component": "app",
+    "event": "selection.ready",
+    "level": "debug",
+    "monotonic_ms": 56844142,
+    "pid": 74410,
+    "timestamp": "2026-11-04T03:14:13.745Z"
+  },
+  {
+    "available": true,
+    "component": "agent",
+    "event": "writeback.capability",
+    "level": "debug",
+    "monotonic_ms": 56844163,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:14:13.766Z"
+  },
+  {
+    "component": "agent",
+    "event": "capture.ready",
+    "level": "debug",
+    "method": "primary-compat",
+    "monotonic_ms": 56862484,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:14:32.087Z"
+  },
+  {
+    "blocked": false,
+    "code": "NONE",
+    "compatibility_route": true,
+    "component": "agent",
+    "embedded": true,
+    "event": "writeback.target.check",
+    "fcitx_enabled": true,
+    "level": "debug",
+    "monotonic_ms": 56862534,
+    "pid": 74422,
+    "read_only": true,
+    "timestamp": "2026-11-04T03:14:32.137Z",
+    "wps_writer_match": true
+  },
+  {
+    "component": "app",
+    "event": "selection.ready",
+    "level": "debug",
+    "monotonic_ms": 56862640,
+    "pid": 74410,
+    "timestamp": "2026-11-04T03:14:32.243Z"
+  },
+  {
+    "available": true,
+    "component": "agent",
+    "event": "writeback.capability",
+    "level": "debug",
+    "monotonic_ms": 56862718,
+    "pid": 74422,
+    "timestamp": "2026-11-04T03:14:32.321Z"
+  }
+]

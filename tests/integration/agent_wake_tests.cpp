@@ -27,18 +27,33 @@ public:
     QString status = "TARGET_NOT_FOCUSED";
     QString outcome = "COMMIT_SENT";
     bool hold = false;
+    bool holdCommit = false;
     int checks = 0;
+    int captures = 0;
+    int currentCommits = 0;
     int commits = 0;
     QDBusMessage pending;
+    QList<QDBusMessage> pendingChecks;
+    QDBusMessage pendingCommit;
 public slots:
-    QString Capture(const QString &, const QString &) { return QStringLiteral("0123456789abcdef0123456789abcdef"); }
+    QString Capture(const QString &, const QString &) { ++captures; return QStringLiteral("0123456789abcdef0123456789abcdef"); }
     QString Check(const QString &)
     {
         ++checks;
-        if (hold) { setDelayedReply(true); pending = message(); return {}; }
+        if (hold) { setDelayedReply(true); pending = message(); pendingChecks.append(pending); return {}; }
         return status;
     }
-    QString Commit(const QString &, const QString &) { ++commits; return outcome; }
+    QString Commit(const QString &, const QString &)
+    {
+        ++commits;
+        if (holdCommit) { setDelayedReply(true); pendingCommit = message(); return {}; }
+        return outcome;
+    }
+    QString CommitCurrent(const QString &, const QString &, const QString &text)
+    {
+        ++currentCommits;
+        return Commit({}, text);
+    }
     QString Cancel(const QString &) { return "CANCELLED"; }
 };
 class AgentWakeTests : public QObject {
@@ -88,6 +103,16 @@ private:
         xcb_change_property(agent_->x11_, XCB_PROP_MODE_REPLACE, agent_->root_, agent_->activeAtom_, XCB_ATOM_WINDOW, 32, 1, &none);
         std::free(xcb_get_input_focus_reply(agent_->x11_, xcb_get_input_focus(agent_->x11_), nullptr));
         agent_->drainXEvents();
+    }
+    void prepareWriteTarget()
+    {
+        agent_->fcitxEnabled_ = true;
+        agent_->lockKnown_ = true;
+        agent_->locked_ = false;
+        agent_->writeSource_ = agent_->pressed_;
+        agent_->writeHost_ = agent_->selectionSource_->host();
+        agent_->writeSelection_ = "poll-selection";
+        agent_->writeDeadline_ = Accessibility::monotonicMs() + 1500;
     }
     void completeRead(const QString &candidate, const QJsonObject &result)
     {
@@ -331,6 +356,120 @@ private slots:
         else expectedStages = {"BRIDGE_CHECK_WAIT", "ORIGINAL_IC_WAIT", "COMMIT_DISPATCHED"};
         QCOMPARE(waitingStages, expectedStages);
         if (scenario == "host") QCOMPARE(bridge.checks, 0);
+    }
+    void oldWritebackPollCannotEnterNewTransaction()
+    {
+        const auto ownWindow = xcb_generate_id(agent_->x11_);
+        xcb_create_window(agent_->x11_, XCB_COPY_FROM_PARENT, ownWindow, agent_->root_, 0, 0, 10, 10, 0,
+            XCB_WINDOW_CLASS_INPUT_OUTPUT, XCB_COPY_FROM_PARENT, 0, nullptr);
+        const auto destroyWindow = qScopeGuard([&] { xcb_destroy_window(agent_->x11_, ownWindow); xcb_flush(agent_->x11_); });
+        agent_->internalWindows_.insert(ownWindow);
+        xcb_change_property(agent_->x11_, XCB_PROP_MODE_REPLACE, agent_->root_, agent_->activeAtom_, XCB_ATOM_WINDOW, 32, 1, &ownWindow);
+        prepareWriteTarget();
+        agent_->writeTransaction_ = "old-poll-transaction";
+        agent_->pollFcitx();
+        QCOMPARE(agent_->writeFocusStage_, QStringLiteral("HOST_ACTIVE_WAIT"));
+        agent_->cancelFcitx();
+        xcb_change_property(agent_->x11_, XCB_PROP_MODE_REPLACE, agent_->root_, agent_->activeAtom_, XCB_ATOM_WINDOW, 32, 1, &source_);
+        prepareWriteTarget();
+        agent_->writeTransaction_ = "new-poll-transaction";
+        QTest::qWait(120);
+        QCOMPARE(agent_->writeTransaction_, QStringLiteral("new-poll-transaction"));
+        QVERIFY(!agent_->fcitxDispatched_);
+        QCOMPARE(count("FcitxOutcome"), 1);
+    }
+    void duplicatePollCannotFinishDispatchedWrite_data()
+    {
+        QTest::addColumn<bool>("current");
+        QTest::newRow("lease") << false;
+        QTest::newRow("current") << true;
+    }
+    void duplicatePollCannotFinishDispatchedWrite()
+    {
+        QFETCH(bool, current);
+        FocusCheckBridge bridge;
+        bridge.holdCommit = true;
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "dispatched-poll-bridge");
+        QVERIFY(bus.registerService("org.deepin.AISelection.FcitxBridge1"));
+        const auto unregister = qScopeGuard([&] {
+            bus.unregisterObject("/org/deepin/AISelection/FcitxBridge1");
+            bus.unregisterService("org.deepin.AISelection.FcitxBridge1");
+            QDBusConnection::disconnectFromBus("dispatched-poll-bridge");
+        });
+        QVERIFY(bus.registerObject("/org/deepin/AISelection/FcitxBridge1", &bridge, QDBusConnection::ExportAllSlots));
+        bool prepared = false;
+        QTest::qWait(30);
+        if (current) agent_->fcitxWriter_.prepareCurrent([&](bool available) { prepared = available; });
+        else agent_->fcitxWriter_.capture("poll-selection", "synthetic-host", [&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        QCOMPARE(bridge.captures, current ? 0 : 1);
+        prepareWriteTarget();
+        agent_->writeCompatibility_ = current;
+        const QString transaction = "in-flight-transaction";
+        agent_->writeTransaction_ = transaction;
+        agent_->fcitxDispatched_ = true;
+        const auto finished = [this, transaction](const QString &outcome) {
+            if (agent_->writeTransaction_ == transaction) agent_->finishFcitx(outcome);
+        };
+        if (current) agent_->fcitxWriter_.commitCurrent("poll-selection", "synthetic-host", "synthetic-result", finished);
+        else agent_->fcitxWriter_.commit("synthetic-result", finished);
+        QTRY_COMPARE(bridge.commits, 1);
+        agent_->pollFcitx();
+        agent_->writeDeadline_ = Accessibility::monotonicMs() - 1;
+        agent_->pollFcitx();
+        QTest::qWait(30);
+        QCOMPARE(agent_->writeTransaction_, QStringLiteral("in-flight-transaction"));
+        QVERIFY(agent_->fcitxDispatched_);
+        QCOMPARE(count("FcitxOutcome"), 0);
+        QCOMPARE(bridge.commits, 1);
+        QCOMPARE(bridge.currentCommits, current ? 1 : 0);
+        QVERIFY(bus.send(bridge.pendingCommit.createReply(QVariant("COMMIT_SENT"))));
+        QTRY_COMPARE(count("FcitxOutcome"), 1);
+        QCOMPARE(payload("FcitxOutcome").value("code").toString(), QStringLiteral("COMMIT_SENT"));
+    }
+    void lateCheckCannotFinishDispatchedWrite_data()
+    {
+        QTest::addColumn<QString>("status");
+        QTest::newRow("ready") << QString("READY");
+        QTest::newRow("not-focused") << QString("TARGET_NOT_FOCUSED");
+        QTest::newRow("blocked") << QString("TARGET_BLOCKED");
+    }
+    void lateCheckCannotFinishDispatchedWrite()
+    {
+        QFETCH(QString, status);
+        FocusCheckBridge bridge;
+        bridge.hold = true;
+        bridge.holdCommit = true;
+        auto bus = QDBusConnection::connectToBus(QDBusConnection::SessionBus, "late-poll-bridge");
+        QVERIFY(bus.registerService("org.deepin.AISelection.FcitxBridge1"));
+        const auto unregister = qScopeGuard([&] {
+            bus.unregisterObject("/org/deepin/AISelection/FcitxBridge1");
+            bus.unregisterService("org.deepin.AISelection.FcitxBridge1");
+            QDBusConnection::disconnectFromBus("late-poll-bridge");
+        });
+        QVERIFY(bus.registerObject("/org/deepin/AISelection/FcitxBridge1", &bridge, QDBusConnection::ExportAllSlots));
+        bool captured = false;
+        agent_->fcitxWriter_.capture("poll-selection", "synthetic-host", [&](bool available) { captured = available; });
+        QTRY_VERIFY(captured);
+        prepareWriteTarget();
+        agent_->commitFcitx({{"transaction_id", "late-check-transaction"}, {"session_generation", agent_->session_},
+            {"selection_id", agent_->writeSelection_}, {"text", "synthetic-result"}});
+        QTRY_COMPARE(bridge.checks, 1);
+        agent_->pollFcitx();
+        QTRY_COMPARE(bridge.checks, 2);
+        QVERIFY(bus.send(bridge.pendingChecks.at(0).createReply(QVariant("READY"))));
+        QTRY_COMPARE(bridge.commits, 1);
+        QVERIFY(agent_->fcitxDispatched_);
+        QVERIFY(bus.send(bridge.pendingChecks.at(1).createReply(QVariant(status))));
+        QTest::qWait(120);
+        QCOMPARE(agent_->writeTransaction_, QStringLiteral("late-check-transaction"));
+        QVERIFY(agent_->fcitxDispatched_);
+        QCOMPARE(bridge.checks, 2);
+        QCOMPARE(bridge.commits, 1);
+        QCOMPARE(count("FcitxOutcome"), 0);
+        QVERIFY(bus.send(bridge.pendingCommit.createReply(QVariant("COMMIT_SENT"))));
+        QTRY_COMPARE(count("FcitxOutcome"), 1);
+        QCOMPARE(payload("FcitxOutcome").value("code").toString(), QStringLiteral("COMMIT_SENT"));
     }
     void schedulingReplacesRetryAndActuallyRuns()
     {

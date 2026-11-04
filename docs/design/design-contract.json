@@ -337,10 +337,23 @@
     },
     "capture_independent_of_input_method": true,
     "confirmation_default": "No",
-    "original_context_uuid_required": true,
+    "original_context_uuid_required": "ordinary_lease_only",
+    "writer_current_submission": {
+      "method": "CommitCurrent",
+      "signature": "sss_to_s",
+      "early_ic_capture": false,
+      "owner_pinned": true,
+      "active_original_host_required": true,
+      "agent_guard_after_owner_lookup": true,
+      "poll_transaction_isolation": true,
+      "original_context_certified": false,
+      "document_identity_certified": false,
+      "client_one_shot": true,
+      "automatic_retry": false
+    },
     "source_identity_revalidated": true,
     "service_owner_pinned": true,
-    "caller_bound_one_shot_token": true,
+    "caller_bound_one_shot_token": "ordinary_lease_only",
     "lease_ttl_ms": 300000,
     "maximum_leases": 64,
     "surrounding_selection_checked_when_valid": true,
@@ -496,16 +509,19 @@
     "global_qt_handler": false
   },
   "api_credentials": {
-    "storage": "user_config_json",
-    "path": "$XDG_CONFIG_HOME/ai-selection/credentials.json",
+    "storage": "secret_service_libsecret",
+    "path": "system_keyring",
     "file_mode": "0600",
     "directory_mode": "0700",
-    "encrypted": false,
-    "input_display": "plaintext",
+    "encrypted": "managed_by_secret_service",
+    "input_display": "password",
     "automatically_display_stored_key": false,
     "endpoint_bound": true,
-    "keyring_required": false,
-    "atomic_write": true,
+    "keyring_required": true,
+    "plaintext_fallback": false,
+    "legacy_json_migration": "store_success_then_remove",
+    "write_readback_verified": true,
+    "cross_storage_atomic": false,
     "log_secrets": false
   },
   "scope": {
@@ -715,6 +731,6 @@
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40", "R41", "R42"
   ]
 }

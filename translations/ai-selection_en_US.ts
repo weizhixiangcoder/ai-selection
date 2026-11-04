@@ -168,6 +168,12 @@ For supported X11 desktop sessions only. No persistent history. Compatible Fcitx
         <translation>Confirm compatible Fcitx writeback</translation>
     </message>
     <message>
+        <source>将恢复原 WPS 窗口，并向提交时聚焦的输入框提交当前完整回答。若选区仍有效，WPS 通常会替换选区；否则可能插入文本。
+此兼容方式不能确认同一文档或原始选区，不保证原子替换或单步撤销。请确认原文位置，提交后检查结果；不会自动重试。是否继续？</source>
+        <translation>The original WPS window will be restored and the complete answer submitted to the input context focused at submission time. WPS usually replaces an active selection; otherwise it may insert text.
+This compatibility mode cannot verify the same document or original selection, and does not guarantee atomic replacement or single-step undo. Check the original location and verify the result afterwards. No automatic retry. Continue?</translation>
+    </message>
+    <message>
         <source>将向捕获时的原输入框提交当前完整回答。若原选区仍有效，应用通常会替换选区；否则可能插入文本。
 此方式没有宿主原子事务或编辑成功确认，不提供独立插入。请确认原文位置，提交后检查结果；不会自动重试。是否继续？</source>
         <translation>The complete answer will be submitted to the original input context. The application usually replaces a selection if it remains active; otherwise it may insert text.
@@ -180,6 +186,10 @@ This has no conditional host transaction or acknowledgement of a successful edit
     <message>
         <source>已通过Fcitx提交，请检查原输入框；应用可能替换选区或插入，不代表编辑成功确认。</source>
         <translation>Submitted through Fcitx. Check the original input field: the application may replace the selection or insert text. This is not confirmation of a successful edit.</translation>
+    </message>
+    <message>
+        <source>已通过Fcitx提交，请检查 WPS 中的提交位置；可能替换选区或插入，不代表编辑成功确认。</source>
+        <translation>Submitted through Fcitx. Check the submission location in WPS: text may replace the selection or be inserted. This is not confirmation of a successful edit.</translation>
     </message>
     <message>
         <source>未提交写回（%1），请重新划词或复制结果。</source>
@@ -343,8 +353,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="124"/>
-        <source>API Key 输入时明文显示，请注意屏幕隐私。以明文保存在 %1（仅当前用户可读写），不使用密钥环。请勿分享或提交该文件。</source>
-        <translation>The API key is visible while typing. Protect your screen privacy. It is stored as plaintext in %1 (owner read/write only), not in the keyring. Do not share or commit this file.</translation>
+        <source>API Key 使用系统密钥环保存，输入时隐藏且不回显已保存的密钥。密钥环不可用时不会回退到明文文件。</source>
+        <translation>The API key is stored in the system keyring. Input is masked and saved keys are never displayed. Plaintext files are not used as a fallback if the keyring is unavailable.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="127"/>
@@ -388,8 +398,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="165"/>
-        <source>API Key 配置操作失败（%1）；检查配置目录写入权限，输入框已保留供重试。</source>
-        <translation>API key operation failed (%1). Check configuration directory permissions. Your input is kept for retry.</translation>
+        <source>API Key 密钥环操作失败（%1）；请确认系统密钥环可用并已解锁，输入框已保留供重试。</source>
+        <translation>API key keyring operation failed (%1). Check that the system keyring is available and unlocked. Your input is kept for retry.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="166"/>
@@ -403,8 +413,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="172"/>
-        <source>API Key 已保存到配置文件（权限 600）。</source>
-        <translation>API key saved to the configuration file (permissions 600).</translation>
+        <source>API Key 已保存到系统密钥环。</source>
+        <translation>API key saved to the system keyring.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="174"/>

@@ -1,29 +1,49 @@
 parent_jira_key: null
 resume_checkpoint:
-  date: 2026-11-03
-  stage: IC_frontend_sender_to_XRes_process_observation_passed_not_production_integration
-  status: complete
-  production_code_changed: false
+  date: 2026-11-04
+  stage: approved_Writer_current_context_and_system_keyring_validation
+  status: implementation_verified_pending_install
+  production_code_changed: true
   user_background_Agent_Fcitx: 2901_3088_3194_preserved
   private_test_environment_stopped: true
-  interface_only: 20_attempts_17_READY_3_NO_CONTEXT
-  strict_FocusIn: 20_attempts_19_READY_1_NO_CONTEXT
-  source_document_PID_matches: 20_before_and_after_in_each_group
-  null_capture_then_same_IC_recovery_observed: true
-  recovery_algorithm_implemented: false
   document_semantic_identity_proven: false
-  capture_before_entry_sufficient_fix: false
   model_requests: 0
-  commits_sent: 0
-  same_process_distinct_ICs_both_PID_match: true
-  next_action: design_current_Capture_additional_original_IC_process_source_check_before_prebind_recovery
-  evidence: docs/research/wps-source-link-validation-20261103.md
+  exact_WPS_batch: 4_of_4_full_body_replacement
+  exploratory_batch_separate: 3_selected_commits_plus_1_insertion_probe
+  single_undo_certified: false
+  full_product_UI_and_installed_validation: pending
+  next_action: authenticated_install_then_full_product_WPS_confirmation_writeback
+  evidence: docs/research/current-writeback-keyring-validation-20261104.md
 mode: test
 current_role: Coordinator
-completed_stage: IC_process_source_link_observation_not_production_integration
-status: complete
-next_role: Architect
+completed_stage: approved_current_context_and_keyring_implementation_review
+status: ready_for_review
+next_role: Tester
 latest_task:
+  date: 2026-11-04
+  scope: approved_Writer_CommitCurrent_and_libsecret_credentials
+  approved_design: docs/design/25-current-writeback-keyring.md
+  ordinary_UUID_leases_unchanged: true
+  Writer_original_IC_or_DOCX_certified: false
+  model_requests: 0
+  main_user_services_restarted: false
+  plaintext_fallback: false
+  non_desktop_ctest: 12_of_12
+  settings_tests: 28_of_28
+  agent_wake_tests: 82_of_82
+  writeback_controller_tests: 18_of_18
+  full_controller_tests: 87_passed_1_layout_failure_4_skipped
+  design_checks: 70_of_70
+  installation: pending_admin_privilege_sudo_noninteractive_unavailable
+  binary_package_build: passed_with_12_of_12_ctest
+  WPS_current_context_exact_batch: 4_of_4_full_body_replacement
+  WPS_current_context_single_undo: 0_of_4_complete_restore
+  WPS_current_context_two_undos: 4_of_4_complete_restore
+  WPS_full_product_UI_writeback: not_verified_current_probe_uses_Writer_client
+  previous_exploratory_failures_preserved: true
+  evidence: docs/research/current-writeback-keyring-validation-20261104.md
+  next_action: authenticated_install_then_full_product_WPS_confirmation_writeback
+previous_source_link_task:
   date: 2026-11-03
   scope: native_FocusIn_public_object_sender_to_bus_PID_to_XRes_process_spike
   interface_only: 20_attempts_17_READY_3_NO_CONTEXT
@@ -618,12 +638,11 @@ verification:
   prototype_floating_ui_debug_ctest: 11_of_12_passed_existing_active_selection_timing_failure_reproduced
   prototype_floating_ui_package_ctest: 11_of_11_passed
   prototype_floating_ui_design_validation: 56_of_56_passed
-date: 2026-11-03
-next_role: Tester_package_payload_and_isolated_WPS_then_authenticated_install
+date: 2026-11-04
 current_scope:
-  target: shared_bus_integration_lifecycle_guards_packaging_and_separate_host_validation
-  production_changes_allowed_before_review: no_guard_relaxation_or_automatic_capture_commit_retry
-  evidence: docs/research/fcitx-shared-bus-integration-validation-20261103.md
+  target: approved_Writer_click_time_current_context_and_system_keyring
+  production_changes_allowed_before_review: approved_design_25_only_no_automatic_commit_retry
+  evidence: docs/design/25-current-writeback-keyring.md
 previous_settings_scope:
   target: approved_prototype_settings_window_native_Qt_DTK
   production_changes_allowed_before_review: approved_settings_UI_and_draft_persistence_only
@@ -639,6 +658,8 @@ previous_writer_scope:
   full_original_prd_rewritten: false
   new_runtime_verification_this_slice: installed_explicit_flag_minimal_DOCX_20_drag_20_double_sampled_stable_click_passed_default_unmodified
 reviewed_artifacts:
+  - docs/research/current-writeback-keyring-validation-20261104.md
+  - docs/design/25-current-writeback-keyring.md
   - docs/design/20-prototype-visual-alignment-draft.md
   - docs/research/assets/prototype-visual-review-2026-10-30/README.md
   - docs/research/wps-linux-selection-plan-review.md
@@ -649,6 +670,8 @@ reviewed_artifacts:
   - docs/design/13-uos-ai-technical-enhancement.md
   - docs/design/16-x11-embedded-source-binding.md
 artifacts:
+  - docs/research/current-writeback-keyring-validation-20261104.md
+  - docs/design/25-current-writeback-keyring.md
   - docs/research/fcitx-shared-bus-integration-validation-20261103.md
   - docs/research/fcitx-native-focus-order-validation-20261103.md
   - docs/research/assets/fcitx-native-focus-order-20261103/independent/manifest.json
@@ -687,6 +710,8 @@ artifacts:
   - tests/integration/x11_source_tests.cpp
   - docs/design/design-contract.json
 decisions:
+  - Latest approved design 25 supersedes Writer early IC Capture only; retain ordinary leases and final source/active host guards. Current IC does not authenticate original DOCX or selection.
+  - API keys use libsecret Secret Service with masked input, endpoint-bound legacy migration, and no plaintext fallback; older plaintext decisions below are historical.
   - Historical 0.1.13 screenshot proposal was superseded by approved D23 floating UI and D24 settings UI; model and write capability gates remain unchanged.
   - Propose native Qt/DTK reproduction, not an embedded webpage; preserve focus-safe capture, restorable windows and truthful capability gates.
   - Current approval implements the first experience increment after the gap audit. No Writer writeback, independent insertion, history or automatic fallback is added.
@@ -741,6 +766,7 @@ open_questions:
   - The 2026-11-01 real WPS Writer DOCX bridge probe verified UOS-style compatible commit; editable-focus invalidation was not verified because the same-caller focus-switch precondition was not established. It bypassed UI/Controller and did not verify atomic replacement, stale-selection rejection, host ACK, or native undo.
   - The 0.1.15 install was verified byte-for-byte against the build staging files; UI writeback automation remained unverified because WPS focus/PRIMARY timing was unstable.
 prohibited_actions:
+  - Design 25 is the latest explicit exception for precise Writer click-time current IC submission; historical original-UUID/prebind restrictions below apply only outside this approved route.
   - Latest user approval allows design 18 default Writer-module PRIMARY path without AT-SPI preflight/active-host equality; no body-control/privacy certification claimed. Other hosts keep prior guards.
   - Experimental processes must not request models or perform writeback, even with compatibility disabled.
   - Do not expand beyond the approved design 18 Writer increment or claim password protection for unverified local capture.

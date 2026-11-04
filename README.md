@@ -1,5 +1,12 @@
 # AI 划词 · 0.1.15 开发基线
 
+## 2026-11-04 当前改造
+
+WPS Writer 借鉴 UOS AI，改为用户确认、恢复原窗口后向提交时聚焦的 Fcitx IC 提交；
+普通应用仍用原 UUID 租约。此兼容路径不认证同 DOCX/原始选区，也不保证原子替换或单步撤销。
+API Key 使用系统 Secret Service 密钥环，掩码输入、不回显，不回退 JSON。设计和验证边界见
+`docs/design/25-current-writeback-keyring.md` 与 `docs/design/06-implementation-status.md`。
+
 ## 应用图标与设置首进优化（2026-11-02）
 
 应用窗口、设置、托盘及启动器统一使用自带 AI 划词图标，支持多尺寸资源。配置窗口显示后预热技能控件，首次切入“技能管理”复用缓存；关闭时取消未执行预热并失效本轮绘制计时。验证结果与真实桌面待验收边界见 `docs/research/settings-icon-skills-prewarm-validation-20261102.md`。

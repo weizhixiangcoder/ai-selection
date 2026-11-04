@@ -97,13 +97,13 @@ Deepin Terminal has a restricted read-only adapter for empty text geometry;
 unknown, protected or ambiguous surfaces remain unsupported.
 
 Enter your own API key in settings and click Save, then Test saved cloud config.
-The key input displays plaintext while typing; avoid screen sharing. Successful
-save clears the input and does not display the stored key automatically.
+The key input is masked. Successful save clears the input and does not display
+the stored key automatically.
 Use a full HTTPS Responses endpoint, not a base URL or Chat Completions URL.
-Keys are stored as plaintext JSON in $XDG_CONFIG_HOME/ai-selection/credentials.json
-(normally ~/.config/ai-selection/credentials.json), with directory mode 0700 and
-file mode 0600. This is not encryption. Do not share or commit that file.
-The desktop keyring is no longer used; re-enter a previously configured key.
+API keys are stored through libsecret in the desktop Secret Service keyring.
+A running, unlocked provider is required; no plaintext fallback is used.
+Legacy credentials.json is migration input only and removed after successful
+keyring storage. An endpoint change still requires the matching service key.
 
 The selection agent is a private child process, not an independently managed
 service. It currently lives next to the GUI in /usr/bin because the GUI locates

@@ -1,5 +1,14 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Use UOS-style current-context submission for explicitly confirmed WPS
+    Writer writeback, deferring IC selection until the original host is
+    restored. Keep ordinary UUID leases, source checks and no-retry outcomes;
+    do not claim original-document identity, atomic replacement or undo.
+  * Move API keys to libsecret/Secret Service, mask input and remove JSON
+    storage messaging. Migrate legacy files only after successful keyring
+    storage and never fall back to plaintext; add isolated regression tests.
+    Exclude the unrelated local workspace artifact from source packages.
+
   * Validate an IC-to-frontend-sender-to-XRes-process observation path in two
     independent twenty-round WPS trials, including strict FocusIn callbacks.
     Retain null-capture/same-UUID recovery observations and same-process

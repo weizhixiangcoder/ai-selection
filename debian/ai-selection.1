@@ -100,10 +100,11 @@ Settings use Qt's per-user configuration locations under the organization
 .B internal.ai-selection
 and application
 .BR ai-selection-dev .
-API keys are stored as plaintext JSON in
+API keys are stored in the desktop Secret Service keyring using libsecret.
+Legacy
 .BR ~/.config/ai-selection/credentials.json
-(or under XDG_CONFIG_HOME), with owner-only permissions (0600; directory 0700).
-The keyring is not used. Do not share or commit this file.
+(or under XDG_CONFIG_HOME) is migration input only and removed after successful
+keyring storage. No plaintext fallback is used when the keyring is unavailable.
 The current baseline does not store selection history.
 .SH EXIT STATUS
 .TP

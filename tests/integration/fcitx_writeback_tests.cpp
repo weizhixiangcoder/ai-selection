@@ -12,6 +12,20 @@
 using namespace Selection;
 static QString fixturePath;
 static const QString Original = QStringLiteral("  原文🙂  ");
+class LegacyBridge final : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.deepin.AISelection.FcitxBridge1")
+public slots:
+    QString Capture(const QString &, const QString &) { return "legacy-token"; }
+};
+class WrongSignatureBridge final : public QObject {
+    Q_OBJECT
+    Q_CLASSINFO("D-Bus Interface", "org.deepin.AISelection.FcitxBridge1")
+public:
+    uint commits = 0;
+public slots:
+    QString CommitCurrent(const QString &) { ++commits; return "COMMIT_SENT"; }
+};
 class BridgeLifecycleTests final : public QObject {
     Q_OBJECT
     QProcess original_;
@@ -120,6 +134,76 @@ private slots:
         QVERIFY(count.isValid());
         QCOMPARE(count.value(), 0u);
     }
+    void preparedCurrentRejectsReplacementOwner()
+    {
+        start(original_);
+        const auto originalOwner = owner();
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        start(replacement_);
+        original_.terminate();
+        QVERIFY(original_.waitForFinished());
+        QTRY_VERIFY(!owner().isEmpty() && owner() != originalOwner);
+        QString status;
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+            [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "LEASE_INVALID");
+        auto message = QDBusMessage::createMethodCall(owner(), "/fixture",
+            "org.deepin.AISelection.BridgeFixture", "Count");
+        const QDBusReply<uint> count = QDBusConnection::sessionBus().call(message, QDBus::Block, 1000);
+        QVERIFY(count.isValid());
+        QCOMPARE(count.value(), 0u);
+        bool done = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; done = true; });
+        QTRY_VERIFY(done);
+        QVERIFY(prepared);
+    }
+    void prepareCurrentRejectsMissingOwner()
+    {
+        QVERIFY(owner().isEmpty());
+        FcitxWriter writer;
+        bool done = false;
+        bool prepared = true;
+        writer.prepareCurrent([&](bool available) { prepared = available; done = true; });
+        QTRY_VERIFY(done);
+        QVERIFY(!prepared);
+        QString status;
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+            [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+    }
+    void currentLostReplyIsUnknownAndNotReplayed()
+    {
+        start(original_);
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        auto drop = QDBusMessage::createMethodCall(owner(), "/fixture",
+            "org.deepin.AISelection.BridgeFixture", "DropReply");
+        QVERIFY(QDBusConnection::sessionBus().call(drop, QDBus::Block, 1000).type() != QDBusMessage::ErrorMessage);
+        QString status;
+        uint replies = 0;
+        writer.commitCurrent(Original, "synthetic-editor", "current output", [&](const QString &value) {
+            status = value;
+            ++replies;
+        });
+        QTRY_COMPARE(status, "OUTCOME_UNKNOWN");
+        QVERIFY(original_.state() == QProcess::NotRunning || original_.waitForFinished());
+        start(replacement_);
+        QTest::qWait(600);
+        QCOMPARE(replies, 1u);
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-repeat",
+            [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        auto countMessage = QDBusMessage::createMethodCall(owner(), "/fixture",
+            "org.deepin.AISelection.BridgeFixture", "Count");
+        const QDBusReply<uint> count = QDBusConnection::sessionBus().call(countMessage, QDBus::Block, 1000);
+        QVERIFY(count.isValid());
+        QCOMPARE(count.value(), 0u);
+    }
     void cleanup()
     {
         for (auto *process : {&replacement_, &original_}) {
@@ -185,6 +269,300 @@ private slots:
         writer.commit(output, [&](const QString &value) { status = value; });
         QCOMPARE(status, "LEASE_INVALID");
         QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void commitCurrentUsesFocusedContext()
+    {
+        const auto output = QStringLiteral("  中文🙂\n    retained indentation  ");
+        auto message = QDBusMessage::createMethodCall("org.deepin.AISelection.FcitxBridge1",
+            "/org/deepin/AISelection/FcitxBridge1", "org.deepin.AISelection.FcitxBridge1", "CommitCurrent");
+        message.setArguments({Original, "/opt/example/synthetic-editor", output});
+        const QDBusReply<QString> reply = QDBusConnection::sessionBus().call(message, QDBus::Block, 1000);
+        QVERIFY2(reply.isValid(), qPrintable(reply.error().name()));
+        QCOMPARE(reply.value(), "COMMIT_SENT");
+        QCOMPARE(control("Output").toString(), output);
+        QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void commitCurrentRejectsNoFocus()
+    {
+        control("Blur");
+        QCOMPARE(bridge("CommitCurrent", {Original, "synthetic-editor", "must-not-commit"}), "CURRENT_NO_CONTEXT");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void commitCurrentRejectsWrongProgram_data()
+    {
+        QTest::addColumn<QString>("program");
+        QTest::newRow("other-program") << QString("other-app");
+        QTest::newRow("empty-program") << QString{};
+        QTest::newRow("empty-basename") << QString("/opt/example/");
+    }
+    void commitCurrentRejectsWrongProgram()
+    {
+        QFETCH(QString, program);
+        QCOMPARE(bridge("CommitCurrent", {Original, program, "must-not-commit"}), "CURRENT_PROGRAM_MISMATCH");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void commitCurrentRejectsProtectedContexts_data()
+    {
+        QTest::addColumn<uint>("kind");
+        QTest::addColumn<QString>("status");
+        QTest::newRow("password") << 1u << QString("CURRENT_PROTECTED");
+        QTest::newRow("terminal") << 2u << QString("CURRENT_TERMINAL");
+        QTest::newRow("sensitive") << 3u << QString("CURRENT_PROTECTED");
+    }
+    void commitCurrentRejectsProtectedContexts()
+    {
+        QFETCH(uint, kind);
+        QFETCH(QString, status);
+        control("Protect", {kind});
+        QCOMPARE(bridge("CommitCurrent", {Original, "synthetic-editor", "must-not-commit"}), status);
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void commitCurrentRejectsChangedSelection()
+    {
+        control("Change", {"changed", true});
+        QCOMPARE(bridge("CommitCurrent", {Original, "synthetic-editor", "must-not-commit"}), "CURRENT_SELECTION_MISMATCH");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void commitCurrentRequiresDbusCaller()
+    {
+        QCOMPARE(control("CallerlessCurrent").toString(), "CURRENT_CALLER_INVALID");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void commitCurrentValidatesInputs_data()
+    {
+        QTest::addColumn<QString>("selection");
+        QTest::addColumn<QString>("text");
+        QTest::addColumn<QString>("status");
+        QTest::newRow("empty-selection") << QString{} << QString("output") << QString("CURRENT_INPUT_INVALID");
+        QTest::newRow("large-selection") << QString(256 * 1024 + 1, QChar(0x61)) << QString("output")
+            << QString("CURRENT_INPUT_INVALID");
+        QTest::newRow("multibyte-selection") << QString(128 * 1024 + 1, QChar(0x4e2d)) << QString("output")
+            << QString("CURRENT_INPUT_INVALID");
+        QTest::newRow("empty-output") << Original << QString{} << QString("OUTPUT_INVALID");
+        QTest::newRow("large-output") << Original << QString(128 * 1024 + 1, QChar(0x61)) << QString("OUTPUT_INVALID");
+        QTest::newRow("multibyte-output") << Original << QString(64 * 1024 + 1, QChar(0x4e2d)) << QString("OUTPUT_INVALID");
+    }
+    void commitCurrentValidatesInputs()
+    {
+        QFETCH(QString, selection);
+        QFETCH(QString, text);
+        QFETCH(QString, status);
+        QCOMPARE(bridge("CommitCurrent", {selection, "synthetic-editor", text}), status);
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void commitCurrentAllowsUnverifiedSurroundingAtSizeLimits()
+    {
+        control("Change", {"", false});
+        const auto selection = QString(256 * 1024, QChar(0x61));
+        const auto output = QString(128 * 1024, QChar(0x62));
+        QCOMPARE(bridge("CommitCurrent", {selection, "synthetic-editor", output}), "COMMIT_SENT");
+        QCOMPARE(control("Output").toString(), output);
+        QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void commitCurrentUsesClickTimeFocusWithoutLease()
+    {
+        const auto token = bridge("Capture", {Original, "synthetic-editor"});
+        QCOMPARE(bridge("Check", {token}), "READY");
+        control("Focus", {false});
+        QCOMPARE(bridge("CommitCurrent", {Original, "synthetic-editor", "current output"}), "COMMIT_SENT");
+        QCOMPARE(control("Count").toUInt(), 0u);
+        QCOMPARE(control("OtherCount").toUInt(), 1u);
+        QCOMPARE(control("OtherOutput").toString(), "current output");
+        QCOMPARE(bridge("Check", {token}), "TARGET_NOT_FOCUSED");
+        control("Focus", {true});
+        QCOMPARE(bridge("Check", {token}), "READY");
+        QCOMPARE(bridge("Commit", {token, "lease output"}), "COMMIT_SENT");
+        QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void commitCurrentWriterDoesNotCaptureOrReuseLease()
+    {
+        FcitxWriter writer;
+        QString status;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        writer.commitCurrent(Original, "synthetic-editor", "current output",
+            [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "COMMIT_SENT");
+        QCOMPARE(control("Count").toUInt(), 1u);
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-repeat",
+            [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        writer.check([&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        bool captured = false;
+        writer.capture(Original, "synthetic-editor", [&](bool available) { captured = available; });
+        QTRY_VERIFY(captured);
+        prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        status.clear();
+        writer.commitCurrent(Original, "other-app", "must-not-commit",
+            [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "CURRENT_PROGRAM_MISMATCH");
+        QCOMPARE(control("Count").toUInt(), 1u);
+        status.clear();
+        writer.check([&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "READY");
+    }
+    void prepareCurrentDoesNotRequireFocusAndCancelRevokes()
+    {
+        control("Blur");
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        QCOMPARE(control("Count").toUInt(), 0u);
+        control("Focus", {true});
+        QString status;
+        writer.commitCurrent(Original, "synthetic-editor", "click-time output",
+            [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "COMMIT_SENT");
+        QCOMPARE(control("Count").toUInt(), 1u);
+        prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        writer.cancel();
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+            [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void currentSendGuardRunsAfterOwnerLookup()
+    {
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        QString status;
+        bool sourceValid = true;
+        bool checked = false;
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+            [&](const QString &value) { status = value; }, [&] {
+                checked = true;
+                return sourceValid;
+            });
+        sourceValid = false;
+        QTRY_VERIFY(!status.isEmpty());
+        QVERIFY(checked);
+        QCOMPARE(status, "TARGET_CHANGED");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void currentSendGuardCancellationDoesNotSend()
+    {
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        QString status;
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+            [&](const QString &value) { status = value; }, [&] {
+                writer.cancel();
+                return true;
+            });
+        QTRY_VERIFY(!status.isEmpty());
+        QCOMPARE(status, "TARGET_CHANGED");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void commitCurrentWriterDoesNotWaitForFocusOrRetry()
+    {
+        control("Blur");
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        QString status;
+        uint replies = 0;
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit", [&](const QString &value) {
+            status = value;
+            ++replies;
+        });
+        QTRY_COMPARE(status, "CURRENT_NO_CONTEXT");
+        control("Focus", {true});
+        QTest::qWait(600);
+        QCOMPARE(replies, 1u);
+        QCOMPARE(control("Count").toUInt(), 0u);
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-repeat",
+            [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+    }
+    void commitCurrentImmediateSecondCallDoesNotCancelFirst()
+    {
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        QString first;
+        QString second;
+        writer.commitCurrent(Original, "synthetic-editor", "current output",
+            [&](const QString &value) { first = value; });
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-repeat",
+            [&](const QString &value) { second = value; });
+        QCOMPARE(second, "LEASE_INVALID");
+        QTRY_COMPARE_WITH_TIMEOUT(first, "COMMIT_SENT", 1000);
+        QCOMPARE(control("Count").toUInt(), 1u);
+    }
+    void prepareCurrentRejectsLegacyAndWrongSignature()
+    {
+        control("StopBridge");
+        auto bus = QDBusConnection::sessionBus();
+        LegacyBridge legacy;
+        WrongSignatureBridge wrong;
+        for (QObject *implementation : {static_cast<QObject *>(&legacy), static_cast<QObject *>(&wrong)}) {
+            QVERIFY(bus.registerObject("/org/deepin/AISelection/FcitxBridge1", implementation,
+                QDBusConnection::ExportAllSlots));
+            QVERIFY(bus.registerService("org.deepin.AISelection.FcitxBridge1"));
+            FcitxWriter writer;
+            bool done = false;
+            bool prepared = true;
+            writer.prepareCurrent([&](bool available) { prepared = available; done = true; });
+            QTRY_VERIFY(done);
+            QVERIFY(!prepared);
+            QString status;
+            writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+                [&](const QString &value) { status = value; });
+            QCOMPARE(status, "LEASE_INVALID");
+            QVERIFY(bus.unregisterService("org.deepin.AISelection.FcitxBridge1"));
+            bus.unregisterObject("/org/deepin/AISelection/FcitxBridge1");
+        }
+        QCOMPARE(wrong.commits, 0u);
+        control("StartBridge");
+    }
+    void preparedCurrentDoesNotReviveAfterOwnerReturns()
+    {
+        FcitxWriter writer;
+        bool prepared = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; });
+        QTRY_VERIFY(prepared);
+        const QDBusReply<QString> before = QDBusConnection::sessionBus().interface()->serviceOwner(
+            "org.deepin.AISelection.FcitxBridge1");
+        QVERIFY(before.isValid());
+        control("StopBridge");
+        control("StartBridge");
+        const QDBusReply<QString> after = QDBusConnection::sessionBus().interface()->serviceOwner(
+            "org.deepin.AISelection.FcitxBridge1");
+        QVERIFY(after.isValid());
+        QCOMPARE(after.value(), before.value());
+        QString status;
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+            [&](const QString &value) { status = value; });
+        QTRY_COMPARE(status, "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 0u);
+    }
+    void prepareCurrentCancellationBeforeReply()
+    {
+        FcitxWriter writer;
+        bool prepared = true;
+        bool done = false;
+        writer.prepareCurrent([&](bool available) { prepared = available; done = true; });
+        writer.cancel();
+        QTRY_VERIFY(done);
+        QVERIFY(!prepared);
+        QString status;
+        writer.commitCurrent(Original, "synthetic-editor", "must-not-commit",
+            [&](const QString &value) { status = value; });
+        QCOMPARE(status, "LEASE_INVALID");
+        QCOMPARE(control("Count").toUInt(), 0u);
     }
     void contextAndSelectionChanges()
     {

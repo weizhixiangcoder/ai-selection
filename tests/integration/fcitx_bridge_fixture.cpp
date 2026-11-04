@@ -47,6 +47,8 @@ public:
         context_.focusIn();
         context_.committed.clear();
         context_.commits = 0;
+        other_.committed.clear();
+        other_.commits = 0;
     }
     void change(const std::string &text, bool surrounding)
     {
@@ -66,6 +68,9 @@ public:
     void blur() { context_.focusOut(); other_.focusOut(); }
     std::string output() { return context_.committed; }
     uint32_t count() { return context_.commits; }
+    std::string otherOutput() { return other_.committed; }
+    uint32_t otherCount() { return other_.commits; }
+    std::string callerlessCurrent() { return bridge_->commitCurrent("selection", "synthetic-editor", "output"); }
     void quit() { instance_.eventLoop().exit(); }
     void dropReply() { context_.dropReply = true; }
     void moveCursor() { context_.surroundingText().setCursor(0, 7); }
@@ -84,6 +89,9 @@ private:
     FCITX_OBJECT_VTABLE_METHOD(blur, "Blur", "", "");
     FCITX_OBJECT_VTABLE_METHOD(output, "Output", "", "s");
     FCITX_OBJECT_VTABLE_METHOD(count, "Count", "", "u");
+    FCITX_OBJECT_VTABLE_METHOD(otherOutput, "OtherOutput", "", "s");
+    FCITX_OBJECT_VTABLE_METHOD(otherCount, "OtherCount", "", "u");
+    FCITX_OBJECT_VTABLE_METHOD(callerlessCurrent, "CallerlessCurrent", "", "s");
     FCITX_OBJECT_VTABLE_METHOD(quit, "Quit", "", "");
     FCITX_OBJECT_VTABLE_METHOD(dropReply, "DropReply", "", "");
     FCITX_OBJECT_VTABLE_METHOD(moveCursor, "MoveCursor", "", "");

@@ -1,0 +1,42 @@
+[
+  {
+    "case": "ascii",
+    "prepared": true,
+    "first_commit_status": "COMMIT_SENT",
+    "exact_full_body_replacement": false,
+    "body_changed": false,
+    "selected_word_remaining": true,
+    "repeat_status": "LEASE_INVALID",
+    "single_undo_restores_full_body": false,
+    "two_undos_restore_full_body": true
+  },
+  {
+    "case": "chinese",
+    "prepared": true,
+    "first_commit_status": "COMMIT_SENT",
+    "exact_full_body_replacement": false,
+    "body_changed": true,
+    "selected_word_remaining": false,
+    "repeat_status": "LEASE_INVALID",
+    "single_undo_restores_full_body": false,
+    "two_undos_restore_full_body": true
+  },
+  {
+    "case": "ascii-second",
+    "prepared": true,
+    "first_commit_status": "COMMIT_SENT",
+    "exact_full_body_replacement": false,
+    "body_changed": true,
+    "selected_word_remaining": false,
+    "repeat_status": "LEASE_INVALID",
+    "single_undo_restores_full_body": false,
+    "two_undos_restore_full_body": true
+  },
+  {
+    "case": "no-selection-insertion",
+    "first_commit_status": "COMMIT_SENT",
+    "exact_full_body_insertion": true,
+    "body_changed": true,
+    "single_undo_restores_full_body": true
+  }
+]

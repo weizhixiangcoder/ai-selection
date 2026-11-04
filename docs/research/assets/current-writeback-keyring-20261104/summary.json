@@ -1,0 +1,11 @@
+{
+  "planned": 4,
+  "attempted": 4,
+  "commit_sent": 4,
+  "current_no_context": 0,
+  "exact_replacement": 4,
+  "single_undo": 0,
+  "two_undo": 4,
+  "separate_from_original_batch": true,
+  "model_requests": 0
+}

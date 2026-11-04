@@ -4,3 +4,4 @@ tar-ignore = build*
 tar-ignore = obj-*
 tar-ignore = artifacts
 tar-ignore = __pycache__
+tar-ignore = scale@192.168.137.157

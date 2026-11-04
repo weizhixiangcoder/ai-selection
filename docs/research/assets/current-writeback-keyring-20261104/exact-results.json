@@ -1,0 +1,62 @@
+[
+  {
+    "case": "exact-01",
+    "actual_primary_repr": "'Alpha01 '",
+    "first_commit_status": "COMMIT_SENT",
+    "expected_row": "EXACT01synthetic validation row 01",
+    "actual_saved_row": "EXACT01synthetic validation row 01",
+    "exact_full_body_replacement": true,
+    "body_changed": true,
+    "save_wait_seconds": 3.103,
+    "commit_calls": 1,
+    "no_retry": true,
+    "single_undo_restores_full_body": false,
+    "single_undo_row": "Esynthetic validation row 01",
+    "two_undos_restore_full_body": true
+  },
+  {
+    "case": "exact-02",
+    "actual_primary_repr": "'Alpha02 '",
+    "first_commit_status": "COMMIT_SENT",
+    "expected_row": "精确替换二synthetic validation row 02",
+    "actual_saved_row": "精确替换二synthetic validation row 02",
+    "exact_full_body_replacement": true,
+    "body_changed": true,
+    "save_wait_seconds": 3.119,
+    "commit_calls": 1,
+    "no_retry": true,
+    "single_undo_restores_full_body": false,
+    "single_undo_row": "精synthetic validation row 02",
+    "two_undos_restore_full_body": true
+  },
+  {
+    "case": "exact-03",
+    "actual_primary_repr": "'Alpha03 '",
+    "first_commit_status": "COMMIT_SENT",
+    "expected_row": "EXACT03synthetic validation row 03",
+    "actual_saved_row": "EXACT03synthetic validation row 03",
+    "exact_full_body_replacement": true,
+    "body_changed": true,
+    "save_wait_seconds": 3.255,
+    "commit_calls": 1,
+    "no_retry": true,
+    "single_undo_restores_full_body": false,
+    "single_undo_row": "Esynthetic validation row 03",
+    "two_undos_restore_full_body": true
+  },
+  {
+    "case": "exact-04",
+    "actual_primary_repr": "'Alpha04 '",
+    "first_commit_status": "COMMIT_SENT",
+    "expected_row": "精确替换四synthetic validation row 04",
+    "actual_saved_row": "精确替换四synthetic validation row 04",
+    "exact_full_body_replacement": true,
+    "body_changed": true,
+    "save_wait_seconds": 3.118,
+    "commit_calls": 1,
+    "no_retry": true,
+    "single_undo_restores_full_body": false,
+    "single_undo_row": "精synthetic validation row 04",
+    "two_undos_restore_full_body": true
+  }
+]

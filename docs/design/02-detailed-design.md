@@ -1,5 +1,11 @@
 # 02 详细设计
 
+## D25. 点击时兼容写回与密钥环（2026-11-04）
+
+现行覆盖详见[25章](25-current-writeback-keyring.md)。精确 Writer 确认后恢复原宿主并
+实时向当前聚焦 IC 提交，非原 IC UUID 认证；普通应用租约不变。API Key 使用 Secret Service，
+掩码不回显、无明文后备。历史方案保留用于追踪，不覆盖本次已批准行为。
+
 ## D24. 原型风格配置窗口与保存语义（2026-10-31，0.1.15，聚焦验证完成，完整桌面未通过）
 
 依据[20章4.4节](20-prototype-visual-alignment-draft.md)，对应R40/ADR-034/T41。原生C++17/Qt6 Widgets/DTK6实现，不嵌网页、不改取词；0.1.14的D23仍是浮动界面历史合同，其配置窗口延期由本次批准推进，不表示T41已通过。
@@ -417,12 +423,12 @@ SQLite 只把必要索引元数据保持明文：
 
 应用级加密不防已解锁会话里的同用户恶意进程或 root；不能据此宣传“历史绝不会泄露”。API Key 与历史密钥分开保存，轮换不通过简单删除旧密钥破坏现存记录。API Key 的存储按用户最新决定改为下述私有配置，历史加密要求不变。
 
-### 8.2.1 API Key 配置（0.2.1 用户明确覆盖）
+### 8.2.1 API Key 系统密钥环（2026-11-04 用户明确覆盖）
 
-- 不再读写 Secret Service。使用 `$XDG_CONFIG_HOME/ai-selection/credentials.json`，未设置 XDG 路径时为 `~/.config/ai-selection/credentials.json`，内容是 `version=1`、`endpoint` 和 `api_key` 的 JSON 对象。这是用户明确选择的明文文件，不是加密存储。
-- 凭据目录0700、文件0600；QSaveFile 原子替换，不生成明文备份。拒绝凭据文件符号链接、非普通文件和不同属主；读取限16KiB。权限不能保护同UID进程、root或复制到备份后的数据，UI显示此边界。
-- Key 与 endpoint 绑定，地址变更须重新输入 Key，输入框留空保留已保存 Key。删除按钮删除配置文件并清除内存引用；不能承诺磁盘物理擦除。不自动读取、迁移或删除旧密钥环条目。
-- 不经过工作线程或等待密钥环解锁；小型本地文件操作立即产生成功/失败状态，失败保留输入以便重试，不在普通日志输出 Key 或配置正文。
+- API Key 使用 libsecret/Secret Service 保存；模型地址与名称仍为普通 QSettings。界面使用密码掩码、不回显保存的 Key，也不显示 JSON/明文文件提示。密钥环不可用不回退文件。
+- Key 与 endpoint 绑定，地址变更须重新输入 Key，留空保留已有 Key。删除清理本应用密钥环记录及旧迁移文件；不能承诺物理擦除。
+- 旧 credentials.json 只读迁移，安全校验、密钥环写入成功后才删除；失败保留文件但不作为运行后备。已有密钥优先，迁移不能覆盖。详见[25章](25-current-writeback-keyring.md)。
+- 旧版本明文选择被本次用户指令覆盖。系统 Secret Service 可能要求解锁；固定错误码反馈，不记录密钥和底层错误正文。
 
 ### 8.3 保存与清除
 
@@ -438,9 +444,9 @@ SQLite 只把必要索引元数据保持明文：
 
 ### 8.4 密钥环不可用与故障
 
-Secret Service 锁定/不可用仅影响后续规划的加密历史，不阻塞0.2.1的 API Key 文件配置；历史未实现前不引入该依赖。后续历史解锁须由用户主动操作，禁止后台无限弹框。
+Secret Service 锁定/不可用会阻止 API Key 读取或保存，返回固定错误码并可见提示；不使用旧文件作为运行后备。桌面密钥环可能要求解锁，应用不做无限重试。后续历史解锁须由用户主动操作，禁止后台无限弹框。
 
-API Key 已按8.2.1由用户明确决定保存为私有明文配置，不再提供密钥环降级分支。后续加密历史在密钥环不可用时暂不持久化并显示“历史暂不可保存”，不将正文排队到未加密文件；恢复后不能未经用户动作补写此前未保存的敏感内容。
+API Key 按8.2.1使用系统密钥环，无明文降级。后续加密历史在密钥环不可用时暂不持久化并显示“历史暂不可保存”，不将正文排队到未加密文件；恢复后不能未经用户动作补写此前未保存的敏感内容。
 
 SQLite 磁盘满/损坏/迁移失败不影响模型结果展示和复制；提示历史保存失败。迁移先备份加密文件，事务执行，失败回滚；不可逆升级需版本说明，不清空用户历史冒充成功。
 
@@ -467,7 +473,7 @@ SQLite 磁盘满/损坏/迁移失败不影响模型结果展示和复制；提�
 
 内置技能可编辑受限 Prompt/恢复默认，不能删除其 stable ID；自定义技能只允许名称、描述、模板、输出类型与显隐排序，不能上传二进制、运行 JS、调用系统命令。默认输出类型说明“纯文本”，不能赋予外部写入工具权限。
 
-设置使用草稿→验证→Apply/Save。凭据先原子写入上述私有 JSON，再更新普通模型设置；失败不启用新配置，并显示错误码。现有两个配置文件不是跨文件事务，普通设置写入失败时明确提示，不宣称原子提交全部配置。0.2.2按用户明确要求输入框以明文显示新输入Key；成功保存后清空，不自动回显已存Key，留空保留原Key，并显示屏幕隐私提示。本地隐藏字段的非法值不阻挡云端模式保存；本地模式不因未使用的云字段无效而拒绝保存（主动填写云Key除外）。
+设置使用草稿→验证→Apply/Save。凭据先写入系统密钥环并回读验证，再更新普通模型设置；失败不启用新配置，并显示错误码。密钥环与普通设置不是跨存储事务，普通设置写入失败时明确提示，不宣称原子提交全部配置。输入框使用密码掩码；成功保存后清空，不自动回显已存Key，留空保留原Key。本地隐藏字段的非法值不阻挡云端模式保存；本地模式不因未使用的云字段无效而拒绝保存（主动填写云Key除外）。
 
 云端配置按字段区分空地址、URL格式、HTTPS、域名、内嵌凭据、查询参数、fragment、端口、Responses路径和空模型名。UI示例为完整 `https://api.openai.com/v1/responses`；不自动将首页或Chat Completions接口改写为Responses，避免误称协议兼容。失败聚焦对应字段并保留Key；0.2.3通过受开关控制的 `settings.save.rejected` 事件仅记录固定原因码，不记录用户URL/模型/Key，替代0.2.2的无条件qWarning。该错误发生在保存和网络请求前，不是模型认证失败。
 
@@ -540,7 +546,7 @@ ai-selection/
 
 私有 C++ 接口描述：SelectionBackend.capture(candidate)、TargetAdapter.inspect/prepare/commit、Policy.evaluate(context, action)、ModelRouter.start/cancel、HistoryRepository.append/update/delete；实现用结果枚举和结构化错误，不把空字符串同时表示无选区、超时、权限失败。
 
-构建分别生成 GUI 和 agent；agent 链接 QtCore/DBus/Network（Network 仅用于 QLocalSocket 本地 IPC）、libatspi、XCB，不包含 Provider HTTP 实现；0.2.1 GUI 链接 QtWidgets/Network/DBus、DTK6，不再链接libsecret或QtConcurrent。QtSql、libsecret及libsodium仅为后续加密历史规划依赖，不应提前作为当前运行依赖。进程边界是职责隔离而非 Qt 模块级网络沙箱。使用公开 DTK API，不依赖 Qt 私有头；必须使用的 X11 私有细节集中到单一适配库并固定版本。
+构建分别生成 GUI 和 agent；agent 链接 QtCore/DBus/Network（Network 仅用于 QLocalSocket 本地 IPC）、libatspi、XCB，不包含 Provider HTTP 实现；GUI 链接 QtWidgets/Network/DBus、DTK6 和 libsecret。QtSql 及 libsodium 仍为后续加密历史规划依赖。进程边界是职责隔离而非 Qt 模块级网络沙箱。使用公开 DTK API，不依赖 Qt 私有头；必须使用的 X11 私有细节集中到单一适配库并固定版本。
 
 编译启用警告、静态分析和开发环境 ASan/UBSan；正式关闭测试后门与敏感调试输出。依赖许可证清单、SBOM、推理模型许可与来源校验在打包时归档；内部交付不等于不需要许可评估。
 

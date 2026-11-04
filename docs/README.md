@@ -1,5 +1,11 @@
 # AI 划词项目文档
 
+当前批准改造：[点击时兼容写回与密钥环](design/25-current-writeback-keyring.md)。
+精确 Writer 不提前绑定 IC，提交时选当前聚焦 IC；普通租约不变。API Key 改为 Secret Service，
+掩码输入、不回显，不写新 JSON。结果以[06章](design/06-implementation-status.md)为准。
+本轮[验证记录](research/current-writeback-keyring-validation-20261104.md)区分密钥环、Qt、
+真实WPS机制小样本与待安装产品链路；单步撤销和完整界面回归尚未全部通过。
+
 最新：[IC来源进程关联验证](research/wps-source-link-validation-20261103.md)。严格FocusIn
 路径可核对正文进程并观察空Capture后同UUID恢复；尚无恢复实现/写回，先设计附加来源校验。
 

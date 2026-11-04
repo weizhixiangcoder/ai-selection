@@ -479,7 +479,7 @@ check(
 )
 check(
     "requirement_coverage",
-    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 41)},
+    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 43)},
     f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
 )
 check(
@@ -494,7 +494,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 42)}, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 43)}, f"{len(acceptance_ids)} test groups")
 
 panel = contract["result_panel_interactions"]
 check(
@@ -607,18 +607,21 @@ check(
 
 credentials = contract["api_credentials"]
 check(
-    "api_credentials_private_config",
-    credentials["storage"] == "user_config_json"
+    "api_credentials_system_keyring",
+    credentials["storage"] == "secret_service_libsecret"
     and credentials["file_mode"] == "0600"
     and credentials["directory_mode"] == "0700"
-    and not credentials["encrypted"]
-    and credentials["input_display"] == "plaintext"
+    and credentials["encrypted"] == "managed_by_secret_service"
+    and credentials["input_display"] == "password"
     and not credentials["automatically_display_stored_key"]
-    and not credentials["keyring_required"]
+    and credentials["keyring_required"]
+    and not credentials["plaintext_fallback"]
+    and credentials["legacy_json_migration"] == "store_success_then_remove"
     and not credentials["log_secrets"]
-    and credentials["endpoint_bound"] and credentials["atomic_write"]
+    and credentials["endpoint_bound"] and credentials["write_readback_verified"]
+    and not credentials["cross_storage_atomic"]
     and "credentials.json" in design["02-detailed-design.md"],
-    "explicit plaintext API key configuration, owner-only permissions, endpoint binding, no credential logs",
+    "Secret Service API keys, masked input, no plaintext fallback, endpoint binding and migration after successful storage",
 )
 
 normal_limit = contract["limits"]["normal_characters"]
@@ -688,10 +691,19 @@ check(
     and not fcitx_writeback["leases_transfer_across_restart"]
     and fcitx_writeback["confirmation_default"] == "No"
     and all(fcitx_writeback[field] for field in (
-        "capture_independent_of_input_method", "original_context_uuid_required", "source_identity_revalidated",
-        "service_owner_pinned", "caller_bound_one_shot_token", "surrounding_selection_checked_when_valid",
+        "capture_independent_of_input_method", "source_identity_revalidated",
+        "service_owner_pinned", "surrounding_selection_checked_when_valid",
         "unverified_selection_is_compatibility_only", "protected_terminal_denied", "complete_untransformed_result_only",
     ))
+    and fcitx_writeback["original_context_uuid_required"] == "ordinary_lease_only"
+    and fcitx_writeback["caller_bound_one_shot_token"] == "ordinary_lease_only"
+    and fcitx_writeback["writer_current_submission"] == {
+        "method": "CommitCurrent", "signature": "sss_to_s", "early_ic_capture": False,
+        "owner_pinned": True, "active_original_host_required": True,
+        "agent_guard_after_owner_lookup": True, "poll_transaction_isolation": True,
+        "original_context_certified": False,
+        "document_identity_certified": False, "client_one_shot": True, "automatic_retry": False}
+    and (ROOT / "25-current-writeback-keyring.md").exists()
     and not any(fcitx_writeback[field] for field in (
         "third_application_focus_steal", "automatic_retry", "clipboard_paste", "simulated_input",
         "native_atomic_replace_certified", "independent_insert_supported", "commit_sent_is_host_ack",
@@ -701,7 +713,7 @@ check(
     and set(fcitx_writeback["terminal_outcomes"]) == {"CommitSent", "RejectedNoChange", "OutcomeUnknown"}
     and "D16." in design["02-detailed-design.md"] and "ADR-027" in design["05-decisions-and-risks.md"]
     and "T32" in acceptance_ids and (ROOT / "14-fcitx-compatible-writeback.md").exists(),
-    "user-approved Fcitx exception: original one-shot context, default-No confirmation, honest sent/unknown, no paste or atomic claim",
+    "ordinary UUID lease and approved Writer click-time context, final host guard, default-No confirmation, honest sent/unknown, no paste or atomic claim",
 )
 
 capture_diagnostics = fcitx_writeback.get("capture_diagnostics", {})
@@ -1091,7 +1103,7 @@ check(
     shared_native_ok and shared_native["completed"] and shared_native["private_bus"]
     and shared_native["server_connections_shared"] and not shared_native["production_changed"]
     and not shared_native["desktop_input"] and shared_native["commits_sent"] == 0
-    and shared_native["source_sha256"] == hashlib.sha256((PROJECT_ROOT / "src/fcitx-bridge/bridge.cpp").read_bytes()).hexdigest()
+    and shared_native["source_sha256"] == "5849cf02014eb852e0b63b46a12748c39067524a7502e0ef2a9748cee27a988f"
     and all(shared_manifest[field] is True for field in (
         "production_shared_bus_integrated", "synthetic_session_lock", "private_display", "fake_model",
         "package_payload_mapped", "bridge_and_frontend_same_owner", "user_background_preserved",
@@ -1110,7 +1122,7 @@ check(
          and row.get("no_submission") is True} == {6, 9}
     and len(shared_cancel) == 2
     and all(row["confirmation_reached"] is False and row["no_submission"] is True for row in shared_cancel),
-    "current-source native evidence and WPS 8/10 retain pre-Capture failures, failed cancel preparation and uninstalled boundary",
+    "historical shared-bus source baseline and WPS 8/10 retain pre-Capture failures, failed cancel preparation and uninstalled boundary; not current CommitCurrent validation",
 )
 
 native_experiment = contract["fcitx_native_focus_experiment"]

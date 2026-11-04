@@ -88,6 +88,26 @@ std::string FcitxBridge::capture(const std::string &selection, const std::string
         std::chrono::steady_clock::now() + std::chrono::minutes(5)});
     return token;
 }
+std::string FcitxBridge::commitCurrent(const std::string &selection, const std::string &program, const std::string &text)
+{
+    if (caller().empty()) return "CURRENT_CALLER_INVALID";
+    if (selection.empty() || selection.size() > 256 * 1024 || selection.find('\0') != std::string::npos
+        || !fcitx::utf8::validate(selection)) return "CURRENT_INPUT_INVALID";
+    if (text.empty() || text.size() > 128 * 1024 || text.find('\0') != std::string::npos
+        || !fcitx::utf8::validate(text)) return "OUTPUT_INVALID";
+    auto *context = instance_->inputContextManager().lastFocusedInputContext();
+    if (!context) return "CURRENT_NO_CONTEXT";
+    if (!context->hasFocus()) return "CURRENT_NOT_FOCUSED";
+    if (context->capabilityFlags().testAny(fcitx::CapabilityFlag::PasswordOrSensitive)) return "CURRENT_PROTECTED";
+    if (context->capabilityFlags().test(fcitx::CapabilityFlag::Terminal)) return "CURRENT_TERMINAL";
+    if (program.empty() || basename(program).empty() || basename(context->program()) != basename(program))
+        return "CURRENT_PROGRAM_MISMATCH";
+    const auto &surrounding = context->surroundingText();
+    if (surrounding.isValid() && surrounding.selectedText() != selection) return "CURRENT_SELECTION_MISMATCH";
+    try { context->commitString(text); }
+    catch (...) { return "OUTCOME_UNKNOWN"; }
+    return "COMMIT_SENT";
+}
 std::string FcitxBridge::validate(const Lease &lease) const
 {
     if (lease.deadline <= std::chrono::steady_clock::now()) return "LEASE_EXPIRED";
