@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Initialize mouse capture as enabled once for new and upgraded settings,
+    preserve subsequent user disable actions and existing model choices,
+    persist missing cloud defaults, and cover normal/diagnostic startup.
+    Recheck the configured cloud provider with synthetic input and record
+    the current pre-HTTP TLS/network failure without exposing credentials.
+
   * Record private-package build, authorized installation and isolated tests
     in five real hosts, including a saved WPS replacement. Preserve cloud
     network failures, Firefox multi-element text placeholders and other

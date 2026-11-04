@@ -898,9 +898,11 @@ private slots:
         QVERIFY(input && endpoint && model && status && save && test);
         QCOMPARE(input->echoMode(), QLineEdit::Password);
         QVERIFY(window->findChild<QScrollArea *>());
-        QTest::qWait(30);
+        auto *keyStatus = window->findChild<QLabel *>("apiKeyStatus");
+        QVERIFY(keyStatus);
+        QTRY_VERIFY_WITH_TIMEOUT(!keyStatus->text().contains(QStringLiteral("正在读取")), 6000);
         test->click();
-        QVERIFY(status->text().contains(QStringLiteral("请先填写并保存")));
+        QVERIFY2(status->text().contains(QStringLiteral("请先填写并保存")), qPrintable(status->text()));
         input->setText("synthetic-ui-fixture");
         test->click();
         QVERIFY(status->text().contains(QStringLiteral("未保存")));

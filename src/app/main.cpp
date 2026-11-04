@@ -1,4 +1,5 @@
 #include "controller.h"
+#include "startupdefaults.h"
 #include "diagnostics/logging.h"
 #include "ui/applicationinit.h"
 #include <DApplication>
@@ -101,6 +102,7 @@ int main(int argc, char **argv)
     QLocalServer::removeServer(activationPath);
     if (!activationServer.listen(activationPath)) { Selection::Log::write(Selection::Log::Level::Error, "activation.failed", {{"code", "LISTEN_FAILED"}}); return 73; }
     prctl(PR_SET_DUMPABLE, 0);
+    Selection::initializeStartupDefaults(settings, diagnostic, parser.isSet("uos-compat-experiment"));
     Selection::Controller controller(diagnostic, nullptr, backend, parser.isSet("uos-compat-experiment"));
     QObject::connect(&activationServer, &QLocalServer::newConnection, &controller, [&] {
         while (activationServer.hasPendingConnections()) {

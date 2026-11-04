@@ -1,4 +1,26 @@
 parent_jira_key: null
+startup_defaults_followup:
+  date: 2026-11-04
+  current_role: coordinator
+  stage: bugfix
+  status: focused_verified_private_package_installed_cloud_network_open
+  capture_migration: once_enable_then_preserve_user_choice
+  existing_model_settings: preserved
+  diagnostic_and_experiment_initialization: skipped
+  initializer_location: main_after_single_instance_before_controller
+  default_unit: 10_of_10
+  settings_regression: 29_of_29
+  controller_focused: 10_of_10
+  full_controller: first_100_passed_3_failed_4_skipped_second_timeout
+  ctest: 13_of_13
+  design: 70_of_70
+  private_package_build: dpkg_buildpackage_us_uc_j8_passed
+  authorized_install: passed_21_of_21_payload_files_match
+  installed_entry_cross_process: passed
+  private_key_boolean_checks: GUI_only_not_agent_tests_source_archive
+  main_session_process_restart: not_forced_user_restart_required
+  cloud_actual_response: HTTP_0_network_error_2_CLOUD_UNAVAILABLE
+  evidence: docs/research/startup-defaults-dropdown-validation-20261104.md
 basic_internal_build:
   date: 2026-11-04
   status: implementation_committed_partial_acceptance_cloud_and_multielement_selection_open
