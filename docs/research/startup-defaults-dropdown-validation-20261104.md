@@ -34,6 +34,10 @@ QSettings状态。日志：/tmp/ai-selection-defaults-{red,green}.log及clouddef
 布尔检查确认GUI包含批准的私有凭据，Agent/测试/源码归档不包含；未输出Key或其散列。
 本轮首次安装包SHA256：170307daee3b7ec5eb381bff4388283d0eb50e1b4ca0958a9ce59d8ddfa011b9。
 后续仅changelog/文档归档重建会改变包散列，需与最终包分别记录，不混作同一包。
+最终将两条独立修复changelog合入包，增量私有二进制重建及正常授权重装均退出0；
+最终包SHA256：68c792ef93498003aa3e1158ce686b2fb7e15994c4d3d9d750f9c44f591f2f3a。
+最终安装payload再核对21/21匹配；新增源码与UI载荷没有再变化，默认生产入口的隔离
+验证仍对应同一二进制。日志/tmp/ai-selection-final-{package,install}.log。
 安装不等同替换已运行进程：主会话旧GUI/Agent未强制终止，用户需从托盘退出后重新启动
 或重新登录，才能使用新代码。以上只启动隔离安装版，不操作真实应用或主会话服务。
 

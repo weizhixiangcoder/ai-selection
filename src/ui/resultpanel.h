@@ -48,6 +48,7 @@ private:
     QWidget *translationParameters_ = nullptr;
     QLabel *heading_ = nullptr;
     QComboBox *skill_ = nullptr;
+    QComboBox *source_ = nullptr;
     QComboBox *target_ = nullptr;
     QComboBox *tone_ = nullptr;
     QLabel *status_ = nullptr;

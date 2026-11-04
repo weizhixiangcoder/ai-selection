@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Replace the noninteractive source-language label with a real dropdown
+    for the currently supported automatic detection option. Cover native
+    text/arrow clicks, choices and task guards in both languages/themes,
+    keeping parameter changes disabled during generation or writeback.
+
   * Initialize mouse capture as enabled once for new and upgraded settings,
     preserve subsequent user disable actions and existing model choices,
     persist missing cloud defaults, and cover normal/diagnostic startup.

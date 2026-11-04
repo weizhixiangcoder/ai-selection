@@ -16,7 +16,14 @@ startup_defaults_followup:
   design: 70_of_70
   private_package_build: dpkg_buildpackage_us_uc_j8_passed
   authorized_install: passed_21_of_21_payload_files_match
+  final_binary_package_sha256: 68c792ef93498003aa3e1158ce686b2fb7e15994c4d3d9d750f9c44f591f2f3a
+  final_changelog_package_reinstall: passed_21_of_21_files_match
   installed_entry_cross_process: passed
+  dropdown_root_cause: source_language_was_QLabel_now_real_auto_only_combo
+  dropdown_native_xcb_dxcb: 73_of_73_each
+  dropdown_private_release_focused: 35_of_35
+  dropdown_double_scale: 35_of_35
+  dropdown_evidence: docs/research/translation-dropdown-20261104.md
   private_key_boolean_checks: GUI_only_not_agent_tests_source_archive
   main_session_process_restart: not_forced_user_restart_required
   cloud_actual_response: HTTP_0_network_error_2_CLOUD_UNAVAILABLE

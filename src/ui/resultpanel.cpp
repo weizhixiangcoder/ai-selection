@@ -126,10 +126,12 @@ ResultPanel::ResultPanel(const QString &skill, const QString &selection, const F
     auto *sourceColumn = new QVBoxLayout;
     sourceColumn->setSpacing(6);
     sourceColumn->addWidget(new QLabel(tr("翻译语言"), translationParameters_));
-    auto *source = new QLabel(tr("自动检测"), translationParameters_);
-    source->setObjectName("resultSourceLanguage");
-    source->setMinimumHeight(34);
-    sourceColumn->addWidget(source);
+    source_ = new ResultComboBox(translationParameters_);
+    source_->setObjectName("resultSourceLanguage");
+    source_->setAccessibleName(tr("翻译语言"));
+    source_->addItem(tr("自动检测"), "auto");
+    source_->setMinimumHeight(34);
+    sourceColumn->addWidget(source_);
     parameters->addLayout(sourceColumn, 1);
     auto *targetColumn = new QVBoxLayout;
     targetColumn->setSpacing(6);
@@ -380,8 +382,6 @@ void ResultPanel::updateTheme()
         "QWidget#resultPanel QLabel#resultHeading { font-size: 16px; font-weight: 700; }"
         "QWidget#translationParameters { background: %3; border: 1px solid %4; border-radius: 12px; }"
         "QWidget#translationParameters QLabel { color: %5; }"
-        "QWidget#translationParameters QLabel#resultSourceLanguage { background: %1; color: %2;"
-        " border: 1px solid %4; border-radius: 9px; padding: 0 10px; font-weight: 600; }"
         "QFrame#referenceCard { background: %6; border: 1px solid %7; border-left: 3px solid %7; border-radius: 12px; }"
         "QWidget#resultPanel QLabel#referenceLabel { color: %8; font-weight: 600; }"
         "QWidget#resultPanel QPlainTextEdit { color: %2; background: transparent; border: none; }"
@@ -446,7 +446,7 @@ QString ResultPanel::polishTone() const { return tone_->currentData().toString()
 void ResultPanel::updateTaskControls()
 {
     const bool enabled = !busy_ && !writebackPending_;
-    for (auto *control : {skill_, target_, tone_}) control->setEnabled(enabled);
+    for (auto *control : {skill_, source_, target_, tone_}) control->setEnabled(enabled);
     followup_->setEnabled(enabled);
     heading_->setText(skillLabel(skill()));
     translationParameters_->setVisible(skill() == "翻译");

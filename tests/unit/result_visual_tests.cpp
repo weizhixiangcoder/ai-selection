@@ -6,6 +6,7 @@
 #include <DTitlebar>
 #include <DPlatformWindowHandle>
 #include <DWindowManagerHelper>
+#include <QAbstractItemView>
 #include <QApplication>
 #include <QBoxLayout>
 #include <QComboBox>
@@ -16,6 +17,7 @@
 #include <QProcess>
 #include <QPainter>
 #include <QStyleOptionButton>
+#include <QScreen>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QTextBlock>
@@ -27,6 +29,146 @@ using namespace Selection;
 class ResultVisualTests : public QObject {
     Q_OBJECT
 private slots:
+    void dropdownsOpenAndSelectWithNativeMouse_data()
+    {
+        QTest::addColumn<QString>("control");
+        QTest::addColumn<QString>("initialSkill");
+        QTest::addColumn<QString>("choice");
+        QTest::addColumn<bool>("arrow");
+        QTest::addColumn<bool>("english");
+        QTest::addColumn<bool>("dark");
+        for (const bool english : {false, true})
+            for (const bool dark : {false, true})
+                for (const bool arrow : {false, true}) {
+                    const auto suffix = QString("-%1-%2-%3").arg(english ? "en" : "zh")
+                        .arg(dark ? "dark" : "light").arg(arrow ? "arrow" : "text");
+                    QTest::newRow(qPrintable(QString("skill") + suffix))
+                        << QString("resultSkill") << QStringLiteral("翻译") << QStringLiteral("扩写") << arrow << english << dark;
+                    QTest::newRow(qPrintable(QString("target") + suffix))
+                        << QString("resultTranslationTarget") << QStringLiteral("翻译") << QString("en_US") << arrow << english << dark;
+                    QTest::newRow(qPrintable(QString("tone") + suffix))
+                        << QString("resultPolishTone") << QStringLiteral("润色") << QString("formal") << arrow << english << dark;
+                    QTest::newRow(qPrintable(QString("source") + suffix))
+                        << QString("resultSourceLanguage") << QStringLiteral("翻译") << QString("auto") << arrow << english << dark;
+                }
+    }
+    void dropdownsOpenAndSelectWithNativeMouse()
+    {
+        if (!qApp->platformName().contains("xcb") || qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1")
+            QSKIP("Native mouse regression requires an explicitly isolated synthetic X11 session");
+        QFETCH(QString, control);
+        QFETCH(QString, initialSkill);
+        QFETCH(QString, choice);
+        QFETCH(bool, arrow);
+        QFETCH(bool, english);
+        QFETCH(bool, dark);
+        QTranslator translation;
+        QVERIFY(loadInterfaceTranslations(*qApp, "zh_CN"));
+        QVERIFY(translation.load(":/i18n/ai-selection_en_US.qm"));
+        if (english) qApp->installTranslator(&translation);
+        ResultPanel panel(initialSkill, "Synthetic dropdown source");
+        auto palette = panel.palette();
+        palette.setColor(QPalette::Base, QColor(dark ? "#20232b" : "#ffffff"));
+        palette.setColor(QPalette::Text, QColor(dark ? "#f2f4ff" : "#202534"));
+        panel.setPalette(palette);
+        panel.finish("Synthetic UI fixture, not a model response", "UI fixture ready");
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        QTest::qWait(250);
+        auto *combo = panel.findChild<QComboBox *>(control);
+        QVERIFY2(combo, qPrintable(control + " must be an interactive dropdown"));
+        QVERIFY(combo->isEnabled());
+        QVERIFY(combo->isVisible());
+        const auto panelPosition = panel.pos();
+        QSignalSpy requested(&panel, &ResultPanel::taskRequested);
+        QSignalSpy dismissed(&panel, &ResultPanel::dismissRequested);
+        QSignalSpy activated(combo, &QComboBox::activated);
+        const auto nativePosition = [](QWidget *widget, const QPoint &point) {
+            const auto origin = widget->screen()->geometry().topLeft();
+            return origin + (widget->mapToGlobal(point) - origin) * widget->devicePixelRatioF();
+        };
+        const auto position = nativePosition(combo, QPoint(arrow ? combo->width() - 12 : 14, combo->height() / 2));
+        QProcess click;
+        click.start("xdotool", {"mousemove", "--sync", QString::number(position.x()), QString::number(position.y()), "click", "1"});
+        QVERIFY(click.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(click.state() == QProcess::NotRunning, 3000);
+        QCOMPARE(click.exitCode(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(combo->view()->isVisible(), 3000);
+        QCOMPARE(requested.size(), 0);
+        QCOMPARE(panel.pos(), panelPosition);
+        const auto screenshots = qEnvironmentVariable("AI_SELECTION_DROPDOWN_SCREENSHOTS");
+        if (!screenshots.isEmpty()) {
+            QVERIFY(panel.grab().save(screenshots + "/" + QTest::currentDataTag() + "-panel.png"));
+            QVERIFY(combo->view()->window()->grab().save(screenshots + "/" + QTest::currentDataTag() + ".png"));
+        }
+        const auto index = combo->model()->index(combo->findData(choice), combo->modelColumn(), combo->rootModelIndex());
+        QVERIFY(index.isValid());
+        const auto optionRect = combo->view()->visualRect(index);
+        QVERIFY(combo->view()->viewport()->rect().contains(optionRect.center()));
+        const auto optionPosition = nativePosition(combo->view()->viewport(), optionRect.center());
+        click.start("xdotool", {"mousemove", "--sync", QString::number(optionPosition.x()), QString::number(optionPosition.y()), "click", "1"});
+        QVERIFY(click.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(click.state() == QProcess::NotRunning, 3000);
+        QCOMPARE(click.exitCode(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(!combo->view()->isVisible(), 3000);
+        QCOMPARE(combo->currentData().toString(), choice);
+        QCOMPARE(activated.size(), 1);
+        QCOMPARE(activated.first().first().toInt(), combo->findData(choice));
+        const bool sourceOnly = control == "resultSourceLanguage";
+        QCOMPARE(requested.size(), sourceOnly ? 0 : 1);
+        if (!sourceOnly) {
+            QCOMPARE(requested.first().first().toString(), control == "resultSkill" ? choice : initialSkill);
+            QVERIFY(panel.findChild<QPlainTextEdit *>("modelOutput")->toPlainText().isEmpty());
+            QVERIFY(!panel.findChild<QPushButton *>("copyResult")->isEnabled());
+        } else {
+            QCOMPARE(panel.findChild<QPlainTextEdit *>("modelOutput")->toPlainText(),
+                QString("Synthetic UI fixture, not a model response"));
+        }
+        QCOMPARE(dismissed.size(), 0);
+        QVERIFY(panel.isVisible());
+        const auto cancelPosition = nativePosition(combo, combo->rect().center());
+        click.start("xdotool", {"mousemove", "--sync", QString::number(cancelPosition.x()), QString::number(cancelPosition.y()), "click", "1"});
+        QVERIFY(click.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(click.state() == QProcess::NotRunning, 3000);
+        QCOMPARE(click.exitCode(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(combo->view()->isVisible(), 3000);
+        click.start("xdotool", {"key", "Escape"});
+        QVERIFY(click.waitForStarted());
+        QTRY_VERIFY_WITH_TIMEOUT(click.state() == QProcess::NotRunning, 3000);
+        QCOMPARE(click.exitCode(), 0);
+        QTRY_VERIFY_WITH_TIMEOUT(!combo->view()->isVisible(), 3000);
+        QCOMPARE(dismissed.size(), 0);
+        QCOMPARE(requested.size(), sourceOnly ? 0 : 1);
+        QCOMPARE(activated.size(), 1);
+        QTest::keyClick(&panel, Qt::Key_Escape);
+        QCOMPARE(dismissed.size(), 1);
+    }
+    void translationDropdownsRespectTaskAndWritebackGuards()
+    {
+        ResultPanel panel(QStringLiteral("翻译"), "Synthetic guard source");
+        QSignalSpy requested(&panel, &ResultPanel::taskRequested);
+        const auto controls = QList<QComboBox *>{panel.findChild<QComboBox *>("resultSkill"),
+            panel.findChild<QComboBox *>("resultSourceLanguage"), panel.findChild<QComboBox *>("resultTranslationTarget")};
+        for (auto *control : controls) {
+            QVERIFY(control);
+            QVERIFY(control->isEnabled());
+        }
+        panel.begin({}, "Synthetic task in progress");
+        for (auto *control : controls) QVERIFY(!control->isEnabled());
+        panel.fail("Synthetic task stopped", true);
+        for (auto *control : controls) QVERIFY(control->isEnabled());
+        panel.begin({}, "Synthetic second task in progress");
+        panel.finish("Synthetic UI fixture, not a model response", "UI fixture ready");
+        for (auto *control : controls) QVERIFY(control->isEnabled());
+        panel.setWritebackAvailable(true);
+        panel.setWritebackPending(true);
+        for (auto *control : controls) QVERIFY(!control->isEnabled());
+        panel.setWritebackPending(false);
+        for (auto *control : controls) QVERIFY(control->isEnabled());
+        QCOMPARE(requested.size(), 0);
+    }
     void modelSettingsFocusDoesNotDrawNativeTextOutline_data()
     {
         modelSettingsHasIndependentStyleAndTextPadding_data();
@@ -263,10 +405,12 @@ private slots:
         QTest::qWait(20);
         auto *card = panel.findChild<QWidget *>("translationParameters");
         QVERIFY2(card, "Translation parameters need a two-column card, not a full-width combo");
-        auto *source = card->findChild<QLabel *>("resultSourceLanguage");
+        auto *source = card->findChild<QComboBox *>("resultSourceLanguage");
         auto *target = panel.findChild<QComboBox *>("resultTranslationTarget");
         QVERIFY(source && target);
-        QCOMPARE(source->text(), QStringLiteral("自动检测"));
+        QCOMPARE(source->currentText(), QStringLiteral("自动检测"));
+        QCOMPARE(source->count(), 1);
+        QCOMPARE(source->currentData().toString(), QStringLiteral("auto"));
         QCOMPARE(target->count(), 3);
         QCOMPARE(target->itemData(0).toString(), QStringLiteral("auto"));
         QCOMPARE(target->itemData(1).toString(), QStringLiteral("zh_CN"));
