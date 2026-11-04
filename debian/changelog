@@ -1,5 +1,8 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Refresh all application/tray icon sizes with a mint and lake-blue
+    selection-and-sparkle design; verify resource loading and small sizes.
+
   * Record the approved internal baseline design: private bundled cloud setup,
     fresh icons, taskbar policy, readable model settings and host acceptance.
 
