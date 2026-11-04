@@ -53,6 +53,7 @@ private:
     QString cloudFailureHint(const QString &code) const;
     void applySettings();
     void resetSettingsDraft();
+    void hideApiKey();
     void saveSettingsDraft(bool closeAfterSave);
     void hideSource();
     void addHiddenApplication(const QString &executable);
@@ -84,6 +85,8 @@ private:
     QLineEdit *cloudEndpoint_ = nullptr;
     QLineEdit *cloudModel_ = nullptr;
     QLineEdit *keyInput_ = nullptr;
+    QPushButton *keyVisibility_ = nullptr;
+    bool savedKeyPreview_ = false;
     QLabel *keyStatus_ = nullptr;
     QLabel *modelStatus_ = nullptr;
     QLabel *settingsFeedback_ = nullptr;

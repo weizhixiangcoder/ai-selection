@@ -374,8 +374,24 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="124"/>
-        <source>API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。</source>
-        <translation>API key input is hidden. Saved keys are never displayed. Leave the field empty to keep the saved key.</translation>
+        <source>API Key 默认隐藏；点击“显示”可查看输入内容或已保存的 Key。留空可保持原 Key 不变。</source>
+        <translation>API keys are hidden by default. Click Show to view your input or the saved key. Leave the field empty to keep the saved key.</translation>
+    </message>
+    <message>
+        <source>显示</source>
+        <translation>Show</translation>
+    </message>
+    <message>
+        <source>隐藏</source>
+        <translation>Hide</translation>
+    </message>
+    <message>
+        <source>显示 API Key</source>
+        <translation>Show API key</translation>
+    </message>
+    <message>
+        <source>隐藏 API Key</source>
+        <translation>Hide API key</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="127"/>

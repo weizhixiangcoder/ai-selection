@@ -1,3 +1,16 @@
+ai-selection (0.1.16) UNRELEASED; urgency=medium
+
+  * Refresh the application, tray and settings icons with a consistent light
+    blue palette across SVG and all eight installed PNG sizes.
+  * Add bilingual Show/Hide controls for draft and explicitly requested saved
+    API keys. Default to masked input and reset visibility at settings lifecycle
+    boundaries without treating a saved-key preview as a new credential.
+  * Cover visibility, draft preservation, endpoint binding, saved configuration
+    testing, restricted modes, translations and icon resources; update the
+    design contract and implementation status.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Wed, 04 Nov 2026 22:06:01 +0800
+
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
   * Correct the default Responses endpoint to the verified Sectoken host while

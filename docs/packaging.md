@@ -1,5 +1,13 @@
 # Debian 打包说明
 
+## 0.1.16 图标与 Key 显隐
+
+版本、手册与changelog同步为0.1.16；SVG及八档hicolor PNG统一浅蓝。用户已批准通过
+显示/隐藏按钮显式查看已加载Key，默认隐藏、不自动回填；下文“不回显”约束已被
+[27章](design/27-basic-internal-build.md)覆盖。凭据注入方式、私有包分发边界不变。
+本轮没有修改Fcitx桥接，安装后退出旧AI后台并重开即可，无需为本次UI修改重启Fcitx。
+验证记录以[本轮报告](research/api-key-visibility-icons-20261104.md)为准，构建不等同安装验收。
+
 ## 当前用户凭据后端（2026-11-04）
 
 按最新用户要求恢复JSON文件，不再构建链接libsecret或要求Secret Service服务；删除

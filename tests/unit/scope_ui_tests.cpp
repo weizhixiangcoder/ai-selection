@@ -6,6 +6,7 @@
 #include <QApplication>
 #include <QClipboard>
 #include <QHBoxLayout>
+#include <QImage>
 #include <QMouseEvent>
 #include <QPlainTextEdit>
 #include <QPushButton>
@@ -22,6 +23,21 @@ using namespace Selection;
 class ScopeUiTests : public QObject {
     Q_OBJECT
 private slots:
+    void lightBlueIconHasAllSizesAndTransparentCorners()
+    {
+        for (const int size : {16, 24, 32, 48, 64, 128, 256, 512}) {
+            const QImage image(QString(":/icons/%1x%1/ai-selection.png").arg(size));
+            QVERIFY(!image.isNull());
+            QCOMPARE(image.size(), QSize(size, size));
+            QCOMPARE(image.pixelColor(0, 0).alpha(), 0);
+            QCOMPARE(image.pixelColor(size - 1, size - 1).alpha(), 0);
+            const auto background = image.pixelColor(size / 2, size / 5);
+            QCOMPARE(background.alpha(), 255);
+            QVERIFY(background.blue() > background.green());
+            QVERIFY(background.green() > background.red());
+        }
+        QVERIFY(!applicationIcon().isNull());
+    }
     void transientSelectionWindowsDoNotOwnResultLifetime()
     {
         QWidget settings;

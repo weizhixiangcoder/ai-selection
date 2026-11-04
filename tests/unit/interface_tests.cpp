@@ -44,8 +44,12 @@ private slots:
     {
         QTest::addColumn<QString>("source");
         QTest::addColumn<QString>("translation");
-        QTest::newRow("notice") << QStringLiteral("API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。")
-            << QStringLiteral("API key input is hidden. Saved keys are never displayed. Leave the field empty to keep the saved key.");
+        QTest::newRow("notice") << QStringLiteral("API Key 默认隐藏；点击“显示”可查看输入内容或已保存的 Key。留空可保持原 Key 不变。")
+            << QStringLiteral("API keys are hidden by default. Click Show to view your input or the saved key. Leave the field empty to keep the saved key.");
+        QTest::newRow("show") << QStringLiteral("显示") << QStringLiteral("Show");
+        QTest::newRow("hide") << QStringLiteral("隐藏") << QStringLiteral("Hide");
+        QTest::newRow("show-accessible") << QStringLiteral("显示 API Key") << QStringLiteral("Show API key");
+        QTest::newRow("hide-accessible") << QStringLiteral("隐藏 API Key") << QStringLiteral("Hide API key");
         QTest::newRow("saved") << QStringLiteral("API Key 已保存。") << QStringLiteral("API key saved.");
         QTest::newRow("save-failed") << QStringLiteral("API Key 保存或删除失败；输入框已保留，请重试。")
             << QStringLiteral("Failed to save or delete the API key. Your input is kept. Please try again.");

@@ -332,9 +332,34 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     keyInput_->setObjectName("apiKeyInput");
     keyInput_->setEchoMode(QLineEdit::Password);
     keyInput_->setPlaceholderText(tr("填写你自己的 API Key；不会使用当前 AI 对话的内部凭据"));
+    auto *keyRow = new QWidget;
+    auto *keyLayout = new QHBoxLayout(keyRow);
+    keyLayout->setContentsMargins(0, 0, 0, 0);
+    keyVisibility_ = new QPushButton(tr("显示"));
+    keyVisibility_->setObjectName("toggleApiKeyVisibility");
+    keyVisibility_->setAccessibleName(tr("显示 API Key"));
+    keyVisibility_->setEnabled(!diagnosticOnly_ && !uosCompatibilityExperiment_);
+    keyLayout->addWidget(keyInput_, 1);
+    keyLayout->addWidget(keyVisibility_);
+    connect(keyInput_, &QLineEdit::textEdited, this, [this] { savedKeyPreview_ = false; });
+    connect(keyVisibility_, &QPushButton::clicked, this, [this] {
+        if (keyInput_->echoMode() == QLineEdit::Normal) {
+            hideApiKey();
+            return;
+        }
+        if (credentialsPending_ || diagnosticOnly_ || uosCompatibilityExperiment_) return;
+        if (keyInput_->text().isEmpty() && !cloudKey_.isEmpty()) {
+            keyInput_->setText(cloudKey_);
+            savedKeyPreview_ = true;
+        }
+        keyInput_->setEchoMode(QLineEdit::Normal);
+        keyVisibility_->setText(tr("隐藏"));
+        keyVisibility_->setAccessibleName(tr("隐藏 API Key"));
+    });
+    connect(settingsNavigation_, &QListWidget::currentRowChanged, this, [this] { hideApiKey(); });
     form->addRow(tr("云端 Responses 地址"), cloudEndpoint_);
     form->addRow(tr("云端模型"), cloudModel_);
-    form->addRow(QStringLiteral("API Key"), keyInput_);
+    form->addRow(QStringLiteral("API Key"), keyRow);
     endpoint_ = new QLineEdit(settings_.value("local/endpoint", "http://127.0.0.1:11434/api/chat").toString());
     model_ = new QLineEdit(settings_.value("local/model").toString());
     model_->setObjectName("localModel");
@@ -342,18 +367,19 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     model_->setAccessibleName(tr("本地模型名称"));
     form->addRow(tr("本地 endpoint"), endpoint_);
     form->addRow(tr("已安装的模型"), model_);
-    auto updateMode = [this, form] {
+    auto updateMode = [this, form, keyRow] {
         const bool local = mode_->currentData().toString() == "local";
+        if (local) hideApiKey();
         form->setRowVisible(endpoint_, local);
         form->setRowVisible(model_, local);
         form->setRowVisible(cloudEndpoint_, !local);
         form->setRowVisible(cloudModel_, !local);
-        form->setRowVisible(keyInput_, !local);
+        form->setRowVisible(keyRow, !local);
     };
     connect(mode_, &QComboBox::currentIndexChanged, this, updateMode);
     updateMode();
     modelLayout->addLayout(form);
-    auto *credentialNotice = new QLabel(tr("API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。"));
+    auto *credentialNotice = new QLabel(tr("API Key 默认隐藏；点击“显示”可查看输入内容或已保存的 Key。留空可保持原 Key 不变。"));
     credentialNotice->setObjectName("credentialNotice");
     credentialNotice->setWordWrap(true);
     modelLayout->addWidget(credentialNotice);
@@ -392,6 +418,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     modelLayout->addWidget(clearKey);
     connect(clearKey, &QPushButton::clicked, this, [this] {
         if (diagnosticOnly_ || uosCompatibilityExperiment_) return;
+        hideApiKey();
         dismiss();
         connectionTest_.cancel();
         settings_.setValue("cloud/bundledDisabled", true);
@@ -415,6 +442,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     connect(&credentials_, &Credentials::saved, this, [this](bool success) {
         credentialsPending_ = false;
         if (diagnosticOnly_ || uosCompatibilityExperiment_) return;
+        hideApiKey();
         save_->setEnabled(!diagnosticOnly_);
         if (!success) {
             pendingKey_.clear();
@@ -436,6 +464,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         clearingKey_ = false;
     });
     connect(test_, &QPushButton::clicked, this, [this] {
+        hideApiKey();
         Log::write(Log::Level::Info, "settings.test.start");
         cloudTestPhase_ = "preflight";
         cloudTestHttpStatus_ = 0;
@@ -479,10 +508,12 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
             .arg(cloudPhaseLabel(phase), phase).arg(httpStatus).arg(networkError).arg(elapsedMs));
     });
     connect(&connectionTest_, &OpenAIProvider::completed, this, [this] {
+        hideApiKey();
         Log::write(Log::Level::Info, "settings.test.completed");
         modelStatus_->setText(tr("云端连接成功，可以开始划词。"));
     });
     connect(&connectionTest_, &OpenAIProvider::failed, this, [this](const QString &code) {
+        hideApiKey();
         Log::write(Log::Level::Error, "settings.test.failed", {{"code", code}});
         modelStatus_->setText(tr("云端测试失败（%1）；阶段 %2（%3） · HTTP %4 · 网络错误 %5 · %6 ms。%7 不会显示服务原始正文。")
             .arg(code, cloudPhaseLabel(cloudTestPhase_), cloudTestPhase_).arg(cloudTestHttpStatus_)
@@ -627,6 +658,7 @@ Controller::~Controller()
 void Controller::showSettings(SettingsPage page)
 {
     if (!writeTransaction_.isEmpty()) return;
+    if (!window_.isVisible()) hideApiKey();
     if (!window_.isVisible() && settingsNavigation_->currentRow() == int(SettingsPage::Skills)
         && page == SettingsPage::Skills) startSkillsPageTiming();
     settingsNavigation_->setCurrentRow(int(page));
@@ -1226,6 +1258,7 @@ void Controller::agentUnavailable()
 }
 bool Controller::save()
 {
+    hideApiKey();
     saveSucceeded_ = false;
     pendingConfiguration_ = {};
     Log::write(Log::Level::Info, "settings.save.start", {{"mode", mode_->currentData().toString()}});
@@ -1344,8 +1377,17 @@ void Controller::applySettings()
     pendingConfiguration_ = {};
     if (close) window_.hide();
 }
+void Controller::hideApiKey()
+{
+    if (savedKeyPreview_) keyInput_->clear();
+    savedKeyPreview_ = false;
+    keyInput_->setEchoMode(QLineEdit::Password);
+    keyVisibility_->setText(tr("显示"));
+    keyVisibility_->setAccessibleName(tr("显示 API Key"));
+}
 void Controller::resetSettingsDraft()
 {
+    hideApiKey();
     pendingConfiguration_ = {};
     pendingKey_.clear();
     closeAfterSave_ = false;
@@ -1406,6 +1448,7 @@ void Controller::hideSource()
 bool Controller::eventFilter(QObject *object, QEvent *event)
 {
     if (object == &window_ && event->type() == QEvent::Hide) {
+        hideApiKey();
         skillsPrewarm_.stop();
         ++skillsPageRevision_;
         skillsPageSelected_ = false;

@@ -634,7 +634,8 @@ private slots:
         auto *modelStatus = window->findChild<QLabel *>("modelStatus");
         auto *save = window->findChild<QPushButton *>("saveModelConfig");
         auto *remove = window->findChild<QPushButton *>("deleteSavedKey");
-        QVERIFY(pages && input && keyStatus && modelStatus && save && remove);
+        auto *visibility = window->findChild<QPushButton *>("toggleApiKeyVisibility");
+        QVERIFY(pages && input && keyStatus && modelStatus && save && remove && visibility);
         QCOMPARE(pages->currentIndex(), 3);
         QTRY_VERIFY(!keyStatus->text().contains(english ? QStringLiteral("Loading") : QStringLiteral("正在读取")));
         QCOMPARE(keyStatus->text(), english ? QStringLiteral("API key loaded. Leave the field empty to keep the saved key.")
@@ -657,13 +658,17 @@ private slots:
         auto *notice = window->findChild<QLabel *>("credentialNotice");
         QVERIFY(notice);
         QCOMPARE(notice->text(), english
-            ? QStringLiteral("API key input is hidden. Saved keys are never displayed. Leave the field empty to keep the saved key.")
-            : QStringLiteral("API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。"));
+            ? QStringLiteral("API keys are hidden by default. Click Show to view your input or the saved key. Leave the field empty to keep the saved key.")
+            : QStringLiteral("API Key 默认隐藏；点击“显示”可查看输入内容或已保存的 Key。留空可保持原 Key 不变。"));
         credentials.save({}, {});
         QVERIFY(QDir().mkpath(credentials.path()));
         const auto removeFixture = qScopeGuard([&] { QDir().rmdir(credentials.path()); });
         input->setText("synthetic-ui-fixture");
+        visibility->setFocus();
+        QTest::keyClick(visibility, Qt::Key_Space);
+        QCOMPARE(input->echoMode(), QLineEdit::Normal);
         save->click();
+        QCOMPARE(input->echoMode(), QLineEdit::Password);
         QCOMPARE(keyStatus->text(), english
             ? QStringLiteral("Failed to save or delete the API key. Your input is kept. Please try again.")
             : QStringLiteral("API Key 保存或删除失败；输入框已保留，请重试。"));
@@ -675,14 +680,20 @@ private slots:
         QVERIFY(!pageText().contains(implementation));
         QVERIFY(!pageText().contains("synthetic-ui-fixture"));
         QVERIFY(QDir().rmdir(credentials.path()));
+        visibility->click();
+        QCOMPARE(input->echoMode(), QLineEdit::Normal);
         save->click();
+        QCOMPARE(input->echoMode(), QLineEdit::Password);
         QCOMPARE(keyStatus->text(), english ? QStringLiteral("API key saved.") : QStringLiteral("API Key 已保存。"));
         QCOMPARE(modelStatus->text(), english ? QStringLiteral("Model configuration saved. You can now select text.")
             : QStringLiteral("模型配置已保存，可以开始划词。"));
         QVERIFY(input->text().isEmpty());
         QVERIFY(!pageText().contains(implementation));
         QVERIFY(!pageText().contains("synthetic-ui-fixture"));
+        visibility->click();
+        QVERIFY(input->text() == QStringLiteral("synthetic-ui-fixture"));
         remove->click();
+        QCOMPARE(input->echoMode(), QLineEdit::Password);
         QCOMPARE(keyStatus->text(), english ? QStringLiteral("API key deleted.") : QStringLiteral("API Key 已删除。"));
         QCOMPARE(modelStatus->text(), english ? QStringLiteral("API key deleted. Cloud models are unavailable.")
             : QStringLiteral("已删除 API Key；云端暂不可用。"));
@@ -994,11 +1005,24 @@ private slots:
                 window->resize(size);
                 for (int page = 0; page < navigation->count(); ++page) {
                     navigation->setCurrentRow(page);
+                    if (page == int(Controller::SettingsPage::Model))
+                        window->findChild<QComboBox *>("modelMode")->setCurrentIndex(0);
                     QTest::qWait(30);
                     QCOMPARE(stack->currentIndex(), page);
                     QVERIFY(window->rect().contains(QRect(footer->mapTo(window, QPoint()), footer->size())));
                     auto *scroll = qobject_cast<QScrollArea *>(stack->currentWidget());
                     QVERIFY(scroll && scroll->widgetResizable());
+                    if (page == int(Controller::SettingsPage::Model)) {
+                        auto *input = window->findChild<QLineEdit *>("apiKeyInput");
+                        auto *visibility = window->findChild<QPushButton *>("toggleApiKeyVisibility");
+                        QVERIFY(input && visibility && input->isVisible() && visibility->isVisible());
+                        QVERIFY(input->width() >= 120);
+                        QVERIFY(visibility->width() >= visibility->fontMetrics().horizontalAdvance(visibility->text()) + 16);
+                        QVERIFY(visibility->height() >= visibility->fontMetrics().height() + 4);
+                        QVERIFY(!input->geometry().intersects(visibility->geometry()));
+                        QVERIFY(input->parentWidget()->rect().contains(input->geometry()));
+                        QVERIFY(visibility->parentWidget()->rect().contains(visibility->geometry()));
+                    }
                     const auto directory = qEnvironmentVariable("AI_SELECTION_SETTINGS_SCREENSHOTS");
                     if (!directory.isEmpty() && size.width() == 880) {
                         QVERIFY(QDir().mkpath(directory));

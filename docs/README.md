@@ -1,5 +1,11 @@
 # AI 划词项目文档
 
+## 0.1.16 当前补充
+
+最新[27章](design/27-basic-internal-build.md)批准浅蓝图标及显式查看已保存Key。
+默认隐藏，保存/测试/切页/关闭恢复掩码，预览不改变凭据保存或跨域守卫。
+见[显隐与图标验证](research/api-key-visibility-icons-20261104.md)。以下“不回显”为历史。
+
 最新覆盖：[27章](design/27-basic-internal-build.md)恢复用户API Key的JSON保存方式，
 设置文案保持中性、不展示存储实现。最新状态及验证边界先读06章。
 

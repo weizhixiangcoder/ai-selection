@@ -1,4 +1,28 @@
 parent_jira_key: null
+api_key_visibility_and_lightblue_icons:
+  date: 2026-11-04
+  current_role: coordinator
+  stage: implement
+  status: implemented_reviewed_verified_pending_user_install
+  version: 0.1.16
+  user_approval: explicit_saved_key_view_allowed_default_hidden
+  design: docs/design/27-basic-internal-build.md
+  evidence: docs/research/api-key-visibility-icons-20261104.md
+  behavior: preview_is_not_new_credential_hide_at_settings_boundaries_preserve_edited_draft
+  storage_and_cloud_protocol: unchanged_no_real_key_access_in_tests
+  focused_red: 6_failed_missing_toggle
+  focused_green: 12_passed_0_failed
+  icon_resource_test: 3_passed_0_failed
+  async_terminal_review_finding: P2_fixed_red4_then_green4
+  settings_feedback: 33_passed_0_failed
+  hidpi_visual: 6_passed_0_failed
+  debug_ctest: 13_of_13
+  private_package_ctest: 13_of_13
+  design_checks: 70_of_70
+  controller_full: 127_passed_3_preexisting_failed_3_skipped
+  baseline: 180f623_independent_archive_build_reproduces_same_3_failures
+  package: /home/wzx/ai-selection_0.1.16_amd64.deb
+  next_role: user_install_and_desktop_acceptance
 cloud_endpoint_correction:
   date: 2026-11-04
   current_role: tester

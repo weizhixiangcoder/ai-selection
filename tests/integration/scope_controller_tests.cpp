@@ -98,6 +98,204 @@ private:
         return nullptr;
     }
 private slots:
+    void apiKeyVisibility_data()
+    {
+        QTest::addColumn<bool>("english");
+        QTest::newRow("Chinese") << false;
+        QTest::newRow("English") << true;
+    }
+    void apiKeyVisibility()
+    {
+        QFETCH(bool, english);
+        QTranslator translator;
+        if (english) {
+            QVERIFY(translator.load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+            QVERIFY(qApp->installTranslator(&translator));
+        }
+        const auto cleanup = qScopeGuard([&] { qApp->removeTranslator(&translator); });
+        Controller controller(false);
+        QTRY_VERIFY(!controller.credentialsPending_);
+        controller.cloudKey_ = "synthetic-saved-key";
+        controller.mode_->setCurrentIndex(0);
+        controller.showSettings(Controller::SettingsPage::Model);
+        auto *toggle = controller.window_.findChild<QPushButton *>("toggleApiKeyVisibility");
+        QVERIFY(toggle);
+        QVERIFY(toggle->isVisible());
+        QVERIFY(toggle->isEnabled());
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        QCOMPARE(toggle->text(), english ? QStringLiteral("Show") : QStringLiteral("显示"));
+        toggle->click();
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Normal);
+        QVERIFY(controller.keyInput_->text() == QStringLiteral("synthetic-saved-key"));
+        QCOMPARE(toggle->text(), english ? QStringLiteral("Hide") : QStringLiteral("隐藏"));
+        toggle->click();
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        controller.keyInput_->setText("synthetic-draft");
+        toggle->click();
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Normal);
+        QVERIFY(controller.keyInput_->text() == QStringLiteral("synthetic-draft"));
+        toggle->click();
+        QVERIFY(controller.keyInput_->text() == QStringLiteral("synthetic-draft"));
+        controller.keyInput_->clear();
+        toggle->click();
+        controller.keyInput_->setFocus();
+        QTest::keyClick(controller.keyInput_, Qt::Key_End);
+        QTest::keyClicks(controller.keyInput_, "-edited");
+        toggle->click();
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text() == QStringLiteral("synthetic-saved-key-edited"));
+        QVERIFY(controller.cloudKey_ == QStringLiteral("synthetic-saved-key"));
+    }
+    void apiKeyVisibilityResetsAtSettingsBoundaries()
+    {
+        Controller controller(false);
+        QTRY_VERIFY(!controller.credentialsPending_);
+        controller.mode_->setCurrentIndex(0);
+        controller.cloudKey_ = "synthetic-saved-key";
+        controller.showSettings(Controller::SettingsPage::Model);
+        auto *toggle = controller.window_.findChild<QPushButton *>("toggleApiKeyVisibility");
+        QVERIFY(toggle);
+        toggle->click();
+        controller.showSettings(Controller::SettingsPage::Overview);
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        controller.showSettings(Controller::SettingsPage::Model);
+        toggle->click();
+        controller.mode_->setCurrentIndex(1);
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        QVERIFY(!toggle->isVisible());
+        controller.mode_->setCurrentIndex(0);
+        QVERIFY(toggle->isVisible());
+        toggle->click();
+        controller.window_.hide();
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        controller.showSettings(Controller::SettingsPage::Model);
+        toggle->click();
+        controller.window_.close();
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        controller.showSettings(Controller::SettingsPage::Model);
+        toggle->click();
+        controller.resetSettingsDraft();
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        controller.keyInput_->setText("synthetic-draft");
+        toggle->click();
+        controller.showSettings(Controller::SettingsPage::Overview);
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        QVERIFY(controller.keyInput_->text() == QStringLiteral("synthetic-draft"));
+    }
+    void savedKeyPreviewIsNotANewCredential()
+    {
+        Controller controller(false);
+        QTRY_VERIFY(!controller.credentialsPending_);
+        controller.mode_->setCurrentIndex(0);
+        controller.cloudKey_ = "synthetic-bundled-key";
+        auto *toggle = controller.window_.findChild<QPushButton *>("toggleApiKeyVisibility");
+        QVERIFY(toggle);
+        QSignalSpy saved(&controller.credentials_, &Credentials::saved);
+        const auto originalEndpoint = controller.settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString();
+        toggle->click();
+        QVERIFY(controller.keyInput_->text() == controller.cloudKey_);
+        QVERIFY(controller.save());
+        QCOMPARE(saved.size(), 0);
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        toggle->click();
+        controller.cloudEndpoint_->setText("https://changed.invalid/v1/responses");
+        QVERIFY(!controller.save());
+        QVERIFY(controller.modelStatus_->text().contains(QStringLiteral("云端地址已改变")));
+        QCOMPARE(controller.settings_.value("cloud/endpoint").toString(), originalEndpoint);
+        QCOMPARE(saved.size(), 0);
+        QVERIFY(controller.cloudKey_ == QStringLiteral("synthetic-bundled-key"));
+    }
+    void savedKeyPreviewDoesNotBlockSavedCloudTest()
+    {
+        Controller controller(false);
+        QTRY_VERIFY(!controller.credentialsPending_);
+        controller.cloudKey_ = "synthetic-saved-key";
+        controller.settings_.setValue("cloud/endpoint", "http://invalid.test/not-responses");
+        auto *toggle = controller.window_.findChild<QPushButton *>("toggleApiKeyVisibility");
+        QVERIFY(toggle);
+        QSignalSpy failed(&controller.connectionTest_, &OpenAIProvider::failed);
+        toggle->click();
+        controller.test_->click();
+        QCOMPARE(failed.size(), 1);
+        QCOMPARE(failed.first().first().toString(), QStringLiteral("CONFIG_INVALID"));
+        QVERIFY(controller.keyInput_->text().isEmpty());
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        controller.keyInput_->setText("synthetic-unsaved-draft");
+        toggle->click();
+        controller.test_->click();
+        QCOMPARE(failed.size(), 1);
+        QVERIFY(controller.modelStatus_->text().contains(QStringLiteral("未保存的 Key")));
+        QVERIFY(controller.keyInput_->text() == QStringLiteral("synthetic-unsaved-draft"));
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+    }
+    void apiKeyPreviewUnavailableInRestrictedOrPendingModes()
+    {
+        Controller diagnostic(true);
+        Controller experiment(false, nullptr, "x11", true);
+        Controller normal(false);
+        QTRY_VERIFY(!normal.credentialsPending_);
+        for (auto *controller : {&diagnostic, &experiment, &normal}) {
+            controller->cloudKey_ = "synthetic-restricted-key";
+            controller->credentialsPending_ = true;
+            auto *toggle = controller->window_.findChild<QPushButton *>("toggleApiKeyVisibility");
+            QVERIFY(toggle);
+            toggle->click();
+            QVERIFY(controller->keyInput_->text().isEmpty());
+        }
+        diagnostic.credentialsPending_ = false;
+        experiment.credentialsPending_ = false;
+        for (auto *controller : {&diagnostic, &experiment}) {
+            controller->window_.findChild<QPushButton *>("toggleApiKeyVisibility")->click();
+            QVERIFY(controller->keyInput_->text().isEmpty());
+        }
+    }
+    void cloudTestCompletionRemasksApiKey_data()
+    {
+        QTest::addColumn<bool>("success");
+        QTest::addColumn<bool>("edited");
+        QTest::newRow("success-preview") << true << false;
+        QTest::newRow("failure-preview") << false << false;
+        QTest::newRow("success-edited") << true << true;
+        QTest::newRow("failure-edited") << false << true;
+    }
+    void cloudTestCompletionRemasksApiKey()
+    {
+        QFETCH(bool, success);
+        QFETCH(bool, edited);
+        Controller controller(false);
+        QTRY_VERIFY(!controller.credentialsPending_);
+        controller.mode_->setCurrentIndex(0);
+        controller.cloudKey_ = "synthetic-saved-key";
+        controller.showSettings(Controller::SettingsPage::Model);
+        emit controller.connectionTest_.phaseChanged("request_started", 0, 0, 1);
+        auto *toggle = controller.window_.findChild<QPushButton *>("toggleApiKeyVisibility");
+        QVERIFY(toggle);
+        toggle->click();
+        if (edited) {
+            controller.keyInput_->setFocus();
+            QTest::keyClick(controller.keyInput_, Qt::Key_End);
+            QTest::keyClicks(controller.keyInput_, "-edited");
+        }
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Normal);
+        QTimer::singleShot(20, &controller, [&] {
+            if (success) emit controller.connectionTest_.completed("synthetic-completion");
+            else emit controller.connectionTest_.failed("CLOUD_UNAVAILABLE");
+        });
+        QTRY_VERIFY(controller.modelStatus_->text().contains(success
+            ? QStringLiteral("云端连接成功") : QStringLiteral("云端测试失败")));
+        QCOMPARE(controller.keyInput_->echoMode(), QLineEdit::Password);
+        if (edited) QVERIFY(controller.keyInput_->text() == QStringLiteral("synthetic-saved-key-edited"));
+        else QVERIFY(controller.keyInput_->text().isEmpty());
+        QVERIFY(controller.cloudKey_ == QStringLiteral("synthetic-saved-key"));
+    }
     void startupAgentHandshakeUsesJsonWithoutCallingSecretService()
     {
         auto *bus = QDBusConnection::sessionBus().interface();
