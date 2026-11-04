@@ -1,0 +1,223 @@
+{
+  "date": "2026-11-04",
+  "production_revision": "753fe95",
+  "production_code_changed": false,
+  "deb_sha256": "25e20f8af9ab9ffe81b2ed37fb44501fa980ef96c56f0e0a572cab70d5faeb80",
+  "installed_usr_file_matches": 20,
+  "autostart_cmp_matches": true,
+  "installed_agent_recovery": {
+    "exit_code": 0,
+    "handshakes": 2,
+    "agent_pids": [
+      110417,
+      110439
+    ],
+    "survivors": [],
+    "initial_agent_killed": true,
+    "diagnostic_no_secrets_or_capture": true
+  },
+  "first_fixed_batch": [
+    {
+      "row": 6,
+      "output": "UI_ASCII_06",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha06 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 7,
+      "output": "UI_ASCII_07",
+      "commit_attempts": 0,
+      "synthetic_primary": "Alpha06 ",
+      "status": "failed",
+      "error": "Unexpected synthetic selection; no commit"
+    },
+    {
+      "row": 8,
+      "output": "界面写回八",
+      "commit_attempts": 0,
+      "synthetic_primary": "Alpha08 ",
+      "status": "failed",
+      "error": "Expected product window not visible"
+    },
+    {
+      "row": 9,
+      "output": "界面写回九",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha09 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    }
+  ],
+  "independent_settled_batch": [
+    {
+      "row": 1,
+      "output": "UI_ASCII_01",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha01 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 2,
+      "output": "UI_ASCII_02",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha02 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 3,
+      "output": "界面写回三",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha03 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 4,
+      "output": "界面写回四",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha04 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    }
+  ],
+  "undo_last_Chinese_case": [
+    {
+      "undo_count": 1,
+      "exact_restoration": false
+    },
+    {
+      "undo_count": 2,
+      "exact_restoration": true
+    }
+  ],
+  "private_environment_survivors": [],
+  "main_Fcitx_unchanged": true,
+  "main_GUI_observed": false,
+  "real_cloud_requests": 0,
+  "synthetic_local_requests": 6,
+  "secret_read": false,
+  "credentials_saved": false,
+  "compatibility_confirmation_clicks": 0,
+  "non_desktop_ctest": {
+    "passed": 12,
+    "total": 12,
+    "seconds": 16.21
+  },
+  "design_checks": {
+    "passed": 70,
+    "total": 70
+  },
+  "earlier_harness_wps_singleton_interference": {
+    "environments": 2,
+    "no_commits": true,
+    "synthetic_tab_closed_on_main_display": true
+  },
+  "evidence": [
+    {
+      "path": "/tmp/ai-selection-installed-audit-20261104-ready.json",
+      "sha256": "93c100cd796d83d29f09d32b95c5c565d577ac12ff1d3b9d72c7f070f85f7f5d"
+    },
+    {
+      "path": "/tmp/ai-selection-installed-agent-smoke-20261104.json",
+      "sha256": "b4c63be081c28f2efc447653e9784488228295260ccb98ea37f0eaab250eccbf"
+    },
+    {
+      "path": "/tmp/ai-selection-installed-agent-smoke-20261104.py",
+      "sha256": "e631b5aa929e8ad99f9896251fa126962d021a17ba8edeb60d3f8543ea70acee"
+    },
+    {
+      "path": "/tmp/wps-ready-session-fullisolated-20261104.py",
+      "sha256": "ca3ee024c60bab4942791926106a46431d90c41963f91cc6c12247adec44363c"
+    },
+    {
+      "path": "/tmp/wps-ready-batch-20261104.py",
+      "sha256": "6353527cecd99d5fc3d58ce3216be3a6abdfce410c73fd3e635f6fc20a8bb37a"
+    },
+    {
+      "path": "/tmp/wps-ready-batch-settled-20261104.py",
+      "sha256": "3480331f78cec83e46ace00c233a0eb49fa2ed6166e4001ab343271db44c260c"
+    },
+    {
+      "path": "/tmp/wps-ready-undo-20261104.py",
+      "sha256": "dc0dabcb479766032519e2070233eefa35477e97008d5bea1e477594c262620a"
+    },
+    {
+      "path": "/tmp/wps-ready-main-synthetic-cleanup-end-20261104.json",
+      "sha256": "ba67c73536e4f197d086f5749ba44921470e6f59ff98a7beb540f0c1df640086"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/artifacts.json",
+      "sha256": "4d42a02a0848846d7dc99af1ee25655e71e8147ff2576cd5d977216e7871a249"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/session.json",
+      "sha256": "cf249a40e81cf214246448b8f627880f5bed8a35975611898c4036b6a6f1b829"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/cleanup.json",
+      "sha256": "b93bbbbebc55cc98da54c018096e606f5767b2ebf9145387d4516e00d93f42cd"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/ui-batch-ready.json",
+      "sha256": "132779a7dfe14287b06393fc962dac42e146784c84a2793603377f22441fa14a"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/ui-batch-settled.json",
+      "sha256": "5dae0bf54aeba4cf3eee6e7b16ff120906559a01bb450376f80812a512010ce9"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/undo.json",
+      "sha256": "77fd237b66abaf305a9305034ae4934ac3936951c7090a1f5fe3cc4b1fecd92a"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/model-requests.jsonl",
+      "sha256": "9eb3bcc0282a82752c2a6a1ba7314e884b95043ae2af2f1729ffbcd65ab21f0d"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/product.log",
+      "sha256": "eaeed95c46acc704eec99cdd01ce26eb55f310a7cc64811c45b9cd9bb81362e4"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-6-result.png",
+      "sha256": "c28ab3c09b06dbeafe515efa5be8ca47bede35427e97903ec37a7539e3f7d321"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-6-submitted.png",
+      "sha256": "ddedd6af21f809bf1cb9d856dbb0c26fe7a2f0f8f7f678846d566ad3b8a6860c"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-7-failure.png",
+      "sha256": "94bcbae626b4085c26966ce6e3abd5fd7ad283d2a6fdc581b4e6aa235c797eea"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-8-failure.png",
+      "sha256": "4bf6bf1907f935978e3e005933c2b3d8e6633c734267fe333762c186766f4584"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-1-result.png",
+      "sha256": "f3d567ff64f17a85a38971e8f1493e4261c9aefc6ba8bc961db0174a326ec230"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-1-submitted.png",
+      "sha256": "9f5bc85db5736862eb09448a00872fc37bd4a9f5bf369354eb79b06c5043125c"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-4-result.png",
+      "sha256": "88021d205d1118ff02a459f3e65fc5c0c3b5668295a5c7d277fd32cf616ef48b"
+    },
+    {
+      "path": "/tmp/wps-ready-ui-20261104-run3/row-4-submitted.png",
+      "sha256": "55a6ae52ca2341c1f79e0cfb481e4855856765a9d416eea4a22071dc1b421a0b"
+    }
+  ]
+}

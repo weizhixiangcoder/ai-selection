@@ -1,18 +1,35 @@
 parent_jira_key: null
 resume_checkpoint:
   date: 2026-11-04
-  stage: startup_recovery_and_no_modal_defaults
-  status: implementation_verified_package_built_pending_user_install_and_keyring_unlock
-  production_code_changed: true
+  stage: installed_startup_recovery_and_no_modal_WPS_validation
+  status: isolated_installed_UI_verified_capture_stability_main_session_and_cloud_pending
+  production_code_changed: false
   user_Fcitx: 82216_preserved
-  main_session_GUI_observed: 93211_without_Agent
+  main_session_GUI_observed: no_GUI_or_Agent_before_or_after_isolated_validation
   agent_restarted_user_services: false
-  main_keyring_locked: true
+  main_keyring_locked: one_of_three_collections_locked_no_secret_read
   user_key_store_confirmed: false
   real_model_requests: 0
   credential_in_source_or_package: false
-  next_action: build_deb_then_user_unlock_keyring_and_install_restart_AI
-  evidence: docs/research/startup-ready-defaults-validation-20261104.md
+  next_action: verify_main_session_GUI_start_and_capture_failures_before_claiming_daily_readiness
+  evidence: docs/research/installed-ready-defaults-validation-20261104.md
+installed_ready_validation:
+  date: 2026-11-04
+  installed_file_matches: 21_of_21_including_autostart
+  diagnostic_installed_agent: two_handshakes_after_single_own_child_kill_no_survivors
+  WPS_UI_first_batch: 2_of_4_exact_two_capture_interruptions_no_commit
+  WPS_UI_independent_settled_batch: 4_of_4_exact_ASCII_two_Chinese_two
+  total_single_commit_sent: 6
+  model: synthetic_local_only_six_requests_no_real_cloud
+  Chinese_undo: single_failed_double_restored_one_case
+  non_desktop_ctest: 12_of_12_16_21_seconds
+  design_checks: 70_of_70
+  compatibility_modal: none_required_for_six_successful_UI_submissions
+  production_code_changed: false
+  private_environment_cleanup: no_survivors_main_Fcitx_preserved
+  earlier_harness_isolation: existing_WPS_received_synthetic_documents_only_closed_test_tab
+  main_session_GUI_and_cloud: not_verified
+  evidence: docs/research/installed-ready-defaults-validation-20261104.md
 latest_task:
   date: 2026-11-04
   scope: automatic_private_agent_recovery_cloud_defaults_no_compatibility_modal
@@ -33,7 +50,7 @@ latest_task:
   agent_wake_tests: 82_of_82
   writeback_controller_tests: 18_of_18
   focus_tests: 5_of_5
-  installation: not_performed_current_slice
+  installation: user_installed_followup_payload_matches_see_installed_ready_validation
   binary_package_build: dpkg_buildpackage_us_uc_j8_passed_12_of_12_ctest_70_of_70_design
   package_sha256: 25e20f8af9ab9ffe81b2ed37fb44501fa980ef96c56f0e0a572cab70d5faeb80
   focused_startup_controller: 13_of_13

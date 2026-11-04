@@ -1,5 +1,9 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Verify the installed startup/no-dialog build and private Agent recovery.
+    Record WPS product-UI replacements, first-batch capture interruptions,
+    two-step Chinese undo, and the unverified main-session/cloud boundaries.
+
   * Restore missing/crashed private selection agents with bounded retries,
     preserve the capture preference and allow reactivation to recover them.
     Move startup keyring reads off the GUI thread without implicit unlocking.
