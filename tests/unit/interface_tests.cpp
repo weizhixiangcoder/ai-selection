@@ -17,6 +17,8 @@
 #include <QLabel>
 #include <QTemporaryDir>
 #include <QRegularExpression>
+#include <QScopeGuard>
+#include <QTranslator>
 #include <QtTest>
 
 using namespace Selection;
@@ -37,6 +39,28 @@ private slots:
         QCOMPARE(applicationDisplayName(QCoreApplication::applicationFilePath(), "zh_CN", {temporary.path()}), QStringLiteral("合成编辑器"));
         QCOMPARE(applicationDisplayName("/synthetic/missing-editor", "en_US"), "missing-editor");
         QCOMPARE(applicationDisplayText("Synthetic Editor", "/synthetic/editor"), "Synthetic Editor\n/synthetic/editor");
+    }
+    void credentialFeedbackTranslations_data()
+    {
+        QTest::addColumn<QString>("source");
+        QTest::addColumn<QString>("translation");
+        QTest::newRow("notice") << QStringLiteral("API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。")
+            << QStringLiteral("API key input is hidden. Saved keys are never displayed. Leave the field empty to keep the saved key.");
+        QTest::newRow("saved") << QStringLiteral("API Key 已保存。") << QStringLiteral("API key saved.");
+        QTest::newRow("save-failed") << QStringLiteral("API Key 保存或删除失败；输入框已保留，请重试。")
+            << QStringLiteral("Failed to save or delete the API key. Your input is kept. Please try again.");
+        QTest::newRow("load-failed") << QStringLiteral("API Key 配置读取失败；请重新填写并保存。")
+            << QStringLiteral("Failed to load API key configuration. Enter and save it again.");
+    }
+    void credentialFeedbackTranslations()
+    {
+        QFETCH(QString, source);
+        QFETCH(QString, translation);
+        QTranslator translator;
+        QVERIFY(translator.load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+        QVERIFY(qApp->installTranslator(&translator));
+        const auto cleanup = qScopeGuard([&] { qApp->removeTranslator(&translator); });
+        QCOMPARE(QCoreApplication::translate("Selection::Controller", source.toUtf8().constData()), translation);
     }
     void englishCatalogPreservesSkillIdsAndUserContent()
     {

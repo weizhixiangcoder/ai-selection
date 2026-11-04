@@ -1,5 +1,8 @@
 # AI 划词项目文档
 
+最新覆盖：[27章](design/27-basic-internal-build.md)恢复用户API Key的JSON保存方式，
+设置文案保持中性、不展示存储实现。最新状态及验证边界先读06章。
+
 当前批准改造：[点击时兼容写回与密钥环](design/25-current-writeback-keyring.md)。
 精确 Writer 不提前绑定 IC，提交时选当前聚焦 IC；普通租约不变。API Key 改为 Secret Service，
 掩码输入、不回显，不写新 JSON。结果以[06章](design/06-implementation-status.md)为准。

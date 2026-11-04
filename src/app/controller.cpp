@@ -353,7 +353,8 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     connect(mode_, &QComboBox::currentIndexChanged, this, updateMode);
     updateMode();
     modelLayout->addLayout(form);
-    auto *credentialNotice = new QLabel(tr("API Key 使用系统密钥环保存，输入时隐藏且不回显已保存的密钥。密钥环不可用时不会回退到明文文件。"));
+    auto *credentialNotice = new QLabel(tr("API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。"));
+    credentialNotice->setObjectName("credentialNotice");
     credentialNotice->setWordWrap(true);
     modelLayout->addWidget(credentialNotice);
     keyStatus_ = new QLabel(tr("正在读取 API Key 配置…"));
@@ -407,7 +408,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         cloudKey_ = resolveCloudKey(QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString()),
             key, diagnosticOnly_ || uosCompatibilityExperiment_ ? QString() : bundledCloudKey(),
             settings_.value("cloud/bundledDisabled", false).toBool());
-        keyStatus_->setText(!success ? tr("API Key 配置读取失败（%1）；请重新填写并保存。").arg(credentials_.error())
+        keyStatus_->setText(!success ? tr("API Key 配置读取失败；请重新填写并保存。")
             : !cloudKey_.isEmpty() ? tr("已读取 API Key 配置；输入框留空保持原 Key 不变。")
             : tr("尚未配置 API Key；请填写后保存。"));
     });
@@ -418,7 +419,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         if (!success) {
             pendingKey_.clear();
             clearingKey_ = false;
-            keyStatus_->setText(tr("API Key 密钥环操作失败（%1）；请确认系统密钥环可用并已解锁，输入框已保留供重试。").arg(credentials_.error()));
+            keyStatus_->setText(tr("API Key 保存或删除失败；输入框已保留，请重试。"));
             modelStatus_->setText(tr("保存失败，未启用新模型配置。"));
             if (applyingDraft_) settingsFeedback_->setText(modelStatus_->text());
             applyingDraft_ = false;
@@ -429,7 +430,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         credentialsPending_ = false;
         pendingKey_.clear();
         keyInput_->clear();
-        keyStatus_->setText(cloudKey_.isEmpty() ? tr("API Key 已删除。") : tr("API Key 已保存到系统密钥环。"));
+        keyStatus_->setText(cloudKey_.isEmpty() ? tr("API Key 已删除。") : tr("API Key 已保存。"));
         if (!clearingKey_) applySettings();
         else modelStatus_->setText(tr("已删除 API Key；云端暂不可用。"));
         clearingKey_ = false;

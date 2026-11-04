@@ -18,6 +18,5 @@ private:
     QString path_;
     QString error_;
     quint64 revision_ = 0;
-    bool allowUnlock_ = true;
 };
 }

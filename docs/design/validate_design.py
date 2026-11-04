@@ -609,21 +609,22 @@ check(
 
 credentials = contract["api_credentials"]
 check(
-    "api_credentials_system_keyring",
-    credentials["storage"] == "secret_service_libsecret"
+    "api_credentials_private_json",
+    credentials["storage"] == "user_json_file"
+    and credentials["path"] == "XDG_CONFIG_HOME/ai-selection/credentials.json"
     and credentials["file_mode"] == "0600"
     and credentials["directory_mode"] == "0700"
-    and credentials["encrypted"] == "managed_by_secret_service"
+    and not credentials["encrypted"]
     and credentials["input_display"] == "password"
     and not credentials["automatically_display_stored_key"]
-    and credentials["keyring_required"]
-    and not credentials["plaintext_fallback"]
-    and credentials["legacy_json_migration"] == "store_success_then_remove"
+    and not credentials["keyring_required"]
+    and credentials["keyring_migration"] == "none"
+    and credentials["legacy_json_migration"] == "read_version_1_in_place"
     and not credentials["log_secrets"]
-    and credentials["endpoint_bound"] and credentials["write_readback_verified"]
-    and not credentials["cross_storage_atomic"]
+    and credentials["endpoint_bound"] and credentials["atomic_file_replace"]
+    and not credentials["storage_details_in_ui"]
     and "credentials.json" in design["02-detailed-design.md"],
-    "Secret Service API keys, masked input, no plaintext fallback, endpoint binding and migration after successful storage",
+    "Owner-only JSON API keys, atomic replacement, endpoint binding, masked input and storage-neutral UI",
 )
 
 normal_limit = contract["limits"]["normal_characters"]

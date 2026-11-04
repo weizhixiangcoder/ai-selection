@@ -8,3 +8,7 @@ tar-ignore = scale@192.168.137.157
 tar-ignore = .qt
 tar-ignore = CMakeFiles
 tar-ignore = CMakeCache.txt
+tar-ignore = debian/ai-selection
+tar-ignore = debian/ai-selection-dbgsym
+tar-ignore = debian/tmp
+tar-ignore = debian/.debhelper

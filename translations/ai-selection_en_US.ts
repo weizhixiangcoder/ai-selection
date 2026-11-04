@@ -361,8 +361,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="124"/>
-        <source>API Key 使用系统密钥环保存，输入时隐藏且不回显已保存的密钥。密钥环不可用时不会回退到明文文件。</source>
-        <translation>The API key is stored in the system keyring. Input is masked and saved keys are never displayed. Plaintext files are not used as a fallback if the keyring is unavailable.</translation>
+        <source>API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。</source>
+        <translation>API key input is hidden. Saved keys are never displayed. Leave the field empty to keep the saved key.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="127"/>
@@ -391,8 +391,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="156"/>
-        <source>API Key 配置读取失败（%1）；请重新填写并保存。</source>
-        <translation>Failed to load API key configuration (%1). Enter and save it again.</translation>
+        <source>API Key 配置读取失败；请重新填写并保存。</source>
+        <translation>Failed to load API key configuration. Enter and save it again.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="157"/>
@@ -406,8 +406,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="165"/>
-        <source>API Key 密钥环操作失败（%1）；请确认系统密钥环可用并已解锁，输入框已保留供重试。</source>
-        <translation>API key keyring operation failed (%1). Check that the system keyring is available and unlocked. Your input is kept for retry.</translation>
+        <source>API Key 保存或删除失败；输入框已保留，请重试。</source>
+        <translation>Failed to save or delete the API key. Your input is kept. Please try again.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="166"/>
@@ -421,8 +421,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="172"/>
-        <source>API Key 已保存到系统密钥环。</source>
-        <translation>API key saved to the system keyring.</translation>
+        <source>API Key 已保存。</source>
+        <translation>API key saved.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="174"/>

@@ -1,4 +1,5 @@
 #include "app/controller.h"
+#include "app/modeldefaults.h"
 #include "ui/applicationinit.h"
 #include "ui/featuresettings.h"
 #include <DApplication>
@@ -24,6 +25,7 @@
 #include <QWindow>
 #include <QScopeGuard>
 #include <QTemporaryFile>
+#include <QTemporaryDir>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <QtTest>
@@ -96,7 +98,7 @@ private:
         return nullptr;
     }
 private slots:
-    void startupAgentHandshakeRemainsResponsiveWhileKeyringStalls()
+    void startupAgentHandshakeUsesJsonWithoutCallingSecretService()
     {
         auto *bus = QDBusConnection::sessionBus().interface();
         QVERIFY(bus);
@@ -110,24 +112,32 @@ private slots:
         });
         QVERIFY(keyring.waitForStarted());
         QTRY_VERIFY_WITH_TIMEOUT(bus->isServiceRegistered("org.freedesktop.secrets").value(), 2000);
+        QTemporaryDir configuration;
+        const auto previousConfiguration = qgetenv("XDG_CONFIG_HOME");
+        qputenv("XDG_CONFIG_HOME", configuration.path().toUtf8());
+        const auto restoreConfiguration = qScopeGuard([&] { qputenv("XDG_CONFIG_HOME", previousConfiguration); });
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.setValue("capture/enabled", false);
+        settings.sync();
+        Credentials savedCredentials;
+        QSignalSpy saved(&savedCredentials, &Credentials::saved);
+        savedCredentials.save("synthetic-startup-key", QString::fromLatin1(DefaultCloudEndpoint));
+        QCOMPARE(saved.size(), 1);
+        QVERIFY(saved.first().first().toBool());
         Controller controller(false);
-        controller.diagnosticOnly_ = true;
         QSignalSpy loaded(&controller.credentials_, &Credentials::loaded);
         int timerTicks = 0;
         QTimer heartbeat;
         connect(&heartbeat, &QTimer::timeout, this, [&] { ++timerTicks; });
         heartbeat.start(10);
         controller.startAgent();
-        QTRY_VERIFY_WITH_TIMEOUT(keyring.bytesAvailable() > 0, 1000);
         QTRY_VERIFY_WITH_TIMEOUT(!controller.generation_.isEmpty(), 1000);
         QCOMPARE(controller.agent_.state(), QProcess::Running);
-        QVERIFY(controller.agent_.arguments().contains("--diagnostic-only"));
+        QTRY_COMPARE_WITH_TIMEOUT(loaded.size(), 1, 1000);
+        QVERIFY(loaded.first().at(1).toBool());
+        QVERIFY(controller.cloudKey_ == QStringLiteral("synthetic-startup-key"));
         QTRY_VERIFY_WITH_TIMEOUT(timerTicks >= 3, 500);
-        QVERIFY(loaded.isEmpty());
-        QTRY_COMPARE_WITH_TIMEOUT(loaded.size(), 1, 6000);
-        QVERIFY(!loaded.first().at(1).toBool());
-        QVERIFY(controller.cloudKey_.isEmpty());
-        QVERIFY(timerTicks >= 3);
+        QCOMPARE(keyring.bytesAvailable(), qint64(0));
     }
     void emptyConfigurationUsesDefaultCloudEndpoint()
     {

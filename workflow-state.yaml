@@ -1,4 +1,32 @@
 parent_jira_key: null
+json_credentials_restore:
+  date: 2026-11-04
+  current_role: coordinator
+  stage: bugfix
+  status: verified_package_ready_install_authorization_required
+  user_approval: restore_existing_json_storage_and_remove_storage_details_from_ui
+  design: docs/design/27-basic-internal-build.md
+  evidence: docs/research/json-credentials-validation-20261104.md
+  storage: XDG_CONFIG_HOME/ai-selection/credentials.json
+  keyring_access: none
+  keyring_migration: none
+  permissions: directory_0700_file_0600
+  atomic_replace: true
+  input_masking_and_endpoint_binding: preserved
+  bundled_key_export_to_json: prohibited
+  cloud_network_failure: independent_unresolved
+  credentials_tests: 27_of_27
+  settings_tests: 33_of_33
+  startup_controller_focused: 3_of_3
+  ctest: 13_of_13_debug_and_private_release
+  design_checks: 70_of_70
+  review_findings: fixed_legacy_directory_permissions_and_stale_package_docs
+  package_payload: extracted_production_GUI_json_load_passed
+  source_archive: private_key_absent_staging_excluded
+  binary_package_sha256: 47f106ec30c8ff45f43d12a1f05ff0746a4df808b9b5f9745530e16713a39494
+  install: pkexec_authorization_timed_out_124_no_success_claim
+  main_session_final_processes: no_selection_GUI_or_Agent_observed_Fcitx3132_unchanged
+  next_role: user_install_then_installed_validation
 startup_defaults_followup:
   date: 2026-11-04
   current_role: coordinator

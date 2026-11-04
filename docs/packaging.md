@@ -1,5 +1,15 @@
 # Debian 打包说明
 
+## 当前用户凭据后端（2026-11-04）
+
+按最新用户要求恢复JSON文件，不再构建链接libsecret或要求Secret Service服务；删除
+gnome-keyring测试依赖与运行时推荐。普通设置界面不说明存储实现；文件权限0700/0600，
+原子写入、endpoint绑定、掩码不回显保持。旧JSON直接读取，旧密钥环不自动迁移或删除。
+仅用户填写的Key写入配置，包内共享Key不自动导出。详见27章；下文旧密钥环要求已覆盖。
+私有包增量源码打包另排除`debian/ai-selection`、`debian/ai-selection-dbgsym`、
+`debian/tmp`和`debian/.debhelper`，避免暂存GUI进入源码归档。`-nc`不保证重新编译，
+应显式构建/测试或使用正常清理全构建；最终同时核验载荷及源码凭据边界。
+
 ## 2026-11-04 内部私有基础版
 
 用户批准[27章](design/27-basic-internal-build.md)：默认cloud、Sectoken Responses、
@@ -12,7 +22,7 @@ SELECTION_BUNDLED_KEY_FILE=/absolute/private/default-cloud.key dpkg-buildpackage
 文件应归构建用户所有、权限0600、只含Key；不要在shell参数/命令日志中写Key。CMake仅把
 该文件作为生产GUI资源，测试/Agent不注入；不要将私有文件复制进源码树或git add。
 生成的deb、调试包、GUI和构建目录包含可提取共享凭据，应只在内部授权范围分发，
-不得把它们当无敏感数据的公开构建产物。用户保存的密钥环Key优先；更换服务要求新Key，
+不得把它们当无敏感数据的公开构建产物。用户保存的Key优先；更换服务要求新Key，
 包内Key不发到其他endpoint，删除操作禁用内置回退。源码包不包含该文件。
 构建通过不代表指定第三方模型可达；真实网络及逐宿主验收另记，失败必须如实保留。
 

@@ -511,19 +511,19 @@
     "global_qt_handler": false
   },
   "api_credentials": {
-    "storage": "secret_service_libsecret",
-    "path": "system_keyring",
+    "storage": "user_json_file",
+    "path": "XDG_CONFIG_HOME/ai-selection/credentials.json",
     "file_mode": "0600",
     "directory_mode": "0700",
-    "encrypted": "managed_by_secret_service",
+    "encrypted": false,
     "input_display": "password",
     "automatically_display_stored_key": false,
     "endpoint_bound": true,
-    "keyring_required": true,
-    "plaintext_fallback": false,
-    "legacy_json_migration": "store_success_then_remove",
-    "write_readback_verified": true,
-    "cross_storage_atomic": false,
+    "keyring_required": false,
+    "keyring_migration": "none",
+    "legacy_json_migration": "read_version_1_in_place",
+    "atomic_file_replace": true,
+    "storage_details_in_ui": false,
     "log_secrets": false
   },
   "scope": {

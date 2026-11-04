@@ -100,10 +100,13 @@ Enter your own API key in settings and click Save, then Test saved cloud config.
 The key input is masked. Successful save clears the input and does not display
 the stored key automatically.
 Use a full HTTPS Responses endpoint, not a base URL or Chat Completions URL.
-API keys are stored through libsecret in the desktop Secret Service keyring.
-A running, unlocked provider is required; no plaintext fallback is used.
-Legacy credentials.json is migration input only and removed after successful
-keyring storage. An endpoint change still requires the matching service key.
+API keys are stored as plaintext in ~/.config/ai-selection/credentials.json
+(or under XDG_CONFIG_HOME), with directory mode 0700, file mode 0600 and atomic
+replacement. Existing version-1 files are read in place. No keyring service is
+required; old keyring entries are not read, exported or deleted. Keys saved only
+there must be entered again. An endpoint change still requires the matching
+service key. Settings show neutral feedback, not the storage implementation.
+The same user, root and backups can read the file; do not share or commit it.
 
 The selection agent is a private child process, not an independently managed
 service. It currently lives next to the GUI in /usr/bin because the GUI locates

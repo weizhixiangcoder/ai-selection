@@ -591,6 +591,139 @@ private slots:
         QCOMPARE(settings.value("local/model").toString(), "saved-model");
         QVERIFY(!window->isVisible());
     }
+    void modelCredentialFeedbackDoesNotExposeStorage_data()
+    {
+        QTest::addColumn<QString>("language");
+        QTest::newRow("zh_CN") << QStringLiteral("zh_CN");
+        QTest::newRow("en_US") << QStringLiteral("en_US");
+    }
+    void modelCredentialFeedbackDoesNotExposeStorage()
+    {
+        QFETCH(QString, language);
+        QTranslator translator;
+        if (language == "en_US") {
+            QVERIFY(translator.load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+            QVERIFY(qApp->installTranslator(&translator));
+        }
+        const auto cleanup = qScopeGuard([&] { qApp->removeTranslator(&translator); });
+        const bool english = language == "en_US";
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("ai/mode", "cloud");
+        settings.setValue("cloud/endpoint", "https://fixture.invalid/v1/responses");
+        settings.setValue("cloud/model", "synthetic-model");
+        settings.sync();
+        Credentials credentials;
+        QVERIFY(credentials.path().startsWith(qEnvironmentVariable("XDG_CONFIG_HOME") + '/'));
+        credentials.save({}, {});
+        QSignalSpy saved(&credentials, &Credentials::saved);
+        credentials.save("synthetic-saved-fixture", "https://fixture.invalid/v1/responses");
+        QCOMPARE(saved.size(), 1);
+        QVERIFY(saved.first().first().toBool());
+        Controller controller(false);
+        controller.showSettings(Controller::SettingsPage::Model);
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if (widget->findChild<QPushButton *>("saveModelConfig")) { window = widget; break; }
+        }
+        QVERIFY(window);
+        auto *pages = window->findChild<QStackedWidget *>("settingsStack");
+        auto *input = window->findChild<QLineEdit *>("apiKeyInput");
+        auto *keyStatus = window->findChild<QLabel *>("apiKeyStatus");
+        auto *modelStatus = window->findChild<QLabel *>("modelStatus");
+        auto *save = window->findChild<QPushButton *>("saveModelConfig");
+        auto *remove = window->findChild<QPushButton *>("deleteSavedKey");
+        QVERIFY(pages && input && keyStatus && modelStatus && save && remove);
+        QCOMPARE(pages->currentIndex(), 3);
+        QTRY_VERIFY(!keyStatus->text().contains(english ? QStringLiteral("Loading") : QStringLiteral("正在读取")));
+        QCOMPARE(keyStatus->text(), english ? QStringLiteral("API key loaded. Leave the field empty to keep the saved key.")
+            : QStringLiteral("已读取 API Key 配置；输入框留空保持原 Key 不变。"));
+        QCOMPARE(input->echoMode(), QLineEdit::Password);
+        QVERIFY(input->text().isEmpty());
+        const QRegularExpression implementation(QStringLiteral("JSON|密钥环|keyring|Secret\\s+Service|libsecret"),
+            QRegularExpression::CaseInsensitiveOption);
+        auto pageText = [&] {
+            QStringList text;
+            for (auto *widget : pages->currentWidget()->findChildren<QWidget *>()) {
+                if (auto *field = qobject_cast<QLineEdit *>(widget)) text << field->displayText() << field->placeholderText();
+                else text << widget->property("text").toString();
+                text << widget->toolTip() << widget->accessibleName() << widget->accessibleDescription();
+            }
+            return text.join('\n');
+        };
+        QVERIFY(!pageText().contains(implementation));
+        QVERIFY(!pageText().contains("synthetic-saved-fixture"));
+        auto *notice = window->findChild<QLabel *>("credentialNotice");
+        QVERIFY(notice);
+        QCOMPARE(notice->text(), english
+            ? QStringLiteral("API key input is hidden. Saved keys are never displayed. Leave the field empty to keep the saved key.")
+            : QStringLiteral("API Key 输入时隐藏，不回显已保存的密钥；输入框留空可保持原 Key 不变。"));
+        credentials.save({}, {});
+        QVERIFY(QDir().mkpath(credentials.path()));
+        const auto removeFixture = qScopeGuard([&] { QDir().rmdir(credentials.path()); });
+        input->setText("synthetic-ui-fixture");
+        save->click();
+        QCOMPARE(keyStatus->text(), english
+            ? QStringLiteral("Failed to save or delete the API key. Your input is kept. Please try again.")
+            : QStringLiteral("API Key 保存或删除失败；输入框已保留，请重试。"));
+        QCOMPARE(modelStatus->text(), english ? QStringLiteral("Save failed. The new model configuration was not enabled.")
+            : QStringLiteral("保存失败，未启用新模型配置。"));
+        QCOMPARE(input->text(), "synthetic-ui-fixture");
+        QVERIFY(window->isVisible());
+        QVERIFY(save->isEnabled());
+        QVERIFY(!pageText().contains(implementation));
+        QVERIFY(!pageText().contains("synthetic-ui-fixture"));
+        QVERIFY(QDir().rmdir(credentials.path()));
+        save->click();
+        QCOMPARE(keyStatus->text(), english ? QStringLiteral("API key saved.") : QStringLiteral("API Key 已保存。"));
+        QCOMPARE(modelStatus->text(), english ? QStringLiteral("Model configuration saved. You can now select text.")
+            : QStringLiteral("模型配置已保存，可以开始划词。"));
+        QVERIFY(input->text().isEmpty());
+        QVERIFY(!pageText().contains(implementation));
+        QVERIFY(!pageText().contains("synthetic-ui-fixture"));
+        remove->click();
+        QCOMPARE(keyStatus->text(), english ? QStringLiteral("API key deleted.") : QStringLiteral("API Key 已删除。"));
+        QCOMPARE(modelStatus->text(), english ? QStringLiteral("API key deleted. Cloud models are unavailable.")
+            : QStringLiteral("已删除 API Key；云端暂不可用。"));
+        QVERIFY(settings.value("cloud/bundledDisabled").toBool());
+        QVERIFY(input->text().isEmpty());
+        QVERIFY(!pageText().contains(implementation));
+    }
+    void credentialReadFailureDoesNotExposeStorage_data()
+    {
+        modelCredentialFeedbackDoesNotExposeStorage_data();
+    }
+    void credentialReadFailureDoesNotExposeStorage()
+    {
+        QFETCH(QString, language);
+        QTranslator translator;
+        if (language == "en_US") {
+            QVERIFY(translator.load(QStringLiteral(":/i18n/ai-selection_en_US.qm")));
+            QVERIFY(qApp->installTranslator(&translator));
+        }
+        const auto cleanup = qScopeGuard([&] { qApp->removeTranslator(&translator); });
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("capture/enabled", false);
+        settings.setValue("cloud/endpoint", "https://fixture.invalid/v1/responses");
+        settings.sync();
+        Credentials credentials;
+        QVERIFY(credentials.path().startsWith(qEnvironmentVariable("XDG_CONFIG_HOME") + '/'));
+        credentials.save({}, {});
+        QVERIFY(QDir().mkpath(credentials.path()));
+        const auto removeFixture = qScopeGuard([&] { QDir().rmdir(credentials.path()); });
+        Controller controller(false);
+        QLabel *keyStatus = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets()) {
+            if ((keyStatus = widget->findChild<QLabel *>("apiKeyStatus"))) break;
+        }
+        QVERIFY(keyStatus);
+        QTRY_VERIFY(!keyStatus->text().contains(language == "en_US" ? QStringLiteral("Loading") : QStringLiteral("正在读取")));
+        QCOMPARE(keyStatus->text(), language == "en_US"
+            ? QStringLiteral("Failed to load API key configuration. Enter and save it again.")
+            : QStringLiteral("API Key 配置读取失败；请重新填写并保存。"));
+    }
     void failedSaveKeepsDraftAndWindow()
     {
         QSettings settings("internal.ai-selection", "ai-selection-dev");
