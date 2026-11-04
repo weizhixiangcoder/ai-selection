@@ -1,5 +1,21 @@
 # Debian 打包说明
 
+## 2026-11-04 内部私有基础版
+
+用户批准[27章](design/27-basic-internal-build.md)：默认cloud、Sectoken Responses、
+gpt-6.1-sol-pool。普通源码/默认构建不含Key；需要内部开箱即用包时设置源码树外私有文件：
+
+```sh
+SELECTION_BUNDLED_KEY_FILE=/absolute/private/default-cloud.key dpkg-buildpackage -us -uc -j8
+```
+
+文件应归构建用户所有、权限0600、只含Key；不要在shell参数/命令日志中写Key。CMake仅把
+该文件作为生产GUI资源，测试/Agent不注入；不要将私有文件复制进源码树或git add。
+生成的deb、调试包、GUI和构建目录包含可提取共享凭据，应只在内部授权范围分发，
+不得把它们当无敏感数据的公开构建产物。用户保存的密钥环Key优先；更换服务要求新Key，
+包内Key不发到其他endpoint，删除操作禁用内置回退。源码包不包含该文件。
+构建通过不代表指定第三方模型可达；真实网络及逐宿主验收另记，失败必须如实保留。
+
 ## 2026-11-04 启动与无模态兼容修复
 
 本轮仍使用0.1.15用户指定版本，见[26章](design/26-startup-and-ready-defaults.md)。GUI/Agent重启

@@ -76,6 +76,20 @@ private:
 class SettingsFeedbackTests : public QObject {
     Q_OBJECT
 private slots:
+    void missingCloudCredentialDoesNotOpenSettings()
+    {
+        QSettings settings("internal.ai-selection", "ai-selection-dev");
+        settings.clear();
+        settings.setValue("ai/mode", "cloud");
+        Controller controller(true);
+        QWidget *window = nullptr;
+        for (auto *widget : QApplication::topLevelWidgets())
+            if (widget->findChild<QPushButton *>("saveSettings")) { window = widget; break; }
+        QVERIFY(window);
+        QVERIFY(!window->isVisible());
+        QTest::qWait(25);
+        QVERIFY(!window->isVisible());
+    }
     void settingsHaveDedicatedApplicationIcon()
     {
         Controller controller(true);
@@ -392,7 +406,7 @@ private slots:
         QCOMPARE(window->findChild<FeatureSettings *>(), features);
         QCOMPARE(logs.records().size(), 2);
     }
-    void missingModelConfigurationTargetsModelPage()
+    void missingModelConfigurationDoesNotForceModelPage()
     {
         QSettings settings("internal.ai-selection", "ai-selection-dev");
         settings.clear();
@@ -410,7 +424,10 @@ private slots:
         QVERIFY(window);
         auto *navigation = window->findChild<QListWidget *>("settingsNavigation");
         QVERIFY(navigation);
-        QTRY_COMPARE(navigation->currentRow(), 3);
+        QTest::qWait(50);
+        QCOMPARE(navigation->currentRow(), 0);
+        controller.showSettings(Controller::SettingsPage::Model);
+        QCOMPARE(navigation->currentRow(), 3);
         controller.showSettings();
         QCOMPARE(navigation->currentRow(), 0);
     }

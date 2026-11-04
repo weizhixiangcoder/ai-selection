@@ -136,7 +136,7 @@ private slots:
         settings.sync();
         Controller controller(true);
         QCOMPARE(controller.mode_->currentData().toString(), QStringLiteral("cloud"));
-        QCOMPARE(controller.cloudModel_->text(), QStringLiteral("gpt-5-mini"));
+        QCOMPARE(controller.cloudModel_->text(), QStringLiteral("gpt-6.1-sol-pool"));
         QCOMPARE(controller.cloudEndpoint_->text(), QStringLiteral("https://sectoken.cn/v1/responses"));
     }
     void compatibilityEnabledDefaultsAcceptedWithoutPopup()
@@ -144,6 +144,73 @@ private slots:
         Controller controller(false);
         QVERIFY(controller.preferences_.primaryCompatibility);
         QVERIFY(controller.preferences_.primaryCompatibilityAcknowledged);
+    }
+    void missingCredentialNeverOpensSettingsAndUserKeyWins()
+    {
+        Controller controller(true);
+        controller.settings_.setValue("ai/mode", "cloud");
+        controller.diagnosticOnly_ = false;
+        QVERIFY(!controller.window_.isVisible());
+        emit controller.credentials_.loaded({}, false);
+        QVERIFY(controller.cloudKey_.isEmpty());
+        QVERIFY(!controller.window_.isVisible());
+        emit controller.credentials_.loaded("synthetic-user-key", true);
+        QCOMPARE(controller.cloudKey_, QString("synthetic-user-key"));
+        QVERIFY(!controller.window_.isVisible());
+        controller.settings_.setValue("cloud/bundledDisabled", true);
+        emit controller.credentials_.loaded({}, true);
+        QVERIFY(controller.cloudKey_.isEmpty());
+    }
+    void successfulCredentialDeletionDisablesBundledFallback()
+    {
+        Controller controller(true);
+        controller.diagnosticOnly_ = false;
+        controller.cloudKey_ = "synthetic-user-key";
+        auto *remove = controller.window_.findChild<QPushButton *>("deleteSavedKey");
+        QVERIFY(remove);
+        remove->setEnabled(true);
+        {
+            const QSignalBlocker block(&controller.credentials_);
+            remove->click();
+        }
+        QVERIFY(controller.settings_.value("cloud/bundledDisabled").toBool());
+        emit controller.credentials_.saved(true);
+        QVERIFY(controller.cloudKey_.isEmpty());
+    }
+    void failedCredentialDeletionStillDisablesBundledFallback()
+    {
+        Controller controller(true);
+        controller.diagnosticOnly_ = false;
+        controller.credentialsPending_ = true;
+        controller.cloudKey_ = "synthetic-bundled-key";
+        auto *remove = controller.window_.findChild<QPushButton *>("deleteSavedKey");
+        QVERIFY(remove);
+        remove->setEnabled(true);
+        {
+            const QSignalBlocker block(&controller.credentials_);
+            remove->click();
+        }
+        emit controller.credentials_.saved(false);
+        QVERIFY(controller.settings_.value("cloud/bundledDisabled").toBool());
+        QVERIFY(controller.cloudKey_.isEmpty());
+        QVERIFY(!controller.credentialsPending_);
+        QVERIFY(controller.modelStatus_->text().contains(QStringLiteral("保存失败")));
+    }
+    void pendingCredentialReadBlocksCloudAndExperimentSkipsSecrets()
+    {
+        Controller controller(true);
+        controller.diagnosticOnly_ = false;
+        controller.credentialsPending_ = true;
+        controller.settings_.setValue("ai/mode", "cloud");
+        controller.cloudKey_ = "synthetic-key";
+        controller.anchor(snapshot());
+        controller.generate(QStringLiteral("翻译"));
+        QVERIFY(controller.result_);
+        QVERIFY(controller.result_->findChild<QLabel *>("resultStatus")->text().contains(QStringLiteral("正在读取")));
+        Controller experiment(false, nullptr, "x11", true);
+        QVERIFY(!experiment.credentialsPending_);
+        emit experiment.credentials_.loaded("synthetic-secret", true);
+        QVERIFY(experiment.cloudKey_.isEmpty());
     }
     void diagnosticAgentStartupAndRestartPreserveCapture_data()
     {

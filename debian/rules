@@ -4,13 +4,18 @@ export DEB_BUILD_MAINT_OPTIONS = hardening=+all
 
 include /usr/share/dpkg/architecture.mk
 
+BUILD_DIRECTORY = obj-$(DEB_HOST_GNU_TYPE)
+ifneq (,$(SELECTION_BUNDLED_KEY_FILE))
+BUILD_DIRECTORY = $(abspath ../ai-selection-private-build-$(DEB_HOST_GNU_TYPE))
+endif
+
 BUILD_TESTING = ON
 ifneq (,$(filter nocheck,$(DEB_BUILD_OPTIONS) $(DEB_BUILD_PROFILES)))
 BUILD_TESTING = OFF
 endif
 
 %:
-	dh $@ --buildsystem=cmake+ninja --builddirectory=obj-$(DEB_HOST_GNU_TYPE)
+	dh $@ --buildsystem=cmake+ninja --builddirectory=$(BUILD_DIRECTORY)
 
 override_dh_auto_configure:
 	dh_auto_configure -- -DBUILD_TESTING=$(BUILD_TESTING) -DSELECTION_ENABLE_DESKTOP_TESTS=OFF

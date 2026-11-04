@@ -3,6 +3,7 @@
 #include "startup.h"
 #include "appidentity.h"
 #include "modeldefaults.h"
+#include "clouddefaults.h"
 #include "ui/applicationinit.h"
 #include "ui/featuresettings.h"
 #include "ui/selectionanchor.h"
@@ -138,6 +139,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     : QObject(parent), settings_("internal.ai-selection", "ai-selection-dev"), diagnosticOnly_(diagnosticOnly), uosCompatibilityExperiment_(uosCompatibilityExperiment), selectionBackend_(selectionBackend)
 {
     preferences_ = FeaturePreferences::load(settings_);
+    credentialsPending_ = !diagnosticOnly_ && !uosCompatibilityExperiment_;
     window_.setWindowTitle(tr("AI 划词 · 设置"));
     window_.setWindowIcon(applicationIcon());
     window_.resize(880, 640);
@@ -385,23 +387,33 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     auto *clearKey = new QPushButton(tr("删除已保存的 API Key"));
     clearKey->setObjectName("deleteSavedKey");
     clearKey->setToolTip(tr("立即删除已保存的凭据；取消不会恢复。"));
-    clearKey->setEnabled(!diagnosticOnly_);
+    clearKey->setEnabled(!diagnosticOnly_ && !uosCompatibilityExperiment_);
     modelLayout->addWidget(clearKey);
     connect(clearKey, &QPushButton::clicked, this, [this] {
+        if (diagnosticOnly_ || uosCompatibilityExperiment_) return;
         dismiss();
         connectionTest_.cancel();
+        settings_.setValue("cloud/bundledDisabled", true);
+        settings_.sync();
+        cloudKey_.clear();
         clearingKey_ = true;
         pendingKey_.clear();
         modelStatus_->setText(tr("正在删除 API Key 配置…"));
         credentials_.save({}, {});
     });
     connect(&credentials_, &Credentials::loaded, this, [this](const QString &key, bool success) {
-        cloudKey_ = key;
+        credentialsPending_ = false;
+        if (diagnosticOnly_ || uosCompatibilityExperiment_) return;
+        cloudKey_ = resolveCloudKey(QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString()),
+            key, diagnosticOnly_ || uosCompatibilityExperiment_ ? QString() : bundledCloudKey(),
+            settings_.value("cloud/bundledDisabled", false).toBool());
         keyStatus_->setText(!success ? tr("API Key 配置读取失败（%1）；请重新填写并保存。").arg(credentials_.error())
-            : key.isEmpty() ? tr("尚未配置 API Key；请填写后保存。") : tr("已读取 API Key 配置；输入框留空保持原 Key 不变。"));
-        if (key.isEmpty() && settings_.value("ai/mode", DefaultModelMode).toString() == "cloud") showSettings(SettingsPage::Model);
+            : !cloudKey_.isEmpty() ? tr("已读取 API Key 配置；输入框留空保持原 Key 不变。")
+            : tr("尚未配置 API Key；请填写后保存。"));
     });
     connect(&credentials_, &Credentials::saved, this, [this](bool success) {
+        credentialsPending_ = false;
+        if (diagnosticOnly_ || uosCompatibilityExperiment_) return;
         save_->setEnabled(!diagnosticOnly_);
         if (!success) {
             pendingKey_.clear();
@@ -414,6 +426,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
             return;
         }
         cloudKey_ = pendingKey_;
+        credentialsPending_ = false;
         pendingKey_.clear();
         keyInput_->clear();
         keyStatus_->setText(cloudKey_.isEmpty() ? tr("API Key 已删除。") : tr("API Key 已保存到系统密钥环。"));
@@ -431,6 +444,10 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
         if (diagnosticOnly_ || uosCompatibilityExperiment_) {
             Log::write(Log::Level::Error, "settings.test.rejected", {{"code", "DIAGNOSTIC_MODE"}});
             modelStatus_->setText(tr("诊断模式禁止模型请求。"));
+            return;
+        }
+        if (credentialsPending_) {
+            modelStatus_->setText(tr("正在读取模型凭据，请稍后重试。"));
             return;
         }
         if (!keyInput_->text().trimmed().isEmpty()) {
@@ -470,7 +487,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
             .arg(code, cloudPhaseLabel(cloudTestPhase_), cloudTestPhase_).arg(cloudTestHttpStatus_)
             .arg(cloudTestNetworkError_).arg(cloudTestElapsedMs_));
     });
-    if (!diagnosticOnly_) QTimer::singleShot(0, this, [this] {
+    if (!diagnosticOnly_ && !uosCompatibilityExperiment_) QTimer::singleShot(0, this, [this] {
         credentials_.loadAsync(QUrl(settings_.value("cloud/endpoint", DefaultCloudEndpoint).toString()).toString());
     });
     privacyLayout->addWidget(new QLabel(tr("隐藏的来源应用（按可执行路径识别，可逐项恢复）")));
@@ -1095,6 +1112,11 @@ void Controller::request(const QString &skill, const QString &question, bool reg
         result_->fail(tr("检测到可能的密钥/敏感材料，禁止发送云端；可切换本地模式。"), true);
         return;
     }
+    if (cloudMode && credentialsPending_) {
+        conversation_.cancel();
+        result_->fail(tr("正在读取模型凭据，请稍后重试。"), true);
+        return;
+    }
     if (cloudMode && cloudKey_.isEmpty()) {
         conversation_.cancel();
         result_->fail(tr("尚未配置云端 API Key；请在模型设置填写并保存。"), true);
@@ -1186,7 +1208,7 @@ bool Controller::save()
     saveSucceeded_ = false;
     pendingConfiguration_ = {};
     Log::write(Log::Level::Info, "settings.save.start", {{"mode", mode_->currentData().toString()}});
-    if (diagnosticOnly_) { modelStatus_->setText(tr("诊断模式不能保存模型配置。")); return false; }
+    if (diagnosticOnly_ || uosCompatibilityExperiment_) { modelStatus_->setText(tr("诊断模式不能保存模型配置。")); return false; }
     modelStatus_->setText(tr("正在保存模型配置…"));
     if (mode_->currentData().toString() == "local" && !validLoopbackEndpoint(QUrl(endpoint_->text()))) {
         Log::write(Log::Level::Error, "settings.save.rejected", {{"code", "LOCAL_ENDPOINT_INVALID"}});
@@ -1258,7 +1280,7 @@ void Controller::applySettings()
         destination.setValue(entry.key(), entry.value().toVariant());
     const bool preferencesSaved = !applyingDraft_ || pendingPreferences_.save(destination);
     destination.sync();
-    if (destination.status() == QSettings::NoError && preferencesSaved && cloudKey_.isEmpty())
+    if (!diagnosticOnly_ && !uosCompatibilityExperiment_ && destination.status() == QSettings::NoError && preferencesSaved && cloudKey_.isEmpty())
         credentials_.load(pendingConfiguration_.value("cloud/endpoint").toString());
     dismiss();
     Log::write(destination.status() == QSettings::NoError ? Log::Level::Info : Log::Level::Error,

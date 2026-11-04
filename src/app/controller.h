@@ -94,6 +94,7 @@ private:
     qint64 cloudTestElapsedMs_ = 0;
     Credentials credentials_;
     QString cloudKey_;
+    bool credentialsPending_ = false;
     QString pendingKey_;
     QJsonObject pendingConfiguration_;
     bool clearingKey_ = false;

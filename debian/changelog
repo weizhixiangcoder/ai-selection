@@ -1,5 +1,11 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Default cloud mode to gpt-6.1-sol-pool and support an explicitly private,
+    out-of-tree key resource in the production GUI only. Preserve user keys,
+    bind bundled fallback to the default endpoint, disable it on deletion,
+    and keep missing credentials from opening settings in the background.
+    Record focused regressions and the current real-cloud network failure.
+
   * Refresh all application/tray icon sizes with a mint and lake-blue
     selection-and-sparkle design; verify resource loading and small sizes.
 
