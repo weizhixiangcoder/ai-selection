@@ -98,6 +98,81 @@ private:
         return nullptr;
     }
 private slots:
+    void unknownLockStateDoesNotPauseCurrentScope()
+    {
+        Controller controller(true);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        controller.anchor(snapshot());
+        QVERIFY(controller.anchor_);
+        controller.status_->setText("synthetic-ready");
+        controller.message(envelope("LockState", controller.generation_, {{"known", false}, {"locked", true}}));
+        QVERIFY(controller.anchor_);
+        QVERIFY(!controller.snapshot_.isEmpty());
+        QCOMPARE(controller.status_->text(), QStringLiteral("synthetic-ready"));
+    }
+    void desktopDisconnectStillCancelsActiveWork()
+    {
+        Controller controller(true);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        controller.anchor(snapshot());
+        controller.pendingCandidate_ = "synthetic-candidate";
+        controller.pendingCaptureRoute_ = "wps-writer-primary";
+        controller.writeTransaction_ = "synthetic-transaction";
+        controller.pendingWriteText_ = "synthetic-draft";
+        controller.writeDispatch_.start(1000);
+        controller.writeTimeout_.start(1000);
+        controller.recovery_.start();
+        controller.message(envelope("SessionUnavailable", controller.generation_, {{"session_generation", "stale-session"}}));
+        QVERIFY(controller.anchor_);
+        QVERIFY(!controller.writeTransaction_.isEmpty());
+        controller.message(envelope("SessionUnavailable", controller.generation_, {{"session_generation", controller.session_}}));
+        QVERIFY(!controller.anchor_ && !controller.result_ && controller.snapshot_.isEmpty());
+        QVERIFY(controller.pendingCandidate_.isEmpty() && controller.pendingCaptureRoute_.isEmpty());
+        QVERIFY(controller.writeTransaction_.isEmpty() && controller.pendingWriteText_.isEmpty());
+        QVERIFY(!controller.writeDispatch_.isActive() && !controller.writeTimeout_.isActive());
+        QVERIFY(!controller.recovery_.isActive());
+        QVERIFY(controller.status_->text().contains(QStringLiteral("桌面连接不可用")));
+    }
+    void desktopDisconnectPreservesWriteWarning_data()
+    {
+        QTest::addColumn<bool>("outcomeReceived");
+        QTest::newRow("commit-in-flight") << false;
+        QTest::newRow("unknown-already-received") << true;
+    }
+    void desktopDisconnectPreservesWriteWarning()
+    {
+        QFETCH(bool, outcomeReceived);
+        Controller controller(true);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        controller.anchor(snapshot());
+        controller.writeTransaction_ = "synthetic-transaction";
+        controller.writeDispatched_ = true;
+        if (outcomeReceived) controller.message(envelope("FcitxOutcome", controller.generation_,
+            {{"transaction_id", controller.writeTransaction_}, {"code", "OUTCOME_UNKNOWN"}}));
+        controller.message(envelope("SessionUnavailable", controller.generation_, {{"session_generation", controller.session_}}));
+        QVERIFY(controller.writeTransaction_.isEmpty());
+        QVERIFY(!controller.result_ && !controller.anchor_);
+        QVERIFY(controller.status_->text().contains(QStringLiteral("检查原应用")));
+        QVERIFY(controller.status_->text().contains(QStringLiteral("不要重复提交")));
+        controller.message(envelope("Capabilities", controller.generation_, {{"error", "X11_DISCONNECTED"}}));
+        QVERIFY(controller.status_->text().contains(QStringLiteral("检查原应用")));
+        QVERIFY(controller.status_->text().contains(QStringLiteral("不要重复提交")));
+    }
+    void unavailableDesktopDoesNotRetryPolicy()
+    {
+        Controller controller(true);
+        controller.generation_ = "synthetic-agent";
+        controller.session_ = "synthetic-session";
+        controller.captureEnabled_ = true;
+        controller.recovery_.start();
+        controller.message(envelope("PolicyAck", controller.generation_,
+            {{"session_generation", controller.session_}, {"enabled", false}, {"x11_available", false}}));
+        QVERIFY(!controller.recovery_.isActive());
+        QVERIFY(!controller.enabled_->text().contains(QStringLiteral("锁屏")));
+    }
     void apiKeyVisibility_data()
     {
         QTest::addColumn<bool>("english");
@@ -770,7 +845,7 @@ private slots:
     void wpsRouteClearedWithPendingCandidate_data()
     {
         QTest::addColumn<QString>("event");
-        for (const auto &event : {"SelectionRejected", "TargetInvalidated", "OutsideClick", "SessionLocked",
+        for (const auto &event : {"SelectionRejected", "TargetInvalidated", "OutsideClick", "SessionUnavailable",
                  "OverlayDismissed", "dismiss", "policy", "ordinary-candidate"})
             QTest::newRow(event) << QString(event);
     }
@@ -2122,7 +2197,7 @@ private slots:
         panel->showMinimized();
         controller.restoreResult();
         QVERIFY(!panel->isMinimized());
-        controller.message(envelope("SessionLocked", controller.generation_, {{"session_generation", controller.session_}}));
+        controller.message(envelope("SessionUnavailable", controller.generation_, {{"session_generation", controller.session_}}));
         QVERIFY(!controller.result_ && controller.snapshot_.isEmpty());
         controller.restoreResult();
         QVERIFY(controller.status_->text().contains(QStringLiteral("没有可恢复")));

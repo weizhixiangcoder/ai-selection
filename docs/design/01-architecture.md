@@ -1,5 +1,10 @@
 # 01 整体架构设计
 
+**0.1.17范围覆盖（R46/ADR-037）**：用户明确暂不考虑锁屏场景，Agent不查询、订阅或轮询
+锁屏接口，未知状态不作为启用前置；不承诺锁屏自动暂停。真实X11断连仍撤销任务，来源、
+隐藏、诊断/实验及写回最终校验保留。详见D27/[27章](27-basic-internal-build.md)。
+本文后续“锁屏取消/未知暂停”仅作历史设计，不再是当前运行合同。
+
 **2026-10-30正式Writer限定例外（D21/ADR-031/R37/T38）**：用户批准[18章](18-wps-writer-primary-integration.md)的模块级功能优先方案。普通启动及既有自启动中，仅精确识别的WPS Writer且PRIMARY兼容开启时走 `primaryFirst()` / `capture_route=wps-writer-primary`，不等待AT-SPI正文控件/密码认证或活动宿主相等；仍验证原来源、可见父链、坐标、新revision及取消/锁屏/隐藏。快照只读、隐私未核实、禁Fcitx，用户主动AI请求复用原首次持久风险同意及敏感/云端策略。本文其余严格默认断言及 `selection_capture` 合同在此范围外保持，关闭兼容恢复严格路径；17章显式实验的整个进程禁模型/写回不变。独立合同对象为 `wps_writer_primary`，状态 `installed_synthetic_docx_and_fake_model_passed_not_certified`；安装版独立合成DOCX和假模型链路已验证，不是正文隐私或全宿主认证，证据见06章。
 
 **0.1.10最新覆盖**：用户已批准参考Fcitx提交文本实现兼容写回。取词仍独立于输入法；随包增加Fcitx5原生桥，与agent通过会话D-Bus通信，捕获原IC后一次性提交，不成为输入法引擎。此限定例外覆盖本文及早期文档的“绝不输入法集成”描述，不改变禁止模拟复制粘贴和D07认证事务要求。兼容提交不等于C2认证，详见D16/[14章](14-fcitx-compatible-writeback.md)。

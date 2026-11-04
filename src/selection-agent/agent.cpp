@@ -7,8 +7,6 @@
 #include <QDBusMessage>
 #include <QDBusPendingCallWatcher>
 #include <QDBusPendingReply>
-#include <QDBusServiceWatcher>
-#include <QDBusVariant>
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
@@ -273,7 +271,7 @@ void Agent::captureWriteTarget(const QJsonObject &snapshot)
 }
 bool Agent::writeSourceAlive() const
 {
-    if (uosCompatibilityExperiment_ || !enabled_ || !fcitxEnabled_ || !lockKnown_ || locked_ || writeSelection_.isEmpty()
+    if (uosCompatibilityExperiment_ || !enabled_ || !fcitxEnabled_ || writeSelection_.isEmpty()
         || hidden_.contains(writeSource_.executable) || hidden_.contains(writeHost_.executable)
         || !x11_ || xcb_connection_has_error(x11_)) return false;
     if (property(writeSource_.window, pidAtom_) != writeSource_.pid
@@ -468,11 +466,12 @@ void Agent::policy(const QJsonObject &message)
     session_ = payload.value("session_generation").toString();
     hidden_.clear();
     for (const auto &value : payload.value("hidden_executables").toArray()) hidden_.insert(value.toString());
-    enabled_ = payload.value("enabled").toBool() && !diagnosticOnly_ && lockKnown_ && !locked_ && x11_ && root_ && !xcb_connection_has_error(x11_);
-    Log::write(Log::Level::Debug, "capture.policy", {{"enabled", enabled_}, {"known", lockKnown_}, {"locked", locked_}});
+    const bool x11Available = x11_ && root_ && !xcb_connection_has_error(x11_);
+    enabled_ = payload.value("enabled").toBool() && !diagnosticOnly_ && x11Available;
+    Log::write(Log::Level::Debug, "capture.policy", {{"enabled", enabled_}, {"available", x11Available}});
     accessibility_.setEnabled(enabled_);
     if (enabled_ && selectionBackend_ == "dde") registerMonitor(); else unregisterMonitor();
-    send("PolicyAck", {{"session_generation", session_}, {"enabled", enabled_}, {"atspi", available_}, {"lock_known", lockKnown_}, {"locked", locked_}});
+    send("PolicyAck", {{"session_generation", session_}, {"enabled", enabled_}, {"atspi", available_}, {"x11_available", x11Available}});
 }
 void Agent::requestPrimary(const QString &candidate, bool privacyVerified, bool readOnly)
 {
@@ -656,23 +655,22 @@ void Agent::initializeDesktopGuards()
         xcb_change_window_attributes(x11_, root_, XCB_CW_EVENT_MASK, &mask);
         xcb_flush(x11_);
         auto *notifier = new QSocketNotifier(xcb_get_file_descriptor(x11_), QSocketNotifier::Read, this);
-        connect(notifier, &QSocketNotifier::activated, this, [this, notifier] {
+        auto *events = new QTimer(this);
+        events->setInterval(100);
+        connect(notifier, &QSocketNotifier::activated, this, [this, notifier, events] {
             drainXEvents();
             if (xcb_connection_has_error(x11_)) {
                 notifier->setEnabled(false);
-                lockKnown_ = false;
-                lockedChanged(true);
+                events->stop();
+                desktopDisconnected();
                 send("Capabilities", {{"error", "X11_DISCONNECTED"}});
             }
         });
-        auto *events = new QTimer(this);
-        events->setInterval(100);
         connect(events, &QTimer::timeout, this, [this, events, notifier] {
             if (xcb_connection_has_error(x11_)) {
                 events->stop();
                 notifier->setEnabled(false);
-                lockedChanged(true);
-                lockKnown_ = false;
+                desktopDisconnected();
                 send("Capabilities", {{"error", "X11_DISCONNECTED"}});
                 return;
             }
@@ -686,60 +684,14 @@ void Agent::initializeDesktopGuards()
         || bus.interface()->activatableServiceNames().value().contains(nativeMonitor));
     monitorService_ = nativeAvailable ? nativeMonitor : Service;
     monitorPath_ = nativeAvailable ? "/org/deepin/dde/XEventMonitor1" : Path;
-    const QString service = "com.deepin.SessionManager";
-    const QString path = "/com/deepin/SessionManager";
-    const bool subscribed = bus.connect(service, path, service, "LockedChanged", this, SLOT(lockedChanged(bool)));
-    auto *owner = new QDBusServiceWatcher(service, bus, QDBusServiceWatcher::WatchForOwnerChange, this);
-    connect(owner, &QDBusServiceWatcher::serviceOwnerChanged, this, [this] {
-        lockedChanged(true);
-        lockKnown_ = false;
-        send("LockState", {{"known", false}, {"locked", true}});
-        queryLockState();
-    });
-    if (!subscribed) { send("LockState", {{"known", false}, {"locked", true}}); return; }
-    auto *retry = new QTimer(this);
-    retry->setInterval(2000);
-    connect(retry, &QTimer::timeout, this, [this] { if (!lockKnown_) queryLockState(); });
-    retry->start();
-    queryLockState();
+    Log::write(Log::Level::Info, "session.lock.disabled", {{"code", "LOCK_MONITORING_OUT_OF_SCOPE"}});
 }
-void Agent::queryLockState()
+void Agent::desktopDisconnected()
 {
-    if (lockQuery_) return;
-    lockQuery_ = true;
-    const auto epoch = lockEpoch_;
-    const QString service = "com.deepin.SessionManager";
-    const QString path = "/com/deepin/SessionManager";
-    auto bus = QDBusConnection::sessionBus();
-    auto message = QDBusMessage::createMethodCall(service, path, "org.freedesktop.DBus.Properties", "Get");
-    message << service << "Locked";
-    auto *watcher = new QDBusPendingCallWatcher(bus.asyncCall(message, 1000), this);
-    connect(watcher, &QDBusPendingCallWatcher::finished, this, [this, watcher, epoch] {
-        QDBusPendingReply<QDBusVariant> reply = *watcher;
-        watcher->deleteLater();
-        lockQuery_ = false;
-        if (lockEpoch_ != epoch) return;
-        if (reply.isError() || reply.value().variant().metaType().id() != QMetaType::Bool) {
-            Log::write(Log::Level::Debug, "session.lock.unavailable", {{"code", "LOCK_STATE_UNKNOWN"}});
-            send("LockState", {{"known", false}, {"locked", true}});
-            return;
-        }
-        lockedChanged(reply.value().variant().toBool());
-    });
-}
-void Agent::lockedChanged(bool locked)
-{
-    Log::write(Log::Level::Info, "session.lock.changed", {{"locked", locked}});
-    ++lockEpoch_;
-    lockKnown_ = true;
-    locked_ = locked;
-    if (locked) {
-        enabled_ = false;
-        accessibility_.setEnabled(false);
-        unregisterMonitor();
-        invalidate("SessionLocked");
-    }
-    send("LockState", {{"known", lockKnown_}, {"locked", locked_}});
+    enabled_ = false;
+    accessibility_.setEnabled(false);
+    unregisterMonitor();
+    invalidate("SessionUnavailable");
 }
 void Agent::drainXEvents()
 {

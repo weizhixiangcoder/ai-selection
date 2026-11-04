@@ -22,14 +22,6 @@ signals:
     void ButtonRelease(int button, int horizontal, int vertical, const QString &area);
 };
 
-class SyntheticSession : public QObject {
-    Q_OBJECT
-    Q_CLASSINFO("D-Bus Interface", "com.deepin.SessionManager")
-    Q_PROPERTY(bool Locked READ locked)
-public:
-    bool locked() const { return false; }
-};
-
 class SyntheticControl : public QObject {
     Q_OBJECT
     Q_CLASSINFO("D-Bus Interface", "internal.SelectionFixture")
@@ -135,13 +127,10 @@ int main(int argc, char **argv)
     const bool desktopServices = application.arguments().contains("--desktop-services");
     if (desktopServices && qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1") return 64;
     SyntheticDesktop desktop;
-    SyntheticSession session;
     if (desktopServices) {
         auto bus = QDBusConnection::sessionBus();
         if (!bus.registerService("org.deepin.dde.XEventMonitor1")
-            || !bus.registerObject("/org/deepin/dde/XEventMonitor1", &desktop, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)
-            || !bus.registerService("com.deepin.SessionManager")
-            || !bus.registerObject("/com/deepin/SessionManager", &session, QDBusConnection::ExportAllProperties)) return 3;
+            || !bus.registerObject("/org/deepin/dde/XEventMonitor1", &desktop, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals)) return 3;
         return application.exec();
     }
     QWidget window;

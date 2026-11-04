@@ -1,5 +1,15 @@
 # 03 验证、验收与研发交付
 
+### T44. 无锁屏服务启动与桌面断连
+
+对应D27/R46/ADR-037：DDE与XRecord后端分别验证无锁屏服务、服务返回解锁/锁定及无X11；
+属性读取为零、不发LockState或伪造解锁，信号/服务退出/等待超过旧轮询周期不影响启用，
+用户关闭仍关闭。实际终止空白私有X server后拒绝重新启用并发送SessionUnavailable。
+Controller遗留未知锁事件不清入口，当前session断连取消工作、旧session事件忽略，
+x11_available=false停止恢复；已发送或已收到unknown的写回保留检查/不要重复提交提示。
+取消队列与写回既有回归继续验证；合成状态测试不等于真实Bridge在途取消或全部宿主验收。
+当前没有锁屏自动暂停保证；实际数据见[本轮记录](../research/session-lock-out-of-scope-20261104.md)。
+
 ### T43. 启动恢复与无模态兼容默认
 
 对应D26/R43–R45：验证初始Agent握手、进程退出/IPC断开后的新generation、捕获开关保留、

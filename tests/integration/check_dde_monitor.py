@@ -78,26 +78,22 @@ def main():
                         break
                     messages.append(json.loads(buffer[4:length + 4]))
                     del buffer[:length + 4]
-            raise RuntimeError("DDE agent registration/lock check timed out")
+            raise RuntimeError("DDE agent registration/policy check timed out")
 
         send("Hello")
         wait_for(lambda: any(message["type"] == "Hello" for message in messages))
         generation = next(message["agent_generation"] for message in messages if message["type"] == "Hello")
-        wait_for(lambda: any(message["type"] == "LockState" and message["payload"].get("known") for message in messages))
-        state = next(message["payload"] for message in reversed(messages) if message["type"] == "LockState")
         send("PolicyUpdate", generation, {"enabled": True, "session_generation": str(uuid.uuid4())})
-        if state.get("locked", True):
-            wait_for(lambda: any(message["type"] == "PolicyAck" for message in messages))
-            policy = next(message["payload"] for message in reversed(messages) if message["type"] == "PolicyAck")
-            if policy.get("enabled") or str(agent.pid) in registered_pids():
-                raise RuntimeError("Real locked session did not prevent registration")
-            print("PASS real DDE: locked session correctly blocks capture and monitor registration", flush=True)
-            print("SKIP unlocked native registration: unlock manually and rerun; no lock state was modified", flush=True)
-        else:
-            wait_for(lambda: any(message["type"] == "Capabilities" and message["payload"].get("dde_mouse") for message in messages))
-            if str(agent.pid) not in registered_pids():
-                raise RuntimeError("Registration is not attributed to the actual agent PID")
-            print("PASS real DDE: unlocked guard, valid native monitor registration and actual agent PID", flush=True)
+        wait_for(lambda: any(message["type"] == "PolicyAck" for message in messages))
+        policy = next(message["payload"] for message in reversed(messages) if message["type"] == "PolicyAck")
+        if not policy.get("enabled") or not policy.get("x11_available"):
+            raise RuntimeError("Private X11 policy was not enabled")
+        wait_for(lambda: any(message["type"] == "Capabilities" and message["payload"].get("dde_mouse") for message in messages))
+        if str(agent.pid) not in registered_pids():
+            raise RuntimeError("Registration is not attributed to the actual agent PID")
+        if any(message["type"] == "LockState" for message in messages):
+            raise RuntimeError("Lock-state probing is outside the current scope")
+        print("PASS real DDE: native monitor registration and actual agent PID; no lock-state dependency", flush=True)
         if any(message["type"] in ("Candidate", "SelectionReady") for message in messages):
             raise RuntimeError("Unexpected selection on empty private display")
         send("Shutdown", generation)

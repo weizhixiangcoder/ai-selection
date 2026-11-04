@@ -1,5 +1,13 @@
 # 02 详细设计
 
+## D27. 无锁屏依赖的本期 X11 运行（2026-11-04）
+
+R46/ADR-037/T44，详见[27章](27-basic-internal-build.md)。移除SessionManager状态机、
+锁屏信号/owner订阅及轮询，不将未知当已解锁；PolicyAck使用x11_available并结合用户开关、
+诊断模式决定是否启用。真实连接断开发送SessionUnavailable，撤销读取/候选/写回等待，
+Controller取消模型和配置测试、停止恢复计时，不重放旧提交；已有写回保留检查提示。
+本期不保证锁屏自动暂停；历史LockState/SessionLocked合同被覆盖。来源和最终host不变。
+
 ## D26. Agent恢复与云端开箱默认（2026-11-04）
 
 详见[26章](26-startup-and-ready-defaults.md)：GUI启动私有Agent，异常退出/IPC失败恢复且保留捕获开关，

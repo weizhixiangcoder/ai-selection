@@ -24,7 +24,8 @@ class SyntheticSession : public QObject {
     Q_CLASSINFO("D-Bus Interface", "com.deepin.SessionManager")
     Q_PROPERTY(bool Locked READ locked)
 public:
-    bool locked() const { return locked_; }
+    mutable int reads = 0;
+    bool locked() const { ++reads; return locked_; }
     void change(bool value) { locked_ = value; emit LockedChanged(value); }
 signals:
     void LockedChanged(bool locked);
@@ -66,6 +67,171 @@ public slots:
 class DesktopGuardTests : public QObject {
     Q_OBJECT
 private slots:
+    void startupDoesNotDependOnLockService_data()
+    {
+        QTest::addColumn<bool>("servicePresent");
+        QTest::addColumn<bool>("locked");
+        QTest::addColumn<bool>("x11Available");
+        QTest::addColumn<QString>("backend");
+        for (const auto &backend : {QStringLiteral("dde"), QStringLiteral("x11")}) {
+            QTest::newRow(qPrintable(backend + "-no-lock-service")) << false << false << true << backend;
+            QTest::newRow(qPrintable(backend + "-service-unlocked")) << true << false << true << backend;
+            QTest::newRow(qPrintable(backend + "-service-locked-out-of-scope")) << true << true << true << backend;
+            QTest::newRow(qPrintable(backend + "-no-X11")) << false << false << false << backend;
+        }
+    }
+    void startupDoesNotDependOnLockService()
+    {
+        QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
+        QFETCH(bool, servicePresent);
+        QFETCH(bool, locked);
+        QFETCH(bool, x11Available);
+        QFETCH(QString, backend);
+        auto bus = QDBusConnection::sessionBus();
+        SyntheticSession session;
+        session.change(locked);
+        const auto cleanup = qScopeGuard([&] {
+            if (servicePresent) {
+                bus.unregisterObject("/com/deepin/SessionManager");
+                bus.unregisterService("com.deepin.SessionManager");
+            }
+        });
+        if (servicePresent) {
+            QVERIFY(bus.registerService("com.deepin.SessionManager"));
+            QVERIFY(bus.registerObject("/com/deepin/SessionManager", &session,
+                QDBusConnection::ExportAllProperties | QDBusConnection::ExportAllSignals));
+        }
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) == 0);
+        QProcess process;
+        const int parent = descriptors[0];
+        const int child = descriptors[1];
+        process.setChildProcessModifier([parent, child] {
+            close(parent);
+            if (fcntl(child, F_SETFD, 0) != 0) _exit(127);
+        });
+        auto environment = QProcessEnvironment::systemEnvironment();
+        if (!x11Available) environment.insert("DISPLAY", "invalid-display");
+        process.setProcessEnvironment(environment);
+        process.start(agentExecutable, {"--ipc-fd", QString::number(child), "--selection-backend", backend, "--log-level", "debug"});
+        QVERIFY(process.waitForStarted());
+        close(child);
+        const auto stop = qScopeGuard([&] {
+            if (process.state() != QProcess::NotRunning) { process.kill(); process.waitForFinished(); }
+        });
+        Channel channel(parent);
+        QSignalSpy messages(&channel, &Channel::messageReceived);
+        auto find = [&](const QString &type) {
+            QJsonObject result;
+            for (const auto &arguments : messages) {
+                const auto message = arguments.first().toJsonObject();
+                if (message.value("type").toString() == type) result = message;
+            }
+            return result;
+        };
+        QVERIFY(channel.send(envelope("Hello", {})));
+        QTRY_VERIFY_WITH_TIMEOUT(!find("Hello").isEmpty(), 3000);
+        const auto generation = find("Hello").value("agent_generation").toString();
+        QVERIFY2(channel.send(envelope("PolicyUpdate", generation,
+            {{"enabled", true}, {"session_generation", "without-lock-service"}})),
+            qPrintable(QString::fromUtf8(process.readAllStandardError())));
+        QTRY_VERIFY_WITH_TIMEOUT(!find("PolicyAck").isEmpty(), 3000);
+        QCOMPARE(find("PolicyAck").value("payload").toObject().value("enabled").toBool(), x11Available);
+        QCOMPARE(find("PolicyAck").value("payload").toObject().value("x11_available").toBool(), x11Available);
+        QCOMPARE(session.reads, 0);
+        QVERIFY(find("LockState").isEmpty());
+        session.change(!locked);
+        if (servicePresent) QVERIFY(bus.unregisterService("com.deepin.SessionManager"));
+        QTest::qWait(2200);
+        QVERIFY(find("LockState").isEmpty());
+        QVERIFY(find("SessionLocked").isEmpty());
+        QCOMPARE(session.reads, 0);
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation,
+            {{"enabled", true}, {"session_generation", "after-service-loss"}})));
+        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(),
+            QStringLiteral("after-service-loss"));
+        QCOMPARE(find("PolicyAck").value("payload").toObject().value("enabled").toBool(), x11Available);
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation,
+            {{"enabled", false}, {"session_generation", "user-disabled"}})));
+        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(),
+            QStringLiteral("user-disabled"));
+        QVERIFY(!find("PolicyAck").value("payload").toObject().value("enabled").toBool());
+        QVERIFY(channel.send(envelope("Shutdown", generation)));
+        QTRY_COMPARE(process.state(), QProcess::NotRunning);
+        QCOMPARE(process.exitCode(), 0);
+    }
+    void realDesktopDisconnectDisablesCapture()
+    {
+        QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
+        QProcess display;
+        const auto cleanupDisplay = qScopeGuard([&] {
+            if (display.state() != QProcess::NotRunning) {
+                display.kill();
+                display.waitForFinished(3000);
+            }
+        });
+        display.start("Xephyr", {"-displayfd", "1", "-screen", "640x480", "-nolisten", "tcp", "-no-host-grab", "-ac"});
+        QVERIFY(display.waitForStarted());
+        QVERIFY(display.waitForReadyRead(5000));
+        const auto number = display.readAllStandardOutput().trimmed();
+        bool numeric = false;
+        number.toInt(&numeric);
+        QVERIFY(numeric);
+        LegacyMonitor monitor;
+        monitor.area = "0123456789abcdef0123456789abcdef";
+        auto bus = QDBusConnection::sessionBus();
+        QVERIFY(bus.registerService("com.deepin.api.XEventMonitor"));
+        const auto cleanupMonitor = qScopeGuard([&] {
+            bus.unregisterObject("/com/deepin/api/XEventMonitor");
+            bus.unregisterService("com.deepin.api.XEventMonitor");
+        });
+        QVERIFY(bus.registerObject("/com/deepin/api/XEventMonitor", &monitor, QDBusConnection::ExportAllSlots));
+        int descriptors[2];
+        QVERIFY(socketpair(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0, descriptors) == 0);
+        QProcess process;
+        const int parent = descriptors[0];
+        const int child = descriptors[1];
+        process.setChildProcessModifier([parent, child] { close(parent); if (fcntl(child, F_SETFD, 0) != 0) _exit(127); });
+        auto environment = QProcessEnvironment::systemEnvironment();
+        environment.insert("DISPLAY", ":" + QString::fromLatin1(number));
+        process.setProcessEnvironment(environment);
+        process.start(agentExecutable, {"--ipc-fd", QString::number(child), "--selection-backend", "dde"});
+        QVERIFY(process.waitForStarted());
+        close(child);
+        Channel channel(parent);
+        QSignalSpy messages(&channel, &Channel::messageReceived);
+        auto payload = [&](const QString &type) {
+            QJsonObject result;
+            for (const auto &arguments : messages) {
+                const auto message = arguments.first().toJsonObject();
+                if (message.value("type") == type) result = message;
+            }
+            return result;
+        };
+        QVERIFY(channel.send(envelope("Hello", {})));
+        QTRY_VERIFY(!payload("Hello").isEmpty());
+        const auto generation = payload("Hello").value("agent_generation").toString();
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "connected"}})));
+        QTRY_VERIFY(payload("PolicyAck").value("payload").toObject().value("enabled").toBool());
+        QTRY_COMPARE(monitor.registrations, 1);
+        display.terminate();
+        QVERIFY(display.waitForFinished(5000));
+        QTRY_COMPARE(payload("SessionUnavailable").value("payload").toObject().value("session_generation").toString(), QStringLiteral("connected"));
+        QTRY_COMPARE(payload("Capabilities").value("payload").toObject().value("error").toString(), QStringLiteral("X11_DISCONNECTED"));
+        QTest::qWait(250);
+        int disconnectEvents = 0;
+        for (const auto &arguments : messages)
+            if (arguments.first().toJsonObject().value("type") == "SessionUnavailable") ++disconnectEvents;
+        QCOMPARE(disconnectEvents, 1);
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "disconnected"}})));
+        QTRY_COMPARE(payload("PolicyAck").value("payload").toObject().value("session_generation").toString(), QStringLiteral("disconnected"));
+        QVERIFY(!payload("PolicyAck").value("payload").toObject().value("enabled").toBool());
+        QVERIFY(!payload("PolicyAck").value("payload").toObject().value("x11_available").toBool());
+        QCOMPARE(monitor.registrations, 1);
+        QVERIFY(channel.send(envelope("Shutdown", generation)));
+        QTRY_COMPARE(process.state(), QProcess::NotRunning);
+        QCOMPARE(process.exitCode(), 0);
+    }
     void monitorReplyValidation_data()
     {
         QTest::addColumn<QString>("area");
@@ -102,12 +268,8 @@ private slots:
             environment.insert("DISPLAY", ":" + QString::fromLatin1(number));
         }
         auto bus = QDBusConnection::sessionBus();
-        SyntheticSession session;
-        session.change(false);
         LegacyMonitor monitor;
         monitor.area = area;
-        QVERIFY(bus.registerService("com.deepin.SessionManager"));
-        QVERIFY(bus.registerObject("/com/deepin/SessionManager", &session, QDBusConnection::ExportAllProperties | QDBusConnection::ExportAllSignals));
         QVERIFY(bus.registerService("com.deepin.api.XEventMonitor"));
         QVERIFY(bus.registerObject("/com/deepin/api/XEventMonitor", &monitor, QDBusConnection::ExportAllSlots));
         int descriptors[2];
@@ -133,8 +295,8 @@ private slots:
         QVERIFY(channel.send(envelope("Hello", {})));
         QTRY_VERIFY(!payload("Hello").isEmpty());
         const auto generation = payload("Hello").value("agent_generation").toString();
-        QTRY_VERIFY(payload("LockState").value("payload").toObject().value("known").toBool());
         QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "reply-validation"}})));
+        QTRY_VERIFY(payload("PolicyAck").value("payload").toObject().value("enabled").toBool());
         auto monitorReply = [&] {
             for (const auto &arguments : messages) {
                 const auto message = arguments.first().toJsonObject();
@@ -159,21 +321,16 @@ private slots:
         QVERIFY(channel.send(envelope("Shutdown", generation)));
         QTRY_COMPARE(process.state(), QProcess::NotRunning);
         QCOMPARE(process.exitCode(), 0);
-        bus.unregisterObject("/com/deepin/SessionManager");
-        bus.unregisterService("com.deepin.SessionManager");
         bus.unregisterObject("/com/deepin/api/XEventMonitor");
         bus.unregisterService("com.deepin.api.XEventMonitor");
     }
-    void lockDisablesAndUnlockDoesNotEnable()
+    void selectionLifecycleWithoutLockDependency()
     {
         QVERIFY(qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1");
         auto bus = QDBusConnection::sessionBus();
-        SyntheticSession session;
         SyntheticMonitor monitor;
         LegacyMonitor legacy;
         legacy.area = "the areas has been registered";
-        QVERIFY(bus.registerService("com.deepin.SessionManager"));
-        QVERIFY(bus.registerObject("/com/deepin/SessionManager", &session, QDBusConnection::ExportAllProperties | QDBusConnection::ExportAllSignals));
         QVERIFY(bus.registerService("org.deepin.dde.XEventMonitor1"));
         QVERIFY(bus.registerObject("/org/deepin/dde/XEventMonitor1", &monitor, QDBusConnection::ExportAllSlots | QDBusConnection::ExportAllSignals));
         QVERIFY(bus.registerService("com.deepin.api.XEventMonitor"));
@@ -200,14 +357,6 @@ private slots:
         QVERIFY(channel.send(envelope("Hello", {})));
         QTRY_VERIFY_WITH_TIMEOUT(!find("Hello").isEmpty(), 5000);
         const auto generation = find("Hello").value("agent_generation").toString();
-        QTRY_VERIFY_WITH_TIMEOUT(find("LockState").value("payload").toObject().value("known").toBool(), 5000);
-        QVERIFY(find("LockState").value("payload").toObject().value("locked").toBool());
-        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "locked"}})));
-        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "locked");
-        QVERIFY(!find("PolicyAck").value("payload").toObject().value("enabled").toBool());
-        session.change(false);
-        QTRY_VERIFY(!find("LockState").value("payload").toObject().value("locked").toBool(true));
-        QVERIFY(!find("PolicyAck").value("payload").toObject().value("enabled").toBool());
         QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "unlocked"}})));
         QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "unlocked");
         QVERIFY(find("PolicyAck").value("payload").toObject().value("enabled").toBool());
@@ -561,20 +710,14 @@ private slots:
         QTRY_VERIFY(!find("TargetInvalidated").isEmpty());
         xcb_disconnect(connection);
         messages.clear();
-        session.change(true);
-        QTRY_VERIFY2(!find("SessionLocked").isEmpty(), qPrintable(QString("state=%1 exit=%2 stderr=%3")
-            .arg(int(process.state())).arg(process.exitCode()).arg(QString::fromUtf8(process.readAllStandardError()))));
-        QTRY_VERIFY(find("LockState").value("payload").toObject().value("locked").toBool());
-        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", true}, {"session_generation", "relocked"}})));
-        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "relocked");
+        QVERIFY(channel.send(envelope("PolicyUpdate", generation, {{"enabled", false}, {"session_generation", "user-disabled"}})));
+        QTRY_COMPARE(find("PolicyAck").value("payload").toObject().value("session_generation").toString(), "user-disabled");
         QVERIFY(!find("PolicyAck").value("payload").toObject().value("enabled").toBool());
-        QVERIFY(bus.unregisterService("com.deepin.SessionManager"));
-        QTRY_VERIFY(!find("LockState").value("payload").toObject().value("known").toBool(true));
+        QVERIFY(find("LockState").isEmpty());
         QVERIFY(channel.send(envelope("Shutdown", generation)));
         QTRY_COMPARE(process.state(), QProcess::NotRunning);
         QCOMPARE(process.exitCode(), 0);
         QCOMPARE(legacy.registrations, 0);
-        bus.unregisterObject("/com/deepin/SessionManager");
         bus.unregisterObject("/org/deepin/dde/XEventMonitor1");
         bus.unregisterService("org.deepin.dde.XEventMonitor1");
         bus.unregisterObject("/com/deepin/api/XEventMonitor");
@@ -584,10 +727,11 @@ private slots:
 int main(int argc, char **argv)
 {
     QCoreApplication application(argc, argv);
-    if (argc != 2) return 64;
+    if (argc < 2) return 64;
     agentExecutable = QString::fromLocal8Bit(argv[1]);
     DesktopGuardTests tests;
-    int testArgc = 1;
-    return QTest::qExec(&tests, testArgc, argv);
+    QList<char *> testArguments{argv[0]};
+    for (int index = 2; index < argc; ++index) testArguments.append(argv[index]);
+    return QTest::qExec(&tests, int(testArguments.size()), testArguments.data());
 }
 #include "desktop_guard_tests.moc"

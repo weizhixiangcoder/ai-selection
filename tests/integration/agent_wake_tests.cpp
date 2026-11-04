@@ -107,8 +107,6 @@ private:
     void prepareWriteTarget()
     {
         agent_->fcitxEnabled_ = true;
-        agent_->lockKnown_ = true;
-        agent_->locked_ = false;
         agent_->writeSource_ = agent_->pressed_;
         agent_->writeHost_ = agent_->selectionSource_->host();
         agent_->writeSelection_ = "poll-selection";
@@ -194,8 +192,6 @@ private slots:
     {
         agent_->wpsWriterPrimary_ = true;
         agent_->fcitxEnabled_ = true;
-        agent_->lockKnown_ = true;
-        agent_->locked_ = false;
         agent_->writeSource_ = agent_->pressed_;
         agent_->writeHost_ = agent_->selectionSource_->host();
         agent_->writeSelection_ = "original-selection";
@@ -250,8 +246,6 @@ private slots:
         agent_->fcitxWriter_.capture("synthetic-private-selection", "synthetic-host", [&](bool success) { captured = success; });
         QTRY_VERIFY(captured);
         agent_->fcitxEnabled_ = true;
-        agent_->lockKnown_ = true;
-        agent_->locked_ = false;
         agent_->writeSource_ = agent_->pressed_;
         agent_->writeHost_ = agent_->selectionSource_->host();
         agent_->writeSelection_ = "synthetic-private-selection";
@@ -593,7 +587,7 @@ private slots:
         QTest::addColumn<bool>("scheduled");
         QTest::addColumn<bool>("experiment");
         QTest::addColumn<bool>("writer");
-        for (const auto &guard : {"cancel", "policy", "source", "lock"}) {
+        for (const auto &guard : {"cancel", "policy", "source", "desktop-disconnect"}) {
             for (int mode = 0; mode < 3; ++mode) {
                 const auto prefix = QString(guard) + (mode == 1 ? "-uos" : mode == 2 ? "-writer" : "-default");
                 QTest::newRow(qPrintable(prefix + "-queued")) << QString::fromLatin1(guard) << false << (mode == 1) << (mode == 2);
@@ -617,8 +611,8 @@ private slots:
                 {{"candidate_id", candidate}, {"session_generation", agent_->session_}}));
         } else if (guard == "policy") {
             agent_->policy(envelope("PolicyUpdate", agent_->generation_, {{"enabled", false}, {"session_generation", "next-session"}}));
-        } else if (guard == "lock") {
-            agent_->lockedChanged(true);
+        } else if (guard == "desktop-disconnect") {
+            agent_->desktopDisconnected();
         } else {
             xcb_unmap_window(agent_->x11_, source_);
             std::free(xcb_get_input_focus_reply(agent_->x11_, xcb_get_input_focus(agent_->x11_), nullptr));
@@ -698,8 +692,6 @@ private slots:
         agent_->uosCompatibilityExperiment_ = !writer;
         agent_->wpsWriterPrimary_ = writer;
         agent_->fcitxEnabled_ = true;
-        agent_->lockKnown_ = true;
-        agent_->locked_ = false;
         QSignalSpy captures(&agent_->accessibility_, &Accessibility::captured);
         QSignalSpy timeouts(&agent_->debounce_, &QTimer::timeout);
         QVERIFY(freshRevision());

@@ -27,6 +27,20 @@ def check(name, condition, detail):
 
 
 requirement_ids = {row["id"] for row in requirements}
+lock_scope = contract["session_lock_scope"]
+check(
+    "session_lock_out_of_current_scope",
+    lock_scope["version"] == "0.1.17"
+    and lock_scope["design_id"] == "D27"
+    and lock_scope["requirement_id"] == "R46"
+    and lock_scope["acceptance_id"] == "T44"
+    and not any(lock_scope[field] for field in (
+        "query_enabled", "subscription_enabled", "polling_enabled", "unknown_blocks_capture",
+        "automatic_lock_pause_supported", "fabricated_unlocked_state"))
+    and all(lock_scope[field] for field in (
+        "x11_connection_required", "disconnect_cancels_work", "source_and_writeback_guards_preserved")),
+    "no lock service dependency or false unlocked claim; keep X11 and source/writeback guards",
+)
 experiment = contract["uos_primary_experiment"]
 experiment_evidence = json.loads((ROOT / experiment["verification"]["evidence"]).read_text())
 experiment_capture = experiment["capture"]
@@ -70,7 +84,7 @@ check(
     and set(experiment_capture["terminal_events"]) == {
         "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
         "outside_click", "scroll", "escape", "hidden", "disabled",
-        "session_locked", "ipc_end", "new_gesture", "policy_update",
+        "desktop_disconnected", "ipc_end", "new_gesture", "policy_update",
     },
     "original source identity, visible ancestry, coordinate, fresh revision and terminal cancellation remain required",
 )
@@ -237,7 +251,7 @@ check(
     and set(writer_capture.get("terminal_events", [])) == {
         "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
         "outside_click", "scroll", "escape", "hidden", "disabled",
-        "session_locked", "ipc_end", "new_gesture", "policy_update",
+        "desktop_disconnected", "ipc_end", "new_gesture", "policy_update",
     },
     "original verified source, fresh revision, fixed deadline and all terminal cancellation remain; focus is not a new source",
 )
@@ -481,7 +495,7 @@ check(
 )
 check(
     "requirement_coverage",
-    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 46)},
+    requirement_ids == set(contract["required_requirement_ids"]) == {f"R{index:02d}" for index in range(1, 47)},
     f"{len(requirement_ids)} matrix rows / {len(contract['required_requirement_ids'])} contract IDs",
 )
 check(
@@ -496,7 +510,7 @@ for line in acceptance_text.splitlines():
     if line.startswith("### T"):
         case_id = line.split(".", 1)[0].removeprefix("### ")
         acceptance_ids.add(case_id)
-check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 44)}, f"{len(acceptance_ids)} test groups")
+check("acceptance_test_catalog", acceptance_ids == {f"T{index:02d}" for index in range(1, 45)}, f"{len(acceptance_ids)} test groups")
 
 panel = contract["result_panel_interactions"]
 check(

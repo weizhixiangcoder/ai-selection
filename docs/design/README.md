@@ -1,5 +1,9 @@
 # AI 划词：整体架构与详细设计
 
+0.1.17最新：用户暂不考虑锁屏，删除全部运行时锁屏依赖，不提供自动锁屏暂停。
+保留X11连接、来源与写回守卫。D27/ADR-037/R46/T44及[27章](27-basic-internal-build.md)
+覆盖历史锁屏描述；实际结果见[本轮记录](../research/session-lock-out-of-scope-20261104.md)。
+
 0.1.16最新：[27章](27-basic-internal-build.md)改为浅蓝图标，用户允许按钮显式查看已保存Key。
 默认隐藏、不自动回填；预览不持久化或替代新Key输入，生命周期边界恢复隐藏。
 [验证记录](../research/api-key-visibility-icons-20261104.md)区分自动回归与安装后待验收。

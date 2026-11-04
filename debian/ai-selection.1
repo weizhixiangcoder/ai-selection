@@ -1,4 +1,4 @@
-.TH AI-SELECTION 1 "2026-11-04" "AI Selection 0.1.16" "User Commands"
+.TH AI-SELECTION 1 "2026-11-05" "AI Selection 0.1.17" "User Commands"
 .SH NAME
 ai-selection \- AI text-selection assistant for supported X11 desktop sessions
 .SH SYNOPSIS
@@ -8,14 +8,16 @@ ai-selection \- AI text-selection assistant for supported X11 desktop sessions
 .B ai-selection
 opens the development settings for a system-wide AI text-selection assistant.
 It runs as the current user and is not an input method.
-Normal operation requires a supported X11 desktop session with compatible
-session-lock integration. Compatibility with other desktop sessions is not verified.
-Automatic text capture is enabled by default and pauses while locked or unknown.
+Normal operation requires an available X11 desktop connection.
+Automatic text capture is enabled by default and has no session-lock service
+dependency. Lock-screen handling is outside the current scope: automatic
+pausing on lock is not provided. Disable selection or exit before locking
+if required. A lost X11 connection still disables capture and cancels work.
 .PP
 When accessibility text interfaces are unavailable, fresh same-source PRIMARY
 can be captured in compatibility mode (enabled by default). Its control privacy
-is unverified. First use requires explicit risk consent (default No), saved
-across selections and restarts. Results retain a nonblocking risk notice.
+is unverified. Compatibility consent is enabled by default in this internal
+build; no first-use confirmation is shown. Results retain a nonblocking risk notice.
 Revoke consent in selection feature settings, or disable compatibility capture
 to clear consent. Disable PRIMARY compatibility capture in
 selection feature settings for strict accessibility-only privacy checks.

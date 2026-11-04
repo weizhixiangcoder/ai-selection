@@ -1,5 +1,20 @@
 {
   "schema_version": 1,
+  "session_lock_scope": {
+    "version": "0.1.17",
+    "design_id": "D27",
+    "requirement_id": "R46",
+    "acceptance_id": "T44",
+    "query_enabled": false,
+    "subscription_enabled": false,
+    "polling_enabled": false,
+    "unknown_blocks_capture": false,
+    "automatic_lock_pause_supported": false,
+    "fabricated_unlocked_state": false,
+    "x11_connection_required": true,
+    "disconnect_cancels_work": true,
+    "source_and_writeback_guards_preserved": true
+  },
   "wps_native_focus_validation": {
     "evidence": "../research/wps-native-focus-validation-20261103.md",
     "asset_directory": "../research/assets/wps-native-focus-20261103",
@@ -156,7 +171,7 @@
       "terminal_events": [
         "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
         "outside_click", "scroll", "escape", "hidden", "disabled",
-        "session_locked", "ipc_end", "new_gesture", "policy_update"
+        "desktop_disconnected", "ipc_end", "new_gesture", "policy_update"
       ]
     },
     "model_policy": {
@@ -281,7 +296,7 @@
       "terminal_events": [
         "source_destroy", "source_unmap", "source_reparent", "source_identity_invalid",
         "outside_click", "scroll", "escape", "hidden", "disabled",
-        "session_locked", "ipc_end", "new_gesture", "policy_update"
+        "desktop_disconnected", "ipc_end", "new_gesture", "policy_update"
       ]
     },
     "process_restrictions": {
@@ -733,6 +748,6 @@
     "R01", "R02", "R03", "R04", "R05", "R06", "R07", "R08", "R09",
     "R10", "R11", "R12", "R13", "R14", "R15", "R16", "R17", "R18",
     "R19", "R20", "R21", "R22", "R23", "R24", "R25", "R26", "R27",
-    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40", "R41", "R42", "R43", "R44", "R45"
+    "R28", "R29", "R30", "R31", "R32", "R33", "R34", "R35", "R36", "R37", "R38", "R39", "R40", "R41", "R42", "R43", "R44", "R45", "R46"
   ]
 }

@@ -1,5 +1,12 @@
 # AI 划词项目文档
 
+## 0.1.17 当前范围
+
+用户明确暂不考虑锁屏。当前运行不再依赖锁屏D-Bus接口，也不提供锁屏自动暂停；X11断连
+仍撤销取词/模型/写回等待，已发送写回不得自动重试。以[27章](design/27-basic-internal-build.md)、
+[06章](design/06-implementation-status.md)和[本轮证据](research/session-lock-out-of-scope-20261104.md)
+为准。下文及历史章节“锁定/未知必须暂停”已被本次范围覆盖。
+
 ## 0.1.16 当前补充
 
 最新[27章](design/27-basic-internal-build.md)批准浅蓝图标及显式查看已保存Key。

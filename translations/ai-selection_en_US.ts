@@ -294,8 +294,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="71"/>
-        <source>启用鼠标划词（锁屏时暂停，解锁后恢复）</source>
-        <translation>Enable mouse selection (pause on lock, resume on unlock)</translation>
+        <source>启用鼠标划词</source>
+        <translation>Enable mouse selection</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="78"/>
@@ -576,8 +576,8 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="409"/>
-        <source>会话锁定或锁屏状态未知，划词已暂停；安全解锁后自动恢复。</source>
-        <translation>Session locked or lock state unknown. Selection is paused and resumes after a verified unlock.</translation>
+        <source>桌面连接不可用，划词已暂停；请检查桌面会话或重新启动应用。</source>
+        <translation>Desktop connection unavailable. Selection is paused; check your desktop session or restart the app.</translation>
     </message>
     <message>
         <location filename="../src/app/controller.cpp" line="415"/>
@@ -762,6 +762,10 @@ For supported X11 desktop sessions only. History is not saved. Replacement and i
         <location filename="../src/app/controller.cpp" line="640"/>
         <source>已对此应用隐藏 AI 划词，可在更多设置中恢复。</source>
         <translation>AI selection is hidden for this application. Restore it in More settings.</translation>
+    </message>
+    <message>
+        <source>桌面连接不可用，划词已暂停；若已触发写回，请检查原应用，不要重复提交。</source>
+        <translation>The desktop connection is unavailable and selection is paused. If you triggered writeback, check the original application and do not submit again.</translation>
     </message>
 </context>
 <context>

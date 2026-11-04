@@ -1,4 +1,12 @@
-# AI 划词 · 0.1.16 开发基线
+# AI 划词 · 0.1.17 开发基线
+
+## 0.1.17 不依赖锁屏服务
+
+按本期范围移除锁屏查询、订阅及轮询；新系统缺少旧会话服务、返回未知或锁定状态均不再
+阻止X11划词启用。不会伪造“已解锁”，也不再提供锁屏自动暂停；需要时请手动关闭划词或退出。
+X11断连、来源失效、用户禁用和写回的一次性提交守卫保留，断连后不自动重放请求。
+安装后退出旧AI划词后台并重开即可，无需重启Fcitx。详见[设计](docs/design/27-basic-internal-build.md)
+和[验证记录](docs/research/session-lock-out-of-scope-20261104.md)，不改变已有模型配置。
 
 ## 0.1.16 图标与 Key 显隐
 
@@ -62,7 +70,7 @@ API Key 使用系统 Secret Service 密钥环，掩码输入、不回显，不�
 
 ## 历史：UOS取词最小实验通过（2026-10-30，非默认策略）
 
-[最小实验设计](docs/design/17-uos-primary-experiment.md)以默认关闭的 `--uos-compat-experiment` 隔离验证WPS Writer DOCX；退出旧实例后显式带参启动，不保存配置或写入自启动项。复用XRecord/XCB PRIMARY/真实Qt入口，无UOS依赖、无宿主桥。需同时开启PRIMARY兼容：本路径无需AT-SPI前置，允许单纯活动窗口变化，但原窗口身份/可见父链/坐标命中、同源新revision、取消/隐藏/锁屏及释放后1200ms截止仍有效。新PRIMARY与释放汇合后立即安排一次读取，释放前不采正文，Ready冻结且不因单纯切焦点清除。
+[最小实验设计](docs/design/17-uos-primary-experiment.md)以默认关闭的 `--uos-compat-experiment` 隔离验证WPS Writer DOCX；退出旧实例后显式带参启动，不保存配置或写入自启动项。复用XRecord/XCB PRIMARY/真实Qt入口，无UOS依赖、无宿主桥。需同时开启PRIMARY兼容：本路径无需AT-SPI前置，允许单纯活动窗口变化，但原窗口身份/可见父链/坐标命中、同源新revision、取消/隐藏/X11连接及释放后1200ms截止仍有效。新PRIMARY与释放汇合后立即安排一次读取，释放前不采正文，Ready冻结且不因单纯切焦点清除。
 
 安装新deb并核对GUI/agent后，在既有WPS独立合成DOCX完成拖选20/20、双击20/20：每次有效高亮、同一40×40入口8–9次采样跨越2.100–2.398秒、点击打开菜单。先行3+3及末端检查20+20也全部成功；不带flag对照仍不稳定。仅本次最小读入口实验通过，不代表普通DOC/PDF、任意文档、正式隐私或写回认证。完整Debug回归仍有AT-SPI偶发失败，详见[证据与限制](docs/research/uos-wps-docx-long-run.md)。
 
@@ -103,7 +111,7 @@ C++17 / Qt6 Widgets / DTK6 的普通用户会话应用，当前只面向 DDE/X11
 
 点击 AI 入口后默认横向显示“解释 / 翻译 / 总结 / 扩写”，更多菜单提供“润色 / 问 AI / 对此应用隐藏 / 更多设置”。最左侧手柄可拖动，悬停提示“拖拽移动划词窗口”。结果完成后可复制、重新生成或继续问 AI；输入问题后点击发送或 Ctrl+Enter，不自动发送建议问题。追问携带当前选区会话已完成问答；重新生成替换最近一轮，不累积旧版本。新选区或关闭面板即清空临时会话。
 
-结果窗可通过原生标题栏拖动、最小化和任务切换；普通外部点击不再销毁当前只读结果。托盘或设置中的“恢复当前结果”可找回被遮挡、最小化或移出屏幕的窗口；显式关闭、新选区确认、锁屏或策略变更后不恢复旧会话。设置支持“跟随系统 / 简体中文 / English”，保存语言后退出并重启生效；隐藏应用列表显示应用名称及可执行路径，按路径逐项恢复。
+结果窗可通过原生标题栏拖动、最小化和任务切换；普通外部点击不再销毁当前只读结果。托盘或设置中的“恢复当前结果”可找回被遮挡、最小化或移出屏幕的窗口；显式关闭、新选区确认、X11断连或策略变更后不恢复旧会话。设置支持“跟随系统 / 简体中文 / English”，保存语言后退出并重启生效；隐藏应用列表显示应用名称及可执行路径，按路径逐项恢复。
 
 取词优先AT-SPI；缺少事件时保留同安全控件范围变化及安全PRIMARY后备。接口缺失时可走独立PRIMARY兼容路径，标记控件隐私未核实并在发送模型前确认；明确安全拒绝不降级。所有PRIMARY均须本次owner更新、时间戳新鲜、PID与前台同进程或子进程；不读CLIPBOARD、不模拟Ctrl+C。无新鲜PRIMARY的宿主仍可能不支持。
 
@@ -143,10 +151,10 @@ ctest --test-dir build --output-on-failure
 也可单独执行 `python3 tests/integration/run_desktop_checks.py --build build`。
 安装 Deepin Editor、Firefox、Deepin Terminal、xdotool、gdbus、xprop 后可增加 `--real-hosts`，只在隔离显示中打开临时编辑器文档、本地网页与合成终端输出，验证实际选中文本；编辑器和Firefox额外通过产品代理/控制器检查可见的40×40 AI入口（不访问用户文档/浏览配置/终端）。
 脚本只操作自动分配的嵌套 X 显示、私有总线和合成材料；私有总线仅允许启动 AT-SPI 服务，不自动启动桌面门户/FUSE。
-真实宿主完整入口使用 XRecord 鼠标源，锁屏服务仍为合成替身；DDE 专项测试使用鼠标替身。AT-SPI、XCB、DTK 和子进程为真实库/进程，不能等同五类真实应用已兼容。
+真实宿主完整入口使用 XRecord 鼠标源，不再要求合成锁屏服务；DDE 专项测试使用鼠标替身。AT-SPI、XCB、DTK 和子进程为真实库/进程，不能等同五类真实应用已兼容。
 可用`--real-hosts --host editor --host browser --host terminal`限定宿主，增加`--hosts-only`仅执行指定宿主回归，不计作完整CTest通过。0.1.6终端合成材料的双击/拖选完整入口已通过，不以此前局部探针代替当前证据；默认全宿主兼容仍未验收。
 
-可单独运行`python3 tests/integration/check_dde_monitor.py --build build`检查当前真实DDE的代理注册身份和注销：代理仅连接一个空的私有X显示，绝不在真实桌面生成输入或取词。若当前会话已锁屏，只检查阻断并明确跳过解锁态注册，不修改锁屏/全局无障碍设置。
+可单独运行`python3 tests/integration/check_dde_monitor.py --build build`检查当前真实DDE的代理注册身份和注销：代理仅连接一个空的私有X显示，绝不在真实桌面生成输入或取词。不查询或修改锁屏状态，不修改全局无障碍设置，也不验证锁屏自动暂停。
 
 ## Debian 打包
 
@@ -178,7 +186,7 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 
 ## 运行行为
 
-- 默认后台取词开启并持久化开关，`--background` 用于登录自启动，`--settings` 唤出现有实例；锁定或锁屏状态未知时暂停，安全解锁后恢复，不重放旧请求。
+- 默认后台取词开启并持久化开关，`--background` 用于登录自启动，`--settings` 唤出现有实例；不依赖锁屏服务，X11连接断开时暂停且不重放旧请求。
 - 手动配置已经安装的 Ollama 模型名及本机 `http://127.0.0.1:11434/api/chat`；也支持 `[::1]`。不自动安装/下载模型，不把内网地址当成本机模型。
 - 重新鼠标选择文本；点击AI入口和技能才请求模型，兼容选区须额外确认。云端仅接受HTTPS Responses接口，默认 `https://api.openai.com/v1/responses`、`gpt-5-mini`，可能产生API费用。只用新鲜AT-SPI或同源PRIMARY，不模拟复制、不读CLIPBOARD。
 - 结果只允许完整成功后复制；已识别密码目标拒绝读取，兼容模式无法核实的控件须由用户检查引用。未认证目标始终无替换/插入，取词不赋予写入能力。
@@ -192,7 +200,7 @@ ai-selection --debug --settings 2> ai-selection-debug.log
 
 - `src/app`：DTK 窗口、临时选区会话、设置与进程管理。
 - `src/ui`：四项菜单、更多分组、拖拽与结果/追问面板。
-- `src/selection-agent`：DDE/X11 候选、锁屏守卫、AT-SPI 工作线程，只读取词。
+- `src/selection-agent`：DDE/X11 候选、X11连接/来源守卫、AT-SPI 工作线程，只读取词。
 - `src/ai`：有界临时多轮会话、本机 Ollama NDJSON、云端 Responses SSE、限长、取消；完整自动回退 Router 尚未接入。
 - `src/domain`、`src/ipc`：领域约束、回退守卫和私有长度前缀消息。
 - `tests`：契约、IPC、本机 HTTP、隔离桌面回归，不调用真实模型。

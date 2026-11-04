@@ -1,3 +1,15 @@
+ai-selection (0.1.17) UNRELEASED; urgency=medium
+
+  * Remove session-lock queries, subscriptions and polling from the current
+    X11 scope so missing or unknown lock services no longer pause selection.
+  * Keep desktop-connection, source-window and one-shot writeback guards;
+    cancel active work on X11 disconnection and retain a writeback warning.
+  * Remove obsolete lock-screen UI promises and synthetic unlocked-service
+    prerequisites. Add startup and disconnection regressions and update the
+    design contract, implementation status and packaging instructions.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Thu, 05 Nov 2026 00:01:37 +0800
+
 ai-selection (0.1.16) UNRELEASED; urgency=medium
 
   * Refresh the application, tray and settings icons with a consistent light

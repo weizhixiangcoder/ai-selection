@@ -1,4 +1,41 @@
 parent_jira_key: null
+session_lock_out_of_scope:
+  date: 2026-11-04
+  current_role: coordinator
+  stage: bugfix
+  status: verified_with_documented_regression_failures_pending_user_install
+  completed_on: 2026-11-05
+  version: 0.1.17
+  user_approval: lock_screen_scenarios_not_required_for_current_scope
+  design: docs/design/27-basic-internal-build.md
+  evidence: docs/research/session-lock-out-of-scope-20261104.md
+  decision: remove_lock_query_subscription_and_polling_no_fabricated_unlock
+  retained: X11_connection_source_hidden_cancel_diagnostic_experiment_and_final_writeback_guards
+  lock_pause_supported: false
+  startup_red: 3_failed_with_valid_private_ATSPI_fixture
+  controller_red: unknown_lock_event_cleared_anchor
+  startup_green: 8_data_rows_passed
+  desktop_guards_intermediate: 16_passed_0_failed_before_final_warning_deduplication
+  desktop_guards_latest: 15_passed_1_unstable_long_capture_lifecycle_no_relaxed_assertions
+  desktop_guards_focused: 15_passed_0_failed_startup_real_disconnect_and_monitor
+  controller_focused: 15_passed_0_failed
+  agent_wake: 82_passed_0_failed
+  debug_ctest: 13_of_13
+  design_checks: 71_of_71
+  real_DDE_monitor: 2_passed_empty_private_X_display_no_selection
+  controller_full: 132_passed_3_preexisting_failed_3_skipped
+  independent_review: write_warning_UI_promise_and_fake_unlock_fixed_red_then_green
+  private_package_ctest: 13_of_13
+  private_package_design: 71_of_71
+  package_payload: 21_of_21_regular_files_match_staging
+  package: /home/wzx/ai-selection_0.1.17_amd64.deb
+  source_archive_git_metadata: preexisting_included_not_changed_or_history_secret_audited
+  next_role: user_install_and_new_system_acceptance
+  prohibited_actions:
+    - read_or_print_real_API_keys
+    - modify_user_model_configuration
+    - restart_real_desktop_or_input_method
+    - claim_lock_screen_protection_or_all_host_end_to_end_acceptance
 api_key_visibility_and_lightblue_icons:
   date: 2026-11-04
   current_role: coordinator

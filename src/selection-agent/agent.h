@@ -22,7 +22,6 @@ private slots:
     void buttonRelease(int button, int horizontal, int vertical, const QString &area);
     void x11ButtonPress(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);
     void x11ButtonRelease(int button, int horizontal, int vertical, quint32 timestamp, qint64 observedAt);
-    void lockedChanged(bool locked);
 private:
     friend class AgentWakeTests;
     void wakePrimary();
@@ -31,7 +30,7 @@ private:
     void unregisterMonitor();
     void send(const QString &type, const QJsonObject &payload = {});
     void initializeDesktopGuards();
-    void queryLockState();
+    void desktopDisconnected();
     void invalidate(const QString &reason);
     void drainXEvents();
     void finishSelection(const QJsonObject &result);
@@ -92,10 +91,6 @@ private:
     bool wpsWriterPrimary_ = false;
     QString selectionBackend_ = "x11";
     bool registering_ = false;
-    bool lockKnown_ = false;
-    bool locked_ = true;
-    quint64 lockEpoch_ = 0;
-    bool lockQuery_ = false;
     xcb_connection_t *x11_ = nullptr;
     xcb_window_t root_ = XCB_WINDOW_NONE;
     xcb_window_t sourceWindow_ = XCB_WINDOW_NONE;

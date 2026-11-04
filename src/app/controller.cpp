@@ -253,7 +253,7 @@ Controller::Controller(bool diagnosticOnly, QObject *parent, const QString &sele
     autostart->setChecked(autostartEnabled());
     autostart->setEnabled(!diagnosticOnly_);
     layout->addWidget(autostart);
-    enabled_ = new QCheckBox(tr("启用鼠标划词（锁屏时暂停，解锁后恢复）"));
+    enabled_ = new QCheckBox(tr("启用鼠标划词"));
     enabled_->setChecked(!diagnosticOnly_ && settings_.value("capture/enabled", true).toBool());
     enabled_->setObjectName("captureEnabled");
     captureEnabled_ = enabled_->isChecked();
@@ -946,26 +946,26 @@ void Controller::message(const QJsonObject &message)
             if (payload.value("error").toString() == "SELECTION_TOO_LONG")
                 QToolTip::showText(QCursor::pos(), tr("选区超过 20000 字符或安全读取上限，请缩小选区。"), nullptr, {}, 3500);
         }
-    } else if (type == "LockState") {
-        Log::write(Log::Level::Debug, "session.lock", {{"known", payload.value("known").toBool()}, {"locked", payload.value("locked").toBool(true)}});
-        const bool safe = payload.value("known").toBool() && !payload.value("locked").toBool(true);
-        if (!safe) {
-            recovery_.stop();
-            dismiss();
-            connectionTest_.cancel();
-            status_->setText(tr("会话锁定或锁屏状态未知，划词已暂停；安全解锁后自动恢复。"));
-        } else updatePolicy();
     } else if (type == "PolicyAck" && payload.value("session_generation").toString() == session_) {
         Log::write(Log::Level::Debug, "capture.policy.ack", {{"enabled", payload.value("enabled").toBool()}});
         if (captureEnabled_ && !payload.value("enabled").toBool()) {
-            if (payload.value("lock_known").toBool() && !payload.value("locked").toBool(true)) recovery_.start();
+            if (payload.value("x11_available").toBool()) recovery_.start();
+            else recovery_.stop();
             status_->setText(tr("当前会话未满足安全取词条件，划词暂停。"));
         } else {
             recovery_.stop();
             status_->setText(captureEnabled_ ? tr("划词已启用；请用鼠标重新选中文字。") : tr("划词已暂停；可随时勾选启用。"));
         }
-    } else if (type == "SessionLocked") {
-        if (payload.value("session_generation").toString() == session_) dismiss(false);
+    } else if (type == "SessionUnavailable") {
+        if (payload.value("session_generation").toString() == session_) {
+            const bool checkWriteback = writeDispatched_ || writebackTerminal_;
+            recovery_.stop();
+            dismiss(false);
+            connectionTest_.cancel();
+            status_->setText(checkWriteback
+                ? tr("桌面连接不可用，划词已暂停；若已触发写回，请检查原应用，不要重复提交。")
+                : tr("桌面连接不可用，划词已暂停；请检查桌面会话或重新启动应用。"));
+        }
     } else if (type == "OverlayDismissed") {
         if (payload.value("session_generation").toString() == session_) {
             Log::write(Log::Level::Debug, "selection.overlay.dismissed");
@@ -986,6 +986,7 @@ void Controller::message(const QJsonObject &message)
             if (!result_) dismiss(false);
         }
     } else if (type == "Capabilities") {
+        if (payload.value("error").toString() == "X11_DISCONNECTED") return;
         if (payload.contains("error") || (payload.contains("atspi") && !payload.value("atspi").toBool())) {
             if (payload.value("error").toString() == "DDE_MONITOR_UNAVAILABLE" || payload.value("error").toString() == "DDE_MONITOR_INVALID_AREA") recovery_.start();
             status_->setText(payload.contains("atspi") && !payload.value("atspi").toBool()
