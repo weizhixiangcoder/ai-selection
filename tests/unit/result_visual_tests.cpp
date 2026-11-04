@@ -1,7 +1,11 @@
 #include "ui/resultpanel.h"
 #include "ui/applicationinit.h"
+#include "ui/selectionanchor.h"
+#include "ui/selectionmenu.h"
 #include <DMainWindow>
 #include <DTitlebar>
+#include <DPlatformWindowHandle>
+#include <DWindowManagerHelper>
 #include <QApplication>
 #include <QBoxLayout>
 #include <QComboBox>
@@ -9,6 +13,9 @@
 #include <QLabel>
 #include <QPlainTextEdit>
 #include <QPushButton>
+#include <QProcess>
+#include <QPainter>
+#include <QStyleOptionButton>
 #include <QScrollArea>
 #include <QScrollBar>
 #include <QTextBlock>
@@ -20,6 +27,220 @@ using namespace Selection;
 class ResultVisualTests : public QObject {
     Q_OBJECT
 private slots:
+    void modelSettingsFocusDoesNotDrawNativeTextOutline_data()
+    {
+        modelSettingsHasIndependentStyleAndTextPadding_data();
+    }
+    void modelSettingsFocusDoesNotDrawNativeTextOutline()
+    {
+        QFETCH(bool, english);
+        QFETCH(bool, dark);
+        QFETCH(int, fontPixels);
+        if (qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") == "1")
+            QVERIFY2(qApp->style()->objectName().contains("chameleon", Qt::CaseInsensitive),
+                "Run the isolated focus regression with -style chameleon");
+        QVERIFY(loadInterfaceTranslations(*qApp, "zh_CN"));
+        QTranslator translation;
+        QVERIFY(translation.load(":/i18n/ai-selection_en_US.qm"));
+        if (english) qApp->installTranslator(&translation);
+        ResultPanel panel(QStringLiteral("翻译"), "Synthetic focus regression");
+        auto palette = panel.palette();
+        palette.setColor(QPalette::Base, QColor(dark ? "#20232b" : "#ffffff"));
+        palette.setColor(QPalette::Text, QColor(dark ? "#f2f4ff" : "#202534"));
+        panel.setPalette(palette);
+        panel.finish("Synthetic answer", "Complete");
+        panel.show();
+        auto *skill = panel.findChild<QComboBox *>("resultSkill");
+        auto *settings = panel.findChild<QPushButton *>("resultSettings");
+        QVERIFY(skill && settings);
+        skill->setFocus(Qt::TabFocusReason);
+        skill->setCurrentIndex(skill->findData(QStringLiteral("扩写")));
+        panel.finish("Synthetic expanded answer", "Complete");
+        settings->setStyleSheet(settings->styleSheet()
+            + QString("QPushButton#resultSettings { font-size: %1px; }").arg(fontPixels));
+        panel.activateWindow();
+        settings->setFocus(Qt::TabFocusReason);
+        QTRY_VERIFY(settings->hasFocus());
+        QStyleOptionFocusRect focus;
+        focus.initFrom(settings);
+        focus.state |= QStyle::State_HasFocus | QStyle::State_KeyboardFocusChange;
+        focus.rect = settings->rect();
+        QImage outline(settings->size(), QImage::Format_ARGB32_Premultiplied);
+        outline.fill(Qt::transparent);
+        {
+            QPainter painter(&outline);
+            settings->style()->drawPrimitive(QStyle::PE_FrameFocusRect, &focus, &painter, settings);
+        }
+        QImage empty(outline.size(), outline.format());
+        empty.fill(Qt::transparent);
+        QVERIFY2(outline == empty, "Focused model settings must suppress the native outline, not only the button border");
+        QStyleOptionButton option;
+        option.initFrom(settings);
+        const auto textRect = settings->style()->subElementRect(QStyle::SE_PushButtonContents, &option, settings);
+        QVERIFY(textRect.width() >= settings->fontMetrics().horizontalAdvance(settings->text()));
+        QVERIFY(textRect.height() >= settings->fontMetrics().height());
+        QVERIFY(settings->width() - textRect.width() >= 16);
+        QVERIFY(settings->height() - textRect.height() >= 8);
+        const auto screenshots = qEnvironmentVariable("AI_SELECTION_FOCUS_SCREENSHOTS");
+        if (!screenshots.isEmpty())
+            QVERIFY(panel.grab().save(screenshots + QString("/focus-%1-%2-%3.png")
+                .arg(english ? "en" : "zh").arg(dark ? "dark" : "light").arg(fontPixels)));
+        QSignalSpy requested(&panel, &ResultPanel::settingsRequested);
+        QTest::keyClick(settings, Qt::Key_Space);
+        QCOMPARE(requested.size(), 1);
+        QVERIFY(settings->hasFocus());
+    }
+    void onlySettingsIsANormalTaskbarWindowOnX11()
+    {
+        if (!qApp->platformName().contains("xcb") || qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1")
+            QSKIP("Requires an explicitly isolated synthetic X11 session with a window manager");
+        Dtk::Widget::DMainWindow settings;
+        settings.setWindowIcon(applicationIcon());
+        SelectionAnchor anchor(&settings);
+        SelectionMenu menu(&settings);
+        settings.show();
+        anchor.show();
+        menu.show();
+        menu.findChild<QPushButton *>("moreButton")->click();
+        auto *more = menu.findChild<QWidget *>("selectionMoreMenu");
+        QVERIFY(more && more->isVisible());
+        for (auto *widget : QList<QWidget *>{&settings, &anchor, &menu, more}) {
+            QVERIFY(QTest::qWaitForWindowExposed(widget));
+            QProcess property;
+            property.start("xprop", {"-id", QString::number(widget->winId()), "_NET_WM_WINDOW_TYPE", "_NET_WM_STATE", "_NET_WM_ICON"});
+            QVERIFY(property.waitForFinished());
+            const auto output = property.readAllStandardOutput();
+            if (widget == &settings) {
+                QVERIFY(output.contains("_NET_WM_WINDOW_TYPE_NORMAL"));
+                QVERIFY(!output.contains("_NET_WM_STATE_SKIP_TASKBAR"));
+                QVERIFY(output.contains("_NET_WM_ICON(CARDINAL)"));
+            } else {
+                QVERIFY(output.contains("_NET_WM_WINDOW_TYPE_UTILITY"));
+            }
+        }
+    }
+    void resultSkipsTaskbarAndPagerOnX11()
+    {
+        if (!qApp->platformName().contains("xcb") || qEnvironmentVariable("AI_SELECTION_SYNTHETIC_SESSION") != "1")
+            QSKIP("Requires an explicitly isolated synthetic X11 session with a window manager");
+        ResultPanel panel(QStringLiteral("翻译"), "Synthetic selection");
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        auto *platformHandle = panel.findChild<Dtk::Widget::DPlatformWindowHandle *>();
+        const auto realId = platformHandle ? platformHandle->realWindowId() : 0;
+        const auto managedId = realId ? realId : panel.winId();
+        auto managed = [managedId] {
+            QProcess clients;
+            clients.start("xprop", {"-root", "_NET_CLIENT_LIST"});
+            if (!clients.waitForFinished()) return false;
+            return clients.readAllStandardOutput().contains(QByteArray("0x") + QByteArray::number(managedId, 16));
+        };
+        QTRY_VERIFY(managed());
+        auto state = [&panel] {
+            auto *handle = panel.findChild<Dtk::Widget::DPlatformWindowHandle *>();
+            const auto realId = handle ? handle->realWindowId() : 0;
+            const auto id = realId ? realId : panel.winId();
+            QProcess property;
+            property.start("xprop", {"-id", QString::number(id), "_NET_WM_STATE"});
+            if (!property.waitForFinished()) return QByteArray();
+            return property.readAllStandardOutput();
+        };
+        QTRY_VERIFY(state().contains("_NET_WM_STATE_SKIP_TASKBAR"));
+        QTRY_VERIFY(state().contains("_NET_WM_STATE_SKIP_PAGER"));
+        QCOMPARE(panel.windowType(), Qt::Window);
+        QVERIFY(!panel.parentWidget());
+        QVERIFY(Dtk::Gui::DWindowManagerHelper::getMotifFunctions(panel.windowHandle())
+            .testFlag(Dtk::Gui::DWindowManagerHelper::FUNC_MOVE));
+        panel.raise();
+        panel.activateWindow();
+        QVERIFY(QTest::qWaitForWindowActive(&panel));
+        const auto originalPosition = panel.pos();
+        const auto dragStart = qApp->platformName() == "xcb"
+            ? panel.frameGeometry().topLeft() + QPoint(panel.width() - 155, 10)
+            : panel.titlebar()->mapToGlobal(QPoint(panel.width() - 155, 24));
+        QProcess drag;
+        drag.start("xdotool", {"mousemove", "--sync", QString::number(dragStart.x()), QString::number(dragStart.y()),
+            "mousedown", "1", "sleep", "0.1", "mousemove", "--sync", QString::number(dragStart.x() + 15),
+            QString::number(dragStart.y() + 10), "sleep", "0.2", "mousemove", "--sync", QString::number(dragStart.x() + 70),
+            QString::number(dragStart.y() + 55), "sleep", "0.2", "mouseup", "1"});
+        QVERIFY(drag.waitForStarted());
+        QTRY_VERIFY(drag.state() == QProcess::NotRunning);
+        QCOMPARE(drag.exitCode(), 0);
+        QTRY_VERIFY((panel.pos() - originalPosition).manhattanLength() > 20);
+        QVERIFY(panel.isVisible());
+        QTRY_VERIFY(state().contains("_NET_WM_STATE_SKIP_TASKBAR"));
+        panel.hide();
+        panel.show();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        QTRY_VERIFY(state().contains("_NET_WM_STATE_SKIP_TASKBAR"));
+        QTRY_VERIFY(state().contains("_NET_WM_STATE_SKIP_PAGER"));
+        panel.showMinimized();
+        panel.showNormal();
+        QVERIFY(QTest::qWaitForWindowExposed(&panel));
+        QTRY_VERIFY(state().contains("_NET_WM_STATE_SKIP_TASKBAR"));
+        QTRY_VERIFY(state().contains("_NET_WM_STATE_SKIP_PAGER"));
+    }
+    void modelSettingsHasIndependentStyleAndTextPadding_data()
+    {
+        QTest::addColumn<bool>("english");
+        QTest::addColumn<bool>("dark");
+        QTest::addColumn<int>("fontPixels");
+        for (const bool english : {false, true})
+            for (const bool dark : {false, true})
+                for (const int fontPixels : {12, 18, 24})
+                    QTest::newRow(qPrintable(QString("%1-%2-%3").arg(english ? "en" : "zh")
+                        .arg(dark ? "dark" : "light").arg(fontPixels))) << english << dark << fontPixels;
+    }
+    void modelSettingsHasIndependentStyleAndTextPadding()
+    {
+        QFETCH(bool, english);
+        QFETCH(bool, dark);
+        QFETCH(int, fontPixels);
+        QVERIFY(loadInterfaceTranslations(*qApp, "zh_CN"));
+        QTranslator translation;
+        QVERIFY(translation.load(":/i18n/ai-selection_en_US.qm"));
+        if (english) qApp->installTranslator(&translation);
+        ResultPanel panel(QStringLiteral("翻译"), "Synthetic selection");
+        auto palette = panel.palette();
+        palette.setColor(QPalette::Base, QColor(dark ? "#20232b" : "#ffffff"));
+        palette.setColor(QPalette::Text, QColor(dark ? "#f2f4ff" : "#202534"));
+        panel.setPalette(palette);
+        panel.finish("Synthetic answer", "Complete");
+        panel.show();
+        auto *skill = panel.findChild<QComboBox *>("resultSkill");
+        auto *settings = panel.findChild<QPushButton *>("resultSettings");
+        QVERIFY(skill && settings);
+        skill->setCurrentIndex(skill->findData(QStringLiteral("扩写")));
+        QVERIFY2(!settings->styleSheet().isEmpty(), "Model settings must not inherit the result action button border");
+        QVERIFY(settings->styleSheet().contains(":hover"));
+        QVERIFY(settings->styleSheet().contains(":pressed"));
+        settings->setStyleSheet(settings->styleSheet()
+            + QString("QPushButton#resultSettings { font-size: %1px; }").arg(fontPixels));
+        QTest::qWait(20);
+        QCOMPARE(settings->font().pixelSize(), fontPixels);
+        QTRY_VERIFY(panel.rect().contains(settings->mapTo(&panel, settings->rect().bottomRight())));
+        QSignalSpy requested(&panel, &ResultPanel::settingsRequested);
+        for (const auto state : QList<QStyle::State>{QStyle::State_None, QStyle::State_MouseOver,
+            QStyle::State_MouseOver | QStyle::State_Sunken}) {
+            settings->setDown(state.testFlag(QStyle::State_Sunken));
+            QStyleOptionButton option;
+            option.initFrom(settings);
+            option.text = settings->text();
+            option.state |= state;
+            const auto textRect = settings->style()->subElementRect(QStyle::SE_PushButtonContents, &option, settings);
+            QVERIFY2(textRect.width() >= settings->fontMetrics().horizontalAdvance(settings->text()),
+                qPrintable(QString("Model settings width=%1 content=%2 text=%3").arg(settings->width())
+                    .arg(textRect.width()).arg(settings->fontMetrics().horizontalAdvance(settings->text()))));
+            QVERIFY2(textRect.height() >= settings->fontMetrics().height(),
+                "Model settings text needs vertical breathing room");
+            QVERIFY(settings->width() - textRect.width() >= 16);
+            QVERIFY(settings->height() - textRect.height() >= 8);
+            QVERIFY(panel.rect().contains(settings->mapTo(&panel, settings->rect().bottomRight())));
+        }
+        settings->setDown(false);
+        QTest::mouseClick(settings, Qt::LeftButton);
+        QCOMPARE(requested.size(), 1);
+    }
     void baselineAndIntegratedHeader()
     {
         ResultPanel panel(QStringLiteral("翻译"), "Synthetic selection");

@@ -11,7 +11,6 @@
 #include <QSettings>
 #include <QLocalServer>
 #include <QLocalSocket>
-#include <QSystemTrayIcon>
 #include <QTimer>
 #include <sys/prctl.h>
 #include <sys/stat.h>
@@ -130,7 +129,7 @@ int main(int argc, char **argv)
             activate();
         }
     });
-    if (!parser.isSet("background") || parser.isSet("settings") || !QSystemTrayIcon::isSystemTrayAvailable()) controller.showSettings();
+    if (!parser.isSet("background") || parser.isSet("settings")) controller.showSettings();
     bool valid = false;
     const int milliseconds = parser.value("quit-after-ms").toInt(&valid);
     if (diagnostic && valid && milliseconds > 0) QTimer::singleShot(milliseconds, &application, &QCoreApplication::quit);

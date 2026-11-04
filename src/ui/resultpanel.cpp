@@ -16,6 +16,7 @@
 #include <QScreen>
 #include <QScrollArea>
 #include <QSignalBlocker>
+#include <QShowEvent>
 #include <QTextBlock>
 #include <QTextLayout>
 #include <QToolButton>
@@ -24,6 +25,23 @@
 
 namespace Selection {
 namespace {
+class ResultSettingsButton : public QPushButton {
+public:
+    using QPushButton::QPushButton;
+    QSize sizeHint() const override
+    {
+        return QPushButton::sizeHint().expandedTo(QSize(fontMetrics().horizontalAdvance(text()) + 28,
+            fontMetrics().height() + 20));
+    }
+    QSize minimumSizeHint() const override { return sizeHint(); }
+protected:
+    void changeEvent(QEvent *event) override
+    {
+        QPushButton::changeEvent(event);
+        if (event->type() == QEvent::FontChange || event->type() == QEvent::StyleChange)
+            setMinimumSize(fontMetrics().horizontalAdvance(text()) + 28, fontMetrics().height() + 20);
+    }
+};
 class ResultComboBox : public QComboBox {
 public:
     using QComboBox::QComboBox;
@@ -47,6 +65,7 @@ ResultPanel::ResultPanel(const QString &skill, const QString &selection, const F
         | Qt::WindowMinimizeButtonHint | Qt::WindowCloseButtonHint);
     setWindowTitle(tr("AI 划词 · %1").arg(skillLabel(skill)));
     setWindowRadius(20);
+    setEnableSystemMove(true);
     resize(420, 560);
     setMinimumSize(400, 420);
     auto *central = new QWidget(this);
@@ -273,7 +292,7 @@ ResultPanel::ResultPanel(const QString &skill, const QString &selection, const F
     footerLayout->addWidget(composer_);
     composer_->setVisible(skill == "问 AI");
     auto *footer = new QHBoxLayout;
-    auto *settings = new QPushButton(tr("模型设置"), this);
+    auto *settings = new ResultSettingsButton(tr("模型设置"), this);
     settings->setObjectName("resultSettings");
     settings->setFlat(true);
     footer->addWidget(settings);
@@ -378,7 +397,6 @@ void ResultPanel::updateTheme()
         "QWidget#resultPanel QPushButton:disabled { color: %5; background: %3; }"
         "QWidget#resultPanel QPushButton#copyResult:enabled, QWidget#resultPanel QPushButton#sendQuestion:enabled {"
         " color: white; border: none; background: qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #596bff,stop:1 #783bf4); }"
-        "QWidget#resultPanel QPushButton#resultSettings { border: none; padding: 0; color: %5; font-size: 11px; }"
         "QWidget#resultPanel QToolButton { color: %8; border: none; background: transparent; font-size: 11px; }"
         "QWidget#resultPanel QComboBox { color: %2; background: %1; border: 1px solid %4; border-radius: 9px;"
         " padding: 4px 10px; font-size: 12px; }"
@@ -392,7 +410,24 @@ void ResultPanel::updateTheme()
         "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }"
         "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background: transparent; }")
         .arg(background.name(), foreground.name(), card, border, muted, reference, highlight, accent.name()));
+    if (auto *settings = findChild<QPushButton *>("resultSettings")) {
+        settings->setStyleSheet(QStringLiteral(
+            "QPushButton#resultSettings { color: %1; background: transparent; border: none;"
+            " outline: none; border-radius: 6px; padding: 6px 10px; }"
+            "QPushButton#resultSettings:focus { color: %2; background: %3; border: none; outline: none; }"
+            "QPushButton#resultSettings:hover { color: %2; background: %3; border: none; }"
+            "QPushButton#resultSettings:pressed { color: %2; background: %4; border: none; }")
+            .arg(muted, accent.name(), card, reference));
+    }
     updatingTheme_ = false;
+}
+void ResultPanel::showEvent(QShowEvent *event)
+{
+    Dtk::Widget::DMainWindow::showEvent(event);
+    skipTaskbarAndPager(this);
+    QTimer::singleShot(0, this, [this] {
+        if (isVisible()) skipTaskbarAndPager(this);
+    });
 }
 void ResultPanel::fitContent()
 {

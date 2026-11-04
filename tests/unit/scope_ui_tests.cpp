@@ -22,6 +22,34 @@ using namespace Selection;
 class ScopeUiTests : public QObject {
     Q_OBJECT
 private slots:
+    void transientSelectionWindowsDoNotOwnResultLifetime()
+    {
+        QWidget settings;
+        settings.setWindowIcon(applicationIcon());
+        SelectionAnchor anchor(&settings);
+        SelectionMenu menu(&settings);
+        ResultPanel result(QStringLiteral("翻译"), "Synthetic selection");
+        settings.show();
+        anchor.show();
+        menu.show();
+        result.show();
+        QCOMPARE(settings.windowType(), Qt::Window);
+        QVERIFY(!settings.windowIcon().isNull());
+        QCOMPARE(anchor.windowType(), Qt::Tool);
+        QCOMPARE(menu.windowType(), Qt::Tool);
+        auto *more = menu.findChild<QWidget *>("selectionMoreMenu");
+        QVERIFY(more);
+        QCOMPARE(more->windowType(), Qt::Tool);
+        QCOMPARE(result.windowType(), Qt::Window);
+        QVERIFY(!result.parentWidget());
+        settings.hide();
+        menu.hide();
+        anchor.hide();
+        QVERIFY(result.isVisible());
+        result.hide();
+        result.showNormal();
+        QVERIFY(result.isVisible());
+    }
     void compatibilityNoticeAndDisable()
     {
         ResultPanel panel("解释", "synthetic");

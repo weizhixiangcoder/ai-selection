@@ -1,5 +1,9 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Keep background/result windows out of the taskbar while preserving normal
+    settings windows and recovery. Fix model-settings padding and native focus
+    outline after switching skills; verify English/Chinese and scaled fonts.
+
   * Default cloud mode to gpt-6.1-sol-pool and support an explicitly private,
     out-of-tree key resource in the production GUI only. Preserve user keys,
     bind bundled fallback to the default endpoint, disable it on deletion,

@@ -1839,6 +1839,7 @@ private slots:
         QTRY_VERIFY(controller.result_->findChild<QPushButton *>("copyResult")->isEnabled());
         auto *panel = controller.result_.data();
         QCOMPARE(panel->windowType(), Qt::Window);
+        QVERIFY(!panel->parentWidget());
         controller.generation_ = "synthetic-agent";
         for (const auto &type : {"OutsideClick", "TargetInvalidated", "Candidate", "SelectionRejected"}) {
             controller.message(envelope(type, controller.generation_, {{"session_generation", controller.session_},
@@ -1849,6 +1850,10 @@ private slots:
         panel->move(-10000, -10000);
         controller.showSettings();
         controller.window_.findChild<QPushButton *>("restoreResult")->click();
+        QVERIFY(panel->isVisible());
+        QCOMPARE(controller.window_.windowType(), Qt::Window);
+        QVERIFY(!controller.window_.windowIcon().isNull());
+        controller.window_.hide();
         QVERIFY(panel->isVisible());
         QVERIFY(QGuiApplication::screenAt(panel->frameGeometry().center()));
         QCOMPARE(panel->findChild<QPlainTextEdit *>("modelOutput")->toPlainText(), QStringLiteral("Synthetic answer 1"));
