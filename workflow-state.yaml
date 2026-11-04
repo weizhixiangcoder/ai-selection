@@ -2,17 +2,21 @@ parent_jira_key: null
 resume_checkpoint:
   date: 2026-11-04
   stage: approved_Writer_current_context_and_system_keyring_validation
-  status: implementation_verified_pending_install
-  production_code_changed: true
-  user_background_Agent_Fcitx: 2901_3088_3194_preserved
+  status: installed_payload_and_isolated_product_UI_verified
+  production_code_changed: false
+  user_Fcitx: 82216_preserved
+  main_session_AI_background_observed: false
   private_test_environment_stopped: true
   document_semantic_identity_proven: false
-  model_requests: 0
+  real_model_requests: 0
+  synthetic_local_model_requests: 9
   exact_WPS_batch: 4_of_4_full_body_replacement
   exploratory_batch_separate: 3_selected_commits_plus_1_insertion_probe
   single_undo_certified: false
-  full_product_UI_and_installed_validation: pending
-  next_action: authenticated_install_then_full_product_WPS_confirmation_writeback
+  full_product_UI_and_installed_validation: private_bus_independent_batch_4_of_4_exact
+  UI_default_No_cancel: 1_of_1_no_commit
+  UI_last_chinese_single_undo: incomplete_two_undos_restore
+  next_action: confirm_main_session_AI_background_then_authorized_synthetic_session_validation
   evidence: docs/research/current-writeback-keyring-validation-20261104.md
 mode: test
 current_role: Coordinator
@@ -25,8 +29,10 @@ latest_task:
   approved_design: docs/design/25-current-writeback-keyring.md
   ordinary_UUID_leases_unchanged: true
   Writer_original_IC_or_DOCX_certified: false
-  model_requests: 0
-  main_user_services_restarted: false
+  real_model_requests: 0
+  synthetic_local_model_requests: 9
+  agent_restarted_user_services: false
+  user_reported_services_restarted: true
   plaintext_fallback: false
   non_desktop_ctest: 12_of_12
   settings_tests: 28_of_28
@@ -34,15 +40,18 @@ latest_task:
   writeback_controller_tests: 18_of_18
   full_controller_tests: 87_passed_1_layout_failure_4_skipped
   design_checks: 70_of_70
-  installation: pending_admin_privilege_sudo_noninteractive_unavailable
+  installation: user_installed_20_usr_files_match_deb_Bridge_loaded_by_Fcitx_82216
   binary_package_build: passed_with_12_of_12_ctest
   WPS_current_context_exact_batch: 4_of_4_full_body_replacement
   WPS_current_context_single_undo: 0_of_4_complete_restore
   WPS_current_context_two_undos: 4_of_4_complete_restore
-  WPS_full_product_UI_writeback: not_verified_current_probe_uses_Writer_client
+  WPS_full_product_UI_writeback: installed_payload_private_bus_independent_4_of_4_exact_default_No_cancel_passed
+  UI_early_assertion_fixture_failures: retained_4_initial_checks_cumulative_paragraph_body_matches
+  UI_last_chinese_undo: one_incomplete_two_restore
+  main_session_AI_background_observed: false
   previous_exploratory_failures_preserved: true
   evidence: docs/research/current-writeback-keyring-validation-20261104.md
-  next_action: authenticated_install_then_full_product_WPS_confirmation_writeback
+  next_action: confirm_main_session_AI_background_then_authorized_synthetic_session_validation
 previous_source_link_task:
   date: 2026-11-03
   scope: native_FocusIn_public_object_sender_to_bus_PID_to_XRes_process_spike

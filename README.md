@@ -7,11 +7,14 @@ WPS Writer 借鉴 UOS AI，改为用户确认、恢复原窗口后向提交时�
 API Key 使用系统 Secret Service 密钥环，掩码输入、不回显，不回退 JSON。设计和验证边界见
 `docs/design/25-current-writeback-keyring.md` 与 `docs/design/06-implementation-status.md`。
 
+用户安装后的隔离WPS完整产品UI独立批4/4精确替换、默认No取消通过；单步撤销仍不完整，
+主会话端到端与真实密钥环解锁未认证。验证详见 `docs/research/current-writeback-keyring-validation-20261104.md`。
+
 ## 应用图标与设置首进优化（2026-11-02）
 
 应用窗口、设置、托盘及启动器统一使用自带 AI 划词图标，支持多尺寸资源。配置窗口显示后预热技能控件，首次切入“技能管理”复用缓存；关闭时取消未执行预热并失效本轮绘制计时。验证结果与真实桌面待验收边界见 `docs/research/settings-icon-skills-prewarm-validation-20261102.md`。
 
-## 原型风格设置窗口（2026-10-31）
+## 历史：原型风格设置窗口（2026-10-31）
 
 配置窗口采用标题、190px左导航、五类独立滚动内容和固定底部操作，保留原生DTK窗口恢复。取消/关闭丢弃未保存草稿，应用保存但不关闭，保存仅全部成功后关闭；跨普通配置、凭据和自启动文件不保证原子事务，部分失败明确提示。页内保存、删除Key和运行时日志调整是独立即时动作，不随取消回滚。保留云端/本地切换、Key明文配置与真实隐藏应用恢复，不增加快捷键、自动端云回退或认证替换能力。设计和验证边界见 `docs/design/06-implementation-status.md`。
 

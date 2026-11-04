@@ -1,0 +1,190 @@
+{
+  "date": "2026-11-04",
+  "production_commit": "8ece512",
+  "production_code_changed": false,
+  "environment": "Xephyr/private D-Bus/Fcitx/KWin; installed /usr/bin GUI and Agent; installed Bridge payload; synthetic DOCX and loopback fake Ollama",
+  "real_model_requests": 0,
+  "fake_model_requests": 9,
+  "default_no": {
+    "default_no_return_unchanged": true,
+    "writeback_events_after_no": []
+  },
+  "initial_ui_batch": [
+    {
+      "row": 2,
+      "output": "UI_ASCII_02",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha02 ",
+      "exact_replacement": false,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 3,
+      "output": "UI_ASCII_03",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha03 ",
+      "exact_replacement": false,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 4,
+      "output": "界面写回四",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha04 ",
+      "exact_replacement": false,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 5,
+      "output": "界面写回五",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha05 ",
+      "exact_replacement": false,
+      "body_changed": true,
+      "status": "checked"
+    }
+  ],
+  "initial_assertion_issue": "Incorrect newline between XML text runs; failures retained. Four replacements match cumulative paragraph text before independent batch. No per-case paragraph snapshots retained.",
+  "initial_batch_cumulative_body_correct": true,
+  "independent_exact_batch": [
+    {
+      "row": 6,
+      "output": "UI_ASCII_06",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha06 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 7,
+      "output": "UI_ASCII_07",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha07 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 8,
+      "output": "界面写回八",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha08 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    },
+    {
+      "row": 9,
+      "output": "界面写回九",
+      "commit_attempts": 1,
+      "synthetic_primary": "Alpha09 ",
+      "exact_replacement": true,
+      "body_changed": true,
+      "status": "checked"
+    }
+  ],
+  "independent_exact_passed": 4,
+  "independent_exact_total": 4,
+  "commit_result_events": [
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59088705,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:51:38.308Z"
+    },
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59098836,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:51:48.439Z"
+    },
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59109071,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:51:58.674Z"
+    },
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59119193,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:52:08.796Z"
+    },
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59206413,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:53:36.016Z"
+    },
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59216819,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:53:46.422Z"
+    },
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59227021,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:53:56.624Z"
+    },
+    {
+      "code": "COMMIT_SENT",
+      "component": "app",
+      "event": "writeback.result",
+      "level": "info",
+      "monotonic_ms": 59237317,
+      "pid": 86529,
+      "timestamp": "2026-11-04T03:54:06.921Z"
+    }
+  ],
+  "last_chinese_undo": [
+    {
+      "undos": 1,
+      "complete_restore": false
+    },
+    {
+      "undos": 2,
+      "complete_restore": true
+    }
+  ],
+  "preparations": [
+    "run1 fake model omitted done_reason=stop: INCOMPLETE_OUTPUT, no commit",
+    "run2 WPS EULA blocked: not accepted, no commit",
+    "run3 default-office/update dialogs closed; coordinate exploration not a formal commit batch",
+    "run3 initial batch wrapper failed with no visible GUI windows: zero gestures or commits; corrected wrapper before batch"
+  ],
+  "limits": [
+    "Private-bus installed-payload validation, not user-session end-to-end certification",
+    "No original IC, DOCX or selection semantic authentication",
+    "No host ACK or atomic replacement certification",
+    "Single-step undo remains incomplete",
+    "No live keyring unlock/cancel UI validation",
+    "Main-session AI GUI/Agent not observed at audit snapshot"
+  ]
+}

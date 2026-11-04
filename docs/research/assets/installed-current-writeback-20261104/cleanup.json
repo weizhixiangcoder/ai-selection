@@ -1,0 +1,657 @@
+{
+  "run1": {
+    "tracked": [
+      {
+        "pid": 83106,
+        "name": "dbus-daemon",
+        "start": "5833003"
+      },
+      {
+        "pid": 83108,
+        "name": "Xephyr",
+        "start": "5833009"
+      },
+      {
+        "pid": 83131,
+        "name": "selection-fixtu",
+        "start": "5833041"
+      },
+      {
+        "pid": 83135,
+        "name": "fcitx5",
+        "start": "5833048"
+      },
+      {
+        "pid": 83144,
+        "name": "kwin_x11",
+        "start": "5833159"
+      },
+      {
+        "pid": 83181,
+        "name": "ai-selection",
+        "start": "5833366"
+      },
+      {
+        "pid": 83183,
+        "name": "ps",
+        "start": "5833368"
+      },
+      {
+        "pid": 83201,
+        "name": "ai-selection-ag",
+        "start": "5833457"
+      },
+      {
+        "pid": 83211,
+        "name": "at-spi-bus-laun",
+        "start": "5833471"
+      },
+      {
+        "pid": 83218,
+        "name": "dbus-daemon",
+        "start": "5833476"
+      },
+      {
+        "pid": 83220,
+        "name": "at-spi2-registr",
+        "start": "5833480"
+      },
+      {
+        "pid": 83229,
+        "name": "wps",
+        "start": "5833577"
+      },
+      {
+        "pid": 83234,
+        "name": "wpsoffice",
+        "start": "5833582"
+      },
+      {
+        "pid": 83257,
+        "name": "ServiceAyncRunn",
+        "start": "5833656"
+      },
+      {
+        "pid": 83284,
+        "name": "wpsoffice",
+        "start": "5833714"
+      },
+      {
+        "pid": 83291,
+        "name": "promecefpluginh",
+        "start": "5833750"
+      },
+      {
+        "pid": 83292,
+        "name": "promecefpluginh",
+        "start": "5833750"
+      },
+      {
+        "pid": 83325,
+        "name": "promecefpluginh",
+        "start": "5834151"
+      },
+      {
+        "pid": 83363,
+        "name": "Thread (pooled)",
+        "start": "5834306"
+      },
+      {
+        "pid": 83369,
+        "name": "wpsoffice",
+        "start": "5834356"
+      },
+      {
+        "pid": 83371,
+        "name": "ksolaunch",
+        "start": "5834371"
+      },
+      {
+        "pid": 83372,
+        "name": "wpscloudsvr",
+        "start": "5834373"
+      },
+      {
+        "pid": 83391,
+        "name": "wps",
+        "start": "5834413"
+      },
+      {
+        "pid": 83386,
+        "name": "ServiceAyncRunn",
+        "start": "5834407"
+      },
+      {
+        "pid": 83413,
+        "name": "wpsoffice",
+        "start": "5834482"
+      },
+      {
+        "pid": 83418,
+        "name": "Thread (pooled)",
+        "start": "5834500"
+      },
+      {
+        "pid": 83420,
+        "name": "Thread (pooled)",
+        "start": "5834501"
+      },
+      {
+        "pid": 83438,
+        "name": "promecefpluginh",
+        "start": "5834511"
+      },
+      {
+        "pid": 83439,
+        "name": "promecefpluginh",
+        "start": "5834513"
+      },
+      {
+        "pid": 83481,
+        "name": "ksolaunch",
+        "start": "5834575"
+      },
+      {
+        "pid": 83483,
+        "name": "ksolaunch",
+        "start": "5834577"
+      },
+      {
+        "pid": 83486,
+        "name": "wpscloudsvr",
+        "start": "5834578"
+      },
+      {
+        "pid": 83488,
+        "name": "wpscloudsvr",
+        "start": "5834578"
+      },
+      {
+        "pid": 83516,
+        "name": "promecefpluginh",
+        "start": "5834597"
+      },
+      {
+        "pid": 83565,
+        "name": "ServiceAyncRunn",
+        "start": "5834622"
+      },
+      {
+        "pid": 83606,
+        "name": "wpsoffice",
+        "start": "5834677"
+      },
+      {
+        "pid": 83611,
+        "name": "ServiceAyncRunn",
+        "start": "5834698"
+      },
+      {
+        "pid": 83614,
+        "name": "promecefpluginh",
+        "start": "5834702"
+      },
+      {
+        "pid": 83615,
+        "name": "promecefpluginh",
+        "start": "5834703"
+      },
+      {
+        "pid": 83636,
+        "name": "promecefpluginh",
+        "start": "5834749"
+      },
+      {
+        "pid": 83639,
+        "name": "sh",
+        "start": "5834752"
+      },
+      {
+        "pid": 83649,
+        "name": "bash",
+        "start": "5834753"
+      },
+      {
+        "pid": 83698,
+        "name": "wpsoffice",
+        "start": "5834768"
+      },
+      {
+        "pid": 83727,
+        "name": "promecefpluginh",
+        "start": "5834807"
+      },
+      {
+        "pid": 83728,
+        "name": "promecefpluginh",
+        "start": "5834808"
+      },
+      {
+        "pid": 83745,
+        "name": "promecefpluginh",
+        "start": "5834838"
+      },
+      {
+        "pid": 83918,
+        "name": "sh",
+        "start": "5836937"
+      },
+      {
+        "pid": 83919,
+        "name": "bash",
+        "start": "5836938"
+      },
+      {
+        "pid": 83983,
+        "name": "bash",
+        "start": "5837016"
+      },
+      {
+        "pid": 84182,
+        "name": "gio",
+        "start": "5837329"
+      },
+      {
+        "pid": 84355,
+        "name": "wpsoffice",
+        "start": "5839719"
+      },
+      {
+        "pid": 84358,
+        "name": "wpsoffice",
+        "start": "5839769"
+      },
+      {
+        "pid": 84363,
+        "name": "promecefpluginh",
+        "start": "5839789"
+      },
+      {
+        "pid": 84364,
+        "name": "promecefpluginh",
+        "start": "5839789"
+      },
+      {
+        "pid": 84379,
+        "name": "promecefpluginh",
+        "start": "5839819"
+      },
+      {
+        "pid": 84403,
+        "name": "promecefpluginh",
+        "start": "5839835"
+      },
+      {
+        "pid": 84558,
+        "name": "wpscloudsvr",
+        "start": "5840487"
+      },
+      {
+        "pid": 84563,
+        "name": "wpsoffice",
+        "start": "5840540"
+      },
+      {
+        "pid": 84568,
+        "name": "promecefpluginh",
+        "start": "5840559"
+      },
+      {
+        "pid": 84569,
+        "name": "promecefpluginh",
+        "start": "5840559"
+      },
+      {
+        "pid": 84586,
+        "name": "promecefpluginh",
+        "start": "5840587"
+      },
+      {
+        "pid": 84609,
+        "name": "promecefpluginh",
+        "start": "5840605"
+      }
+    ],
+    "survivors": [],
+    "main_services_before": [
+      {
+        "pid": 82216,
+        "start": "5801329",
+        "name": "fcitx5"
+      }
+    ],
+    "main_services_after": [
+      {
+        "pid": 82216,
+        "start": "5801329",
+        "name": "fcitx5"
+      }
+    ],
+    "main_services_unchanged": true
+  },
+  "run2": {
+    "tracked": [
+      {
+        "pid": 85386,
+        "name": "dbus-daemon",
+        "start": "5851295"
+      },
+      {
+        "pid": 85388,
+        "name": "Xephyr",
+        "start": "5851300"
+      },
+      {
+        "pid": 85395,
+        "name": "selection-fixtu",
+        "start": "5851320"
+      },
+      {
+        "pid": 85398,
+        "name": "fcitx5",
+        "start": "5851326"
+      },
+      {
+        "pid": 85407,
+        "name": "kwin_x11",
+        "start": "5851433"
+      },
+      {
+        "pid": 85451,
+        "name": "ai-selection",
+        "start": "5851640"
+      },
+      {
+        "pid": 85474,
+        "name": "at-spi-bus-laun",
+        "start": "5851732"
+      },
+      {
+        "pid": 85463,
+        "name": "ai-selection-ag",
+        "start": "5851717"
+      },
+      {
+        "pid": 85482,
+        "name": "dbus-daemon",
+        "start": "5851734"
+      },
+      {
+        "pid": 85484,
+        "name": "at-spi2-registr",
+        "start": "5851738"
+      },
+      {
+        "pid": 85493,
+        "name": "wps",
+        "start": "5851847"
+      },
+      {
+        "pid": 85499,
+        "name": "wpsoffice",
+        "start": "5851851"
+      },
+      {
+        "pid": 85515,
+        "name": "ServiceAyncRunn",
+        "start": "5851903"
+      },
+      {
+        "pid": 85526,
+        "name": "wpsoffice",
+        "start": "5851972"
+      },
+      {
+        "pid": 85533,
+        "name": "promecefpluginh",
+        "start": "5852000"
+      },
+      {
+        "pid": 85534,
+        "name": "promecefpluginh",
+        "start": "5852000"
+      },
+      {
+        "pid": 86013,
+        "name": "wpsoffice",
+        "start": "5857978"
+      },
+      {
+        "pid": 86016,
+        "name": "wpsoffice",
+        "start": "5858028"
+      },
+      {
+        "pid": 86021,
+        "name": "promecefpluginh",
+        "start": "5858048"
+      },
+      {
+        "pid": 86022,
+        "name": "promecefpluginh",
+        "start": "5858049"
+      },
+      {
+        "pid": 86038,
+        "name": "promecefpluginh",
+        "start": "5858079"
+      }
+    ],
+    "survivors": [],
+    "main_services_before": [
+      {
+        "pid": 82216,
+        "start": "5801329",
+        "name": "fcitx5"
+      }
+    ],
+    "main_services_after": [
+      {
+        "pid": 82216,
+        "start": "5801329",
+        "name": "fcitx5"
+      }
+    ],
+    "main_services_unchanged": true
+  },
+  "run3": {
+    "tracked": [
+      {
+        "pid": 86428,
+        "name": "dbus-daemon",
+        "start": "5865323"
+      },
+      {
+        "pid": 86430,
+        "name": "Xephyr",
+        "start": "5865329"
+      },
+      {
+        "pid": 86437,
+        "name": "selection-fixtu",
+        "start": "5865354"
+      },
+      {
+        "pid": 86440,
+        "name": "fcitx5",
+        "start": "5865361"
+      },
+      {
+        "pid": 86449,
+        "name": "kwin_x11",
+        "start": "5865468"
+      },
+      {
+        "pid": 86529,
+        "name": "ai-selection",
+        "start": "5865675"
+      },
+      {
+        "pid": 86560,
+        "name": "dbus-daemon",
+        "start": "5865770"
+      },
+      {
+        "pid": 86541,
+        "name": "ai-selection-ag",
+        "start": "5865753"
+      },
+      {
+        "pid": 86552,
+        "name": "at-spi-bus-laun",
+        "start": "5865765"
+      },
+      {
+        "pid": 86562,
+        "name": "at-spi2-registr",
+        "start": "5865773"
+      },
+      {
+        "pid": 86571,
+        "name": "wps",
+        "start": "5865882"
+      },
+      {
+        "pid": 86576,
+        "name": "wpsoffice",
+        "start": "5865885"
+      },
+      {
+        "pid": 86598,
+        "name": "Thread (pooled)",
+        "start": "5865950"
+      },
+      {
+        "pid": 86604,
+        "name": "wpsoffice",
+        "start": "5865988"
+      },
+      {
+        "pid": 86605,
+        "name": "ksolaunch",
+        "start": "5866005"
+      },
+      {
+        "pid": 86606,
+        "name": "wpscloudsvr",
+        "start": "5866006"
+      },
+      {
+        "pid": 86620,
+        "name": "wps",
+        "start": "5866045"
+      },
+      {
+        "pid": 86622,
+        "name": "ServiceAyncRunn",
+        "start": "5866046"
+      },
+      {
+        "pid": 86644,
+        "name": "Thread (pooled)",
+        "start": "5866064"
+      },
+      {
+        "pid": 86645,
+        "name": "Thread (pooled)",
+        "start": "5866066"
+      },
+      {
+        "pid": 86667,
+        "name": "wpsoffice",
+        "start": "5866130"
+      },
+      {
+        "pid": 86670,
+        "name": "ksolaunch",
+        "start": "5866145"
+      },
+      {
+        "pid": 86676,
+        "name": "wpscloudsvr",
+        "start": "5866148"
+      },
+      {
+        "pid": 86692,
+        "name": "ksolaunch",
+        "start": "5866160"
+      },
+      {
+        "pid": 86693,
+        "name": "wpscloudsvr",
+        "start": "5866162"
+      },
+      {
+        "pid": 86699,
+        "name": "promecefpluginh",
+        "start": "5866170"
+      },
+      {
+        "pid": 86701,
+        "name": "promecefpluginh",
+        "start": "5866173"
+      },
+      {
+        "pid": 86723,
+        "name": "ServiceAyncRunn",
+        "start": "5866195"
+      },
+      {
+        "pid": 86766,
+        "name": "wpsoffice",
+        "start": "5866252"
+      },
+      {
+        "pid": 86772,
+        "name": "ServiceAyncRunn",
+        "start": "5866283"
+      },
+      {
+        "pid": 86775,
+        "name": "wpsoffice",
+        "start": "5866343"
+      },
+      {
+        "pid": 87306,
+        "name": "wpscloudsvr",
+        "start": "5872136"
+      },
+      {
+        "pid": 87309,
+        "name": "wpsoffice",
+        "start": "5872184"
+      },
+      {
+        "pid": 87313,
+        "name": "promecefpluginh",
+        "start": "5872204"
+      },
+      {
+        "pid": 87314,
+        "name": "promecefpluginh",
+        "start": "5872204"
+      },
+      {
+        "pid": 87329,
+        "name": "promecefpluginh",
+        "start": "5872225"
+      }
+    ],
+    "survivors": [],
+    "main_services_before": [
+      {
+        "pid": 82216,
+        "start": "5801329",
+        "name": "fcitx5"
+      }
+    ],
+    "main_services_after": [
+      {
+        "pid": 82216,
+        "start": "5801329",
+        "name": "fcitx5"
+      }
+    ],
+    "main_services_unchanged": true
+  }
+}

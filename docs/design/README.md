@@ -1,5 +1,8 @@
 # AI 划词：整体架构与详细设计
 
+2026-11-04安装后：[完整UI最小验证](../research/current-writeback-keyring-validation-20261104.md)。
+安装映像隔离WPS独立4/4精确替换，默认No取消通过；单步撤销和主会话端到端未认证。
+
 2026-11-04 当前覆盖：[25章](25-current-writeback-keyring.md)。用户已确认 Writer
 点击时 CommitCurrent 及 Secret Service 密钥环，覆盖 14/18 章提前 IC 租约和 02 章
 明文凭据；普通应用仍保留租约。历史“下一步 Capture 来源校验”不覆盖本次新批准。

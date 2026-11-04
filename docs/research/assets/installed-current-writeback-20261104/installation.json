@@ -1,0 +1,21 @@
+{
+  "date": "2026-11-04",
+  "checks": {
+    "installed_package_is_0_1_15_amd64": true,
+    "deb_sha256_stable_during_audit": true,
+    "all_20_usr_payload_files_byte_identical": true,
+    "gui_agent_bridge_all_byte_identical": true,
+    "commit_current_signature_sss_to_s": true,
+    "bridge_and_frontend_same_unique_owner": true,
+    "bridge_and_frontend_pid_82216": true,
+    "owners_stable_during_snapshot": true,
+    "plugin_mappings_present_not_deleted_match_disk_inode_and_device": true
+  },
+  "deb_sha256": "8e688507bccdf98d1e5d37d4b42fab23d58844de58734261111e4d646ad5712c",
+  "usr_files_matching": 20,
+  "bridge_owner": ":1.784",
+  "bridge_frontend_pid": 82216,
+  "main_session_AI_observed": false,
+  "observation_time": "2026-11-04T11:44:48+08:00",
+  "scope": "read-only installation identity; not main-session end-to-end certification"
+}

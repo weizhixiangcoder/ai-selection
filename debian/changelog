@@ -1,5 +1,10 @@
 ai-selection (0.1.15) UNRELEASED; urgency=medium
 
+  * Verify installed payload and live Fcitx Bridge loading, then exercise the
+    full product UI against isolated WPS and a synthetic local model. Record
+    four independent exact replacements and default-No cancellation; retain
+    early assertion-fixture failures, incomplete undo and main-session gaps.
+
   * Use UOS-style current-context submission for explicitly confirmed WPS
     Writer writeback, deferring IC selection until the original host is
     restored. Keep ordinary UUID leases, source checks and no-retry outcomes;
