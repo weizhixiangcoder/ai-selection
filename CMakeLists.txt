@@ -56,3 +56,6 @@ if(BUILD_TESTING)
     endif()
 endif()
 install(TARGETS ai-selection ai-selection-agent RUNTIME DESTINATION bin)
+
+# Agent CLI（skill 分支）：状态/设置/诊断入口，不触及选区与对话内容
+add_subdirectory(cli)
