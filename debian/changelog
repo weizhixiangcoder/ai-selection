@@ -1,3 +1,13 @@
+ai-selection (0.1.18) UNRELEASED; urgency=medium
+
+  * Add a source-aligned technical plan covering X11 gesture capture,
+    AT-SPI and PRIMARY selection reads, WPS Writer compatibility, and
+    Fcitx5 replacement/writeback paths, limits and diagnostics.
+  * Link the new technical plan from the project documentation indexes;
+    runtime behavior and existing verification contracts are unchanged.
+
+ -- weizhixiang <weizhixiang@hygon.com>  Thu, 05 Nov 2026 00:00:00 +0800
+
 ai-selection (0.1.17) UNRELEASED; urgency=medium
 
   * Remove session-lock queries, subscriptions and polling from the current
