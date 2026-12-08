@@ -23,4 +23,4 @@ install(TARGETS ai-selection-cli DESTINATION bin)
 
 # install agent skill to /usr/share/doc/ai-selection/skill
 install(FILES ${PROJECT_SOURCE_DIR}/docs/skill/SKILL.md
-        DESTINATION ${CMAKE_INSTALL_PREFIX}/share/doc/ai-selection/skill)
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/ai-selection/skill)

@@ -1,5 +1,10 @@
 # AI 划词项目文档
 
+## 0.1.19 打包修复
+
+Debian 安装清单补入 CLI 和能力说明文件，解决 `dh_missing` 因未安装文件导致的构建失败。
+验证与边界见[打包说明](packaging.md)和[实现状态](design/06-implementation-status.md)。
+
 ## 技术方案
 
 - [AI 划词技术方案](../AI划词技术方案.md)：当前源码中全局取词、AT-SPI/PRIMARY 路径、WPS Writer 兼容取词，以及 Fcitx5 替换/写回实现与边界。

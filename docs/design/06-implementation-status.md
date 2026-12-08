@@ -1,5 +1,14 @@
 # 06 实现状态与 AI 接手指南
 
+## 2026-12-08 0.1.19 Debian 打包清单修复
+
+复现路径为完整 `dpkg-buildpackage -us -uc -j2 -b`：CMake 编译和标准测试通过，
+`dh_missing` 报告 `usr/bin/ai-selection-cli` 与 `usr/share/doc/ai-selection/skill/SKILL.md`
+未被包接收。安装清单现包含这两项，技能文件的 CMake 安装位置改为相对前缀。
+`dpkg-buildpackage -us -uc -j2 -b` 完整清理重建退出0，包内13/13 CTest和71/71设计
+校验通过；0.1.19 amd64 包确认含CLI及压缩后的技能文件。未安装该包，也未做真实桌面验收。
+这项修复不改变取词、模型或写回逻辑。
+
 ## 2026-11-04 0.1.17 当前不处理锁屏
 
 按用户最新范围取消Agent锁屏查询、订阅、owner观察和轮询，以及Controller的未知状态暂停。

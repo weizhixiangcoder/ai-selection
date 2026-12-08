@@ -1,5 +1,14 @@
 # Debian 打包说明
 
+## 0.1.19 CLI 安装清单修复
+
+完整二进制构建原先在 `dh_missing` 失败：CMake 已把 `ai-selection-cli` 和
+`docs/skill/SKILL.md` 安装到 `debian/tmp`，但 `debian/ai-selection.install` 漏列两项。
+现将 CLI 和能力说明一起收入主包；普通 CMake 编译、标准 CTest 和设计校验仍需分别
+验证。`dpkg-buildpackage -us -uc -j2 -b` 清理重建退出0，包内13/13 CTest、71/71
+设计校验通过，`dpkg-deb -c` 确认 0.1.19 amd64 主包含CLI和压缩后的技能文件。
+该包未安装，真实桌面仍需独立验收。
+
 ## 0.1.17 无锁屏服务依赖
 
 版本/手册/changelog同步0.1.17，不再要求com.deepin.SessionManager或其他锁屏D-Bus接口。

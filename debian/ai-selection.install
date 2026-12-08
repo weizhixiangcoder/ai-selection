@@ -1,6 +1,8 @@
 usr/bin/ai-selection
 usr/bin/ai-selection-agent
+usr/bin/ai-selection-cli
 usr/lib/*/fcitx5/libai-selection-fcitx.so
+usr/share/doc/ai-selection/skill/SKILL.md
 usr/share/fcitx5/addon/ai-selection-bridge.conf
 usr/share/icons/hicolor
 debian/ai-selection.desktop usr/share/applications
